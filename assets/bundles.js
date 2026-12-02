@@ -1180,6 +1180,7 @@ paApplyLocks();
    they switch bundles, and the checkout wiring above already
    disables the pay controls while signed out. */
 var PA_BUY_PROMPT_LAST_FOCUS = null;
+var PA_BUY_PROMPT_NO_DISMISS = false;
 function paBuyPromptHasSession(){
   try{
     if(typeof paAuthHasStoredSession === 'function') return paAuthHasStoredSession();
@@ -1217,6 +1218,7 @@ function paBuyPromptStyles(){
   document.head.appendChild(st);
 }
 function paBuyPromptHide(){
+  PA_BUY_PROMPT_NO_DISMISS = false;
   var ov = document.getElementById('pa-buy-prompt-overlay');
   if(ov && ov.parentNode) ov.parentNode.removeChild(ov);
   try{ document.body.style.overflow = ''; }catch(e){}
@@ -1227,6 +1229,7 @@ function paBuyPromptHide(){
   document.removeEventListener('keydown', paBuyPromptOnKey);
 }
 function paBuyPromptOnKey(ev){
+  if(PA_BUY_PROMPT_NO_DISMISS) return;
   if(ev && (ev.key === 'Escape' || ev.keyCode === 27)) paBuyPromptHide();
 }
 function paBuyPromptShow(href, opts){
@@ -1235,6 +1238,7 @@ function paBuyPromptShow(href, opts){
   try{
     paBuyPromptStyles();
     paBuyPromptHide();
+    PA_BUY_PROMPT_NO_DISMISS = !!opts.noDismiss;
     PA_BUY_PROMPT_LAST_FOCUS = document.activeElement;
     var signinBase = '/signin?next=' + encodeURIComponent(returnPath);
     var ov = document.createElement('div');
@@ -1262,14 +1266,16 @@ function paBuyPromptShow(href, opts){
     signup.href = signinBase + '#signupCard';
     signup.textContent = opts.signupLabel || 'Create an account';
     card.appendChild(signup);
-    var dismiss = document.createElement('button');
-    dismiss.type = 'button';
-    dismiss.className = 'pa-buy-prompt-dismiss';
-    dismiss.textContent = 'Keep browsing';
-    dismiss.addEventListener('click', paBuyPromptHide);
-    card.appendChild(dismiss);
+    if(!opts.noDismiss){
+      var dismiss = document.createElement('button');
+      dismiss.type = 'button';
+      dismiss.className = 'pa-buy-prompt-dismiss';
+      dismiss.textContent = 'Keep browsing';
+      dismiss.addEventListener('click', paBuyPromptHide);
+      card.appendChild(dismiss);
+    }
     ov.appendChild(card);
-    ov.addEventListener('click', function(ev){ if(ev.target === ov) paBuyPromptHide(); });
+    ov.addEventListener('click', function(ev){ if(!opts.noDismiss && ev.target === ov) paBuyPromptHide(); });
     document.body.appendChild(ov);
     try{ document.body.style.overflow = 'hidden'; }catch(e){}
     document.addEventListener('keydown', paBuyPromptOnKey);
@@ -1754,9 +1760,11 @@ document.addEventListener('DOMContentLoaded', paGateInit);
    viewing a landing page, so pages stay visible and indexable.
    Signed-in visitors, including the admin account, are never
    prompted. Paid lesson behaviour is unchanged, and free kits
-   already ask for sign-in on their own pages. A visitor arriving
-   directly by URL on a free lesson or unit page still sees the
-   page; this gates the start click, not the page itself. */
+   already ask for sign-in on their own pages. Direct arrival by
+   URL on a free lesson or unit page is gated too (2 Dec 2026):
+   the same prompt shows on load with no dismiss, so the lesson
+   stays behind the blurred overlay until sign-in. The content
+   remains in the HTML, so pages stay indexable. */
 function paFreePromptIsFreeTarget(url){
   if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(url.pathname)) return true;
   var m = /\/lessons\/(ch\d+s\d+)(?:\.html)?$/.exec(url.pathname);
@@ -1795,6 +1803,21 @@ function paFreePromptOnClick(ev){
   if(shown) ev.preventDefault();
 }
 document.addEventListener('click', paFreePromptOnClick);
+function paFreePromptGateDirectArrival(){
+  if(paBuyPromptHasSession()) return;
+  var url;
+  try{ url = new URL(window.location.href); }catch(e){ return; }
+  if(!paFreePromptIsFreeTarget(url)) return;
+  paBuyPromptShow(url.pathname + url.search, {
+    title: 'Sign in to start this free lesson',
+    body: 'This lesson is free. Sign in or create a free Payments Training Hub account to start it, and you return straight to the lesson.',
+    signupLabel: 'Create free account',
+    fallback: url.pathname,
+    noDismiss: true
+  });
+}
+if(document.body){ paFreePromptGateDirectArrival(); }
+else{ document.addEventListener('DOMContentLoaded', paFreePromptGateDirectArrival); }
 
 /* ===== Learner-chosen lesson style (17 Nov 2026) ===== */
 /* The learner picks List or Canvas once, with an example preview of each
