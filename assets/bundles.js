@@ -1761,17 +1761,14 @@ document.addEventListener('DOMContentLoaded', paGateInit);
    Signed-in visitors, including the admin account, are never
    prompted. Paid lesson behaviour is unchanged, and free kits
    already ask for sign-in on their own pages. Direct arrival by
-   URL on a free lesson or unit page is gated too (2 Dec 2026):
+   URL on any lesson page or free unit page is gated too
+   (widened 2 Dec 2026 to every /lessons/* page):
    the same prompt shows on load with no dismiss, so the lesson
    stays behind the blurred overlay until sign-in. The content
    remains in the HTML, so pages stay indexable. */
 function paFreePromptIsFreeTarget(url){
   if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(url.pathname)) return true;
-  var m = /\/lessons\/(ch\d+s\d+)(?:\.html)?$/.exec(url.pathname);
-  if(m){
-    var ch = paGateChapterOf(m[1]);
-    if(ch && PA_LESSON_GATE.first[ch] === m[1]) return true;
-  }
+  if(/\/lessons\/[^\/]+$/.test(url.pathname)) return true;
   return false;
 }
 function paFreePromptOnClick(ev){
