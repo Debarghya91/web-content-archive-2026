@@ -1304,8 +1304,8 @@ function paBuyPromptOnClick(ev){
   var url;
   try{ url = new URL(href, window.location.href); }catch(e){ return; }
   if(url.origin !== window.location.origin) return;
-  if(!/(^|\/)payment\.html$/.test(url.pathname)) return;
-  if(/(^|\/)payment\.html$/.test(window.location.pathname)) return;
+  if(!/(^|\/)payment(\.html)?$/.test(url.pathname)) return;
+  if(/(^|\/)payment(\.html)?$/.test(window.location.pathname)) return;
   if(!paBuyPromptGuard(href)) ev.preventDefault();
 }
 document.addEventListener('click', paBuyPromptOnClick);
