@@ -1229,8 +1229,9 @@ function paBuyPromptHide(){
 function paBuyPromptOnKey(ev){
   if(ev && (ev.key === 'Escape' || ev.keyCode === 27)) paBuyPromptHide();
 }
-function paBuyPromptShow(href){
-  var returnPath = paBuyPromptResolve(href) || '/payment';
+function paBuyPromptShow(href, opts){
+  opts = opts || {};
+  var returnPath = paBuyPromptResolve(href) || opts.fallback || '/payment';
   try{
     paBuyPromptStyles();
     paBuyPromptHide();
@@ -1246,10 +1247,10 @@ function paBuyPromptShow(href){
     card.className = 'pa-buy-prompt-card';
     var h = document.createElement('h2');
     h.id = 'pa-buy-prompt-title';
-    h.textContent = 'Sign in to buy';
+    h.textContent = opts.title || 'Sign in to buy';
     card.appendChild(h);
     var p = document.createElement('p');
-    p.textContent = 'Create a free account or sign in to buy this course. Your purchase is linked to your account, and you return straight to checkout.';
+    p.textContent = opts.body || 'Create a free account or sign in to buy this course. Your purchase is linked to your account, and you return straight to checkout.';
     card.appendChild(p);
     var signin = document.createElement('a');
     signin.className = 'pa-buy-prompt-btn pa-buy-prompt-btn-primary';
@@ -1259,7 +1260,7 @@ function paBuyPromptShow(href){
     var signup = document.createElement('a');
     signup.className = 'pa-buy-prompt-btn pa-buy-prompt-btn-secondary';
     signup.href = signinBase + '#signupCard';
-    signup.textContent = 'Create an account';
+    signup.textContent = opts.signupLabel || 'Create an account';
     card.appendChild(signup);
     var dismiss = document.createElement('button');
     dismiss.type = 'button';
@@ -1745,6 +1746,55 @@ function paGateInit(){
   paGateState().then(apply);
 }
 document.addEventListener('DOMContentLoaded', paGateInit);
+
+/* ===== Free-content sign-in prompt (2 Dec 2026) ===== */
+/* Free lessons and free short course units ask for a free account
+   when a signed-out visitor tries to start one. The prompt fires
+   only on the start/open click: no prompt on page load, scroll, or
+   viewing a landing page, so pages stay visible and indexable.
+   Signed-in visitors, including the admin account, are never
+   prompted. Paid lesson behaviour is unchanged, and free kits
+   already ask for sign-in on their own pages. A visitor arriving
+   directly by URL on a free lesson or unit page still sees the
+   page; this gates the start click, not the page itself. */
+function paFreePromptIsFreeTarget(url){
+  if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(url.pathname)) return true;
+  var m = /\/lessons\/(ch\d+s\d+)(?:\.html)?$/.exec(url.pathname);
+  if(m){
+    var ch = paGateChapterOf(m[1]);
+    if(ch && PA_LESSON_GATE.first[ch] === m[1]) return true;
+  }
+  return false;
+}
+function paFreePromptOnClick(ev){
+  if(!ev || ev.defaultPrevented) return;
+  if(typeof ev.button === 'number' && ev.button !== 0) return;
+  if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  var t = ev.target;
+  var a = null;
+  while(t && t !== document){
+    if(t.tagName === 'A'){ a = t; break; }
+    t = t.parentNode;
+  }
+  if(!a) return;
+  var href = a.getAttribute ? a.getAttribute('href') : null;
+  if(!href || href.charAt(0) === '#') return;
+  if(a.hasAttribute && a.hasAttribute('download')) return;
+  if(a.getAttribute && String(a.getAttribute('target') || '').toLowerCase() === '_blank') return;
+  var url;
+  try{ url = new URL(href, window.location.href); }catch(e){ return; }
+  if(url.origin !== window.location.origin) return;
+  if(!paFreePromptIsFreeTarget(url)) return;
+  if(paBuyPromptHasSession()) return;
+  var shown = paBuyPromptShow(href, {
+    title: 'Sign in to start this free lesson',
+    body: 'This lesson is free. Sign in or create a free Payments Training Hub account to start it, and you return straight to the lesson.',
+    signupLabel: 'Create free account',
+    fallback: '/courses'
+  });
+  if(shown) ev.preventDefault();
+}
+document.addEventListener('click', paFreePromptOnClick);
 
 /* ===== Learner-chosen lesson style (17 Nov 2026) ===== */
 /* The learner picks List or Canvas once, with an example preview of each
