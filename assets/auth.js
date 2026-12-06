@@ -1487,3 +1487,10 @@ function paConfirmDialogMaybeShow(afterDismiss){
 })();
 
 document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });
+document.addEventListener('DOMContentLoaded',function(){
+  if(document.getElementById('pa-contact-us')) return;
+  var a=document.createElement('a'); a.id='pa-contact-us'; a.textContent='Contact us';
+  a.href='https://www.linkedin.com/company/payments-training-hub'; a.target='_blank'; a.rel='noopener';
+  a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+  document.body.appendChild(a);
+});
