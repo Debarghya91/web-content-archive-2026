@@ -1494,3 +1494,14 @@ document.addEventListener('DOMContentLoaded',function(){
   a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
   document.body.appendChild(a);
 });
+document.addEventListener('DOMContentLoaded',function(){
+  paAuthValidatedSession().then(function(session){
+    if(!session||!session.user||document.getElementById('pa-welcome')) return;
+    var name=(session.user.user_metadata&&(session.user.user_metadata.full_name||session.user.user_metadata.name))||'';
+    if(!name){ var e=session.user.email||''; name=e.split('@')[0].replace(/[._+].*$/,''); name=name?name.charAt(0).toUpperCase()+name.slice(1):'there'; }
+    var b=document.createElement('div'); b.id='pa-welcome';
+    b.style.cssText='background:#EEF6FF;color:#0B1B30;border:1px solid #BFDBFE;border-radius:12px;padding:14px 20px;margin:16px auto;max-width:1100px;font-weight:700';
+    b.textContent='Welcome back, '+name+'. Continue learning where you left off.';
+    var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
+  }).catch(function(){});
+});
