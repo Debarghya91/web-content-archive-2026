@@ -26,10 +26,9 @@ function paOwnerPreview(){
 function paHasAccess(chid){
   if(!PA_ENFORCE_ACCESS) return true;
   if(paOwnerPreview()) return true;
-  var owned = paOwned();
-  if(owned.indexOf('integrated') !== -1) return true;
   var b = PA_BUNDLE_MAP[chid];
-  return b && owned.indexOf(b) !== -1;
+  if(b && paBundleOwned(b)) return true;
+  return paBundleOwned('integrated');
 }
 /* ===== Payment Situations gate (9 Nov 2026; Supabase-backed 17 Nov 2026) ===== */
 /* Practice Experiences holds the Payment Situations. It is gated
@@ -71,8 +70,80 @@ function paHasInvestigationLabAccess(){
   if(typeof paGateState === 'function'){ try { paGateState(); } catch(e){} }
   return false;
 }
+
+/* ===== Owned state everywhere (6 Dec 2026, owner order) =====
+   Real ownership lives in Supabase user_purchases via paGateState();
+   the old localStorage demo list alone left paying buyers seeing Buy
+   buttons and no Owned state. Merge both: admin owns everything,
+   Integrated owns every bundle except the separate MBA products. */
+var PA_OWNED_GATE_REQUESTED = false;
+function paOwnedSet(){
+  var set = {};
+  paOwned().forEach(function(id){ if(id) set[id] = true; });
+  var st = PA_GATE_RESOLVED_STATE;
+  if(st && st.owned) Object.keys(st.owned).forEach(function(id){ if(st.owned[id]) set[id] = true; });
+  return set;
+}
+function paBundleOwned(bid){
+  if(!bid) return false;
+  var st = PA_GATE_RESOLVED_STATE;
+  if(st && st.isAdmin) return true;
+  var set = paOwnedSet();
+  if(set[bid]) return true;
+  if(set.integrated && String(bid).indexOf('mba-') !== 0) return true;
+  return false;
+}
+function paBundleOpenUrl(bid){
+  var map = (typeof PA_BUNDLE_URL !== 'undefined' && PA_BUNDLE_URL) || {};
+  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies'};
+  var u = map[bid] || extra[bid] || 'courses';
+  return u.charAt(0) === '/' ? u : '/' + u;
+}
+function paRefreshOwnedUI(){
+  document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){
+    var bid = a.dataset.paOwnedBid || '';
+    if(!bid){
+      var m = /[?&]bundle=([^&#]*)/.exec(a.getAttribute('href') || '');
+      try { bid = m ? decodeURIComponent(m[1]) : ''; } catch(e){ bid = m ? m[1] : ''; }
+    }
+    if(!bid) return;
+    if(paBundleOwned(bid)){
+      if(!a.dataset.paOwnedBid){
+        a.dataset.paOwnedBid = bid;
+        a.dataset.paOrigHref = a.getAttribute('href') || '';
+        a.dataset.paOrigText = a.textContent;
+      }
+      a.href = paBundleOpenUrl(bid);
+      a.textContent = 'Owned - Open course';
+      a.classList.add('pa-owned-link');
+      a.setAttribute('aria-label', 'Owned. Open course');
+    } else if(a.dataset.paOwnedBid){
+      a.href = a.dataset.paOrigHref;
+      a.textContent = a.dataset.paOrigText;
+      a.classList.remove('pa-owned-link');
+      a.removeAttribute('aria-label');
+      delete a.dataset.paOwnedBid;
+    }
+  });
+  if(typeof paCartRefreshButtons === 'function') paCartRefreshButtons();
+}
+function paRequestOwnedState(){
+  if(PA_GATE_RESOLVED_STATE || PA_OWNED_GATE_REQUESTED) return;
+  if(typeof paGateState !== 'function') return;
+  /* Signed-out visitors have no purchases; do not load Supabase for them. */
+  try {
+    var raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    if(!raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') === -1) return;
+  } catch(e){}
+  PA_OWNED_GATE_REQUESTED = true;
+  paGateState().then(function(){
+    paApplyLocks();
+    if(document.getElementById('pa-cart') && typeof paCartRender === 'function') paCartRender();
+    if(document.getElementById('pa-order-summary') && typeof paRenderCheckoutSummary === 'function') paRenderCheckoutSummary();
+  }).catch(function(){});
+}
 function paApplyLocks(){
-  var owned = paOwned();
+  paRequestOwnedState();
   document.querySelectorAll('.chapter-card').forEach(function(card){
     var chid = card.getAttribute('data-chapter');
     var locked = chid && !paHasAccess(chid);
@@ -87,8 +158,9 @@ function paApplyLocks(){
   });
   document.querySelectorAll('.bundle-owned').forEach(function(el){
     var bid = el.id.replace('owned-', '');
-    el.style.display = owned.indexOf(bid) !== -1 ? 'inline-block' : 'none';
+    el.style.display = paBundleOwned(bid) ? 'inline-block' : 'none';
   });
+  paRefreshOwnedUI();
   var pb = document.getElementById('ownerPreviewBtn');
   if(pb){
     pb.textContent = !PA_ENFORCE_ACCESS
@@ -394,6 +466,16 @@ function paRenderCheckoutSummary(){
   var b = paCheckoutBundle(bid);
   if(!b) return '';
   if(picker) picker.style.display = 'none';
+  if(paBundleOwned(bid)){
+    var po = document.createElement('p');
+    po.appendChild(document.createTextNode('You already own ' + b.name + '. No payment is needed. '));
+    var oa = document.createElement('a');
+    oa.href = paBundleOpenUrl(bid);
+    oa.textContent = 'Open course';
+    po.appendChild(oa);
+    box.appendChild(po);
+    return bid;
+  }
   var p1 = document.createElement('p');
   p1.textContent = b.name + ' (' + (b.meta || '') + ')';
   box.appendChild(p1);
@@ -470,6 +552,7 @@ function paCartSave(ids){
 }
 function paCartAdd(bid){
   if(!paCartValidId(bid)) return false;
+  if(paBundleOwned(bid)) return false;
   var ids = paCartGet();
   if(ids.indexOf(bid) === -1){ ids.push(bid); paCartSave(ids); }
   return true;
@@ -482,6 +565,7 @@ function paCartRemove(bid){
 function paCartTotal(){
   var total = 0;
   paCartGet().forEach(function(id){
+    if(paBundleOwned(id)) return;
     var b = paCheckoutBundle(id);
     if(b && !b.price_placeholder) total += Number(b.price_inr) || 0;
   });
@@ -496,8 +580,9 @@ function paCartRefreshButtons(){
     var bid = btns[i].dataset.paCartBid;
     if(!bid) continue;
     var inCart = paCartGet().indexOf(bid) !== -1;
-    btns[i].textContent = inCart ? 'Added to cart' : 'Add to cart';
-    btns[i].disabled = inCart;
+    var ownedBtn = paBundleOwned(bid);
+    btns[i].textContent = ownedBtn ? 'Owned' : (inCart ? 'Added to cart' : 'Add to cart');
+    btns[i].disabled = ownedBtn || inCart;
   }
 }
 function paCartRender(){
@@ -522,12 +607,13 @@ function paCartRender(){
     var li = document.createElement('li');
     li.className = 'pa-cart-item';
     var name = document.createElement('span');
-    name.textContent = b.name + ' — Rs. ' + Number(b.price_inr).toLocaleString('en-IN');
+    var ownedItem = paBundleOwned(id);
+    name.textContent = ownedItem ? (b.name + ' - Owned') : (b.name + ' — Rs. ' + Number(b.price_inr).toLocaleString('en-IN'));
     li.appendChild(name);
     var pay = document.createElement('a');
-    pay.href = 'payment?bundle=' + encodeURIComponent(id);
+    pay.href = ownedItem ? paBundleOpenUrl(id) : ('payment?bundle=' + encodeURIComponent(id));
     pay.className = 'studio-btn pa-cart-pay';
-    pay.textContent = 'Pay for this';
+    pay.textContent = ownedItem ? 'Open course' : 'Pay for this';
     li.appendChild(pay);
     var rm = document.createElement('button');
     rm.type = 'button';
@@ -563,8 +649,9 @@ function paCartAddButtons(){
       btn.className = 'studio-btn pa-cart-btn';
       btn.dataset.paCartBid = bid;
       var inCart = paCartGet().indexOf(bid) !== -1;
-      btn.textContent = inCart ? 'Added to cart' : 'Add to cart';
-      if(inCart) btn.disabled = true;
+      var ownedBtn = paBundleOwned(bid);
+      btn.textContent = ownedBtn ? 'Owned' : (inCart ? 'Added to cart' : 'Add to cart');
+      if(inCart || ownedBtn) btn.disabled = true;
       btn.addEventListener('click', function(){
         if(paCartAdd(bid)){ btn.textContent = 'Added to cart'; btn.disabled = true; }
       });
@@ -576,6 +663,7 @@ document.addEventListener('DOMContentLoaded', paCartAddButtons);
 function paStartPayuCheckout(bid){
   bid = bid || paCheckoutBundleId();
   if(!bid){ paCheckoutFail('Pick a course first.'); return; }
+  if(paBundleOwned(bid)){ paCheckoutFail('You already own this course. No payment is needed.'); return; }
   if(!paPayuReady()){
     paCheckoutFail('PayU checkout is not set up yet. Website checkout is in test setup.');
     return;
@@ -695,6 +783,7 @@ function paApplyPromoCode(){
 function paStartCashfreeCheckout(bid){
   bid = bid || paCheckoutBundleId();
   if(!bid){ paCheckoutFail('Pick a course first.'); return; }
+  if(paBundleOwned(bid)){ paCheckoutFail('You already own this course. No payment is needed.'); return; }
   if(!paCashfreeReady()){
     paCheckoutFail('Cashfree checkout is not set up yet. Website checkout is in test setup.');
     return;
@@ -1118,6 +1207,25 @@ function paInitCheckout(){
     }
     if(signin) signin.style.display = 'none';
     paUpiRender(bid, uid);
+    var gateWait = (typeof paGateState === 'function') ? paGateState() : Promise.resolve(null);
+    gateWait.then(function(){
+      paRenderCheckoutSummary();
+      paCartRender();
+      if(paBundleOwned(bid)){
+        if(payuBtn) payuBtn.disabled = true;
+        if(cfBtn) cfBtn.disabled = true;
+        var ownedMsg = 'You already own this course. No payment is needed.';
+        if(payuNote) payuNote.textContent = ownedMsg;
+        if(cfNote) cfNote.textContent = ownedMsg;
+        if(paypalNote) paypalNote.textContent = ownedMsg;
+        var ppBox = document.getElementById('pa-paypal-buttons');
+        if(ppBox) ppBox.innerHTML = '';
+        return;
+      }
+      enablePayButtons();
+    }).catch(function(){ enablePayButtons(); });
+    return;
+    function enablePayButtons(){
     if(paPayuReady()){
       if(payuBtn) payuBtn.disabled = false;
       if(payuNote) payuNote.textContent = 'You will be taken to the PayU payment page to complete the payment.';
@@ -1137,6 +1245,7 @@ function paInitCheckout(){
       paLoadPaypalSdk(function(){ paRenderPaypalButtons(bid); });
     } else {
       if(paypalNote) paypalNote.textContent = 'PayPal checkout is not available right now. Please try again later.';
+    }
     }
   });
 }
