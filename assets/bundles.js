@@ -114,7 +114,7 @@ function paRefreshOwnedUI(){
         a.dataset.paOrigText = a.textContent;
       }
       a.href = paBundleOpenUrl(bid);
-      a.textContent = 'Owned - Open course';
+      a.textContent = 'Open course';
       a.classList.add('pa-owned-link');
       a.setAttribute('aria-label', 'Owned. Open course');
     } else if(a.dataset.paOwnedBid){
@@ -129,7 +129,7 @@ function paRefreshOwnedUI(){
   if(paBundleOwned('integrated') && !document.getElementById('pa-owned-banner')){
     var b=document.createElement('div'); b.id='pa-owned-banner';
     b.style.cssText='background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:12px;padding:16px 20px;margin:16px auto;max-width:1100px;font-weight:700';
-    b.innerHTML='Integrated Course: Owned. <a href="/courses/bundle-the-integrated-course">Open course</a>';
+    b.innerHTML='Integrated Course included. <a href="/courses/bundle-the-integrated-course">Open course</a>';
     var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
   }
 }
@@ -587,7 +587,7 @@ function paCartRefreshButtons(){
     if(!bid) continue;
     var inCart = paCartGet().indexOf(bid) !== -1;
     var ownedBtn = paBundleOwned(bid);
-    btns[i].textContent = ownedBtn ? 'Owned' : (inCart ? 'Added to cart' : 'Add to cart');
+    btns[i].textContent = ownedBtn ? 'Included' : (inCart ? 'Added to cart' : 'Add to cart');
     btns[i].disabled = ownedBtn || inCart;
   }
 }
@@ -656,7 +656,7 @@ function paCartAddButtons(){
       btn.dataset.paCartBid = bid;
       var inCart = paCartGet().indexOf(bid) !== -1;
       var ownedBtn = paBundleOwned(bid);
-      btn.textContent = ownedBtn ? 'Owned' : (inCart ? 'Added to cart' : 'Add to cart');
+      btn.textContent = ownedBtn ? 'Included' : (inCart ? 'Added to cart' : 'Add to cart');
       if(inCart || ownedBtn) btn.disabled = true;
       btn.addEventListener('click', function(){
         if(paCartAdd(bid)){ btn.textContent = 'Added to cart'; btn.disabled = true; }
