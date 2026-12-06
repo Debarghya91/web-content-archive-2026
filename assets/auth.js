@@ -102,6 +102,15 @@ var paAuthStorage = {
     paAuthClearCookies(key);
   }
 };
+/* Explicitly persist a just-returned session before navigating
+   (6 Dec 2026): in iOS in-app browsers the redirect could race
+   the auth client's own storage write, landing the learner on
+   the dashboard as Guest. Writing through paAuthStorage puts
+   the cookie copy down synchronously first. */
+function paAuthPersistSession(session){
+  if(!session) return;
+  try { paAuthStorage.setItem(PA_AUTH_TOKEN_KEY, JSON.stringify(session)); } catch(e){}
+}
 /* Restore (or migrate) the session copy before any gate or header
    check on this page runs: auth.js is deferred ahead of
    DOMContentLoaded handlers in bundles.js, so the lesson gate and
@@ -274,7 +283,7 @@ function paAuthVerifyOtp(){
        confirmed address is an email token. The code alone does not
        say which, so try email first, then signup. */
     client.auth.verifyOtp({ email: email, token: token, type: 'email' }).then(function(res){
-      if(!res.error && res.data && res.data.session){ paAuthVerifyOtpDone(); return; }
+      if(!res.error && res.data && res.data.session){ paAuthVerifyOtpDone(res.data.session); return; }
       client.auth.verifyOtp({ email: email, token: token, type: 'signup' }).then(function(res2){
         paAuthOtpBusy = false;
         if(res2.error){ alert('Code did not work: ' + res2.error.message); return; }
@@ -283,7 +292,7 @@ function paAuthVerifyOtp(){
            dashboard showing the sign-in prompt, looking like the
            post-login breakage the app hit. */
         if(!res2.data || !res2.data.session){ alert('The code was accepted but no sign-in session was created. Please try again.'); return; }
-        paAuthVerifyOtpDone();
+        paAuthVerifyOtpDone(res2.data.session);
       }).catch(function(err){
         paAuthOtpBusy = false;
         alert('The code could not be checked: ' + (err && err.message ? err.message : 'check your connection and try again.'));
@@ -296,8 +305,9 @@ function paAuthVerifyOtp(){
     });
   });
 }
-function paAuthVerifyOtpDone(){
+function paAuthVerifyOtpDone(session){
   paAuthOtpBusy = false;
+  paAuthPersistSession(session);
   paAuthRefreshState();
   if(/signin(\.html)?$/.test(window.location.pathname || '')){
     window.location.href = paAuthNextTarget();
@@ -333,6 +343,7 @@ function paAuthSignInPassword(){
         paSignupShowError('passwordError', 'CREDENTIALS_INVALID');
         return;
       }
+      paAuthPersistSession(res.data.session);
       paAuthRefreshState();
       window.location.href = paAuthNextTarget();
     }).catch(function(err){
@@ -417,6 +428,23 @@ function paAuthCurrentSession(){
    rejects is dropped and the result is null. A network failure
    resolves to the stored session, so a lost connection does not
    sign the learner out of the UI. */
+/* Only a definitive server rejection drops the stored session
+   (6 Dec 2026): a transient network, CORS or 5xx failure in an
+   iOS in-app browser used to wipe a just-stored session on page
+   load, showing Guest right after a successful sign-in. */
+function paAuthIsDefinitiveAuthRejection(error){
+  if(!error) return false;
+  var status = Number(error.status || error.statusCode || 0);
+  if(status === 401 || status === 403) return true;
+  var code = String(error.code || '').toLowerCase();
+  if(code === 'bad_jwt' || code === 'session_not_found' ||
+     code === 'user_not_found' || code === 'refresh_token_not_found' ||
+     code === 'refresh_token_already_used' || code === 'invalid_grant'){
+    return true;
+  }
+  var message = String(error.message || error.msg || '').toLowerCase();
+  return /invalid (jwt|token|session|claim)|jwt expired|token (has )?expired|session (not found|expired|invalid)|user not found|refresh token.*(not found|already used|invalid)/.test(message);
+}
 function paAuthValidatedSession(){
   return paAuthCurrentSession().then(function(session){
     if(!session) return null;
@@ -425,6 +453,15 @@ function paAuthValidatedSession(){
         if(!client){ resolve(session); return; }
         client.auth.getUser().then(function(res){
           if(res.error){
+            if(paAuthIsDefinitiveAuthRejection(res.error)){
+              paAuthClearLocalSession();
+              resolve(null);
+            } else {
+              resolve(session);
+            }
+            return;
+          }
+          if(!res.data || !res.data.user){
             paAuthClearLocalSession();
             resolve(null);
             return;
@@ -801,6 +838,7 @@ function paSignupCreateAccount(){
          off), the learner is already signed in, so go straight to
          the target instead of showing check-your-email. */
       if(res.data && res.data.session){
+        paAuthPersistSession(res.data.session);
         paAuthRefreshState();
         if(/signin(\.html)?$/.test(window.location.pathname || '')){
           window.location.href = paAuthNextTarget();
