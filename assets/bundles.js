@@ -116,7 +116,7 @@ function paRefreshOwnedUI(){
       a.href = paBundleOpenUrl(bid);
       a.textContent = 'Open course';
       a.classList.add('pa-owned-link');
-      a.setAttribute('aria-label', 'Owned. Open course');
+      a.setAttribute('aria-label', 'Open course');
     } else if(a.dataset.paOwnedBid){
       a.href = a.dataset.paOrigHref;
       a.textContent = a.dataset.paOrigText;
