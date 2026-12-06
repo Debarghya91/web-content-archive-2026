@@ -2137,3 +2137,4 @@ function paStyleAfterGate(lessonId, unlocked){
     }
   } catch(e){}
 })();
+document.addEventListener('DOMContentLoaded',function(){ paRequestOwnedState(); paRefreshOwnedUI(); setTimeout(function(){paRefreshOwnedUI();},2000); setTimeout(function(){paRefreshOwnedUI();},5000); });
