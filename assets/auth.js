@@ -201,7 +201,14 @@ function paAuthShowUI(){
   var box = document.getElementById('authBox');
   if(box) box.style.display = 'inline-block';
 }
-function paAuthShowSignedOut(){
+function paAuthSyncSignInLinks(signedIn){
+  document.querySelectorAll('a[href$="signin"],a[href$="signin.html"],a[href$="/signin"]').forEach(function(a){
+    if(a.id==='authSignInLink') return;
+    if(signedIn){ if(!a.dataset.paOrigText) a.dataset.paOrigText=a.textContent; a.textContent='Dashboard'; a.href='/dashboard'; }
+    else if(a.dataset.paOrigText){ a.textContent=a.dataset.paOrigText; a.href='/signin'; }
+  });
+}
+function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
@@ -211,7 +218,7 @@ function paAuthShowSignedOut(){
   if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'none';
 }
-function paAuthShowSignedIn(user){
+function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
@@ -1478,3 +1485,5 @@ function paConfirmDialogMaybeShow(afterDismiss){
   if(needsAuth || paAuthHasStoredSession()){ paAuthShowUI(); paAuthRefreshState(); }
   else { paAuthShowSignedOut(); }
 })();
+
+document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });

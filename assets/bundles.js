@@ -126,6 +126,12 @@ function paRefreshOwnedUI(){
     }
   });
   if(typeof paCartRefreshButtons === 'function') paCartRefreshButtons();
+  if(paBundleOwned('integrated') && !document.getElementById('pa-owned-banner')){
+    var b=document.createElement('div'); b.id='pa-owned-banner';
+    b.style.cssText='background:#DCFCE7;color:#166534;border:1px solid #86EFAC;border-radius:12px;padding:16px 20px;margin:16px auto;max-width:1100px;font-weight:700';
+    b.innerHTML='Integrated Course: Owned. <a href="/courses/bundle-the-integrated-course">Open course</a>';
+    var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
+  }
 }
 function paRequestOwnedState(){
   if(PA_GATE_RESOLVED_STATE || PA_OWNED_GATE_REQUESTED) return;
@@ -1531,6 +1537,7 @@ function paGateState(){
         if(!client){ done(false, {}, false); return; }
         client.auth.getSession().then(function(res){
           var user = res && res.data && res.data.session && res.data.session.user;
+          if(!user){ try{ var raw=paAuthStorage.getItem(PA_AUTH_TOKEN_KEY); var parsed=raw?JSON.parse(raw):null; user=parsed&&parsed.user; }catch(e){} }
           if(!user){ done(false, {}, false); return; }
           sawUser = true;
           var meta = user.app_metadata || {};
