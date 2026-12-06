@@ -12,6 +12,118 @@ var PA_AUTH_CONFIG = {
   supabaseAnonKey: 'sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU'
 };
 var paSupabase = null;
+/* Resilient session storage (6 Dec 2026): some iOS in-app browsers
+   drop or partition localStorage between pages, so a signed-in
+   learner landed on the dashboard as Guest. The session is
+   dual-written to first-party cookies (chunked, SameSite=Lax,
+   Secure, 30 days) and restored into localStorage on load when
+   localStorage has lost it. Cookies are only a fallback copy of
+   the same session the browser already held. */
+var PA_AUTH_TOKEN_KEY = 'sb-eofsotgclhwsdwvbbtib-auth-token';
+var PA_AUTH_COOKIE_CHUNK = 1000;
+var PA_AUTH_COOKIE_MAX_AGE = 2592000;
+function paAuthCookieBase(key){
+  return 'pth_auth_' + String(key).replace(/[^A-Za-z0-9]/g, '_');
+}
+function paAuthSetCookie(name, value, maxAge){
+  try {
+    document.cookie = name + '=' + value + '; path=/; max-age=' + maxAge +
+      '; SameSite=Lax' + (window.location.protocol === 'https:' ? '; Secure' : '');
+  } catch(e){}
+}
+function paAuthCookieValue(name){
+  try {
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for(var i = 0; i < parts.length; i++){
+      var p = parts[i].replace(/^\s+/, '');
+      if(p.indexOf(name + '=') === 0) return p.slice(name.length + 1);
+    }
+  } catch(e){}
+  return null;
+}
+function paAuthClearCookies(key){
+  var base = paAuthCookieBase(key);
+  var count = parseInt(paAuthCookieValue(base + '_n') || '0', 10);
+  if(isNaN(count) || count < 0) count = 0;
+  paAuthSetCookie(base + '_n', '', 0);
+  var limit = Math.max(count, 16);
+  for(var i = 0; i < limit; i++) paAuthSetCookie(base + '_' + i, '', 0);
+}
+function paAuthWriteCookies(key, value){
+  try {
+    var encoded = encodeURIComponent(String(value));
+    var chunks = [];
+    for(var i = 0; i < encoded.length; i += PA_AUTH_COOKIE_CHUNK){
+      chunks.push(encoded.slice(i, i + PA_AUTH_COOKIE_CHUNK));
+    }
+    if(!chunks.length) chunks.push('');
+    var base = paAuthCookieBase(key);
+    var oldCount = parseInt(paAuthCookieValue(base + '_n') || '0', 10);
+    paAuthSetCookie(base + '_n', String(chunks.length), PA_AUTH_COOKIE_MAX_AGE);
+    for(var j = 0; j < chunks.length; j++){
+      paAuthSetCookie(base + '_' + j, chunks[j], PA_AUTH_COOKIE_MAX_AGE);
+    }
+    if(!isNaN(oldCount)){
+      for(var k = chunks.length; k < oldCount; k++) paAuthSetCookie(base + '_' + k, '', 0);
+    }
+  } catch(e){}
+}
+function paAuthReadCookies(key){
+  try {
+    var base = paAuthCookieBase(key);
+    var count = parseInt(paAuthCookieValue(base + '_n') || '0', 10);
+    if(isNaN(count) || count < 1 || count > 32) return null;
+    var encoded = '';
+    for(var i = 0; i < count; i++){
+      var part = paAuthCookieValue(base + '_' + i);
+      if(part === null) return null;
+      encoded += part;
+    }
+    return decodeURIComponent(encoded);
+  } catch(e){ return null; }
+}
+var paAuthStorage = {
+  getItem: function(key){
+    var value = null;
+    try { value = localStorage.getItem(key); } catch(e){}
+    if(value !== null && value !== undefined) return value;
+    value = paAuthReadCookies(key);
+    if(value !== null){
+      try { localStorage.setItem(key, value); } catch(e){}
+    }
+    return value;
+  },
+  setItem: function(key, value){
+    try { localStorage.setItem(key, value); } catch(e){}
+    paAuthWriteCookies(key, value);
+  },
+  removeItem: function(key){
+    try { localStorage.removeItem(key); } catch(e){}
+    paAuthClearCookies(key);
+  }
+};
+/* Restore (or migrate) the session copy before any gate or header
+   check on this page runs: auth.js is deferred ahead of
+   DOMContentLoaded handlers in bundles.js, so the lesson gate and
+   buy prompt see the restored session. */
+(function(){
+  try {
+    var raw = null;
+    try { raw = localStorage.getItem(PA_AUTH_TOKEN_KEY); } catch(e){}
+    if(raw){
+      if(!paAuthReadCookies(PA_AUTH_TOKEN_KEY)) paAuthWriteCookies(PA_AUTH_TOKEN_KEY, raw);
+    } else {
+      var fromCookie = paAuthReadCookies(PA_AUTH_TOKEN_KEY);
+      if(fromCookie){
+        try { localStorage.setItem(PA_AUTH_TOKEN_KEY, fromCookie); } catch(e){}
+      }
+    }
+  } catch(e){}
+})();
+function paAuthClientOptions(){
+  return { auth: { storage: paAuthStorage, persistSession: true,
+    autoRefreshToken: true, detectSessionInUrl: true } };
+}
 /* One Supabase script load, shared by every caller. Callers that arrive
    while the script is loading queue up instead of appending a second
    script tag (the old code appended one per caller, creating several
@@ -24,7 +136,7 @@ function paAuthLoadClient(callback){
   if(!PA_AUTH_CONFIG.enabled || !PA_AUTH_CONFIG.supabaseUrl || !PA_AUTH_CONFIG.supabaseAnonKey){ if(callback) callback(null); return; }
   if(paSupabase){ if(callback) callback(paSupabase); return; }
   if(window.supabase && window.supabase.createClient){
-    try { paSupabase = window.supabase.createClient(PA_AUTH_CONFIG.supabaseUrl, PA_AUTH_CONFIG.supabaseAnonKey); }
+    try { paSupabase = window.supabase.createClient(PA_AUTH_CONFIG.supabaseUrl, PA_AUTH_CONFIG.supabaseAnonKey, paAuthClientOptions()); }
     catch(e){ if(callback) callback(null); return; }
     if(callback) callback(paSupabase); return;
   }
@@ -39,7 +151,7 @@ function paAuthLoadClient(callback){
   }
   s.onload = function(){
     if(!window.supabase || !window.supabase.createClient){ paAuthLoadFinish(null); return; }
-    try { paSupabase = window.supabase.createClient(PA_AUTH_CONFIG.supabaseUrl, PA_AUTH_CONFIG.supabaseAnonKey); }
+    try { paSupabase = window.supabase.createClient(PA_AUTH_CONFIG.supabaseUrl, PA_AUTH_CONFIG.supabaseAnonKey, paAuthClientOptions()); }
     catch(e){ paSupabase = null; paAuthLoadFinish(null); return; }
     paAuthLoadFinish(paSupabase);
   };
@@ -48,7 +160,7 @@ function paAuthLoadClient(callback){
 }
 function paAuthHasStoredSession(){
   try {
-    var raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    var raw = paAuthStorage.getItem(PA_AUTH_TOKEN_KEY);
     if(!raw) return false;
     var data = JSON.parse(raw);
     return !!(data && data.access_token);
@@ -257,6 +369,7 @@ function paAuthClearLocalSession(){
       if(keys[j] && keys[j].indexOf('sb-eofsotgclhwsdwvbbtib-') === 0){ localStorage.removeItem(keys[j]); }
     }
   } catch(e){}
+  paAuthClearCookies(PA_AUTH_TOKEN_KEY);
   paSupabase = null;
 }
 function paAuthSignOut(){

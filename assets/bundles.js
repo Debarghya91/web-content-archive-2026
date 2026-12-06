@@ -1185,6 +1185,7 @@ function paBuyPromptHasSession(){
   try{
     if(typeof paAuthHasStoredSession === 'function') return paAuthHasStoredSession();
     var raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    if(!raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') > -1) return true;
     if(!raw) return false;
     var data = JSON.parse(raw);
     return !!(data && data.access_token);
@@ -1745,7 +1746,7 @@ function paGateInit(){
     else {
       var raw = null;
       try { raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token'); } catch(e2){}
-      signedOut = !raw;
+      signedOut = !raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') === -1;
     }
   } catch(e){ signedOut = false; }
   if(signedOut){ apply({isAdmin: false, owned: {}, signedIn: false}); return; }
