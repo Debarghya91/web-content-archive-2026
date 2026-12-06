@@ -1136,7 +1136,10 @@
   }
   /* Render the profile block. The session lookup is guarded with a
      timeout, so a blocked auth script can never leave the block on
-     its loading text: after 8 seconds it renders as a guest. */
+     its loading text: after 8 seconds it renders as a guest. A
+     session that arrives after that timeout still re-renders the
+     block signed in (6 Dec 2026: a signed-in learner on a slow
+     phone connection was left showing Guest). */
   function renderProfile(containerId, data) {
     var box = null;
     try { box = document.getElementById(containerId); } catch (e) {}
@@ -1151,10 +1154,34 @@
       if (typeof root.paAuthCurrentSession === "function") {
         var settled = false;
         var timer = setTimeout(function () {
-          if (!settled) { settled = true; finish(null); }
+          if (!settled) { finish(null); }
         }, 8000);
         root.paAuthCurrentSession().then(function (s) {
           if (settled) return;
+          if (!s) {
+            /* A stored token with no session yet means the auth
+               client is still catching up; check once more before
+               settling on Guest. */
+            var hasToken = false;
+            try { hasToken = !!root.localStorage.getItem("sb-eofsotgclhwsdwvbbtib-auth-token"); } catch (e) {}
+            if (hasToken) {
+              setTimeout(function () {
+                if (settled) return;
+                root.paAuthCurrentSession().then(function (s2) {
+                  if (settled) return;
+                  settled = true;
+                  try { clearTimeout(timer); } catch (e) {}
+                  finish(s2 || null);
+                }).catch(function () {
+                  if (settled) return;
+                  settled = true;
+                  try { clearTimeout(timer); } catch (e) {}
+                  finish(null);
+                });
+              }, 2000);
+              return;
+            }
+          }
           settled = true;
           try { clearTimeout(timer); } catch (e) {}
           finish(s || null);
