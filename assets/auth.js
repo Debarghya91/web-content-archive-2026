@@ -1507,3 +1507,44 @@ document.addEventListener('DOMContentLoaded',function(){
     var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
   }).catch(function(){});
 });
+
+/* Lesson tracker: hierarchy position + resume last lesson */
+document.addEventListener('DOMContentLoaded',function(){try{
+ var m=location.pathname.match(/\/lessons\/(ch(\d+)s(\d+))/);var last=null;
+ try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){}
+ if(m){
+  var crumbs=document.querySelector('.crumbs');var title=(document.querySelector('h1')||{}).textContent||document.title;
+  var chapter='';if(crumbs){var links=crumbs.querySelectorAll('a');if(links.length)chapter=links[links.length-1].textContent.trim();}
+  var ids={};document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href')||'';var mm=h.match(new RegExp('ch'+m[2]+'s(\\d+)'));if(mm)ids[parseInt(mm[1],10)]=1;});
+  var nums=Object.keys(ids).map(Number).sort(function(a,b){return a-b});var cur=parseInt(m[3],10);
+  if(nums.indexOf(cur)<0)nums.push(cur),nums.sort(function(a,b){return a-b});
+  var pos=nums.indexOf(cur)+1,total=nums.length;
+  try{localStorage.setItem('pa-last-lesson',JSON.stringify({url:location.pathname,title:title.trim(),chapter:chapter,pos:pos,total:total,ts:Date.now()}))}catch(e){}
+  if(crumbs&&!document.getElementById('pa-lesson-tracker')){
+   var d=document.createElement('div');d.id='pa-lesson-tracker';
+   d.style.cssText='margin:10px 0 16px;padding:10px 14px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;background:#F7F9FC;color:#172337;font-size:13px';
+   var pct=total?Math.round(pos/total*100):0;
+   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>'+(chapter||'Chapter')+'</b></span><span>Lesson '+pos+' of '+total+' in this chapter</span></div><div style="height:6px;background:#E3E9F2;border-radius:99px;margin-top:8px"><div style="height:6px;width:'+pct+'%;background:#C9A326;border-radius:99px"></div></div>';
+   crumbs.parentNode.insertBefore(d,crumbs.nextSibling);
+  }
+ }else if(last&&last.url){
+  var fix=function(){document.querySelectorAll('a').forEach(function(a){if(a.textContent.trim()==='Continue learning'){a.href=last.url;a.textContent='Continue: '+last.title;}});};
+  fix();setTimeout(fix,1200);setTimeout(fix,3500);
+ }
+}catch(e){}});
+
+/* Integrated path: 10 parts in order, resume first */
+document.addEventListener('DOMContentLoaded',function(){try{
+ if(!/bundle-the-integrated-course/.test(location.pathname))return;
+ if(document.getElementById('pa-path'))return;
+ var parts=[['Part 1','Foundations of Money and Payments','/courses/bundle-part-1-foundations-of-money-and-payments'],['Part 2','How Payments Move','/courses/bundle-part-2-how-payments-move'],['Part 3','Messages, SWIFT, MT, ISO 20022 and Standards','/courses/bundle-part-3-messages-swift-mt-iso-20022-and-standards'],['Part 4','Cross-Border Payments and Correspondent Banking','/courses/bundle-part-4-cross-border-payments-and-correspondent-banking'],['Part 5','Clearing, Settlement, Liquidity and Reconciliation','/courses/bundle-part-5-clearing-settlement-liquidity-and-reconciliation'],['Part 6','Exceptions, Investigations, Returns and Claims','/courses/bundle-part-6-exceptions-investigations-returns-and-claims'],['Part 7','Cards and Customer Payments','/courses/bundle-part-7-cards-and-customer-payments'],['Part 8','Architecture, APIs, Hubs and Engineering','/courses/bundle-part-8-architecture-apis-hubs-and-engineering'],['Part 9','The Business Analyst at Work','/courses/bundle-part-9-the-business-analyst-at-work'],['Part 10','Emerging Payments and the Future','/courses/bundle-part-10-emerging-payments-and-the-future']];
+ var last=null;try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){}
+ var d=document.createElement('section');d.id='pa-path';
+ d.style.cssText='margin:18px 0;padding:18px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:12px;background:#F7F9FC;color:#172337';
+ var h='<h2 style="margin:0 0 6px">Your path</h2><p style="margin:0 0 12px">Follow the parts in order. Open one part, finish its chapters, then move to the next. You do not need to scan every lesson.</p>';
+ if(last&&last.url)h+='<p style="margin:0 0 14px"><a href="'+last.url+'" style="font-weight:700;color:#8A6D1F">Resume: '+last.title+'</a>'+(last.chapter?' <span>in '+last.chapter+'</span>':'')+'</p>';
+ h+='<ol style="margin:0;padding-left:22px;line-height:1.9">'+parts.map(function(p){return '<li><a href="'+p[2]+'"><b>'+p[0]+':</b> '+p[1]+'</a></li>'}).join('')+'</ol>';
+ d.innerHTML=h;
+ var main=document.querySelector('main')||document.body;var h1=main.querySelector('h1');
+ if(h1&&h1.parentNode)h1.parentNode.insertBefore(d,h1.nextSibling);else main.insertBefore(d,main.firstChild);
+}catch(e){}});
