@@ -66,21 +66,15 @@ html.pf-dark .pa-pay-section h3,html.pf-dark .pa-pay-section h4,html.pf-dark .pa
 .pa-payment-result{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;padding:20px 24px;margin:16px 0;color:#0B1B30}
 .pa-payment-result h2{margin:0 0 8px;color:#0B1B30}
 .pa-payment-result p{color:#0B1B30}
-#pa-upi-qr{border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF}
-#pa-upi-utr,#pa-upi-name{padding:8px 10px;border:1px solid #94A3B8;border-radius:8px;background:#FFFFFF;color:#0B1B30;font-size:12px;min-width:260px;max-width:100%;box-sizing:border-box}
-.pa-upi-claim{border-top:1px solid #CBD5E1;padding:8px 0;font-size:10.5px}
-.pa-upi-claim p{margin:4px 0}
 @media (max-width: 760px){ .pa-bundle-picker ul{columns:1} }
 
 /* Disabled payment methods (17 Nov 2026, owner choice: PayPal only).
-   PayU and direct UPI stay in the page, greyed out and not clickable,
+   PayU stays in the page, greyed out and not clickable,
    with a note that they will be supported in future. Removing the
    pa-pay-disabled class from a section re-enables it: no payment code
-   is touched. The UPI pay area stays hidden while disabled so its QR
-   code cannot be scanned for a payment that cannot be claimed. */
+   is touched. */
 .pa-pay-disabled{opacity:.6;}
 .pa-pay-disabled button,.pa-pay-disabled input,.pa-pay-disabled select,.pa-pay-disabled textarea,.pa-pay-disabled a{pointer-events:none;cursor:not-allowed;}
-.pa-pay-disabled #pa-upi-pay-area{display:none !important;}
 .pa-pay-soon{background:#FEF9C3;border:1px solid #FBBF24;border-radius:8px;padding:10px 12px;font-weight:700;}
 
 
@@ -108,9 +102,8 @@ html.pf-dark .pa-pay-section.pa-pay-recommended{background:#FFFBEB;color:#0B1B30
 <div class="pa-checkout-note" id="pa-checkout-signin" style="display:none"><p>Sign in first, so the payment is linked to your account. <a href="signin">Sign in</a> with an email code or Google, then come back here to pay.</p></div><p class="pa-note">Facing an issue signing in or paying? <a href="https://www.linkedin.com/company/payments-training-hub" target="_blank" rel="noopener">Message us on LinkedIn</a> (tap Message on our Page).</p>
 <div class="pa-pay-section pa-pay-recommended" id="pa-cashfree-section"><h3>Pay with Cashfree (India)</h3><p class="pa-pay-recommended-badge">Recommended for India</p><p>Pay in rupees through Cashfree checkout. UPI, cards, wallets and netbanking are offered inside Cashfree checkout. You leave this site to pay on the Cashfree payment page, and this site never sees your card details. Have a discount code? Enter it below before you pay. Referral codes do not apply to Cashfree payments.</p><p><label for="pa-promo-code">Discount code</label><br><input id="pa-promo-code" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Enter discount code" aria-label="Discount code"> <button type="button" class="studio-btn" id="pa-promo-apply" onclick="paApplyPromoCode()">Apply</button></p><p class="pa-pay-note" id="pa-promo-status" role="status"></p><p><button class="pf-btn-gold studio-btn primary" id="pa-cashfree-pay" disabled onclick="paStartCashfreeCheckout(PA_SELECTED_BUNDLE)">Pay with Cashfree</button></p><p class="pa-pay-note" id="pa-cashfree-note">Checking payment setup.</p></div>
 <div class="pa-pay-section" id="pa-paypal-section"><h3>Pay with PayPal (international only)</h3><p>Pay in US dollars through PayPal. For international payments only. You leave this site to pay on the PayPal page, and this site never sees your payment details.</p><p class="pa-pay-note" id="pa-paypal-amount"></p><div id="pa-paypal-buttons"></div><p class="pa-pay-note" id="pa-paypal-note">Checking payment setup.</p></div>
-<details class="pa-pay-section pa-pay-coming-soon"><summary><b>More payment methods coming soon</b> &mdash; PayU and direct UPI are not available yet. Cashfree and PayPal work now.</summary>
+<details class="pa-pay-section pa-pay-coming-soon"><summary><b>More payment methods coming soon</b> &mdash; PayU is not available yet. Cashfree and PayPal work now.</summary>
 <div class="pa-pay-section pa-pay-disabled" id="pa-payu-section" aria-disabled="true"><h3>Pay with PayU (India)</h3><p class="pa-pay-soon">Coming soon. We will support this payment method in future.</p><p>Pay in rupees through PayU hosted checkout. UPI, cards and netbanking are offered inside PayU checkout. You leave this site to pay on the PayU payment page, and this site never sees your card details.</p><p><button class="pf-btn-gold studio-btn primary" id="pa-payu-pay" disabled onclick="paStartPayuCheckout(PA_SELECTED_BUNDLE)">Pay with PayU</button></p><p class="pa-pay-note" id="pa-payu-note">Checking payment setup.</p></div>
-<div class="pa-pay-section pa-pay-disabled" id="pa-upi-section" aria-disabled="true"><h3>Pay with UPI directly</h3><p class="pa-pay-soon">Coming soon. We will support this payment method in future.</p><p>Pay the exact course price from any UPI app, then submit the transaction reference (UTR) below. Your payment is checked by hand and access is granted after verification. No gateway fee is charged.</p><div id="pa-upi-pay-area" style="display:none"><p><img id="pa-upi-qr" src="" alt="UPI QR code for this course" width="200" height="200"></p><p>UPI ID: <b>deb.arghya@ptyes</b> <button type="button" class="studio-btn" id="pa-upi-copy">Copy UPI ID</button> <span class="pa-pay-note" id="pa-upi-copy-status" role="status"></span></p><p><a id="pa-upi-intent" class="pf-btn-gold studio-btn primary" href="#">Pay with your UPI app</a></p><p><a id="pa-upi-phonepe" class="pf-btn-gold studio-btn primary" href="#">Pay with PhonePe</a> <a id="pa-upi-gpay" class="pf-btn-gold studio-btn primary" href="#">Pay with GPay</a></p><p class="pa-pay-note" id="pa-upi-amount-note"></p><h4>After paying, submit your transaction reference</h4><p><label for="pa-upi-utr">UTR / transaction reference</label><br><input id="pa-upi-utr" type="text" autocomplete="off" spellcheck="false" placeholder="Reference from your UPI app" aria-label="UTR or transaction reference"></p><p><label for="pa-upi-name">Your name on the UPI account (optional, helps match the payment)</label><br><input id="pa-upi-name" type="text" autocomplete="name" placeholder="Name as shown in your UPI app" aria-label="Your name"></p><p><button type="button" class="pf-btn-gold studio-btn primary" id="pa-upi-submit">Submit payment proof</button></p><p class="pa-pay-note" id="pa-upi-status" role="status"></p></div><p class="pa-pay-note" id="pa-upi-note">Pick a course first.</p><div id="pa-upi-claims"></div></div>
 </details>
 <div class="pa-app-alt" id="pa-app-alt"><h3>Buy in the iOS app</h3><p>Available for purchase in the Payments Training Hub iOS app, through Apple in-app purchase. If you prefer to buy in the app, your purchase there is separate from website checkout.</p></div>
 <p id="pay-status" role="status"></p>
@@ -132,7 +125,7 @@ html.pf-dark .pa-pay-section.pa-pay-recommended{background:#FFFBEB;color:#0B1B30
 </main>
 <footer class="pf-footer"><p>Payments Training Hub. Practical Payments Training for Banking Professionals. Content is for education; check current scheme rules before relying on it.</p><div class="pf-footer-cols"><div class="pf-footer-col"><h3>Explore</h3><ul><li><a href="">Home</a></li><li><a href="courses">Courses</a></li><li><a href="course-map">Learning Paths</a></li><li><a href="pricing">Pricing</a></li></ul></div><div class="pf-footer-col"><h3>Practice</h3><ul><li><a href="situations">Payment Cases</a></li><li><a href="tests">Assessments</a></li><li><a href="simulators">Simulators</a></li><li><a href="labs-simulators">Labs</a></li><li><a href="interview-prep">Interview Prep</a></li></ul></div><div class="pf-footer-col"><h3>Resources</h3><ul><li><a href="explorer">ISO 20022 Explorer</a></li><li><a href="reference">Reference Library</a></li><li><a href="domains">Domains</a></li><li><a href="insights">Insights and Scenarios</a></li><li><a href="tools/xml-sandbox">XML and MT Sandbox</a></li></ul></div><div class="pf-footer-col"><h3>Company</h3><ul><li><a href="about">About</a></li><li><a href="teams">For Teams</a></li><li><a href="contact">Contact</a></li><li><a href="privacy">Privacy</a></li><li><a href="terms">Terms</a></li><li><a href="refund">Refunds</a></li><li><a href="support">Help and Support</a></li><li><a href="https://www.linkedin.com/company/payments-training-hub">LinkedIn</a></li></ul></div></div></footer>
 <script defer src="assets/site.js"></script>
-<script defer src="assets/bundles.js?v=20261208a"></script>
+<script defer src="assets/bundles.js?v=20261208b"></script>
 <script defer src="assets/auth.js?v=20261208a"></script>
 <script defer src="assets/learner-sync.js"></script>
 <script defer src="assets/site-search.js"></script>
@@ -141,7 +134,7 @@ html.pf-dark .pa-pay-section.pa-pay-recommended{background:#FFFBEB;color:#0B1B30
 <script defer src="assets/nav.js"></script>
 <script defer src="assets/pf-enhance.js"></script>
 <script>
-/* Disabled payment methods (17 Nov 2026, Cashfree added 19 Nov 2026): keep the PayU, Cashfree and direct UPI
+/* Disabled payment methods (17 Nov 2026, Cashfree added 19 Nov 2026): keep the PayU and Cashfree
    controls disabled while their sections carry pa-pay-disabled.
    Checkout code enables the PayU button when a course is picked; the
    observer below re-asserts disabled so the method stays unusable
