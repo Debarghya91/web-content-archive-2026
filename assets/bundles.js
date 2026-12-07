@@ -1512,6 +1512,73 @@ if(PA_GATE_EARLY){
     document.head.appendChild(st);
   })();
 }
+
+function paGateIsShortUnit(){
+  try { return /\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(window.location.pathname || ''); }
+  catch(e){ return false; }
+}
+var PA_SHORT_EARLY = paGateIsShortUnit();
+if(PA_SHORT_EARLY){
+  (function(){
+    var st = document.createElement('style');
+    st.id = 'pa-short-gate-early-styles';
+    st.type = 'text/css';
+    var css = 'main > *:not(#pa-short-gate-panel){display:none !important;}';
+    if(st.styleSheet){ st.styleSheet.cssText = css; } else { st.appendChild(document.createTextNode(css)); }
+    document.head.appendChild(st);
+  })();
+}
+function paGateApplyShortUnit(state){
+  if(!paGateIsShortUnit()) return;
+  var unlocked = !!(state && (state.isAdmin || (state.owned && state.owned.integrated)));
+  var early = document.getElementById('pa-short-gate-early-styles');
+  if(unlocked){
+    if(early && early.parentNode) early.parentNode.removeChild(early);
+    var old = document.getElementById('pa-short-gate-panel');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    return;
+  }
+  paGateStyles();
+  var main = document.querySelector('main');
+  if(!main) return;
+  var kids = [];
+  for(var i = 0; i < main.children.length; i++) kids.push(main.children[i]);
+  for(var k = 0; k < kids.length; k++){
+    if(kids[k].id !== 'pa-short-gate-panel') paGateHide(kids[k]);
+  }
+  if(document.getElementById('pa-short-gate-panel')) return;
+  var panel = document.createElement('div');
+  panel.id = 'pa-short-gate-panel';
+  panel.className = 'pa-gate-panel';
+  panel.setAttribute('role', 'region');
+  panel.setAttribute('aria-label', 'Included in the Integrated Course');
+  var h = document.createElement('h2');
+  h.textContent = 'Included in the Integrated Course';
+  panel.appendChild(h);
+  var p = document.createElement('p');
+  p.textContent = 'This short course is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue.';
+  panel.appendChild(p);
+  var buy = document.createElement('a');
+  buy.className = 'pa-gate-buy';
+  buy.href = '/payment?bundle=integrated';
+  buy.textContent = 'Get the Integrated Course';
+  panel.appendChild(buy);
+  var foot = document.createElement('p');
+  foot.className = 'pa-gate-foot';
+  var view = document.createElement('a');
+  view.href = '/courses/bundle-the-integrated-course';
+  view.textContent = 'View the Integrated Course';
+  foot.appendChild(view);
+  if(!state.signedIn){
+    foot.appendChild(document.createTextNode(' · '));
+    var signin = document.createElement('a');
+    signin.href = '/signin?next=' + encodeURIComponent(window.location.pathname + window.location.search);
+    signin.textContent = 'Sign in';
+    foot.appendChild(signin);
+  }
+  panel.appendChild(foot);
+  main.appendChild(panel);
+}
 function paGateEarlyUnlock(){
   if(!PA_GATE_EARLY) return;
   try { delete window.PA_GATE_EARLY_LOCKED['studio-' + PA_GATE_EARLY]; } catch(e){}
@@ -1868,6 +1935,7 @@ function paGateInit(){
   function apply(state){
     paGateStyles();
     var unlocked = !lessonId || paGateCanRead(lessonId, state);
+    paGateApplyShortUnit(state);
     if(lessonId && !unlocked) paGateApplyToLessonPage(lessonId, state);
     else if(lessonId) paGateEarlyUnlock();
     paGateBadgeLessonLinks(state);
@@ -1889,7 +1957,7 @@ function paGateInit(){
 document.addEventListener('DOMContentLoaded', paGateInit);
 
 /* ===== Free-content sign-in prompt (2 Dec 2026) ===== */
-/* Free lessons and free short course units ask for a free account
+/* Free lessons ask for a free account
    when a signed-out visitor tries to start one. The prompt fires
    only on the start/open click: no prompt on page load, scroll, or
    viewing a landing page, so pages stay visible and indexable.
@@ -1902,7 +1970,6 @@ document.addEventListener('DOMContentLoaded', paGateInit);
    stays behind the blurred overlay until sign-in. The content
    remains in the HTML, so pages stay indexable. */
 function paFreePromptIsFreeTarget(url){
-  if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(url.pathname)) return true;
   if(/\/lessons\/[^\/]+$/.test(url.pathname)) return true;
   return false;
 }
