@@ -1499,8 +1499,10 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
     var name=(session.user.user_metadata&&(session.user.user_metadata.full_name||session.user.user_metadata.name))||'';
     if(!name){ var e=session.user.email||''; name=e.split('@')[0].replace(/[._+].*$/,''); name=name?name.charAt(0).toUpperCase()+name.slice(1):'there'; }
+    var owned=document.getElementById('pa-owned-banner');
+    if(owned){ owned.innerHTML='Welcome back, '+name+'. Your Integrated Course is ready. <a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>'; return; }
     var b=document.createElement('div'); b.id='pa-welcome';
-    b.style.cssText='background:#EEF6FF;color:#0B1B30;border:1px solid #BFDBFE;border-radius:12px;padding:14px 20px;margin:16px auto;max-width:1100px;font-weight:700';
+    b.style.cssText='background:#F7F9FC;color:#172337;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;padding:12px 18px;margin:0 auto 14px;font-size:13px;font-weight:550;box-shadow:0 1px 2px rgba(11,23,42,.04)';
     b.textContent='Welcome back, '+name+'. Continue learning where you left off.';
     var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
   }).catch(function(){});
