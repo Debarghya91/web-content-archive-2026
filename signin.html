@@ -125,7 +125,19 @@ document.addEventListener("DOMContentLoaded", function(){
   var wrap = document.querySelector(".pf-auth-wrap");
   if(!wrap) return;
   var views = {"#passwordCard":"password","#authForm":"code","#signupCard":"signup","#resumeCard":"resume","#forgotCard":"forgot"};
+  var emailIds = ["passwordEmail","authEmail","signupEmail","resumeEmail","forgotEmail"];
+  function syncEmail(value){
+    emailIds.forEach(function(id){ var el=document.getElementById(id); if(el && el.value!==value) el.value=value; });
+  }
+  emailIds.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener("input", function(){ syncEmail(el.value); });
+  });
   function show(view){
+    for(var i=0;i<emailIds.length;i++){
+      var el=document.getElementById(emailIds[i]);
+      if(el && el.value.trim()){ syncEmail(el.value); break; }
+    }
     wrap.setAttribute("data-auth-view", view);
     try{ wrap.scrollIntoView(); }catch(e){}
   }
