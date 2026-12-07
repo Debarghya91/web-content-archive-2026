@@ -126,6 +126,15 @@ function paRefreshOwnedUI(){
     }
   });
   if(typeof paCartRefreshButtons === 'function') paCartRefreshButtons();
+  if(paBundleOwned('integrated')){
+    var fe=document.getElementById('flagshipEyebrow'); if(fe) fe.textContent='Your programme \u00b7 All-in-one access';
+    var fh=document.getElementById('flagshipHeading'); if(fh) fh.textContent='Your Integrated Course';
+    var fo=document.getElementById('flagshipOfferLabel'); if(fo) fo.textContent='Included in your access';
+    var fp=document.getElementById('flagshipPrice'); if(fp) fp.style.display='none';
+    var fs=document.getElementById('flagshipSeats'); if(fs) fs.style.display='none';
+    var fa=document.getElementById('flagshipAccess'); if(fa) fa.textContent='Your Integrated Course is ready whenever you are.';
+    var fc=document.getElementById('flagshipCta'); if(fc) fc.textContent='Continue learning \u2192';
+  }
   if(paBundleOwned('integrated') && !document.getElementById('pa-owned-banner')){
     var welcome=document.getElementById('pa-welcome');
     var link='<a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>';
@@ -651,7 +660,7 @@ function paCartAddButtons(){
   var links = document.querySelectorAll('a[href^="payment?bundle="]');
   for(var i = 0; i < links.length; i++){
     (function(link){
-      if(link.dataset.paCartBound) return;
+      if(link.dataset.paCartBound || link.dataset.paNoCart) return;
       link.dataset.paCartBound = '1';
       var m = /[?&]bundle=([^&#]*)/.exec(link.getAttribute('href') || '');
       var bid = '';
