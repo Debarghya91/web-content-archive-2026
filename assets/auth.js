@@ -1510,6 +1510,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }).catch(function(){});
 });
 
+document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='.pf-book-position{display:inline-block;background:#0B1B30;color:#F6D365!important;border:1px solid #C9A326;border-radius:999px;padding:7px 14px;font-size:15px!important;font-weight:800!important;margin:10px 0}.pf-agenda-label{font-size:15px!important;font-weight:800!important;color:#8A6D1F!important}';document.head.appendChild(st);});
 /* Lesson tracker: hierarchy position + resume last lesson */
 document.addEventListener('DOMContentLoaded',function(){try{
  var m=location.pathname.match(/\/lessons\/(ch(\d+)s(\d+))/);var last=null;
@@ -1543,7 +1544,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
  var last=null;try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){}
  var d=document.createElement('section');d.id='pa-path';
  d.style.cssText='margin:18px 0;padding:18px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:12px;background:#F7F9FC;color:#172337';
- var h='<h2 style="margin:0 0 6px">Your path</h2><p style="margin:0 0 12px">Follow the parts in order. Open one part, finish its chapters, then move to the next. You do not need to scan every lesson.</p>';
+ var h='<h2 style="margin:0 0 6px">Your path</h2><p style="margin:0 0 12px">This is one course. Follow Part 1 to Part 10 in order. Inside each part, chapters are numbered in sequence, and each chapter contains numbered lessons. Start at Chapter 1, Lesson 1.</p>';
  if(last&&last.url)h+='<p style="margin:0 0 14px"><a href="'+last.url+'" style="font-weight:700;color:#8A6D1F">Resume: '+last.title+'</a>'+(last.chapter?' <span>in '+last.chapter+'</span>':'')+'</p>';
  h+='<ol style="margin:0;padding-left:22px;line-height:1.9">'+parts.map(function(p){return '<li><a href="'+p[2]+'"><b>'+p[0]+':</b> '+p[1]+'</a></li>'}).join('')+'</ol>';
  d.innerHTML=h;
