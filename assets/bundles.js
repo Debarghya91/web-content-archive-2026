@@ -79,6 +79,7 @@ function paHasInvestigationLabAccess(){
 var PA_OWNED_GATE_REQUESTED = false;
 function paOwnedSet(){
   var set = {};
+  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.owned)Object.keys(c.owned).forEach(function(id){if(c.owned[id])set[id]=true;});}catch(e){}
   paOwned().forEach(function(id){ if(id) set[id] = true; });
   var st = PA_GATE_RESOLVED_STATE;
   if(st && st.owned) Object.keys(st.owned).forEach(function(id){ if(st.owned[id]) set[id] = true; });
@@ -88,6 +89,7 @@ function paBundleOwned(bid){
   if(!bid) return false;
   var st = PA_GATE_RESOLVED_STATE;
   if(st && st.isAdmin) return true;
+  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return true;}catch(e){}
   var set = paOwnedSet();
   if(set[bid]) return true;
   if(set.integrated && String(bid).indexOf('mba-') !== 0) return true;
@@ -160,6 +162,7 @@ function paRequestOwnedState(){
     if(!raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') === -1) return;
   } catch(e){}
   PA_OWNED_GATE_REQUESTED = true;
+  try{if(!localStorage.getItem('pa-owned-cache-v1')&&!document.getElementById('pa-owned-hide')){var hs=document.createElement('style');hs.id='pa-owned-hide';hs.textContent='a[href*="payment?bundle="]{visibility:hidden}';document.head.appendChild(hs);setTimeout(function(){var x=document.getElementById('pa-owned-hide');if(x)x.remove();},4000);}}catch(e){}
   paGateState().then(function(){
     paApplyLocks();
     if(document.getElementById('pa-cart') && typeof paCartRender === 'function') paCartRender();
@@ -1614,6 +1617,8 @@ function paGateState(){
     function done(isAdmin, owned, signedIn){
       var st = {isAdmin: !!isAdmin, owned: owned || {}, signedIn: !!signedIn};
       PA_GATE_RESOLVED_STATE = st;
+      try{if(st.signedIn)localStorage.setItem('pa-owned-cache-v1',JSON.stringify({isAdmin:st.isAdmin,owned:st.owned}));else localStorage.removeItem('pa-owned-cache-v1');}catch(e){}
+      try{var hs=document.getElementById('pa-owned-hide');if(hs)hs.remove();}catch(e){}
       resolve(st);
     }
     if(typeof paAuthLoadClient !== 'function'){ done(false, {}, false); return; }
