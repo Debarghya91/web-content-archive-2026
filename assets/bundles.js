@@ -127,8 +127,32 @@ function paHideCostsForBuyers(){
     if(/Special Request/i.test(t)&&/(Rs\.?\s?1,000|₹\s?1,000)/.test(t)&&t.length<1200)el.style.display='none';
   });
 }
+
+function paPremiumFeeling(){
+  if(!paIsBuyer())return;
+  document.documentElement.classList.add('pa-premium-member');
+  if(!document.getElementById('pa-premium-style')){
+    var st=document.createElement('style');st.id='pa-premium-style';
+    st.textContent='.pa-premium-member body{background-image:radial-gradient(circle at top right,rgba(201,163,38,.14),transparent 34rem)}'
+    +'.pa-premium-badge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#3A2B05,#8A6D1F 55%,#D4AF37);color:#FFF7D6!important;border:1px solid #E7C65B;box-shadow:0 4px 16px rgba(138,109,31,.35);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}'
+    +'.pa-premium-banner{background:linear-gradient(120deg,#071426,#102A4C 58%,#3A2B05)!important;color:#FFF7D6!important;border:1px solid #C9A326!important;border-left:5px solid #D4AF37!important;box-shadow:0 14px 36px rgba(7,20,38,.28)!important}'
+    +'.pa-premium-banner a{color:#F6D365!important}.pa-premium-crown{color:#F6D365;font-size:18px;margin-right:8px}'
+    +'.pa-premium-member .pa-owned-link{background:linear-gradient(135deg,#8A6D1F,#D4AF37)!important;color:#071426!important;border-color:#E7C65B!important;box-shadow:0 8px 22px rgba(138,109,31,.28)}';
+    document.head.appendChild(st);
+  }
+  document.querySelectorAll('#pa-welcome,#pa-owned-banner').forEach(function(b){
+    b.classList.add('pa-premium-banner');
+    if(!b.querySelector('.pa-premium-crown'))b.insertAdjacentHTML('afterbegin','<span class="pa-premium-crown" aria-hidden="true">♛</span><b>Premium Member</b> · ');
+  });
+  if(!document.querySelector('.pa-premium-badge')){
+    var target=null;
+    document.querySelectorAll('header a,nav a').forEach(function(a){var t=(a.textContent||'').trim();if(!target&&/^(Dashboard|My purchases|Account|Profile)$/i.test(t))target=a;});
+    if(target){var badge=document.createElement('span');badge.className='pa-premium-badge';badge.innerHTML='♛ Premium';target.parentNode.insertBefore(badge,target.nextSibling);}
+  }
+}
 function paRefreshOwnedUI(){
   paHideCostsForBuyers();
+  paPremiumFeeling();
   document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){
     var bid = a.dataset.paOwnedBid || '';
     if(!bid){
