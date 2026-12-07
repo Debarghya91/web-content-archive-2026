@@ -101,7 +101,34 @@ function paBundleOpenUrl(bid){
   var u = map[bid] || extra[bid] || 'courses';
   return u.charAt(0) === '/' ? u : '/' + u;
 }
+function paIsBuyer(){
+  var st=PA_GATE_RESOLVED_STATE; if(st&&st.isAdmin)return true;
+  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return true;}catch(e){}
+  var set=paOwnedSet(); return Object.keys(set).some(function(id){return !!set[id];});
+}
+function paHideCostsForBuyers(){
+  if(!paIsBuyer())return;
+  document.documentElement.classList.add('pa-buyer-no-costs');
+  if(!document.getElementById('pa-buyer-no-costs-style')){
+    var s=document.createElement('style');s.id='pa-buyer-no-costs-style';
+    s.textContent='.bundle-price,.flagship-price,.flagship-seats,.flagship-offer-label,.price,.pf-price,.pf-price-note,.mba-offers,.mba-pricing,.mba-offers-price,[class*="price"],[id*="Price"],[id*="price"],#pa-flash15-banner,#pa-offer-banner{display:none!important}';
+    document.head.appendChild(s);
+  }
+  var path=location.pathname.replace(/\/+$/,'')||'/';
+  var commerce=path==='/'||/^\/(courses|pricing|payment|teams|mba-test-series)(\/|$)/.test(path);
+  if(!commerce)return;
+  var re=/(Rs\.?\s?[0-9]|₹\s?[0-9]|\$\s?[0-9]|FLASH15|FIRSTLAUNCH25|discount|coupon|places remaining|seats left|% off|offer ends|renewal\s*:|buy for|launch offer)/i;
+  document.querySelectorAll('p,li,td,th,span,a,button,h2,h3').forEach(function(el){
+    var t=(el.textContent||'').trim();
+    if(t&&t.length<260&&re.test(t))el.style.display='none';
+  });
+  document.querySelectorAll('section,div').forEach(function(el){
+    var t=(el.textContent||'').trim();
+    if(/Special Request/i.test(t)&&/(Rs\.?\s?1,000|₹\s?1,000)/.test(t)&&t.length<1200)el.style.display='none';
+  });
+}
 function paRefreshOwnedUI(){
+  paHideCostsForBuyers();
   document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){
     var bid = a.dataset.paOwnedBid || '';
     if(!bid){
