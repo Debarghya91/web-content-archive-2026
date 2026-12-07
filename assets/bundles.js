@@ -114,9 +114,11 @@ function paRefreshOwnedUI(){
         a.dataset.paOrigText = a.textContent;
       }
       a.href = paBundleOpenUrl(bid);
-      a.textContent = 'Open course';
+      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5'};
+      var label='Open '+(names[bid]||'course');
+      a.textContent = label;
       a.classList.add('pa-owned-link');
-      a.setAttribute('aria-label', 'Open course');
+      a.setAttribute('aria-label', label);
     } else if(a.dataset.paOwnedBid){
       a.href = a.dataset.paOrigHref;
       a.textContent = a.dataset.paOrigText;
