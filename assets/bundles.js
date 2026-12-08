@@ -1368,22 +1368,6 @@ if(PA_GATE_EARLY){
     if(st.styleSheet){ st.styleSheet.cssText = css; } else { st.appendChild(document.createTextNode(css)); }
     document.head.appendChild(st);
   })();
-  /* Cached-owner early unlock (8 Dec 2026): bundles.js runs before
-     studio.js in the deferred script order. Clearing the lock here,
-     instead of waiting for DOMContentLoaded in paGateInit, lets
-     studioInit take its normal path and attempt autoplay as early as
-     a free lesson does. Waiting left every gated lesson Paused in
-     Chrome. The async entitlement check still runs and re-locks and
-     silences the lesson if access no longer holds. */
-  try {
-    var paEarlyCache = JSON.parse(localStorage.getItem('pa-owned-cache-v1') || 'null');
-    if(paEarlyCache && paBuyPromptHasSession() &&
-       paGateCanRead(PA_GATE_EARLY, {isAdmin: !!paEarlyCache.isAdmin, owned: paEarlyCache.owned || {}})){
-      delete window.PA_GATE_EARLY_LOCKED['studio-' + PA_GATE_EARLY];
-      var paEarlyStyle = document.getElementById('pa-gate-early-styles');
-      if(paEarlyStyle && paEarlyStyle.parentNode) paEarlyStyle.parentNode.removeChild(paEarlyStyle);
-    }
-  } catch(e){}
 }
 
 function paGateIsShortUnit(){
@@ -1838,18 +1822,6 @@ function paGateInit(){
     }
   } catch(e){ signedOut = false; }
   if(signedOut){ apply({isAdmin: false, owned: {}, signedIn: false}); return; }
-  /* Cached-owner unlock (8 Dec 2026): a signed-in owner previously
-     waited for the Supabase session + purchases round trip before
-     studioStartPending ran, so the lesson sat Paused with no player
-     started. The owned cache from the last verified check unlocks
-     and starts the player at once; the async check below still runs
-     and re-locks (and silences) if access no longer holds. */
-  try {
-    var cache = JSON.parse(localStorage.getItem('pa-owned-cache-v1') || 'null');
-    if(lessonId && cache && paGateCanRead(lessonId, {isAdmin: !!cache.isAdmin, owned: cache.owned || {}})){
-      apply({isAdmin: !!cache.isAdmin, owned: cache.owned || {}, signedIn: true});
-    }
-  } catch(e){}
   paGateState().then(apply);
 }
 document.addEventListener('DOMContentLoaded', paGateInit);

@@ -325,32 +325,9 @@ function studioStartPending(){
    fromUser=false (the open-page autoplay attempt) shows no error; the
    user taps the control-bar play button. The old big play overlay was
    removed (Nov 2026) because it overlapped the caption. */
-function studioPlayAudio(sampleId, fromUser, deferUntilReady){
+function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
-  /* Open-page autoplay (8 Dec 2026): attempt once the audio can
-     actually play, not in the same tick the source was set and
-     load() called, which could abort the play() promise and leave
-     the lesson Paused. Still the original unmuted attempt; a locked
-     lesson never reaches here (studioInit is held back) and the
-     lock is re-checked when the deferred attempt fires. */
-  if(deferUntilReady && st.audio.readyState < 2 && st.audio.paused){
-    if(st.autoplayDeferred) return;
-    st.autoplayDeferred = true;
-    var fireAutoplay = function(){
-      if(!st.autoplayDeferred) return;
-      st.autoplayDeferred = false;
-      if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
-      if(st.autoplayCancelled || !st.audio.paused) return;
-      studioPlayAudio(sampleId, false);
-    };
-    st.audio.addEventListener('canplay', fireAutoplay, {once: true});
-    st.audio.addEventListener('loadeddata', fireAutoplay, {once: true});
-    setTimeout(fireAutoplay, 4000);
-    if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
-    studioShowLoading(sampleId, true);
-    return;
-  }
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -452,7 +429,7 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayCancelled = true; st.autoplayDeferred = false; }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; }
   studioDisarmAutoplayRetry(sampleId);
   try {
     var a = document.getElementById('studio-audio-' + sampleId);
@@ -963,7 +940,7 @@ function studioLoadScene(sampleId, idx, autoplay){
     if(st.wantAutoplay){
       st.wantAutoplay = false;
       st.audioPlayWanted = true;
-      studioPlayAudio(sampleId, false, true);
+      studioPlayAudio(sampleId, false);
     } else if(autoplay || wasPlaying) {
       studioPlayAudio(sampleId, true);
     }
@@ -1280,7 +1257,6 @@ function studioTogglePlay(sampleId){
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
-    st.autoplayCancelled = true;
     a.pause();
   }
 }
