@@ -492,7 +492,7 @@ function paUiCanvasRestMark(){
   paUiAll('.studio').forEach(function(st){
     if(st.getAttribute('data-pa-played') === '1') return;
     var a = null;
-    try { a = st.querySelector('audio'); } catch(e){}
+    try { a = st.querySelector('audio, video[id^="studio-audio-"]'); } catch(e){}
     if(!a){
       try { a = document.getElementById('studio-audio-' + String(st.id || '').replace(/^studio-/, '')); } catch(e){}
     }
@@ -523,7 +523,7 @@ function paUiInitCanvasRest(){
   }
   setTimeout(paUiCanvasRestMark, 2000);
 }
-function paUiNpAudios(){ return paUiAll('audio'); }
+function paUiNpAudios(){ return paUiAll('audio, video[id^="studio-audio-"]'); }
 function paUiNpVisible(a){
   /* The audio element itself computes display:none (no controls
      attribute), so judge its ancestors, not itself. Gating hides a
