@@ -180,7 +180,15 @@
   "ch92": { t: "US payment systems in depth", s: "ch92-us-payment-systems-in-depth", n: 7, l: "Fedwire in depth: real-time gross settlement, the Federal Reserve and daylight overdraft" },
   "ch93": { t: "SEPA in depth", s: "ch93-sepa-in-depth", n: 7, l: "SCT in depth: the credit transfer scheme, timelines, execution and the rulebook" },
   "ch94": { t: "Cross-border payments in depth", s: "ch94-cross-border-payments-in-depth", n: 8, l: "Correspondent banking in depth: how the network really works" },
-  "ch95": { t: "Screening, fraud and sanctions operations in detail", s: "ch95-screening-fraud-and-sanctions-operations-in-detail", n: 9, l: "AML screening in detail: name screening, transaction screening and false positives" },
+  "ch95": { t: "Screening, fraud and sanctions operations in detail", s: "ch95-screening-fraud-and-sanctions-operations-in-detail", n: 9, l: "AML screening in detail: name screening, transaction screening and false positives" },  "ch96": { t: "AI Foundations for the Payments BA and PO", s: "ch96-ai-foundations-for-the-payments-ba-and-po", n: 9, l: "What AI, Machine Learning and Generative AI Actually Are" },
+  "ch97": { t: "AI-Assisted BA Work", s: "ch97-ai-assisted-ba-work", n: 8, l: "Using AI to Draft a BRD" },
+  "ch98": { t: "AI Product Ownership for Payments", s: "ch98-ai-product-ownership-for-payments", n: 8, l: "Owning an AI Product in Payments" },
+  "ch99": { t: "AI Governance, Risk and Control in Payments", s: "ch99-ai-governance-risk-and-control-in-payments", n: 8, l: "The Control Framework for AI That Touches Money" },
+  "ch100": { t: "AI in Payments Operations and Capstone", s: "ch100-ai-in-payments-operations-and-capstone", n: 8, l: "AI in Reconciliation Matching" },
+  "ch101": { t: "Canada: Lynx, ACSS, Real-Time Rail and Interac", s: "ch101-canada-lynx-acss-real-time-rail-interac", n: 8, l: "The Canadian payments landscape at a glance" },
+  "ch102": { t: "North American Payment Modernization: Project Case Studies", s: "ch102-north-american-payment-modernization-case-studies", n: 12, l: "Case study 1: Canada Real-Time Rail launch" },
+  "ch103": { t: "Epics, User Stories and Acceptance Criteria for Business Analysts", s: "ch103-epics-user-stories-acceptance-criteria-for-bas", n: 12, l: "What an epic really is, and what it is not" },
+  "ch104": { t: "ISO 8583 in Huge Detail", s: "ch104-iso-8583-in-huge-detail", n: 12, l: "Anatomy of an ISO 8583 Message" },
   };
   /* Book numbers (15 Nov 2026, display numbering): sequential
      display numbers from the reading-order map. ch37 has no
@@ -287,7 +295,11 @@
   "ch97": 94,
   "ch98": 95,
   "ch99": 67,
-  "ch100": 96
+  "ch100": 96,
+  "ch101": 100,
+  "ch102": 101,
+  "ch103": 102,
+  "ch104": 103
   };
   function bookNumber(chapterId) {
     var b = BOOK_NUMBER[chapterId];
@@ -987,7 +999,7 @@
     pTs.appendChild(tsLink);
     panel.appendChild(pTs);
     var p2 = document.createElement('p');
-    p2.appendChild(document.createTextNode('Want the whole library? The Integrated Course unlocks all 99 chapters and 874 lessons, and every test. '));
+    p2.appendChild(document.createTextNode('Want the whole library? The Integrated Course unlocks all 103 chapters and 918 lessons, and every test. '));
     var integLink = document.createElement('a');
     integLink.href = '/payment?bundle=integrated';
     integLink.textContent = 'See the Integrated Course';
