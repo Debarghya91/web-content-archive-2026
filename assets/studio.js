@@ -131,6 +131,8 @@ function studioInit(sampleId){
   if(!root || !data){ studioShowError(sampleId, 'This lesson player could not start: the lesson data is missing. Try reloading the page.'); return; }
   var audio = document.getElementById('studio-audio-' + sampleId);
   if(!audio){ studioShowError(sampleId, 'This lesson player could not start: the narration audio is missing. Try reloading the page.'); return; }
+  if(audio.__studioBound) return; /* handlers registered once only */
+  audio.__studioBound = sampleId;
   var st = {data: data, audio: audio, scene: 0, beat: -1, captions: true,
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
@@ -165,7 +167,12 @@ function studioInit(sampleId){
     }
   });
   audio.addEventListener('ended', function(){ studioSceneEnded(sampleId); });
-  audio.addEventListener('play', function(){ studioSetPlayLabel(sampleId); studioDisarmAutoplayRetry(sampleId); });
+  audio.addEventListener('play', function(){
+    document.querySelectorAll('audio').forEach(function(other){
+      if(other !== audio && !other.paused){ other.pause(); try { other.currentTime = 0; } catch(e){} }
+    });
+    studioSetPlayLabel(sampleId); studioDisarmAutoplayRetry(sampleId);
+  });
   audio.addEventListener('pause', function(){ studioSetPlayLabel(sampleId); studioStopVisual(sampleId); });
   /* First-play buffering: show a loading state until the audio can
      actually play, so a slow connection does not look like a dead
