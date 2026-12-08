@@ -1597,3 +1597,16 @@ document.addEventListener('DOMContentLoaded',function(){try{
   mark();
  });
 }catch(e){}});
+/* Declutter: remove Dive deeper, collapse Sources (example + compact quiz kept) */
+document.addEventListener('DOMContentLoaded',function(){try{
+ var st=document.createElement('style');st.textContent='.dive-deeper{display:none!important}.pa-sources-details{margin:14px 0}.pa-sources-details>summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 2px}';document.head.appendChild(st);
+ document.querySelectorAll('.dive-deeper').forEach(function(n){n.remove();});
+ document.querySelectorAll('[id^="pf-sources-"]').forEach(function(card){
+  if(card.closest('.pa-sources-details'))return;
+  var head=card.previousElementSibling;
+  var d=document.createElement('details');d.className='pa-sources-details';
+  var s=document.createElement('summary');s.textContent='Sources';d.appendChild(s);
+  if(head&&/Sources/.test(head.textContent)){head.parentNode.insertBefore(d,head);head.remove();}else card.parentNode.insertBefore(d,card);
+  d.appendChild(card);
+ });
+}catch(e){}});
