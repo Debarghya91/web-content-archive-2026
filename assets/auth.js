@@ -712,7 +712,7 @@ var PA_ERROR_MESSAGES = {
   PASSWORD_TOO_SHORT: 'Your password must be at least 8 characters.',
   PASSWORD_MISMATCH: 'The two passwords do not match. Type the same password twice.',
   EMAIL_CONFIRMATION_RESENT: 'If that email address has an unfinished signup, a confirmation link is on its way. Check your inbox.',
-  PASSWORD_RESET_SENT: 'If an account exists for that email address, a password reset link is on its way. Check your inbox.',
+  PASSWORD_RESET_SENT: 'If an account exists for that email address, a password reset link is on its way. Check your inbox, Spam and Promotions folders. If it is in Spam or Promotions, mark it as Not spam, then open the reset link.',
   RESET_LINK_INVALID: 'This password reset link has expired or was already used. Request a new one.',
   LINK_INVALID: 'That sign-in link has expired or was already used. Request a new emailed code.'
 };
@@ -1563,4 +1563,26 @@ document.addEventListener('DOMContentLoaded',function(){try{
  d.innerHTML='Integrated Course Rs 2,549 with code <b>FLASH15</b> till 8 Dec 11 PM IST. <a href="/courses/bundle-the-integrated-course" style="color:#FBBF24;font-weight:700">View course</a><button aria-label="Dismiss" style="position:absolute;right:10px;top:6px;background:none;border:0;color:#fff;font-size:18px;cursor:pointer">×</button>';
  d.querySelector('button').onclick=function(){sessionStorage.setItem('pa-flash15-hide','1');d.remove();};
  document.body.insertBefore(d,document.body.firstChild);
+}catch(e){}});
+
+/* Spoken transcript highlight: current beat follows audio time sitewide */
+document.addEventListener('DOMContentLoaded',function(){try{
+ var st=document.createElement('style');st.textContent='.pf-beat.pa-playing-now{background:#FFF3C4!important;color:#172337!important;border:2px solid #C9A326!important;box-shadow:0 8px 24px rgba(138,109,31,.25);border-radius:10px}.pf-beat.pa-playing-now *{color:#172337!important}.studio-caption.pa-transcript-live{display:block!important;visibility:visible!important;opacity:1!important;background:#FFF8DC!important;color:#172337!important;border-left:5px solid #C9A326!important;font-size:15px!important;line-height:1.55!important;padding:10px 12px!important}html.pf-dark .pf-beat.pa-playing-now{background:#3A2E0A!important;color:#FFF3C4!important;border-color:#F6D365!important}html.pf-dark .pf-beat.pa-playing-now *{color:#FFF3C4!important}html.pf-dark .studio-caption.pa-transcript-live{background:#111827!important;color:#F3F4F6!important;border-left-color:#F6D365!important}';document.head.appendChild(st);
+ document.querySelectorAll('audio[id^="studio-audio-"]').forEach(function(audio){
+  var key=audio.id.replace('studio-audio-','');
+  var beats=[].slice.call(document.querySelectorAll('#pf-beats-'+CSS.escape(key)+' .pf-beat, .pf-beats .pf-beat'));
+  var cap=document.getElementById('studio-caption-'+key);var current=null;
+  function mark(scroll){
+   var t=audio.currentTime||0,next=null;
+   beats.forEach(function(b){var a=parseFloat(b.dataset.t0),z=parseFloat(b.dataset.t1);if(t>=a&&t<z)next=b;});
+   if(!next&&cap){var txt=(cap.textContent||'').trim().toLowerCase();beats.forEach(function(b){var h=b.querySelector('.pf-beat-title');if(h&&txt.indexOf(h.textContent.trim().toLowerCase())===0)next=b;});}
+   if(next===current)return;current=next;
+   beats.forEach(function(b){b.classList.toggle('pa-playing-now',b===next);if(b===next)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+   if(next&&scroll&&!audio.paused)next.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  audio.addEventListener('play',function(){if(cap)cap.classList.add('pa-transcript-live');mark(true);});
+  audio.addEventListener('timeupdate',function(){mark(true);});
+  audio.addEventListener('seeked',function(){mark(!audio.paused);});
+  if(cap)new MutationObserver(function(){if(!audio.paused){cap.classList.add('pa-transcript-live');mark(true);}}).observe(cap,{childList:true,subtree:true,characterData:true});
+ });
 }catch(e){}});
