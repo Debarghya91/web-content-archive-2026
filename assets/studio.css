@@ -1218,8 +1218,6 @@ body .lesson-main .studio:not([data-pa-gate-hidden]) .studio-scene-vis.active{di
   .lesson-shell > .lesson-main{order:-1 !important;}
   .lesson-shell > .course-rail{order:2 !important;}
 }
-  .lesson-shell > .course-rail{order:2 !important;}
-}
 
 /* Nice transcript paragraph (8 Dec 2026): compact highlighted
    caption card directly under the controls, transcript link close
@@ -1233,3 +1231,32 @@ body .lesson-main .studio .studio-audio-actions{margin:8px 16px 12px;font-size:1
 html.pf-dark body .lesson-main .studio .studio-caption{background:#292524;border-color:#57534E;border-left-color:#F59E0B;color:#FEF3C7;}
 html.pf-dark body .lesson-main .studio .studio-caption b{color:#FCD34D;}
 .explorer-table tr.field-active td{background:#FEF3C7;color:#111827}
+
+/* Beat-table player full width readable (8 Dec 2026): a stray
+   course-rail order rule in studio.css pushed lesson-main into the
+   narrow first grid column at desktop widths, leaving a narrow
+   dark player on the left. Pin rail/main columns on desktop and
+   make canvas tables fill the player at readable size. CSS only;
+   player/audio/diagram code untouched. */
+@media(min-width:961px){
+  .lesson-shell > .course-rail{order:0 !important;grid-column:1;}
+  .lesson-shell > .lesson-main{order:0 !important;grid-column:2;display:block !important;}
+}
+body .lesson-main .studio-canvas:has(.explorer-table){align-items:flex-start;}
+body .lesson-main .studio-canvas .studio-scene-vis.active{flex:1 1 auto;width:100%;min-width:0;}
+body .lesson-main .studio-canvas .explorer-table{width:100%;table-layout:fixed;margin:0;font-size:15px;line-height:1.5;background:#fff;color:#111827;border-radius:8px;overflow:hidden;}
+body .lesson-main .studio-canvas .explorer-table th,
+body .lesson-main .studio-canvas .explorer-table td{padding:12px 14px;overflow-wrap:anywhere;}
+body .lesson-main .studio-canvas .explorer-table th:first-child,
+body .lesson-main .studio-canvas .explorer-table td:first-child{width:32%;font-weight:700;}
+body .lesson-main .studio-canvas .explorer-table tr.beat-off{opacity:.82;}
+body .lesson-main .studio-canvas .explorer-table tr.beat-past{opacity:.88;}
+html.pf-dark body .lesson-main .studio-canvas .explorer-table{background:#111827;color:#F3F4F6;}
+html.pf-dark body .lesson-main .studio-canvas .explorer-table th{background:#1F2937;color:#F9FAFB;}
+html.pf-dark body .lesson-main .studio-canvas .explorer-table th,
+html.pf-dark body .lesson-main .studio-canvas .explorer-table td{border-color:#374151;}
+@media(max-width:640px){
+  body .lesson-main .studio-canvas .explorer-table{font-size:14px;}
+  body .lesson-main .studio-canvas .explorer-table th,
+  body .lesson-main .studio-canvas .explorer-table td{padding:10px;}
+}
