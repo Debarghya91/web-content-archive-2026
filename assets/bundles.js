@@ -1368,6 +1368,22 @@ if(PA_GATE_EARLY){
     if(st.styleSheet){ st.styleSheet.cssText = css; } else { st.appendChild(document.createTextNode(css)); }
     document.head.appendChild(st);
   })();
+  /* Cached-owner early unlock (8 Dec 2026): bundles.js runs before
+     studio.js in the deferred script order. Clearing the lock here,
+     instead of waiting for DOMContentLoaded in paGateInit, lets
+     studioInit take its normal path and attempt autoplay as early as
+     a free lesson does. Waiting left every gated lesson Paused in
+     Chrome. The async entitlement check still runs and re-locks and
+     silences the lesson if access no longer holds. */
+  try {
+    var paEarlyCache = JSON.parse(localStorage.getItem('pa-owned-cache-v1') || 'null');
+    if(paEarlyCache && paBuyPromptHasSession() &&
+       paGateCanRead(PA_GATE_EARLY, {isAdmin: !!paEarlyCache.isAdmin, owned: paEarlyCache.owned || {}})){
+      delete window.PA_GATE_EARLY_LOCKED['studio-' + PA_GATE_EARLY];
+      var paEarlyStyle = document.getElementById('pa-gate-early-styles');
+      if(paEarlyStyle && paEarlyStyle.parentNode) paEarlyStyle.parentNode.removeChild(paEarlyStyle);
+    }
+  } catch(e){}
 }
 
 function paGateIsShortUnit(){
