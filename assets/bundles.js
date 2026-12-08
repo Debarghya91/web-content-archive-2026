@@ -1225,6 +1225,8 @@ function paBuyPromptOnKey(ev){
 }
 function paBuyPromptShow(href, opts){
   opts = opts || {};
+  try{ document.querySelectorAll('audio,video').forEach(function(m){ try{m.pause();}catch(e){} }); }catch(e){}
+  try{ if(window.PA_STUDIOS && typeof studioCancelAutoplay==='function') Object.keys(window.PA_STUDIOS).forEach(function(id){ studioCancelAutoplay(id); }); }catch(e){}
   var returnPath = paBuyPromptResolve(href) || opts.fallback || '/payment';
   try{
     paBuyPromptStyles();
@@ -1352,6 +1354,7 @@ var PA_GATE_EARLY = (function(){
     if(m) lessonId = m[1];
   } catch(e){}
   if(!lessonId) return null;
+  if(!paBuyPromptHasSession()) return lessonId;
   var ch = paGateChapterOf(lessonId);
   if(!ch) return null;
   if(PA_LESSON_GATE.first[ch] === lessonId) return null;
@@ -1809,8 +1812,9 @@ function paGateInit(){
     paGateStyles();
     var unlocked = !lessonId || paGateCanRead(lessonId, state);
     paGateApplyShortUnit(state);
+    if(lessonId && state && !state.signedIn) paGateSilence('studio-' + lessonId);
     if(lessonId && !unlocked) paGateApplyToLessonPage(lessonId, state);
-    else if(lessonId) paGateEarlyUnlock();
+    else if(lessonId && state && state.signedIn) paGateEarlyUnlock();
     paGateBadgeLessonLinks(state);
     setTimeout(function(){ try { paGateBadgeLessonLinks(state); } catch(e){} }, 1500);
     try { paStyleAfterGate(lessonId, unlocked); } catch(e){}
