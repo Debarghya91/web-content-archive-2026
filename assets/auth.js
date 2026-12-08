@@ -1608,3 +1608,51 @@ document.addEventListener('DOMContentLoaded',function(){try{
   }
  });
 }catch(e){}});
+/* Lesson order/declutter/autoplay/caption: title once, player first,
+   caption inside player always visible, Now playing once under player */
+document.addEventListener('DOMContentLoaded',function(){try{
+ if(!document.querySelector('.lesson-main .studio'))return;
+ var st=document.createElement('style');st.textContent=
+ '.lesson-main .lesson-title-row,.lesson-main .lesson-meta-line,.lesson-main .lesson-feedback,.lesson-main>.chips,.lesson-main .learn-card,.lesson-main .save-note,.lesson-main [class*=note-editor],.lesson-main [id^="studio-note-"]{display:none!important}'+
+ '.lesson-main .studio{margin:10px 0!important}.lesson-main .studio.pa-studio-rest .studio-canvas{display:block!important}'+
+ '.lesson-main .studio-canvas{max-height:320px!important}'+
+ 'body.pf-style-list .lesson-main .studio-caption,.lesson-main .studio-caption{display:block!important;visibility:visible!important;opacity:1!important;background:#FFF3C4!important;color:#172337!important;border-left:5px solid #C9A326!important;font-size:15px!important;line-height:1.55!important;padding:10px 12px!important;margin:8px 0!important;min-height:0!important;max-height:96px!important;overflow:auto!important}'+
+ '.lesson-main .studio-caption *{color:#172337!important}'+
+ 'html.pf-dark .lesson-main .studio-caption{background:#3A2E0A!important;color:#FFF3C4!important}html.pf-dark .lesson-main .studio-caption *{color:#FFF3C4!important}'+
+ '.lesson-main .studio-audio-actions{margin:4px 0!important;font-size:13px!important}'+
+ '.lesson-main [id^="studio-overlay-"]{min-height:120px!important}';
+ document.head.appendChild(st);
+ var main=document.querySelector('.lesson-main'),studio=main.querySelector('.studio');
+ var audio=studio.querySelector('audio[id^="studio-audio-"]')||document.querySelector('audio[id^="studio-audio-"]');
+ var sid=audio?audio.id.replace('studio-audio-',''):null;
+ var tried=false,userPaused=false;
+ if(audio)audio.addEventListener('pause',function(){if(audio.currentTime>0.5)userPaused=true;});
+ function arrange(){
+  var h1=main.querySelector(':scope > h1'),card=main.querySelector('.pf-player-card');
+  var first=(card&&getComputedStyle(card).display!=='none')?card:studio;
+  if(h1&&first.parentNode===main&&h1.nextElementSibling!==first)main.insertBefore(first,h1.nextSibling);
+  var cap0=studio.querySelector('.studio-caption')||main.querySelector('.studio-caption');
+  if(cap0&&first.nextElementSibling!==cap0)main.insertBefore(cap0,first.nextSibling);
+  var panel=main.querySelector('.pa-now-para');
+  var anchor=cap0||first;
+  if(panel&&anchor.nextElementSibling!==panel)main.insertBefore(panel,anchor.nextSibling);
+  /* caption sync: always show current spoken paragraph inside player */
+  var cap=main.querySelector('.studio-caption');
+  if(cap&&panel){var t=panel.querySelector('.pa-now-text'),ttl=panel.querySelector('.pa-now-title');
+   if(t&&t.textContent&&!cap.textContent.trim())
+    cap.innerHTML='';var b=document.createElement('b');b.textContent=(ttl&&ttl.textContent?ttl.textContent+': ':'');cap.appendChild(b);cap.appendChild(document.createTextNode(t?t.textContent:''));}
+ }
+ arrange();
+ if(audio)['timeupdate','play','seeked','playing'].forEach(function(ev){audio.addEventListener(ev,arrange);});
+ var n=0,iv=setInterval(function(){n++;arrange();
+  var locked=document.getElementById('pa-gate-early-styles')||(window.PA_GATE_EARLY_LOCKED&&sid&&window.PA_GATE_EARLY_LOCKED[sid]);
+  var card2=main.querySelector('.pf-player-card');var visible=(studio&&getComputedStyle(studio).display!=='none')||(card2&&getComputedStyle(card2).display!=='none');
+  if(!locked&&visible&&audio&&audio.paused&&!tried&&!userPaused){
+   tried=true;
+   if(typeof window.studioPlayAudio==='function'&&window.PA_STUDIOS&&window.PA_STUDIOS[sid])window.studioPlayAudio(sid,false);
+   else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+   setTimeout(function(){if(audio.paused&&typeof window.studioShowPlayOverlay==='function')window.studioShowPlayOverlay(sid,true);arrange();},1200);
+  }
+  if(n>24)clearInterval(iv);
+ },500);
+}catch(e){}});
