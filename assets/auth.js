@@ -1627,3 +1627,71 @@ document.addEventListener('DOMContentLoaded',function(){try{
  '.lesson-main [id^="studio-overlay-"]{min-height:120px!important}';
  document.head.appendChild(st);
 }catch(e){}});
+/* Transcript inline near player (8 Dec 2026): the transcript card is
+   ordered directly under the player/Now-playing paragraph by CSS
+   only (no DOM moves, so autoplay/captions are untouched). Opening
+   it expands in place with no page scroll/redirect, and the
+   paragraph containing the current caption is highlighted. */
+document.addEventListener('DOMContentLoaded',function(){try{
+ if(!document.querySelector('.lesson-main .studio'))return;
+ var st=document.createElement('style');st.textContent=
+ 'body.pf-style-list .lesson-main .studio,body.pf-style-canvas .lesson-main .studio,.lesson-main>.studio{display:flex!important;flex-direction:column!important}'+'.lesson-main .studio>.player{order:-2!important}'+'.lesson-main .studio>.transcript-card{order:-1!important;margin:10px 0!important}'+
+ '.lesson-main .transcript-card details.studio-transcript>summary{cursor:pointer;font-weight:700;padding:6px 0}'+
+ '.lesson-main .transcript-card details.studio-transcript[open]>div{max-height:420px;overflow:auto;padding-right:6px}'+
+ '.lesson-main .transcript-card p.pa-transcript-current{background:#FFF3C4!important;color:#172337!important;border-left:5px solid #C9A326;padding:8px 10px;border-radius:6px}'+
+ 'html.pf-dark .lesson-main .transcript-card p.pa-transcript-current{background:#3A2E0A!important;color:#FFF3C4!important}';
+ document.head.appendChild(st);
+ function norm(s){return (s||'').replace(/\s+/g,' ').trim().toLowerCase();}
+ function fullParas(){return [].slice.call(document.querySelectorAll('[id^="studio-transcript-full-"] p'));}
+ function currentPara(){
+  var audio=document.querySelector('audio[id^="studio-audio-"]');
+  var beats=[].slice.call(document.querySelectorAll('.pf-beats .pf-beat'));
+  var paras=fullParas();
+  if(audio&&beats.length&&paras.length){
+   var t=audio.currentTime||0,bi=0;
+   beats.forEach(function(b,i){if(t>=parseFloat(b.dataset.t0))bi=i;});
+   function anchor(b){var c=b.cloneNode(true);c.querySelectorAll('.pf-beat-title,[hidden]').forEach(function(n){n.remove();});var bt=norm(c.textContent).slice(0,60);for(var i=0;i<paras.length;i++){if(norm(paras[i].textContent).indexOf(bt)!==-1)return i;}return -1;}
+   var a0=anchor(beats[bi]),a1=(bi+1<beats.length)?anchor(beats[bi+1]):paras.length;
+   if(a0>=0){if(a1<=a0)a1=a0+1;var seg=paras.slice(a0,a1);
+    var t0=parseFloat(beats[bi].dataset.t0),t1=parseFloat(beats[bi].dataset.t1);
+    var frac=(t1>t0)?Math.min(1,Math.max(0,(t-t0)/(t1-t0))):0;
+    var total=seg.reduce(function(n,p){return n+p.textContent.length;},0),acc=0;
+    for(var j=0;j<seg.length;j++){acc+=seg[j].textContent.length;if(frac*total<=acc)return seg[j];}
+    return seg[seg.length-1];}
+  }
+  var cap=document.querySelector('.lesson-main .studio-caption');
+  var cc=cap?cap.cloneNode(true):null;if(cc){var bb=cc.querySelector('b');if(bb)bb.remove();}
+  var ct=norm(cc?cc.textContent:'');if(ct.length<12)return null;
+  for(var i=0;i<paras.length;i++){if(norm(paras[i].textContent).indexOf(ct.slice(0,60))!==-1)return paras[i];}
+  return null;
+ }
+ function showFullPara(){
+  var hit=currentPara();if(!hit)return;
+  var txt=(hit.textContent||'').replace(/\s+/g,' ').trim();
+  var now=document.querySelector('.pa-now-para .pa-now-text');
+  if(now&&now.textContent!==txt)now.textContent=txt;
+  var cap=document.querySelector('.lesson-main .studio-caption');
+  if(cap&&cap.textContent.length<txt.length){var b=cap.querySelector('b');cap.textContent='';if(b)cap.appendChild(b);cap.appendChild(document.createTextNode(txt));}
+ }
+ function highlight(){
+  var paras=[].slice.call(document.querySelectorAll('.lesson-main .transcript-card details.studio-transcript p'));
+  var hit=currentPara();
+  if(!hit)return;
+  paras.forEach(function(p){p.classList.toggle('pa-transcript-current',p===hit);});
+  var box=hit.parentNode;
+  if(box&&box.scrollHeight>box.clientHeight){box.scrollTop=Math.max(0,hit.offsetTop-box.offsetTop-40);}
+ }
+ function openInline(id){
+  var d=id?document.getElementById('studio-transcript-details-'+id):document.querySelector('details.studio-transcript');
+  if(!d)d=document.querySelector('details.studio-transcript');
+  if(d){d.open=true;var s=d.querySelector('summary');if(s)s.textContent='Hide transcript';highlight();}
+ }
+ window.pfOpenTranscript=openInline;
+ window.studioOpenTranscript=openInline;showFullPara();
+ document.querySelectorAll('details.studio-transcript').forEach(function(d){
+  d.addEventListener('toggle',function(){var s=d.querySelector('summary');if(s)s.textContent=d.open?'Hide transcript':'Show transcript';if(d.open)highlight();});
+ });
+ document.querySelectorAll('audio[id^="studio-audio-"]').forEach(function(a){
+  a.addEventListener('timeupdate',function(){showFullPara();if(document.querySelector('details.studio-transcript[open]'))highlight();});
+ });
+}catch(e){}});

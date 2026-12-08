@@ -660,8 +660,12 @@ function paUiNpInit(){
 }
 paUiStyles();
 paUiInitPanels();
-paUiInitPlaybackHide();
-paUiInitSidebarClose();
+/* Side panels stay open until the user closes them (8 Dec 2026,
+   owner rule, supersedes the 17 Nov playback-hide and
+   learning-click auto-close): paUiInitPlaybackHide and
+   paUiInitSidebarClose are deliberately NOT wired. Only the manual
+   Hide buttons close a panel and only the restore tabs reopen it;
+   that manual state persists in localStorage. */
 paUiInitSingleVoice();
 paUiInitCanvasRest();
 paUiNpInit();
