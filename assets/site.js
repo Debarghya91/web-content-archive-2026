@@ -32,12 +32,12 @@ function openChapter(id){
 /* ================= AUDIO (pre-recorded MP3, no speech synthesis) ================= */
 var soundMuted = false;
 function pauseAllAudio(){
-  document.querySelectorAll('audio, video[id^="studio-audio-"]').forEach(function(a){ a.pause(); });
+  document.querySelectorAll('audio').forEach(function(a){ a.pause(); });
   document.querySelectorAll('[id^="play-"]').forEach(function(b){ b.textContent = 'Play'; });
 }
 function toggleMute(){
   soundMuted = !soundMuted;
-  document.querySelectorAll('audio, video[id^="studio-audio-"]').forEach(function(a){ a.muted = soundMuted; });
+  document.querySelectorAll('audio').forEach(function(a){ a.muted = soundMuted; });
   var b = document.getElementById('muteToggle');
   if(b) b.textContent = soundMuted ? 'Sound: Off' : 'Sound: On';
   if(soundMuted) pauseAllAudio();

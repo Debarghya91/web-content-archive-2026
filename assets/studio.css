@@ -1171,3 +1171,36 @@ html.pf-dark .pf-style-preview-list span.pf-on{background:#3B82F6;}
 .lesson-main > h2.pf-section-header:has(+ [id^="pf-sources-"]),
 .lesson-main > h2.pf-section-header:has(+ .pf-card + h2.pf-section-header + [id^="pf-sources-"]),
 .lesson-main > .pf-card:has(+ h2.pf-section-header + [id^="pf-sources-"]){display:none !important;}
+/* Zero clutter, original player (8 Dec 2026): lesson = title, studio
+   visual player with controls and caption paragraph, What you will
+   learn, transcript, next button. CSS only; no player code changed.
+   Studio is forced visible over the List-style hide only when the
+   gate early-lock style is absent and the studio is not gate-hidden,
+   so locked lessons stay locked. */
+main:has(.lesson-main) > #pa-owned-banner,
+main:has(.lesson-main) > #pa-welcome,
+main:has(.lesson-main) > .crumbs,
+main:has(.lesson-main) > #pa-lesson-tracker,
+.lesson-main > *:not(h1):not(.studio):not(.pa-gate-panel),
+.studio > *:not(.player):not(.learn-card):not(.transcript-card):not(.lesson-feedback),
+.studio .fb-icons,
+.studio .transcript-card > h2,
+.studio .transcript-card > .studio-btn,
+.studio .transcript-card > .studio-note,
+body:has(.lesson-main) .tool-rail{display:none !important;}
+html:not(:has(#pa-gate-early-styles)) body .lesson-main > .studio:not([data-pa-gate-hidden]){display:block !important;}
+body .lesson-main .studio .studio-caption{display:block !important;}
+@media(max-width:960px){
+  .lesson-main{display:block !important;}
+}
+/* Chapter pages: title and lesson list only. */
+main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-owned-banner,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-welcome,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .crumbs,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-style-picker,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > p,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-agenda,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-progress-bar,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card:not(:has(.pf-row-agenda)):not(:has(> h1)),
+main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-row-agenda,
+main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-thumb{display:none !important;}

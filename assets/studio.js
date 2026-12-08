@@ -301,7 +301,6 @@ function studioInit(sampleId){
   if(audio.paused) studioShowPlayOverlay(sampleId, true);
   studioSyncMuteButton(sampleId);
   studioRestoreBookmark(sampleId);
-  studioAutoplayWatchdog(sampleId);
 }
 /* Start any studio inits the lock-first gate held back. Called by the
    lesson gate after the entitlement check resolves to access. Safe to
@@ -334,13 +333,8 @@ function studioPlayAudio(sampleId, fromUser){
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
   var p = st.audio.play();
-  if(p && p.then){
-    p.then(function(){
-      if(st.autoplayMutedFallback && st.audio.muted) studioArmAutoplayUnmute(sampleId);
-    }).catch(function(){});
-  }
   if(p && p.catch){
-    p.catch(function(err){
+    p.catch(function(){
       studioShowLoading(sampleId, false);
       /* A failed load goes through failover, not the autoplay path:
          retrying play on a dead source never helps, and the mirror
@@ -356,128 +350,19 @@ function studioPlayAudio(sampleId, fromUser){
       }
       if(fromUser){
         studioShowError(sampleId, 'Playback could not start. Tap Play again.');
-        studioShowPlayOverlay(sampleId, true);
-      } else if(!(typeof soundMuted !== 'undefined' && soundMuted) &&
-                !st.autoplayMutedFallback && !st.userPaused){
-        /* Direct-load autoplay with sound is blocked by Chrome when
-           the page has no user activation (in-site navigation plays,
-           a fresh load stayed Paused, 8 Dec 2026). Muted playback is
-           always allowed, so start muted: captions, visuals and the
-           top bar run as Playing, and sound returns on the first
-           interaction anywhere. This mute is not the user's choice,
-           so it is never persisted. Any rejection counts, not only
-           NotAllowedError: a play interrupted by the blob source
-           swap or a load() rejects AbortError, and which lesson hit
-           that race depended on fetch timing (ch21s2 Paused while
-           ch3s2 played, 8 Dec 2026). */
-        st.autoplayMutedFallback = true;
-        studioMutedAutoplay(sampleId, false);
       } else {
+        /* iOS Safari blocks autoplay with sound before the first tap.
+           HOLD at beat 0: do not advance the visuals on their own
+           timeline, or the diagram runs ahead of the narration and the
+           reader taps Play to find the opening already skipped. The
+           sound is retried automatically on the first interaction
+           anywhere on the page (any tap, scroll touch or key press),
+           not only on the Play button, so the narration starts from 0
+           by itself as soon as the browser allows it. */
         studioArmAutoplayRetry(sampleId);
-        studioShowPlayOverlay(sampleId, true);
       }
+      studioShowPlayOverlay(sampleId, true);
     });
-  }
-}
-function studioMutedAutoplay(sampleId, retried){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || !st.autoplayMutedFallback) return;
-  try { st.audio.muted = true; } catch(e){}
-  studioSyncMuteButton(sampleId);
-  var p2 = st.audio.play();
-  if(p2 && p2.then){
-    p2.then(function(){
-      studioArmAutoplayUnmute(sampleId);
-      /* If the browser already trusts this page (user has
-         interacted), unmute shortly after the muted start.
-         Without activation Chrome pauses muted-autoplay media
-         on unmute, so never unmute blindly. */
-      setTimeout(function(){
-        var s2 = PA_STUDIOS[sampleId];
-        if(s2 && s2.autoplayMutedFallback && s2.audio && !s2.audio.paused &&
-           navigator.userActivation && navigator.userActivation.hasBeenActive){
-          studioAutoplayUnmute(sampleId);
-        }
-      }, 800);
-    }).catch(function(){
-      /* Never give up on one refused muted play (8 Dec 2026): it can
-         reject AbortError when the blob swap or a load() interrupts
-         it, at any readyState. The watchdog below keeps retrying
-         until it is actually playing. */
-      studioArmAutoplayRetry(sampleId);
-    });
-  }
-}
-/* Autoplay watchdog (8 Dec 2026): ch21s2 stayed Paused in Chrome
-   while ch3s2 played, same markup, gate and asset versions. The
-   difference was timing: a play attempt interrupted by the blob
-   source swap, a load(), a stray pauseAllAudio or Chrome pausing
-   on unmute left it paused with only an interaction retry armed.
-   For 60s after init, if playback is wanted and the element is
-   paused, retry muted playback. Stops for a user pause (toggle),
-   a locked/gated lesson, a shown audio failure, the seek gate,
-   lesson end, or the user's own mute choice. */
-function studioAutoplayWatchdog(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || st.autoplayWatchdogTimer) return;
-  var deadline = Date.now() + 60000;
-  var ticks = 0;
-  st.autoplayWatchdogTimer = setInterval(function(){
-    ticks++;
-    var s2 = PA_STUDIOS[sampleId];
-    if(!s2 || !s2.audio || Date.now() > deadline){
-      if(s2 && s2.autoplayWatchdogTimer){ clearInterval(s2.autoplayWatchdogTimer); s2.autoplayWatchdogTimer = null; }
-      return;
-    }
-    if(!s2.audio.paused || !s2.audioPlayWanted || s2.userPaused ||
-       s2.audio.ended || s2.audioFailed || s2.seekGateActive) return;
-    if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
-    try { if(s2.audio.closest && s2.audio.closest('[data-pa-gate-hidden]')) return; } catch(e){}
-    if(typeof soundMuted !== 'undefined' && soundMuted && !s2.autoplayMutedFallback) return;
-    if(document.hidden) { deadline += 750; return; }
-    /* Give a sound autoplay attempt its chance first: only force
-       muted early if a rejection already chose the fallback. */
-    if(ticks < 3 && !s2.autoplayMutedFallback) return;
-    s2.autoplayMutedFallback = true;
-    studioMutedAutoplay(sampleId, true);
-  }, 750);
-}
-/* Muted-autoplay fallback: sound returns on the first interaction.
-   Skips the mute controls themselves so their own toggle decides. */
-function studioArmAutoplayUnmute(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || st.autoplayUnmuteHandler) return;
-  if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
-  st.autoplayUnmuteHandler = function(ev){
-    if(ev && ev.target && ev.target.closest &&
-       ev.target.closest('#studio-mute-' + sampleId + ', #muteToggle')) return;
-    studioAutoplayUnmute(sampleId);
-  };
-  document.addEventListener('pointerdown', st.autoplayUnmuteHandler, {passive: true});
-  document.addEventListener('keydown', st.autoplayUnmuteHandler);
-  document.addEventListener('touchstart', st.autoplayUnmuteHandler, {passive: true});
-}
-function studioDisarmAutoplayUnmute(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.autoplayUnmuteHandler) return;
-  document.removeEventListener('pointerdown', st.autoplayUnmuteHandler);
-  document.removeEventListener('keydown', st.autoplayUnmuteHandler);
-  document.removeEventListener('touchstart', st.autoplayUnmuteHandler);
-  st.autoplayUnmuteHandler = null;
-}
-function studioAutoplayUnmute(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.autoplayMutedFallback) return;
-  st.autoplayMutedFallback = false;
-  studioDisarmAutoplayUnmute(sampleId);
-  if(typeof soundMuted !== 'undefined' && soundMuted) return;
-  try { st.audio.muted = false; } catch(e){}
-  studioSyncMuteButton(sampleId);
-  /* Unmuting must never leave it paused: if the browser paused it,
-     resume (the interaction that got us here allows sound). */
-  if(st.audio.paused && st.audioPlayWanted){
-    var p = st.audio.play();
-    if(p && p.catch) p.catch(function(){});
   }
 }
 /* Autoplay retry: when the browser blocks autoplay with sound, keep trying
@@ -544,10 +429,8 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayMutedFallback = false;
-    if(st.autoplayWatchdogTimer){ clearInterval(st.autoplayWatchdogTimer); st.autoplayWatchdogTimer = null; } }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; }
   studioDisarmAutoplayRetry(sampleId);
-  studioDisarmAutoplayUnmute(sampleId);
   try {
     var a = document.getElementById('studio-audio-' + sampleId);
     if(a && a.pause) a.pause();
@@ -571,7 +454,6 @@ function studioTryPlay(sampleId, fromUser){
   /* A user-initiated play is a play the failover must resume after a
      host switch, so the mirror picks up where the primary stopped. */
   st.audioPlayWanted = true;
-  st.userPaused = false;
   studioPlayAudio(sampleId, fromUser);
 }
 function studioShowError(sampleId, msg){
@@ -1067,7 +949,7 @@ function studioLoadScene(sampleId, idx, autoplay){
      the public path while auth is off). */
   if(typeof paAudioUrl === 'function'){ paAudioUrl(scene.audio, setSrc); }
   else { setSrc(scene.audio); }
-  if(typeof soundMuted !== 'undefined') audio.muted = soundMuted || !!st.autoplayMutedFallback;
+  if(typeof soundMuted !== 'undefined') audio.muted = soundMuted;
   var speed = document.getElementById('studio-speed-' + sampleId);
   if(speed) audio.playbackRate = parseFloat(speed.value) || 1;
   document.querySelectorAll('#studio-' + sampleId + ' .studio-scene-vis').forEach(function(el){
@@ -1127,8 +1009,6 @@ function studioLoadScene(sampleId, idx, autoplay){
 function studioRefresh(sampleId, tOverride){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
-  if(st.autoplayMutedFallback && st.audio.muted && !st.audio.paused &&
-     !st.autoplayUnmuteHandler) studioArmAutoplayUnmute(sampleId);
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
   var t = (typeof tOverride === 'number') ? tOverride : st.audio.currentTime;
@@ -1242,34 +1122,6 @@ function studioApplyBeat(sampleId, beatIdx){
   }
   var concept = document.getElementById('studio-concept-' + sampleId);
   if(concept) concept.textContent = beat.title;
-  /* Full current spoken paragraph, always present under the player
-     (8 Dec 2026): the whole transcript paragraph being read, not the
-     beat title or first sentence. */
-  try {
-    var paras = studioTranscriptParagraphs(scene.transcript || '', scene.paragraphs || []);
-    var note = studioNormWs(beat.note || '');
-    var full = '';
-    for(var pi = 0; pi < paras.length; pi++){
-      if(note && studioNormWs(paras[pi]).indexOf(note.slice(0, 60)) > -1){ full = paras[pi]; break; }
-    }
-    if(!full){
-      var frac = scene.duration_sec ? (beat.t0 || 0) / scene.duration_sec : 0;
-      var totalChars = paras.join(' ').length || 1, acc = 0;
-      for(var pj = 0; pj < paras.length; pj++){
-        acc += paras[pj].length + 1;
-        if(acc / totalChars >= frac){ full = paras[pj]; break; }
-      }
-      if(!full && paras.length) full = paras[paras.length - 1];
-    }
-    var np = document.getElementById('pa-now-para-' + sampleId);
-    if(!np && root){
-      np = document.createElement('div');
-      np.id = 'pa-now-para-' + sampleId;
-      np.className = 'pa-now-para';
-      root.appendChild(np);
-    }
-    if(np && full) np.textContent = full;
-  } catch(e){}
 }
 function studioSceneEnded(sampleId){
   var st = PA_STUDIOS[sampleId];
@@ -1366,7 +1218,6 @@ function studioTogglePlay(sampleId){
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
-    st.userPaused = true;
     a.pause();
   }
 }
@@ -1955,8 +1806,6 @@ function studioSyncMuteButton(sampleId){
 function studioToggleMute(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  st.autoplayMutedFallback = false;
-  studioDisarmAutoplayUnmute(sampleId);
   st.audio.muted = !st.audio.muted;
   var muted = st.audio.muted;
   /* Carry the choice across scenes and lessons: the player reloads its

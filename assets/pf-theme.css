@@ -2323,51 +2323,28 @@ html.pf-dark .pf-style-preview-list span.pf-on{background:#3B82F6;}
 .lesson-main > h2.pf-section-header:has(+ .pf-card + h2.pf-section-header + [id^="pf-sources-"]),
 .lesson-main > .pf-card:has(+ h2.pf-section-header + [id^="pf-sources-"]){display:none !important;}
 
-/* Final clean layout (8 Dec 2026): title once, player, current
-   paragraph, transcript on request, What you will learn, next button.
-   Everything else on lesson and chapter pages is clutter. */
+/* Zero clutter, original player (8 Dec 2026): lesson = title, studio
+   visual player with controls and caption paragraph, What you will
+   learn, transcript, next button. CSS only; no player code changed.
+   Studio is forced visible over the List-style hide only when the
+   gate early-lock style is absent and the studio is not gate-hidden,
+   so locked lessons stay locked. */
 main:has(.lesson-main) > #pa-owned-banner,
 main:has(.lesson-main) > #pa-welcome,
 main:has(.lesson-main) > .crumbs,
 main:has(.lesson-main) > #pa-lesson-tracker,
-.lesson-main > .pf-style-bar,
-.lesson-main > .pf-style-picker,
-.lesson-main > .pf-topbar-card,
-.lesson-main > p,
-.lesson-main > .pf-agenda,
-.lesson-main > .pf-section-header,
-.lesson-main > .pf-card:not(.pf-player-card),
-.lesson-main > .pf-tab-card,
-.lesson-main > .flow-embed,
-.lesson-main > div:not(.pf-player-card):not(.studio),
-.lesson-main .pf-group-img,
-.lesson-main .tool-rail,
-.studio > .lesson-title-row,
-.studio > .lesson-meta-line,
-.studio > .lesson-note-saved,
-.studio > .note-editor,
-.studio > .dive-deeper,
-.studio > .chips,
-.studio > .fw-card,
-.studio > .upnext,
-.studio > .lesson-nav,
-.studio > .studio-note,
-.studio .fb-icons{display:none !important;}
-.lesson-main{display:flex !important;flex-direction:column;}
-.lesson-main > h1{order:1;font-size:26px;line-height:1.25;margin:8px 0 14px;}
-/* Visual studio player is the player (8 Dec 2026): diagram animates
-   with narration; the duplicate Listen audio card is clutter. */
-body .lesson-main > .pf-player-card{display:none !important;}
-body .lesson-main > .studio:not([data-pa-gate-hidden]) > .player{order:0;display:block !important;}
-body.pf-style-list .lesson-main .studio-caption{display:block !important;}
-body .lesson-main > .studio:not([data-pa-gate-hidden]){order:3;display:flex !important;flex-direction:column;background:transparent;border:0;box-shadow:none;padding:0;}
-.studio > .pa-now-para{order:1;background:#FFF7DB;border:1px solid #E5C558;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:16px;line-height:1.65;color:#1F2937;}
-html.pf-dark .studio > .pa-now-para{background:#2A2410;color:#F3F4F6;border-color:#8A6D1F;}
-.studio > .transcript-card{order:2;}
-.studio > .transcript-card > h2{display:none;}
-.studio > .learn-card{order:3;}
-.studio > .lesson-feedback{order:4;display:flex;justify-content:flex-end;margin:14px 0;}
-.studio video[id^="studio-audio-"]{display:none !important;}
+.lesson-main > *:not(h1):not(.studio):not(.pa-gate-panel),
+.studio > *:not(.player):not(.learn-card):not(.transcript-card):not(.lesson-feedback),
+.studio .fb-icons,
+.studio .transcript-card > h2,
+.studio .transcript-card > .studio-btn,
+.studio .transcript-card > .studio-note,
+body:has(.lesson-main) .tool-rail{display:none !important;}
+html:not(:has(#pa-gate-early-styles)) body .lesson-main > .studio:not([data-pa-gate-hidden]){display:block !important;}
+body .lesson-main .studio .studio-caption{display:block !important;}
+@media(max-width:960px){
+  .lesson-main{display:block !important;}
+}
 /* Chapter pages: title and lesson list only. */
 main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-owned-banner,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-welcome,
@@ -2375,8 +2352,7 @@ main:has(> .pf-card > h1):has(.pf-row-agenda) > .crumbs,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-style-picker,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > p,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-agenda,
-main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-progress-bar{display:none !important;}
-main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card:not(:has(.pf-row-agenda)):not(:has(> h1)){display:none !important;}
-body:has(.lesson-main) .tool-rail{display:none !important;}
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-progress-bar,
+main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card:not(:has(.pf-row-agenda)):not(:has(> h1)),
 main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-row-agenda,
 main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-thumb{display:none !important;}

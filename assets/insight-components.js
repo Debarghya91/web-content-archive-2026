@@ -633,7 +633,7 @@
   var flowSyncWired = false;
   function flowSyncFindAudio() {
     if (typeof document === 'undefined') return null;
-    var audios = document.querySelectorAll('audio, video[id^="studio-audio-"]');
+    var audios = document.querySelectorAll('audio');
     for (var i = 0; i < audios.length; i++) {
       var id = audios[i].getAttribute('id') || '';
       if (id.indexOf('studio-audio-') === 0) return audios[i];
