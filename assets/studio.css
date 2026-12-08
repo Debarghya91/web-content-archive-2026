@@ -1204,3 +1204,15 @@ main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-progress-bar,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card:not(:has(.pf-row-agenda)):not(:has(> h1)),
 main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-row-agenda,
 main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-thumb{display:none !important;}
+
+/* Studio visual always visible (8 Dec 2026): List style and the
+   canvas rest state must never hide the diagram; player first in
+   viewport at every width. Locked lessons stay gate-hidden. */
+body .lesson-main > .studio:not([data-pa-gate-hidden]){display:block !important;}
+body .lesson-main .studio:not([data-pa-gate-hidden]) > .player{display:block !important;}
+body .lesson-main .studio:not([data-pa-gate-hidden]) .studio-canvas{display:flex !important;}
+body .lesson-main .studio:not([data-pa-gate-hidden]) .studio-scene-vis.active{display:block !important;}
+@media(max-width:960px){
+  .lesson-shell > .lesson-main{order:-1 !important;}
+  .lesson-shell > .course-rail{order:2 !important;}
+}
