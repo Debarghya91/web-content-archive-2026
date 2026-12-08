@@ -2,11 +2,11 @@
  "counts": {
   "lesson": 925,
   "guide": 45,
-  "situation": 564,
+  "situation": 572,
   "lab": 10,
   "test": 105,
   "faq": 320,
-  "total": 1969
+  "total": 1977
  },
  "entries": [
   {
@@ -10438,6 +10438,62 @@
    "url": "situation?id=CASE-564",
    "type": "situation",
    "text": "USD 30,000 to a dollar account arrived USD 300 short after two conversions Advanced A customer sent USD 30,000 to a supplier's US dollar account. The supplier received USD 29,700 and sent the invoice back unpaid. USD 300 had vanished in two currency conversions that should never have happened. Here is what happened: → MT103 sent in USD to a USD account → Intermediary converts USD to EUR → Next bank converts EUR back to USD → Beneficiary credited USD 29,700 → Supplier treats the invoice as unpaid The requirement said: \"Each bank may settle in whatever currency suits its own books.\" So intermediaries converted the payment twice and charged for both conversions. Why? The sender decides the currency of a transaction, and no intermediary may change it on the way. If the beneficiary's account is in a different currency, the conversion happens as a separate foreign exchange step, and the beneficiary is credited in the currency of the account. A payment sent in dollars to a dollar account"
+  },
+  {
+   "id": "CASE-565",
+   "title": "EUR 18,000 came back by pacs.004, but the debtor account could not take the credit",
+   "url": "situation?id=CASE-565",
+   "type": "situation",
+   "text": "EUR 18,000 came back by pacs.004, but the debtor account could not take the credit Core A customer sent EUR 18,000 to a supplier. The supplier account was closed, so the beneficiary bank returned the money with a pacs.004. The return arrived the next day, and the customer still saw nothing. Here is what happened: → pacs.008 sent and debited cleanly → Beneficiary account closed, pacs.004 return sent → Return matched to the original payment → Debtor account now under a KYC restriction, credits blocked → Money parked in a suspense account, customer told only \"in process\" The requirement said: \"On receipt of pacs.004, credit the debtor account immediately.\" So the engine tried, failed, and left the funds in suspense with no customer message and no owner. Why? Receiving a return only starts the return journey. Before booking, the bank must match the original payment, check for a duplicate return, allow for return charges, and confirm the debtor account can still accept a credit. An acc"
+  },
+  {
+   "id": "CASE-566",
+   "title": "SEPA beneficiary said not received, and the bank investigated with the wrong message",
+   "url": "situation?id=CASE-566",
+   "type": "situation",
+   "text": "SEPA beneficiary said not received, and the bank investigated with the wrong message Core A customer paid EUR 2,400 by SEPA credit transfer. Two days later the beneficiary said nothing had arrived. The originator bank sent a cancellation request, and the beneficiary bank ignored it because the payment had already settled. Here is what happened: → SCT settled and credited, or so the scheme record showed → Beneficiary claimed non-receipt → Originator PSP sent a recall-style request → Beneficiary PSP could not act on it after settlement → Days lost before the right investigation started The requirement said: \"For any missing payment, send a cancellation request to the other bank.\" So a settled payment was chased with a tool built for unsettled ones. Why? Once a SEPA credit transfer has settled, there is nothing to cancel. The originator PSP raises a claim for non-receipt, camt.027 in the scheme investigation flow, and the beneficiary PSP answers with evidence of credit or return. The"
+  },
+  {
+   "id": "CASE-567",
+   "title": "Positive camt.029 received, pacs.004 still missing, and operations refunded anyway",
+   "url": "situation?id=CASE-567",
+   "type": "situation",
+   "text": "Positive camt.029 received, pacs.004 still missing, and operations refunded anyway Advanced A bank recalled a EUR 45,000 payment. The beneficiary bank replied with a positive camt.029, confirming the return was agreed. Operations refunded the debtor the same day. The pacs.004 return itself arrived a week later, short by charges, and finance had to explain a refund given before the money existed. Here is what happened: → camt.056 recall sent → Positive camt.029 received, return agreed → Debtor refunded in full immediately → pacs.004 arrived later, less return charges → Bank absorbed the gap and the audit question The requirement said: \"On positive camt.029, refund the customer.\" So a message about intent was treated as settled funds. Why? camt.029 answers an investigation. It does not move money. The funds move in pacs.004, which can still arrive late, arrive short after charges, or in rare cases not arrive at all. Refunding early is a credit decision, not a processing step, and it"
+  },
+  {
+   "id": "CASE-568",
+   "title": "Customer wanted automatic rent payments without giving the landlord pull access",
+   "url": "situation?id=CASE-568",
+   "type": "situation",
+   "text": "Customer wanted automatic rent payments without giving the landlord pull access Foundations A tenant wanted rent paid automatically every month, but refused to let the landlord pull money from the account. The bank set up a direct debit anyway. When the landlord collected a higher amount after a rent review the tenant had not agreed, the complaint landed on the bank. Here is what happened: → Customer asked for automatic recurring payment → Bank defaulted to direct debit → Creditor pulled a changed amount under the mandate → Customer disputed a collection they never authorised at that value → Refund, mandate cancellation and a lost customer followed The requirement said: \"Recurring payment means direct debit.\" So the customer's real need, control, was never captured. Why? A standing order is a payer instruction: fixed amount, fixed date, changed only by the payer. A direct debit is a creditor pull under a mandate: right for variable bills, wrong when the payer wants a hard ceiling."
+  },
+  {
+   "id": "CASE-569",
+   "title": "Duplicate direct debit collections flooded the repair queue that automation should have cleared",
+   "url": "situation?id=CASE-569",
+   "type": "situation",
+   "text": "Duplicate direct debit collections flooded the repair queue that automation should have cleared Core A creditor submitted the same direct debit collection file twice. The engine flagged every item as a possible duplicate and sent all 9,000 collections to the repair queue. Operations spent two days releasing payments that automation could have rejected in seconds, while genuine collections missed their date. Here is what happened: → Same collection file submitted twice → Engine flagged possible duplicates → All items routed to manual repair → Operations released them one by one → Genuine collections delayed behind certain duplicates The requirement said: \"Send every duplicate warning to operations for review.\" So certainty and suspicion were treated as the same thing. Why? If the duplicate is certain, same mandate, amount, date and reference already collected, back office adds no value and the item should reject straight through. If it is only suspected, similar but not identical, "
+  },
+  {
+   "id": "CASE-570",
+   "title": "SWIFT gpi showed returned, but the customer credit was short and unexplained",
+   "url": "situation?id=CASE-570",
+   "type": "situation",
+   "text": "SWIFT gpi showed returned, but the customer credit was short and unexplained Core A customer sent EUR 10,000 cross-border. The SWIFT gpi tracker showed the payment returned, and the bank credited EUR 9,940. The customer demanded the missing EUR 60, pointing at the tracker as proof the full amount came back. Here is what happened: → pacs.008 sent with gpi tracking → Beneficiary bank returned the payment, pacs.004 → Return charges deducted in the chain → Debtor credited EUR 9,940 → Tracker showed returned, with no charge breakdown shown to the customer The requirement said: \"Show the gpi status to the customer as the payment outcome.\" So a status word replaced an explanation of money. Why? gpi tracking follows the instruction and its status through the chain. It does not replace the accounting: original amount, return charges, any FX difference and final credit each need their own line. Customers dispute gaps they cannot see explained. BA Takeaway Pair every status with the money st"
+  },
+  {
+   "id": "CASE-571",
+   "title": "Recall sat in camt.056 waiting with no SLA, no timeout and no escalation",
+   "url": "situation?id=CASE-571",
+   "type": "situation",
+   "text": "Recall sat in camt.056 waiting with no SLA, no timeout and no escalation Advanced A customer recalled a EUR 75,000 payment sent to the wrong supplier. The bank sent camt.056 and set the case to waiting. Three weeks later there was still no camt.029 reply, no escalation, and no update the customer could act on. By then the beneficiary had spent the funds. Here is what happened: → camt.056 recall sent promptly → Case parked in waiting status → No scheme SLA tracked, no reminder sent → Beneficiary bank never replied → Funds withdrawn while the case aged silently The requirement said: \"Wait for the beneficiary bank response.\" So waiting became the whole process, with no end. Why? Even where a scheme defines a response SLA, the recalling bank needs its own clock: reminder points, escalation to investigations, customer updates, and a decision point where the answer becomes \"not recovered\" with next steps. Indefinite waiting destroys recovery chances and trust together. BA Takeaway Give "
+  },
+  {
+   "id": "CASE-572",
+   "title": "BNPL checkout used open banking data, but nobody owned the consent or the affordability check",
+   "url": "situation?id=CASE-572",
+   "type": "situation",
+   "text": "BNPL checkout used open banking data, but nobody owned the consent or the affordability check Advanced A retailer added buy now pay later at checkout, using open banking to fetch the customer's account data for a quick decision. Approvals were instant. Defaults rose within a quarter, and when customers complained, the retailer, the BNPL provider and the bank each said another party owned the check. Here is what happened: → Customer consented to account data sharing at checkout → BNPL provider pulled balances and income signals → Instant approval with no documented affordability rule → Missed instalments and complaints followed → Consent records existed, accountability did not The requirement said: \"Use open banking data to approve BNPL instantly.\" So data access was mistaken for a credit decision. Why? Open banking and embedded finance complement each other only when roles are explicit: who holds consent, who assesses affordability, who lends, who collects, and who answers complai"
   },
   {
    "id": "LAB-01",

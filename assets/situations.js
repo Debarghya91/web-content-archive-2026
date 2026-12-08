@@ -1,7 +1,7 @@
 
 /* ===== Payment Situations list page ===== */
 /* List only (17 Nov 2026, owner order): this page is the dashboard
-   of all 564 situations, with filters, the catalogue, the personal
+   of all 572 situations, with filters, the catalogue, the personal
    dashboard, the stage report and the review checklist. Opening a
    case navigates to situation.html?id=CASE-ID, which renders the
    case detail; nothing renders a case in place on this page, and
