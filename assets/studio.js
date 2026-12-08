@@ -592,6 +592,7 @@ function studioBlobFileKey(url){
    blob swaps in at once, an in-flight fetch owns the swap, and a
    newer call supersedes an older fetch through the blobSeq token. */
 function studioStartBlobFetch(sampleId, url){
+  return; /* Blob fetch/swap disabled 9 Dec 2026: source swap replayed audio. Progressive playback only. */
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || !url) return;
   if(typeof fetch !== 'function') return;
@@ -664,6 +665,7 @@ function studioStartBlobFetch(sampleId, url){
    fires first, and a newer scene load or a superseding fetch aborts
    it through the loadSeq/blobUrl guards. */
 function studioSwapToBlob(sampleId, blobUrl){
+  return; /* Disabled: never swap audio source. */
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || !blobUrl) return;
   /* Never swap over a shown failure: the error box and Retry own a
