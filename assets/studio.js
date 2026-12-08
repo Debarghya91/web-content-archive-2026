@@ -325,9 +325,32 @@ function studioStartPending(){
    fromUser=false (the open-page autoplay attempt) shows no error; the
    user taps the control-bar play button. The old big play overlay was
    removed (Nov 2026) because it overlapped the caption. */
-function studioPlayAudio(sampleId, fromUser){
+function studioPlayAudio(sampleId, fromUser, deferUntilReady){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
+  /* Open-page autoplay (8 Dec 2026): attempt once the audio can
+     actually play, not in the same tick the source was set and
+     load() called, which could abort the play() promise and leave
+     the lesson Paused. Still the original unmuted attempt; a locked
+     lesson never reaches here (studioInit is held back) and the
+     lock is re-checked when the deferred attempt fires. */
+  if(deferUntilReady && st.audio.readyState < 2 && st.audio.paused){
+    if(st.autoplayDeferred) return;
+    st.autoplayDeferred = true;
+    var fireAutoplay = function(){
+      if(!st.autoplayDeferred) return;
+      st.autoplayDeferred = false;
+      if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
+      if(st.autoplayCancelled || !st.audio.paused) return;
+      studioPlayAudio(sampleId, false);
+    };
+    st.audio.addEventListener('canplay', fireAutoplay, {once: true});
+    st.audio.addEventListener('loadeddata', fireAutoplay, {once: true});
+    setTimeout(fireAutoplay, 4000);
+    if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
+    studioShowLoading(sampleId, true);
+    return;
+  }
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -429,7 +452,7 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayCancelled = true; st.autoplayDeferred = false; }
   studioDisarmAutoplayRetry(sampleId);
   try {
     var a = document.getElementById('studio-audio-' + sampleId);
@@ -940,7 +963,7 @@ function studioLoadScene(sampleId, idx, autoplay){
     if(st.wantAutoplay){
       st.wantAutoplay = false;
       st.audioPlayWanted = true;
-      studioPlayAudio(sampleId, false);
+      studioPlayAudio(sampleId, false, true);
     } else if(autoplay || wasPlaying) {
       studioPlayAudio(sampleId, true);
     }
@@ -1006,6 +1029,49 @@ function studioLoadScene(sampleId, idx, autoplay){
   studioRefresh(sampleId, 0);
   studioSyncStepButtons(sampleId);
 }
+/* Full current paragraph for the caption (8 Dec 2026): beat.note is
+   only the first sentence, so the caption showed a one-liner. The
+   narration reads the transcript in order, so the paragraph being
+   spoken is found by cumulative paragraph length against the audio
+   position (same proportional estimate as the beat timestamps). */
+function studioCaptionParagraph(st, scene, t){
+  if(!st.captionParas || st.captionParasScene !== st.scene){
+    st.captionParas = studioTranscriptParagraphs(scene.transcript || '', scene.paragraphs || []);
+    st.captionParasScene = st.scene;
+    st.captionParaIdx = -1;
+  }
+  var paras = st.captionParas;
+  if(!paras.length) return {idx: -1, text: ''};
+  var total = 0;
+  paras.forEach(function(p){ total += p.length + 1; });
+  var pos = (scene.duration_sec > 0) ? (t / scene.duration_sec) * total : 0;
+  var acc = 0;
+  for(var i = 0; i < paras.length; i++){
+    acc += paras[i].length + 1;
+    if(pos < acc) return {idx: i, text: paras[i]};
+  }
+  return {idx: paras.length - 1, text: paras[paras.length - 1]};
+}
+function studioWriteCaption(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st) return;
+  var scene = st.data.scenes[st.scene];
+  var beat = (scene.beats || [])[st.beat < 0 ? 0 : st.beat];
+  if(!scene || !beat) return;
+  var para = studioCaptionParagraph(st, scene, t);
+  var key = st.scene + '|' + (st.beat < 0 ? 0 : st.beat) + '|' + para.idx;
+  if(st.captionKey === key) return;
+  st.captionKey = key;
+  st.captionParaIdx = para.idx;
+  var cap = document.getElementById('studio-caption-' + sampleId);
+  if(cap){
+    cap.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = beat.title + ': ';
+    cap.appendChild(b);
+    cap.appendChild(document.createTextNode(para.text || beat.note || ''));
+    cap.style.display = st.captions ? 'block' : 'none';
+  }
+}
 function studioRefresh(sampleId, tOverride){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -1019,6 +1085,7 @@ function studioRefresh(sampleId, tOverride){
     if(t >= b.t0) beatIdx = i;
   });
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
+  studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
   var slider = document.getElementById('studio-slider-' + sampleId);
   if(slider && !st.sliderScrubbing) slider.value = Math.round(V / st.total * 1000);
@@ -1113,13 +1180,8 @@ function studioApplyBeat(sampleId, beatIdx){
       } catch(e){}
     });
   }
-  var cap = document.getElementById('studio-caption-' + sampleId);
-  if(cap){
-    cap.innerHTML = '';
-    var b = document.createElement('b'); b.textContent = beat.title + ': ';
-    cap.appendChild(b); cap.appendChild(document.createTextNode(beat.note || ''));
-    cap.style.display = st.captions ? 'block' : 'none';
-  }
+  st.captionKey = null;
+  studioWriteCaption(sampleId, st.audio ? (st.audio.currentTime || 0) : 0);
   var concept = document.getElementById('studio-concept-' + sampleId);
   if(concept) concept.textContent = beat.title;
 }
@@ -1218,6 +1280,7 @@ function studioTogglePlay(sampleId){
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
+    st.autoplayCancelled = true;
     a.pause();
   }
 }
