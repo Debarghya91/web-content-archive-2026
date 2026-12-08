@@ -301,6 +301,7 @@ function studioInit(sampleId){
   if(audio.paused) studioShowPlayOverlay(sampleId, true);
   studioSyncMuteButton(sampleId);
   studioRestoreBookmark(sampleId);
+  studioAutoplayWatchdog(sampleId);
 }
 /* Start any studio inits the lock-first gate held back. Called by the
    lesson gate after the entitlement check resolves to access. Safe to
@@ -356,16 +357,19 @@ function studioPlayAudio(sampleId, fromUser){
       if(fromUser){
         studioShowError(sampleId, 'Playback could not start. Tap Play again.');
         studioShowPlayOverlay(sampleId, true);
-      } else if(err && err.name === 'NotAllowedError' &&
-                !(typeof soundMuted !== 'undefined' && soundMuted) &&
-                !st.autoplayMutedFallback){
+      } else if(!(typeof soundMuted !== 'undefined' && soundMuted) &&
+                !st.autoplayMutedFallback && !st.userPaused){
         /* Direct-load autoplay with sound is blocked by Chrome when
            the page has no user activation (in-site navigation plays,
            a fresh load stayed Paused, 8 Dec 2026). Muted playback is
            always allowed, so start muted: captions, visuals and the
            top bar run as Playing, and sound returns on the first
            interaction anywhere. This mute is not the user's choice,
-           so it is never persisted. */
+           so it is never persisted. Any rejection counts, not only
+           NotAllowedError: a play interrupted by the blob source
+           swap or a load() rejects AbortError, and which lesson hit
+           that race depended on fetch timing (ch21s2 Paused while
+           ch3s2 played, 8 Dec 2026). */
         st.autoplayMutedFallback = true;
         studioMutedAutoplay(sampleId, false);
       } else {
@@ -396,22 +400,47 @@ function studioMutedAutoplay(sampleId, retried){
         }
       }, 800);
     }).catch(function(){
-      /* A muted play issued before any data loaded can still be
-         refused; retry once when the audio can actually play. */
-      if(!retried && st.audio.readyState < 2 && st.autoplayMutedFallback){
-        st.audio.addEventListener('canplay', function once(){
-          st.audio.removeEventListener('canplay', once);
-          if(st.audio.paused && st.audioPlayWanted) studioMutedAutoplay(sampleId, true);
-        });
-        return;
-      }
-      st.autoplayMutedFallback = false;
-      try { st.audio.muted = false; } catch(e){}
-      studioSyncMuteButton(sampleId);
+      /* Never give up on one refused muted play (8 Dec 2026): it can
+         reject AbortError when the blob swap or a load() interrupts
+         it, at any readyState. The watchdog below keeps retrying
+         until it is actually playing. */
       studioArmAutoplayRetry(sampleId);
-      studioShowPlayOverlay(sampleId, true);
     });
   }
+}
+/* Autoplay watchdog (8 Dec 2026): ch21s2 stayed Paused in Chrome
+   while ch3s2 played, same markup, gate and asset versions. The
+   difference was timing: a play attempt interrupted by the blob
+   source swap, a load(), a stray pauseAllAudio or Chrome pausing
+   on unmute left it paused with only an interaction retry armed.
+   For 60s after init, if playback is wanted and the element is
+   paused, retry muted playback. Stops for a user pause (toggle),
+   a locked/gated lesson, a shown audio failure, the seek gate,
+   lesson end, or the user's own mute choice. */
+function studioAutoplayWatchdog(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || st.autoplayWatchdogTimer) return;
+  var deadline = Date.now() + 60000;
+  var ticks = 0;
+  st.autoplayWatchdogTimer = setInterval(function(){
+    ticks++;
+    var s2 = PA_STUDIOS[sampleId];
+    if(!s2 || !s2.audio || Date.now() > deadline){
+      if(s2 && s2.autoplayWatchdogTimer){ clearInterval(s2.autoplayWatchdogTimer); s2.autoplayWatchdogTimer = null; }
+      return;
+    }
+    if(!s2.audio.paused || !s2.audioPlayWanted || s2.userPaused ||
+       s2.audio.ended || s2.audioFailed || s2.seekGateActive) return;
+    if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
+    try { if(s2.audio.closest && s2.audio.closest('[data-pa-gate-hidden]')) return; } catch(e){}
+    if(typeof soundMuted !== 'undefined' && soundMuted && !s2.autoplayMutedFallback) return;
+    if(document.hidden) { deadline += 750; return; }
+    /* Give a sound autoplay attempt its chance first: only force
+       muted early if a rejection already chose the fallback. */
+    if(ticks < 3 && !s2.autoplayMutedFallback) return;
+    s2.autoplayMutedFallback = true;
+    studioMutedAutoplay(sampleId, true);
+  }, 750);
 }
 /* Muted-autoplay fallback: sound returns on the first interaction.
    Skips the mute controls themselves so their own toggle decides. */
@@ -515,7 +544,8 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayMutedFallback = false; }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayMutedFallback = false;
+    if(st.autoplayWatchdogTimer){ clearInterval(st.autoplayWatchdogTimer); st.autoplayWatchdogTimer = null; } }
   studioDisarmAutoplayRetry(sampleId);
   studioDisarmAutoplayUnmute(sampleId);
   try {
@@ -541,6 +571,7 @@ function studioTryPlay(sampleId, fromUser){
   /* A user-initiated play is a play the failover must resume after a
      host switch, so the mirror picks up where the primary stopped. */
   st.audioPlayWanted = true;
+  st.userPaused = false;
   studioPlayAudio(sampleId, fromUser);
 }
 function studioShowError(sampleId, msg){
@@ -1335,6 +1366,7 @@ function studioTogglePlay(sampleId){
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
+    st.userPaused = true;
     a.pause();
   }
 }
