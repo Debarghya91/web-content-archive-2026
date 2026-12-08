@@ -114,6 +114,7 @@ function studioParagraphsHtml(text){
   return html;
 }
 function studioInit(sampleId){
+  if(PA_STUDIOS[sampleId]) return;
   /* Lock-first gating (17 Nov 2026): bundles.js runs before this file
      and marks the sample of a lesson that starts locked in
      PA_GATE_EARLY_LOCKED. Do not initialise at all: no state, no
@@ -671,6 +672,23 @@ function studioSwapToBlob(sampleId, blobUrl){
   if(st.audioFailed) return;
   var a = st.audio;
   try { if(a.src === blobUrl) return; } catch(e){}
+  /* Never swap source mid-playback: reloading the element can replay
+     already-heard audio. Defer until pause/ended; progressive playback
+     continues meanwhile. */
+  if(!a.paused && !a.ended){
+    if(st.deferredBlobUrl !== blobUrl){
+      st.deferredBlobUrl = blobUrl;
+      var deferSwap = function(){
+        if(st.deferredBlobUrl !== blobUrl) return;
+        st.deferredBlobUrl = null;
+        if(st.blobUrl === blobUrl) studioSwapToBlob(sampleId, blobUrl);
+      };
+      a.addEventListener('pause', deferSwap, {once: true});
+      a.addEventListener('ended', deferSwap, {once: true});
+    }
+    return;
+  }
+  st.deferredBlobUrl = null;
   var myLoadSeq = st.loadSeq;
   var pos = 0;
   var wasPlaying = false;
