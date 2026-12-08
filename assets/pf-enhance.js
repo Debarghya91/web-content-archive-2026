@@ -229,7 +229,19 @@ function paUiStyles(){
     'html.pf-dark .pa-ui-now-playing .pa-ui-np-title{color:#9CA3AF;}',
     'html.pf-dark .pa-ui-rail-collapse{color:#93C5FD;}',
     'html.pf-dark .pa-ui-rail-restore{background:#111827;border-color:#374151;color:#E5E7EB;}',
-    'html.pf-dark .pa-ui-drawer-restore{background:#1F2937;border-color:#374151;color:#E5E7EB;}'
+    'html.pf-dark .pa-ui-drawer-restore{background:#1F2937;border-color:#374151;color:#E5E7EB;}',
+    /* Player first (8 Dec 2026): hide the huge group hero picture on
+       lessons and, on desktop, visually order the existing player
+       card (List style) or studio (Canvas style) right after the
+       title. CSS only: no DOM moves, studio display is never forced,
+       so List still shows the compact card and Canvas the studio. */
+    '.lesson-main .pf-group-img{display:none;}',
+    '@media (min-width:961px){',
+    '.lesson-main{display:flex;flex-direction:column;}',
+    '.lesson-main>.pf-style-bar,.lesson-main>.pf-topbar-card{order:-3;}',
+    '.lesson-main>h1{order:-2;}',
+    '.lesson-main>.pf-player-card,.lesson-main>.studio{order:-1;}',
+    '}'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'pa-ui-styles';
@@ -533,7 +545,22 @@ function paUiNpPick(){
     if(paUiNpVisible(list[i])){ first = list[i]; break; }
   }
   if(paUiNpCurrent && paUiNpVisible(paUiNpCurrent)) return paUiNpCurrent;
-  return first;
+  if(first) return first;
+  /* List style hides the whole studio block, and the lesson audio
+     lives inside it, so no audio ever counts as visible there and
+     the bar stayed on its initial "Paused" while narration played
+     (8 Dec 2026). Fall back to the first audio the gate has not
+     marked hidden: a locked lesson still gets no bar. */
+  for(var j = 0; j < list.length; j++){
+    var el = list[j], marked = false;
+    while(el && el.nodeType === 1){
+      if(el.getAttribute && el.getAttribute('data-pa-gate-hidden')){ marked = true; break; }
+      if(el === document.body) break;
+      el = el.parentNode;
+    }
+    if(!marked) return list[j];
+  }
+  return null;
 }
 function paUiNpTitleText(){
   var h1 = paUi$('h1');
@@ -604,6 +631,7 @@ function paUiNpBind(a){
   if(!a || a.__paUiNpBound) return;
   a.__paUiNpBound = true;
   a.addEventListener('play', function(){ paUiNpCurrent = a; paUiNpSync(); });
+  a.addEventListener('playing', function(){ paUiNpCurrent = a; paUiNpSync(); });
   a.addEventListener('pause', paUiNpSync);
   a.addEventListener('ended', paUiNpSync);
   a.addEventListener('loadedmetadata', paUiNpSync);

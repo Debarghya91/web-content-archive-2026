@@ -1475,7 +1475,17 @@ function paGateState(){
       try{var hs=document.getElementById('pa-owned-hide');if(hs)hs.remove();}catch(e){}
       resolve(st);
     }
-    if(typeof paAuthLoadClient !== 'function'){ done(false, {}, false); return; }
+    /* bundles.js runs before auth.js, and paApplyLocks() calls this
+       during bundles execution. Resolving signed-out then deleted
+       the owned cache on every page load and left the lesson Paused
+       until the real check ran (8 Dec 2026). Wait for auth.js. */
+    var authWaits = 0;
+    (function start(){
+    if(typeof paAuthLoadClient !== 'function'){
+      if(++authWaits > 100){ done(false, {}, false); return; }
+      setTimeout(start, 50);
+      return;
+    }
     try {
       paAuthLoadClient(function(client){
         if(!client){ done(false, {}, false); return; }
@@ -1507,6 +1517,7 @@ function paGateState(){
         }).catch(function(){ done(false, {}, sawUser); });
       });
     } catch(e){ done(false, {}, sawUser); }
+    })();
   });
   return PA_GATE_STATE_PROMISE;
 }
@@ -1811,6 +1822,18 @@ function paGateInit(){
     }
   } catch(e){ signedOut = false; }
   if(signedOut){ apply({isAdmin: false, owned: {}, signedIn: false}); return; }
+  /* Cached-owner unlock (8 Dec 2026): a signed-in owner previously
+     waited for the Supabase session + purchases round trip before
+     studioStartPending ran, so the lesson sat Paused with no player
+     started. The owned cache from the last verified check unlocks
+     and starts the player at once; the async check below still runs
+     and re-locks (and silences) if access no longer holds. */
+  try {
+    var cache = JSON.parse(localStorage.getItem('pa-owned-cache-v1') || 'null');
+    if(lessonId && cache && paGateCanRead(lessonId, {isAdmin: !!cache.isAdmin, owned: cache.owned || {}})){
+      apply({isAdmin: !!cache.isAdmin, owned: cache.owned || {}, signedIn: true});
+    }
+  } catch(e){}
   paGateState().then(apply);
 }
 document.addEventListener('DOMContentLoaded', paGateInit);
