@@ -1565,24 +1565,32 @@ document.addEventListener('DOMContentLoaded',function(){try{
  document.body.insertBefore(d,document.body.firstChild);
 }catch(e){}});
 
-/* Spoken transcript highlight: current beat follows audio time sitewide */
+/* Current spoken paragraph: always visible under player; full transcript stays closed until opened */
 document.addEventListener('DOMContentLoaded',function(){try{
- var st=document.createElement('style');st.textContent='.pf-beat.pa-playing-now{background:#FFF3C4!important;color:#172337!important;border:2px solid #C9A326!important;box-shadow:0 8px 24px rgba(138,109,31,.25);border-radius:10px}.pf-beat.pa-playing-now *{color:#172337!important}.studio-caption.pa-transcript-live{display:block!important;visibility:visible!important;opacity:1!important;background:#FFF8DC!important;color:#172337!important;border-left:5px solid #C9A326!important;font-size:15px!important;line-height:1.55!important;padding:10px 12px!important}html.pf-dark .pf-beat.pa-playing-now{background:#3A2E0A!important;color:#FFF3C4!important;border-color:#F6D365!important}html.pf-dark .pf-beat.pa-playing-now *{color:#FFF3C4!important}html.pf-dark .studio-caption.pa-transcript-live{background:#111827!important;color:#F3F4F6!important;border-left-color:#F6D365!important}';document.head.appendChild(st);
+ var st=document.createElement('style');st.textContent='.pa-now-para{display:block!important;visibility:visible!important;opacity:1!important;background:#FFF3C4!important;color:#172337!important;border:2px solid #C9A326!important;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.6;box-shadow:0 6px 18px rgba(138,109,31,.22)}.pa-now-para *{color:#172337!important}.pa-now-para .pa-now-label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.pa-now-para .pa-now-title{display:block;font-weight:800;margin:2px 0 4px}.pf-beat.pa-playing-now{background:#FFF3C4!important;color:#172337!important;border:2px solid #C9A326!important;border-radius:10px}.pf-beat.pa-playing-now *{color:#172337!important}html.pf-dark .pa-now-para{background:#3A2E0A!important;color:#FFF3C4!important;border-color:#F6D365!important}html.pf-dark .pa-now-para *{color:#FFF3C4!important}html.pf-dark .pf-beat.pa-playing-now{background:#3A2E0A!important;color:#FFF3C4!important;border-color:#F6D365!important}html.pf-dark .pf-beat.pa-playing-now *{color:#FFF3C4!important}';document.head.appendChild(st);
  document.querySelectorAll('audio[id^="studio-audio-"]').forEach(function(audio){
   var key=audio.id.replace('studio-audio-','');
-  var beats=[].slice.call(document.querySelectorAll('#pf-beats-'+CSS.escape(key)+' .pf-beat, .pf-beats .pf-beat'));
-  var cap=document.getElementById('studio-caption-'+key);var current=null;
-  function mark(scroll){
+  var beats=[].slice.call(document.querySelectorAll('#pf-beats-'+CSS.escape(key)+' .pf-beat'));
+  if(!beats.length)beats=[].slice.call(document.querySelectorAll('.pf-beats .pf-beat'));
+  if(!beats.length)return;
+  var panel=document.createElement('div');panel.className='pa-now-para pa-playing-now';panel.setAttribute('aria-live','polite');
+  panel.innerHTML='<span class="pa-now-label">Now playing</span><span class="pa-now-title"></span><span class="pa-now-text"></span>';
+  var card=document.querySelector('.pf-player-card');
+  if(card&&card.parentNode)card.parentNode.insertBefore(panel,card.nextSibling);
+  else{var host=audio.closest('.player')||audio.closest('.studio');if(host&&host.parentNode)host.parentNode.insertBefore(panel,host.nextSibling);else beats[0].parentNode.parentNode.insertBefore(panel,beats[0].parentNode);}
+  var current=null;
+  function beatText(b){var c=b.cloneNode(true);c.querySelectorAll('.pf-beat-title,[hidden],[data-pf-now-playing],[data-pf-selected]').forEach(function(n){n.remove();});return (c.textContent||'').replace(/\s+/g,' ').trim();}
+  function mark(){
    var t=audio.currentTime||0,next=null;
    beats.forEach(function(b){var a=parseFloat(b.dataset.t0),z=parseFloat(b.dataset.t1);if(t>=a&&t<z)next=b;});
-   if(!next&&cap){var txt=(cap.textContent||'').trim().toLowerCase();beats.forEach(function(b){var h=b.querySelector('.pf-beat-title');if(h&&txt.indexOf(h.textContent.trim().toLowerCase())===0)next=b;});}
+   if(!next)next=(t>0&&beats.length)?beats[beats.length-1]:beats[0];
    if(next===current)return;current=next;
    beats.forEach(function(b){b.classList.toggle('pa-playing-now',b===next);if(b===next)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
-   if(next&&scroll&&!audio.paused)next.scrollIntoView({behavior:'smooth',block:'nearest'});
+   var h=next.querySelector('.pf-beat-title');
+   panel.querySelector('.pa-now-title').textContent=h?h.textContent.trim():'';
+   panel.querySelector('.pa-now-text').textContent=beatText(next);
   }
-  audio.addEventListener('play',function(){if(cap)cap.classList.add('pa-transcript-live');mark(true);});
-  audio.addEventListener('timeupdate',function(){mark(true);});
-  audio.addEventListener('seeked',function(){mark(!audio.paused);});
-  if(cap)new MutationObserver(function(){if(!audio.paused){cap.classList.add('pa-transcript-live');mark(true);}}).observe(cap,{childList:true,subtree:true,characterData:true});
+  ['play','playing','timeupdate','seeked','seeking','pause','loadedmetadata','canplay'].forEach(function(ev){audio.addEventListener(ev,mark);});
+  mark();
  });
 }catch(e){}});
