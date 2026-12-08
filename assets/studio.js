@@ -1084,6 +1084,140 @@ function studioRefresh(sampleId, tOverride){
   if(ls && document.activeElement !== ls) ls.value = V;
   studioSyncStepButtons(sampleId);
 }
+/* Alignment fix (8 Dec 2026): deterministic field auto-map for beats
+   whose highlights are empty or resolve to nothing in the visual.
+   Existing resolving highlights are never overridden. Field identity
+   is the data-field id plus its first table cell (the label); the
+   long meaning text is deliberately not matched, it mentions almost
+   every concept and would highlight spuriously. */
+var STUDIO_FIELD_EXPAND = {
+  grp:'group', hdr:'header', pmt:'payment', intr:'interbank', bk:'bank',
+  sttlm:'settlement', amt:'amount', dt:'date', inf:'information',
+  dbtr:'debtor', cdtr:'creditor', agt:'agent', acct:'account',
+  chrgs:'charges', rmt:'remittance', rltd:'related', reqd:'requested',
+  exctn:'execution', instd:'instructed', orgnl:'original', tx:'transaction',
+  sts:'status', purp:'purpose', nm:'name', pstl:'postal', adr:'address',
+  bal:'balance', ntry:'entry', bookg:'booking', val:'value', cdt:'credit',
+  dbt:'debit', ind:'indicator', dtls:'details', addtl:'additional',
+  msg:'message', cre:'creation', tm:'time', nb:'number', txs:'transactions',
+  ctrl:'control', instr:'instruction', mtd:'method', fin:'financial',
+  instn:'institution', clr:'clearing', sys:'system', mbr:'member',
+  id:'identification', ref:'reference', ccy:'currency', xchg:'exchange',
+  rate:'rate', ultmt:'ultimate', initg:'initiating', pty:'party',
+  svc:'service', lvl:'level', ctgy:'category', lcl:'local', schme:'scheme',
+  prtry:'proprietary', issr:'issuer', bic:'bic', lei:'lei', iban:'iban',
+  uetr:'uetr', endtoend:'end to end'
+};
+var STUDIO_MT_FIELD = {
+  ':20:':'transaction reference', ':21:':'related reference',
+  ':23b:':'bank operation code', ':25:':'account identification',
+  ':28c:':'statement number sequence', ':30:':'value date',
+  ':32a:':'value date currency amount', ':33b:':'currency instructed amount',
+  ':50a:':'ordering customer', ':52a:':'ordering institution',
+  ':53a:':'sender correspondent', ':54a:':'receiver correspondent',
+  ':56a:':'intermediary institution', ':57a:':'account with institution beneficiary bank',
+  ':59a:':'beneficiary customer', ':60f:':'opening balance',
+  ':60m:':'opening balance', ':61:':'statement line entry',
+  ':62f:':'closing balance', ':62m:':'closing balance',
+  ':70:':'remittance information', ':71a:':'details charges',
+  ':71b:':'charges', ':72:':'sender receiver information',
+  ':86:':'information account owner'
+};
+var STUDIO_GENERIC_TOKEN = {bank:1, payment:1, account:1, customer:1,
+  field:1, message:1, the:1, and:1, for:1, with:1, from:1, that:1,
+  this:1, into:1};
+var STUDIO_TOKEN_SYNONYM = {payer:'debtor', originator:'debtor',
+  payee:'creditor', beneficiary:'creditor', settled:'settlement',
+  settling:'settlement', credited:'credit', crediting:'credit',
+  debited:'debit', debiting:'debit', authorised:'authorisation',
+  authorized:'authorisation', authorization:'authorisation',
+  references:'reference', amounts:'amount', dates:'date'};
+function studioFieldTokens(text){
+  var spaced = String(text || '')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase();
+  var out = {}, parts = spaced.split(/[^a-z0-9]+/);
+  parts.forEach(function(w){
+    if(!w) return;
+    var expanded = STUDIO_FIELD_EXPAND[w];
+    var words = expanded ? expanded.split(' ') : [w];
+    words.forEach(function(x){
+      if(STUDIO_TOKEN_SYNONYM[x]) x = STUDIO_TOKEN_SYNONYM[x];
+      if(x.length > 3 && x.charAt(x.length - 1) === 's') x = x.slice(0, -1);
+      if(x && !STUDIO_GENERIC_TOKEN[x]) out[x] = 1;
+    });
+  });
+  return out;
+}
+function studioAutoMapFields(vis, scene, beatIdx, danglingText){
+  var beat = (scene.beats || [])[beatIdx] || {};
+  if(vis.querySelector('.beat-frame')) return [];
+  var byId = {}, order = [];
+  vis.querySelectorAll('[data-field]').forEach(function(el){
+    if(el.closest && el.closest('.beat-frame')) return;
+    var id = el.getAttribute('data-field');
+    if(!id || byId[id]) return;
+    var label = id;
+    var cell = el.querySelector ? el.querySelector('td,th') : null;
+    if(cell && cell.textContent) label = cell.textContent;
+    byId[id] = {id: id, label: label, els: []};
+    order.push(byId[id]);
+  });
+  if(!order.length) return [];
+  vis.querySelectorAll('[data-field]').forEach(function(el){
+    var rec = byId[el.getAttribute('data-field')];
+    if(rec) rec.els.push(el);
+  });
+  var titleText = String(beat.title || '') + ' ' + String(danglingText || '');
+  /* Score against the beat's full transcript segment (its note
+     sentence up to the next beat's note), not the note alone: the
+     note is one sentence and misses most field mentions. */
+  var noteText = String(beat.note || '');
+  var transcript = String(scene.transcript || '');
+  if(transcript && noteText){
+    var starts = [], pos = 0;
+    (scene.beats || []).forEach(function(b){
+      var key = String(b.note || '').slice(0, 60);
+      var at = key ? transcript.indexOf(key, pos) : -1;
+      starts.push(at);
+      if(at !== -1) pos = at + 1;
+    });
+    if(starts[beatIdx] !== -1 && starts[beatIdx] !== undefined){
+      var end = transcript.length;
+      for(var j = beatIdx + 1; j < starts.length; j++){
+        if(starts[j] !== -1){ end = starts[j]; break; }
+      }
+      noteText = transcript.slice(starts[beatIdx], end);
+    }
+  }
+  var titleTokens = studioFieldTokens(titleText);
+  var noteTokens = studioFieldTokens(noteText);
+  var titleLow = titleText.toLowerCase(), noteLow = noteText.toLowerCase();
+  order.forEach(function(rec, i){
+    rec.idx = i; rec.score = 0;
+    var mt = STUDIO_MT_FIELD[rec.id.toLowerCase()];
+    var tokens = studioFieldTokens(rec.id + ' ' + rec.label + ' ' + (mt || ''));
+    Object.keys(tokens).forEach(function(tok){
+      if(titleTokens[tok]) rec.score += 3;
+      if(noteTokens[tok]) rec.score += 1;
+    });
+    var idLow = rec.id.toLowerCase();
+    var bareId = idLow.replace(/:/g, '');
+    if(idLow.length >= 3 && (titleLow.indexOf(idLow) !== -1 || titleLow.indexOf(bareId) !== -1)) rec.score += 10;
+    else if(idLow.length >= 3 && (noteLow.indexOf(idLow) !== -1 || noteLow.indexOf(bareId) !== -1)) rec.score += 6;
+  });
+  var scored = order.filter(function(r){ return r.score > 0; });
+  if(!scored.length) return [];
+  scored.sort(function(a, b){ return (b.score - a.score) || (a.idx - b.idx); });
+  var top = scored[0].score, picked = [];
+  scored.forEach(function(r){
+    if(picked.length < 3 && r.score >= Math.max(1, Math.ceil(top * 0.6))) picked.push(r);
+  });
+  var els = [];
+  picked.forEach(function(r){ r.els.forEach(function(el){ els.push(el); }); });
+  return els;
+}
 function studioApplyBeat(sampleId, beatIdx){
   var st = PA_STUDIOS[sampleId];
   var scene = st.data.scenes[st.scene];
@@ -1110,17 +1244,31 @@ function studioApplyBeat(sampleId, beatIdx){
     vis.querySelectorAll('[data-node]').forEach(function(el){ el.classList.remove('node-active'); });
     vis.querySelectorAll('[data-conn]').forEach(function(el){ el.classList.remove('conn-active'); });
     vis.querySelectorAll('[data-field]').forEach(function(el){ el.classList.remove('field-active'); });
-    try {
-      (beat.highlight_nodes || []).forEach(function(id){
-        vis.querySelectorAll('[data-node="' + id + '"]').forEach(function(el){ el.classList.add('node-active'); });
+    /* Match by attribute value, never by building a selector from a
+       highlight id: dangling or unusual ids (spaces, colons) are then
+       a graceful no-op instead of a selector error aborting the beat. */
+    var activeEls = [];
+    var dangling = [];
+    [['highlight_nodes', 'data-node', 'node-active'],
+     ['highlight_conns', 'data-conn', 'conn-active'],
+     ['highlight_fields', 'data-field', 'field-active']].forEach(function(spec){
+      var wanted = {};
+      (beat[spec[0]] || []).forEach(function(id){ wanted[String(id)] = 1; });
+      var found = {};
+      vis.querySelectorAll('[' + spec[1] + ']').forEach(function(el){
+        var id = el.getAttribute(spec[1]);
+        if(wanted[id]){ el.classList.add(spec[2]); activeEls.push(el); found[id] = 1; }
       });
-      (beat.highlight_conns || []).forEach(function(id){
-        vis.querySelectorAll('[data-conn="' + id + '"]').forEach(function(el){ el.classList.add('conn-active'); });
-      });
-      (beat.highlight_fields || []).forEach(function(id){
-        vis.querySelectorAll('[data-field="' + id + '"]').forEach(function(el){ el.classList.add('field-active'); });
-      });
-    } catch(e){ if(window.console) console.error('studio highlight failed', sampleId, e); }
+      Object.keys(wanted).forEach(function(id){ if(!found[id]) dangling.push(id); });
+    });
+    var hasResolvingHighlight = activeEls.length > 0;
+    if(!activeEls.length){
+      try {
+        studioAutoMapFields(vis, scene, beatIdx, dangling.join(' ')).forEach(function(el){
+          el.classList.add('field-active'); activeEls.push(el);
+        });
+      } catch(e){ if(window.console) console.error('studio auto-map failed', sampleId, e); }
+    }
     var beatEls = [];
     var maxBeat = 0;
     vis.querySelectorAll('[data-beat]').forEach(function(el){
@@ -1142,8 +1290,25 @@ function studioApplyBeat(sampleId, beatIdx){
          already within range keep their exact thresholds. */
       var threshold = (lastBeat > 0 && maxBeat > lastBeat)
         ? Math.ceil(k * lastBeat / maxBeat) : k;
-      if(threshold <= beatIdx){ el.classList.add('beat-on'); el.classList.remove('beat-off'); }
-      else { el.classList.add('beat-off'); el.classList.remove('beat-on'); }
+      /* Cumulative reveal left earlier nodes at full opacity, so they
+         read as highlighted alongside the current beat (ch3s3). Only
+         the current threshold, or an element this beat highlights,
+         stays full opacity; earlier revealed elements dim but remain
+         readable, later ones keep the existing beat-off dim. A
+         highlighted element is forced current even if its reveal
+         threshold is still ahead. */
+      var isActive = activeEls.some(function(a){
+        return a === el || (el.contains && el.contains(a)) ||
+               (a.contains && a.contains(el));
+      });
+      el.classList.remove('beat-on', 'beat-off', 'beat-past', 'beat-current');
+      if(isActive || (!hasResolvingHighlight && threshold === beatIdx)){
+        el.classList.add('beat-on', 'beat-current');
+      } else if(threshold <= beatIdx){
+        el.classList.add('beat-on', 'beat-past');
+      } else {
+        el.classList.add('beat-off');
+      }
     });
     vis.querySelectorAll('[data-stage]').forEach(function(el){
       var key = el.getAttribute('data-stage');
