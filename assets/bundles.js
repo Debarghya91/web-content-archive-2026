@@ -979,7 +979,7 @@ function paRenderPaypalButtons(bid){
       }).then(function(res){
         var data = res.data || {};
         if(!res.ok || !data.order_id){
-          var msg = (data.code === 'amount_zero') ? 'The discount covers the full price of this course. Please choose another course or contact support.' : '';
+          var msg = (data.code === 'amount_zero') ? 'The discount covers the full price of this course. Please choose another course or message the Payments Training Hub LinkedIn Page.' : '';
           paCheckoutFail(msg || 'Could not start the PayPal payment. Please try again.');
           throw new Error('order failed');
         }
@@ -1003,13 +1003,13 @@ function paRenderPaypalButtons(bid){
         return r.json().then(function(d){ return {ok: r.ok, data: d}; });
       }).then(function(res){
         if(!res.ok){
-          paCheckoutFail('The PayPal payment could not be confirmed. Please contact support with the PayPal order id.');
+          paCheckoutFail('The PayPal payment could not be confirmed. Please message the Payments Training Hub LinkedIn Page with the PayPal order id.');
           return;
         }
         var txn = (res.data && (res.data.capture_id || res.data.id)) || data.orderID;
         window.location.href = 'payment-result?status=success&txnid=' + encodeURIComponent(txn);
       }).catch(function(){
-        paCheckoutFail('The PayPal payment could not be confirmed. Please contact support with the PayPal order id.');
+        paCheckoutFail('The PayPal payment could not be confirmed. Please message the Payments Training Hub LinkedIn Page with the PayPal order id.');
       });
     },
     onCancel: function(){ paCheckoutStatus('PayPal checkout cancelled. Nothing was charged.'); },
@@ -1573,6 +1573,7 @@ function paGateSilence(sampleId){
 function paGateLockPanel(lessonId, chapterId, partId, state, main){
   var part = (partId && PA_LESSON_GATE.parts[partId]) || null;
   var integ = PA_LESSON_GATE.integrated;
+  var isBuyer = !!(state && state.owned && Object.keys(state.owned).some(function(k){ return state.owned[k]; }));
   var panel = document.createElement('div');
   panel.id = 'pa-gate-panel';
   panel.className = 'pa-gate-panel';
@@ -1588,7 +1589,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     p1.textContent = 'This lesson is part of a course. Buying the course unlocks the full lesson, with full text and audio narration, for 1 year.';
   }
   panel.appendChild(p1);
-  if(part){
+  if(part && !isBuyer){
     var price = document.createElement('p');
     price.className = 'pa-gate-price';
     var struck = document.createElement('s');
@@ -1602,15 +1603,17 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     panel.appendChild(price);
   }
   var p2 = document.createElement('p');
-  p2.appendChild(document.createTextNode('Want the whole library? ' + integ.name + ' unlocks all ' + integ.chapters + ' chapters and ' + integ.lessons + ' lessons for '));
-  var struck2 = document.createElement('s');
-  struck2.textContent = 'Rs. ' + Number(integ.list).toLocaleString('en-IN');
-  p2.appendChild(struck2);
-  p2.appendChild(document.createTextNode(' '));
-  var sale2 = document.createElement('b');
-  sale2.textContent = 'Rs. ' + Number(integ.sale).toLocaleString('en-IN');
-  p2.appendChild(sale2);
-  p2.appendChild(document.createTextNode('. '));
+  p2.appendChild(document.createTextNode('Want the whole library? ' + integ.name + ' unlocks all ' + integ.chapters + ' chapters and ' + integ.lessons + ' lessons' + (isBuyer ? '. ' : ' for ')));
+  if(!isBuyer){
+    var struck2 = document.createElement('s');
+    struck2.textContent = 'Rs. ' + Number(integ.list).toLocaleString('en-IN');
+    p2.appendChild(struck2);
+    p2.appendChild(document.createTextNode(' '));
+    var sale2 = document.createElement('b');
+    sale2.textContent = 'Rs. ' + Number(integ.sale).toLocaleString('en-IN');
+    p2.appendChild(sale2);
+    p2.appendChild(document.createTextNode('. '));
+  }
   var integLink = document.createElement('a');
   integLink.href = '/payment?bundle=integrated';
   integLink.textContent = 'See the Integrated Course';
@@ -1620,7 +1623,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     var buy = document.createElement('a');
     buy.className = 'pa-gate-buy';
     buy.href = '/payment?bundle=' + encodeURIComponent(partId);
-    buy.textContent = 'Buy Course ' + String(partId).replace('part-', '') + ' for Rs. ' + Number(part.sale).toLocaleString('en-IN');
+    buy.textContent = 'Buy ' + String(part.name).split(':')[0] + (isBuyer ? '' : ' for Rs. ' + Number(part.sale).toLocaleString('en-IN'));
     panel.appendChild(buy);
   }
   var foot = document.createElement('p');

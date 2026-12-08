@@ -1183,7 +1183,7 @@ main:has(.lesson-main) > #pa-owned-banner,
 main:has(.lesson-main) > #pa-welcome,
 main:has(.lesson-main) > .crumbs,
 main:has(.lesson-main) > #pa-lesson-tracker,
-.lesson-main > *:not(h1):not(.studio):not(.pa-gate-panel),
+.lesson-main:has(> .studio) > *:not(h1):not(.studio):not(.pa-gate-panel),
 .studio > *:not(.player):not(.learn-card):not(.transcript-card):not(.lesson-feedback),
 .studio .fb-icons,
 .studio .transcript-card > h2,
@@ -1260,3 +1260,33 @@ html.pf-dark body .lesson-main .studio-canvas .explorer-table td{border-color:#3
   body .lesson-main .studio-canvas .explorer-table th,
   body .lesson-main .studio-canvas .explorer-table td{padding:10px;}
 }
+
+/* Narrow canvas fix (8 Dec 2026): caption and audio actions are
+   flex siblings of the scene inside the canvas and shrink table
+   scenes to min-content width. Wrap the canvas and give scene,
+   caption and actions each a full row. CSS only. */
+body .lesson-main .studio-canvas{flex-wrap:wrap;align-content:flex-start;}
+body .lesson-main .studio-canvas .studio-scene-vis.active{flex:1 1 100%;width:100%;max-width:100%;min-width:0;}
+body .lesson-main .studio-canvas .studio-caption,
+body .lesson-main .studio-canvas .studio-audio-actions{flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+body .lesson-main .studio-canvas .beat-frames,
+body .lesson-main .studio-canvas svg{width:100%;max-width:100%;}
+
+/* Integrator fixes (8 Dec 2026): non-studio lessons and chapter pages
+   keep their content, captions toggle works, dark-mode contrast. */
+.pf-declutter-hide{display:none !important;}
+body .lesson-main .studio .studio-caption[data-captions="off"]{display:none !important;}
+.lesson-main:has(> nav.crumbs) > *:not(h1):not(h2:nth-of-type(2)):not(.pf-card:has(.lesson-list)){display:none !important;}
+html.pf-dark #start-here{background:#111827;border-color:#374151;}
+html.pf-dark #start-here > div{background:#111827 !important;color:#F3F4F6 !important;border-color:#374151 !important;}
+html.pf-dark #start-here > div :is(h2,p,b,strong){color:#F3F4F6;}
+html.pf-dark .flagship h2,html.pf-dark .new-ba h2{color:#F9FAFB;}
+html.pf-dark .flagship-lead,html.pf-dark .new-ba-lead{color:#D1D5DB;}
+html.pf-dark .flagship-eyebrow,html.pf-dark .new-ba-eyebrow{color:#FCD34D;}
+html.pf-dark .new-ba .new-ba-guide{color:#93C5FD;}
+html.pf-dark .pa-premium-banner :is(b,strong,span){color:#FFF7D6 !important;}
+html.pf-dark .pf-empty,html.pf-dark .pf-error{background:#111827;border-color:#374151;}
+html.pf-dark .pf-empty-title,html.pf-dark .pf-error-title{color:#F9FAFB;}
+html.pf-dark .pf-empty p,html.pf-dark .pf-error p{color:#D1D5DB;}
+html.pf-dark .pf-stats-heading{color:#F9FAFB;}
+.lesson-main:not(:has(> .studio)) > .pf-style-picker,.lesson-main:not(:has(> .studio)) > .pf-style-bar{display:none !important;}

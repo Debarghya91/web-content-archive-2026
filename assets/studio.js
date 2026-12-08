@@ -1046,6 +1046,7 @@ function studioWriteCaption(sampleId, t){
     var b = document.createElement('b'); b.textContent = beat.title + ': ';
     cap.appendChild(b);
     cap.appendChild(document.createTextNode(para.text || beat.note || ''));
+    cap.dataset.captions = st.captions ? 'on' : 'off';
     cap.style.display = st.captions ? 'block' : 'none';
   }
 }
@@ -1997,7 +1998,7 @@ function studioToggleCaptions(sampleId){
   if(!st) return;
   st.captions = !st.captions;
   var cap = document.getElementById('studio-caption-' + sampleId);
-  if(cap) cap.style.display = st.captions ? 'block' : 'none';
+  if(cap){ cap.dataset.captions = st.captions ? 'on' : 'off'; cap.style.display = st.captions ? 'block' : 'none'; }
   var b = document.getElementById('studio-captions-' + sampleId);
   if(b) b.textContent = st.captions ? 'Captions: On' : 'Captions: Off';
 }
