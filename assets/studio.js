@@ -1121,13 +1121,28 @@ function studioApplyBeat(sampleId, beatIdx){
         vis.querySelectorAll('[data-field="' + id + '"]').forEach(function(el){ el.classList.add('field-active'); });
       });
     } catch(e){ if(window.console) console.error('studio highlight failed', sampleId, e); }
+    var beatEls = [];
+    var maxBeat = 0;
     vis.querySelectorAll('[data-beat]').forEach(function(el){
       /* Beat frames carry their own done/now/dim state per frame; the
          generic beat-on/beat-off toggle would fight it, so skip any
          element inside a .beat-frame. Other visuals still use it. */
       if(el.closest && el.closest('.beat-frame')) return;
       var k = parseInt(el.getAttribute('data-beat'), 10);
-      if(k <= beatIdx){ el.classList.add('beat-on'); el.classList.remove('beat-off'); }
+      if(isNaN(k)) return;
+      beatEls.push([el, k]);
+      if(k > maxBeat) maxBeat = k;
+    });
+    var lastBeat = (scene.beats || []).length - 1;
+    beatEls.forEach(function(pair){
+      var el = pair[0], k = pair[1];
+      /* Some visuals number more steps than the narration has beats
+         (e.g. 12 table rows over 6 beats); scale those thresholds
+         onto the beat range so every element can turn on. Visuals
+         already within range keep their exact thresholds. */
+      var threshold = (lastBeat > 0 && maxBeat > lastBeat)
+        ? Math.ceil(k * lastBeat / maxBeat) : k;
+      if(threshold <= beatIdx){ el.classList.add('beat-on'); el.classList.remove('beat-off'); }
       else { el.classList.add('beat-off'); el.classList.remove('beat-on'); }
     });
     vis.querySelectorAll('[data-stage]').forEach(function(el){
