@@ -1191,7 +1191,21 @@ function paPurchasesInit(){
     }).then(function(resp){
       if(!resp) return;
       if(resp.error){ showError(); return; }
-      var list = resp.data || [];
+      var rawList = resp.data || [];
+      var byProduct = {}, order = [];
+      rawList.forEach(function(row){
+        var key = paPurchasesProductName(row && row.product_id).toLowerCase().replace(/\(renewal\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+        var expiry = row && row.expires_at ? Date.parse(row.expires_at) : Infinity;
+        if(isNaN(expiry)) expiry = -Infinity;
+        if(!byProduct[key]){ byProduct[key] = row; order.push(key); }
+        else {
+          var cur = byProduct[key];
+          var curExpiry = cur && cur.expires_at ? Date.parse(cur.expires_at) : Infinity;
+          if(isNaN(curExpiry)) curExpiry = -Infinity;
+          if(expiry > curExpiry || (expiry === curExpiry && Date.parse(row.purchased_at || 0) > Date.parse(cur.purchased_at || 0))) byProduct[key] = row;
+        }
+      });
+      var list = order.map(function(key){ return byProduct[key]; });
       if(checking) checking.style.display = 'none';
       if(content) content.style.display = 'block';
       if(!list.length){
