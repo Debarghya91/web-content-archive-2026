@@ -151,8 +151,14 @@ var DARK_MODE_KEY = 'pf.appearance.darkMode';
 var LARGER_TEXT_KEY = 'pf.appearance.largerText';
 function applyDarkMode(on){
   try{
-    if(document.documentElement){document.documentElement.classList.remove('pf-dark');document.documentElement.style.colorScheme='light';} /* dark mode removed 9 Dec 2026: light only */
+    if(document.documentElement){document.documentElement.classList.toggle('pf-dark', !!on);document.documentElement.style.colorScheme=on?'dark':'light';}
   }catch(e){ /* ignore */ }
+}
+function darkModeDefault(){
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return true;
+  }catch(e){ /* ignore */ }
+  return false;
 }
 function applyLargerText(on){
   try{
@@ -164,9 +170,18 @@ function initAppearance(){
      as the early script in the page head, so the checkbox always
      agrees with the class already on the page. */
   var darkBox = $('#pfDarkMode');
-  applyDarkMode(false);
-  try{ localStorage.removeItem(DARK_MODE_KEY); }catch(e){}
-  if(darkBox){ try{ darkBox.checked=false; darkBox.disabled=true; var row=darkBox.closest('label,li,div'); if(row) row.style.display='none'; }catch(e){} }
+  var storedDark = lsGet(DARK_MODE_KEY);
+  var darkOn = storedDark === null ? darkModeDefault() : storedDark === 'true';
+  applyDarkMode(darkOn);
+  if(darkBox){
+    try{ darkBox.checked = darkOn; darkBox.disabled=false; }catch(e){ /* ignore */ }
+    darkBox.addEventListener('change', function(){
+      var v = false;
+      try{ v = !!darkBox.checked; }catch(e){ v = false; }
+      applyDarkMode(v);
+      lsSet(DARK_MODE_KEY, v ? 'true' : 'false');
+    });
+  }
   var box = $('#pfLargerText');
   var on = lsGet(LARGER_TEXT_KEY) === 'true';
   applyLargerText(on);
