@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{var _d=localStorage.getItem('pf.appearance.darkMode');if(_d===null&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){_d='true';}if(_d==='true'){document.documentElement.classList.add('pf-dark');}}catch(e){}</script>
+<script>try{document.documentElement.classList.remove('pf-dark');document.documentElement.style.colorScheme='light';localStorage.removeItem('pf.appearance.darkMode');}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" type="image/x-icon">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1B30'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='%23FBBF24' font-family='Arial' font-weight='bold'%3EPT%3C/text%3E%3C/svg%3E">
 <title>MT101 to pain.001 Field Mapping | Payments Training Hub</title>
@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://www.paymentstraininghub.com/assets/hero/hero-poster.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Payments Training Hub", "url": "https://www.paymentstraininghub.com", "sameAs": ["https://www.linkedin.com/company/payments-training-hub"]}, {"@type": "WebSite", "name": "Payments Training Hub", "url": "https://www.paymentstraininghub.com", "description": "Payments Training Hub: professional payments training, 918 narrated lessons across 103 chapters covering ISO 20022, SWIFT, SEPA, cross-border payments, cards and settlement.", "inLanguage": "en"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.paymentstraininghub.com/"}, {"@type": "ListItem", "position": 2, "name": "MT to MX Mappings", "item": "https://www.paymentstraininghub.com/mapping"}, {"@type": "ListItem", "position": 3, "name": "MT101 to pain.001 Field Mapping", "item": "https://www.paymentstraininghub.com/mapping/mt101-to-pain-001"}]}</script>
-<link rel="stylesheet" href="../assets/pf-theme.css?v=20261209e">
+<link rel="stylesheet" href="../assets/pf-theme.css?v=20261209f">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many field mappings cover MT101 to pain.001?", "acceptedAnswer": {"@type": "Answer", "text": "14 canonical rows, merged from 12 workbook rows and 8 CSV rows."}}, {"@type": "Question", "name": "How is MT field :20: mapped in MT101 to pain.001?", "acceptedAnswer": {"@type": "Answer", "text": "Map the MT101 :20: reference to the pain.001 group header MsgId. The file reference identifies the whole instruction file. Reconciliation: CSV authoritative: GrpHdr/MsgId. MT101 :20: is the sender's reference for the whole instruction file, so it identifies the file. XLSX's 'PmtInfId or InstrId' conflates the file-level reference with per-transaction ids; the per-transaction InstrId comes from :21R: (see next row)."}}, {"@type": "Question", "name": "How is MT field :21R: mapped in MT101 to pain.001?", "acceptedAnswer": {"@type": "Answer", "text": "The customer's own reference, carried end to end. Reconciliation: XLSX authoritative: EndToEndId. :21R: is the customer-specified reference, i.e. the reference the customer wants carried end to end - that is EndToEndId by definition. CSV's InstrId is wrong as the primary target: InstrId is the initiating party's own instruction identifier, not the customer's reference. :21R: may be reused as InstrId only as a fallback where no separate instruction id exists, and even then it must be unique within the file."}}]}</script>
 </head>
 <body class="pf-has-drawer">
@@ -67,7 +67,7 @@
 <script defer src="../assets/auth.js?v=20261209a"></script>
 <script defer src="../assets/learner-sync.js"></script>
 <script defer src="../assets/site-search.js"></script>
-<script defer src="../assets/pf-drawer.js"></script>
+<script defer src="../assets/pf-drawer.js?v=20261209a"></script>
 <script defer src="../assets/codehl.js"></script>
 <script defer src="../assets/nav.js"></script>
 <script defer src="../assets/pf-enhance.js?v=20261208d"></script>
