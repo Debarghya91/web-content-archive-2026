@@ -253,7 +253,7 @@ var RAIL_KEY = 'pa-ui-rail-hidden';
 var DRAWER_KEY = 'pa-ui-drawer-hidden';
 function paUiApplyPanels(){
   document.body.classList.toggle('pa-ui-rail-hidden', paUiLsGet(RAIL_KEY) === '1');
-  document.body.classList.toggle('pa-ui-drawer-hidden', paUiLsGet(DRAWER_KEY) === '1');
+  paUiLsSet(DRAWER_KEY,'0');document.body.classList.remove('pa-ui-drawer-hidden');
 }
 function paUiInitPanels(){
   paUiApplyPanels();
@@ -375,10 +375,7 @@ function paUiInitPlaybackHide(){
    reopen the panels. Modifier-key, middle-button, new-tab,
    download and in-page anchor clicks never close a panel: the
    page stays, so the panels stay. */
-function paUiCloseDrawerPanel(){
-  paUiLsSet(DRAWER_KEY, '1');
-  document.body.classList.add('pa-ui-drawer-hidden');
-}
+function paUiCloseDrawerPanel(){}
 function paUiCloseRailPanel(){
   paUiLsSet(RAIL_KEY, '1');
   document.body.classList.add('pa-ui-rail-hidden');
