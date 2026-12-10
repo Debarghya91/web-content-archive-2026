@@ -273,6 +273,7 @@ function init(){
   });
   window.addEventListener('resize', function(){ syncInert(); });
   initSwipe();
+  if(isDesktop()){ drawer.classList.add('is-open'); setExpanded(true); }
   syncInert();
 }
 
