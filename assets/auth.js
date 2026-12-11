@@ -1600,3 +1600,26 @@ document.addEventListener('DOMContentLoaded',function(){try{
  d.innerHTML='<div class="pa-offer-track"><span>'+msg+'</span><span aria-hidden="true">'+msg+'</span></div>';
  document.body.insertBefore(d,document.body.firstChild);
 }catch(e){}});
+
+/* Upgrade banner: only full-price Integrated buyers (Rs 2,999 / $35.99). Fail-closed if amount not recorded. */
+document.addEventListener('DOMContentLoaded',function(){
+  var el=document.getElementById('pth-upgrade'); if(!el) return;
+  paAuthLoadClient(function(client){
+    if(!client) return;
+    client.auth.getSession().then(function(res){
+      var user=res.data&&res.data.session&&res.data.session.user;
+      if(!user) return null;
+      return client.from('user_purchases').select('*').eq('user_id',user.id);
+    }).then(function(resp){
+      if(!resp||resp.error||!resp.data) return;
+      var ok=resp.data.some(function(r){
+        if(!/integrated/i.test(String(r.product_id||''))) return false;
+        if(r.status&&String(r.status).toLowerCase()!=='active') return false;
+        var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
+        var cur=String(r.currency||'').toUpperCase();
+        return (amt===2999&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
+      });
+      if(ok){ el.hidden=false; window.__pthUpgradeEligible=true; }
+    }).catch(function(){});
+  });
+});
