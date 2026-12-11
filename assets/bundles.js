@@ -383,7 +383,7 @@ function paStartRazorpayCheckout(bid){
       fetch(cfg.createOrderUrl, {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (token || '')},
-        body: JSON.stringify({bundle_id: bid})
+        body: JSON.stringify({bundle_id: bid, referral_code: paReferralCode() || undefined, use_credit: paUseCredit() || undefined})
       }).then(function(r){ return r.json(); }).then(function(data){
         if(!data || !data.order_id || !data.key_id){
           fail('Could not start the payment. Please try again.');
@@ -819,7 +819,7 @@ function paStartPayuCheckout(bid){
     fetch(PA_CHECKOUT_CONFIG.payu_create_payment_url, {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'apikey': PA_AUTH_CONFIG.supabaseAnonKey, 'Authorization': 'Bearer ' + token},
-      body: JSON.stringify({bundle_id: bid})
+      body: JSON.stringify({bundle_id: bid, referral_code: paReferralCode() || undefined, use_credit: paUseCredit() || undefined})
     }).then(function(r){
       return r.json().then(function(data){ return {ok: r.ok, data: data}; });
     }).then(function(res){
@@ -892,6 +892,9 @@ function paLoadCashfreeSdk(callback){
   };
   document.head.appendChild(s);
 }
+function paReferralCode(){var el=document.getElementById('pa-referral-code');return el?String(el.value||'').trim().toUpperCase():'';}
+function paUseCredit(){var el=document.getElementById('pa-use-credit');return !!(el&&el.checked);}
+(function(){try{var m=/[?&]ref=([A-Za-z0-9]{8})/.exec(window.location.search||'');if(m){var iv=setInterval(function(){var el=document.getElementById('pa-referral-code');if(el){el.value=m[1].toUpperCase();clearInterval(iv);}},300);setTimeout(function(){clearInterval(iv);},5000);}}catch(e){}})();
 function paPromoCode(){
   var el = document.getElementById('pa-promo-code');
   if(!el) return '';
@@ -939,7 +942,7 @@ function paStartCashfreeCheckout(bid){
     fetch(PA_CHECKOUT_CONFIG.cashfree_create_order_url, {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'apikey': PA_AUTH_CONFIG.supabaseAnonKey, 'Authorization': 'Bearer ' + token},
-      body: JSON.stringify({product_id: paUpiProductId(bid), promo_code: paPromoCode() || undefined})
+      body: JSON.stringify({product_id: paUpiProductId(bid), promo_code: paPromoCode() || undefined, referral_code: paReferralCode() || undefined, use_credit: paUseCredit() || undefined})
     }).then(function(r){
       return r.json().then(function(data){ return {ok: r.ok, data: data}; });
     }).then(function(res){
@@ -948,7 +951,7 @@ function paStartCashfreeCheckout(bid){
       var data = res.data || {};
       if(!res.ok || !data.payment_session_id){
         var pmsg = '';
-        if(data && typeof data.code === 'string' && data.code.indexOf('promo_') === 0){
+        if(data && typeof data.code === 'string' && (data.code.indexOf('promo_') === 0 || data.code.indexOf('REFERRAL') === 0 || data.code.indexOf('CREDIT') === 0)){
           pmsg = data.error || 'That discount code could not be applied.';
         }
         paCheckoutFail(pmsg || 'Could not start the Cashfree payment. Please try again.');
@@ -1024,14 +1027,14 @@ function paRenderPaypalButtons(bid){
         return fetch(PA_CHECKOUT_CONFIG.paypal_create_order_url, {
           method: 'POST',
           headers: {'Content-Type': 'application/json', 'apikey': PA_AUTH_CONFIG.supabaseAnonKey, 'Authorization': 'Bearer ' + token},
-          body: JSON.stringify({bundle_id: bid})
+          body: JSON.stringify({bundle_id: bid, referral_code: paReferralCode() || undefined, use_credit: paUseCredit() || undefined})
         });
       }).then(function(r){
         return r.json().then(function(data){ return {ok: r.ok, data: data}; });
       }).then(function(res){
         var data = res.data || {};
         if(!res.ok || !data.order_id){
-          var msg = (data.code === 'amount_zero') ? 'The discount covers the full price of this course. Please choose another course or message the Payments Training Hub LinkedIn Page.' : '';
+          var msg = (data.code === 'amount_zero') ? 'The discount covers the full price of this course. Please choose another course or message the Payments Training Hub LinkedIn Page.' : ((data.code&&String(data.code).indexOf('REFERRAL')===0)?(data.error||'Referral code rejected.'):'');
           paCheckoutFail(msg || 'Could not start the PayPal payment. Please try again.');
           throw new Error('order failed');
         }
