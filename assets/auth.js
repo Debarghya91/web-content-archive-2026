@@ -1505,7 +1505,8 @@ document.addEventListener('DOMContentLoaded',function(){
   if(document.getElementById('pa-contact-us')) return;
   var a=document.createElement('a'); a.id='pa-contact-us'; a.textContent='Contact us';
   a.href='https://www.linkedin.com/company/payments-training-hub'; a.target='_blank'; a.rel='noopener';
-  a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+  a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9998;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+  var st=document.createElement('style');st.textContent='@media(max-width:960px){#pa-contact-us{display:none!important}}';document.head.appendChild(st);
   document.body.appendChild(a);
 });
 /* Paid-only support: visible only to signed-in users with a purchase record or owned access. */
