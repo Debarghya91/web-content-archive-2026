@@ -141,7 +141,7 @@ footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;fo
 .simple li:before{content:"✓";position:absolute;left:0;color:#22d3ee;font-weight:950}
 .simple b{color:#fff}.upgrade .simple{margin:10px 0 0}.upgrade .simple li:before{color:#f5c542}
 .notprice{color:#f87171;text-decoration:line-through;font-weight:800}
-</style></head><body>
+.plan.featured{border:2px solid #f5c542!important;box-shadow:0 24px 60px rgba(245,197,66,.35),0 0 42px rgba(245,197,66,.3)!important;background:linear-gradient(160deg,rgba(245,197,66,.2),rgba(255,255,255,.04))!important;transform:translateY(-8px) scale(1.02)}@media(max-width:820px){.plan.featured{transform:none}}[hidden]{display:none!important}</style></head><body>
 <div class="layout">
 <aside id="panel">
 <button class="hidebtn" id="hideBtn" aria-label="Close side panel">Hide</button>
@@ -182,7 +182,7 @@ footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;fo
 </div>
 </section>
 
-<div class="upgrade"><div><h3>You already have Integrated? Add Career Vault.</h3><ul class="simple"><li>You keep your Integrated Course</li><li>You get Career Vault also</li><li><b>Pay only Rs 800 difference</b>, not <span class="notprice">Rs 1,299</span></li></ul><p style="margin-top:10px">Paid full Rs 2,999 only? Upgrade Rs 800. Paid less, like Rs 2,399? Career Vault is Rs 1,299.</p></div><div><span class="price-main">Rs 800 only</span><span class="price-usd">Paid full $35.99? Pay only $10 more. Paid less in USD? $15.99.</span></div><a class="btn" href="#">Upgrade for Rs 800</a></div><div class="pop-demo"><button type="button" id="upgradePopDemo">Preview upgrade popup</button></div>
+<div class="upgrade" id="pth-upgrade" hidden style="display:none!important" aria-hidden="true"><div><h3>You already have Integrated? Add Career Vault.</h3><ul class="simple"><li>You keep your Integrated Course</li><li>You get Career Vault also</li><li><b>Pay only Rs 800 difference</b>, not <span class="notprice">Rs 1,299</span></li></ul><p style="margin-top:10px">Paid full Rs 2,999 only? Upgrade Rs 800. Paid less, like Rs 2,399? Career Vault is Rs 1,299.</p></div><div><span class="price-main">Rs 800 only</span><span class="price-usd">Paid full $35.99? Pay only $10 more. Paid less in USD? $15.99.</span></div><a class="btn" href="#">Upgrade for Rs 800</a></div><div class="pop-demo" hidden style="display:none!important"><button type="button" id="upgradePopDemo">Preview upgrade popup</button></div>
 <section class="audpanel" id="panelTeam" role="tabpanel">
 <h2>For Teams</h2>
 <p class="muted">Upskill your payments, banking and business analysis team with one premium learning home.</p>
@@ -303,7 +303,7 @@ document.getElementById('jobsGrid').innerHTML=J.map((j,i)=>'<article class="job"
  var KEY='pth-allinone-upgrade-popup-last',THREE_DAYS=3*24*60*60*1000;
  var pop=document.getElementById('upgradePop');
  function blockedPath(){return /lesson|checkout|payment/i.test(location.pathname)}
- function eligible(){return true} /* Live: signed-in active Integrated buyer without Career Vault, server-verified. */
+ function eligible(){return window.__pthUpgradeEligible===true} /* Live: signed-in active Integrated buyer without Career Vault, server-verified. */
  /* First eligible entry at least 3 days after last show/dismiss; showing stamps timer, so once only. */
  function due(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t>=THREE_DAYS}catch(e){return true}}
  function stamp(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}

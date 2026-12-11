@@ -1619,7 +1619,7 @@ document.addEventListener('DOMContentLoaded',function(){
         var cur=String(r.currency||'').toUpperCase();
         return (amt===2999&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
       });
-      if(ok){ el.hidden=false; window.__pthUpgradeEligible=true; }
+      if(ok){ el.hidden=false; el.style.display='flex'; el.removeAttribute('aria-hidden'); window.__pthUpgradeEligible=true; } else { el.hidden=true; el.style.display='none'; }
     }).catch(function(){});
   });
 });
