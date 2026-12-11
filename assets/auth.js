@@ -1518,8 +1518,8 @@ document.addEventListener('DOMContentLoaded',function(){
     wrap.innerHTML='<div id="pa-help-panel" role="dialog" aria-label="Support" hidden>'
       +'<button type="button" id="pa-help-close" aria-label="Close">\u00d7</button>'
       +'<strong>Need help?</strong>'
-      +'<p>Access, payment or course issue? Message us and we will sort it out.</p>'
-      +'<a href="https://www.linkedin.com/company/payments-training-hub" target="_blank" rel="noopener">Message support</a>'
+      +'<p>Access, payment or course issue? This opens our Payments Training Hub LinkedIn Page. Tap Message there and we will sort it out.</p>'
+      +'<a href="https://www.linkedin.com/company/payments-training-hub" target="_blank" rel="noopener">Message on LinkedIn</a>'
       +'</div>'
       +'<button type="button" id="pa-help-toggle" aria-expanded="false" aria-controls="pa-help-panel"><span aria-hidden="true">?</span> Need help</button>';
     var st=document.createElement('style');
