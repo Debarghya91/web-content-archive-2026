@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Career Vault: Company Interviews and Jobs | Payments Training Hub</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#070f1e;color:#eef3fb}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}
+.layout{display:flex;min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(245,197,66,.18),transparent 60%),radial-gradient(800px 500px at 0 110%,rgba(34,211,238,.12),transparent 60%),#070f1e}
+/* side panel */
+aside{width:272px;flex:0 0 272px;background:linear-gradient(180deg,#0d1930,#081224);border-right:1px solid rgba(245,197,66,.22);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto;transition:margin .35s ease}
+aside.closed{margin-left:-272px}
+.brand{font-weight:900;font-size:21px;letter-spacing:.2px}.brand span{color:#f5c542}.crown{color:#f5c542}
+.sub{color:#9db0cc;font-size:13px;margin:6px 0 20px;line-height:1.5}
+.hidebtn{float:right;background:rgba(255,255,255,.07);color:#dbe7f7;border:1px solid rgba(255,255,255,.16);border-radius:9px;padding:6px 10px;cursor:pointer}
+nav a{display:flex;gap:11px;align-items:center;padding:12px;border-radius:12px;color:#c9d8ef;margin:4px 0;font-weight:600}
+nav a svg{width:19px;height:19px;stroke:#7dd3fc;fill:none;stroke-width:1.8;flex:0 0 19px}
+nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+nav a.active{background:linear-gradient(90deg,rgba(245,197,66,.22),rgba(245,197,66,.05));color:#fff;border-left:3px solid #f5c542}
+nav a.active svg{stroke:#f5c542}
+.premium{margin-top:22px;background:linear-gradient(145deg,rgba(245,197,66,.18),rgba(255,255,255,.04));border:1px solid rgba(245,197,66,.45);border-radius:16px;padding:16px}
+.premium b{color:#f5c542}.premium p{color:#c9d8ef;font-size:13px;line-height:1.55;margin:8px 0 0}
+main{flex:1;padding:30px clamp(18px,4vw,46px) 60px;max-width:1240px;margin:0 auto;width:100%}
+.showbtn{display:none;background:#101f3a;color:#fff;border:1px solid rgba(245,197,66,.5);border-radius:11px;padding:10px 14px;cursor:pointer;margin-bottom:16px;font-weight:700}
+.showbtn.on{display:inline-block}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:clamp(28px,5vw,52px);background:linear-gradient(135deg,#0b1b35 0%,#142d55 55%,#3a2c07 130%);border:1px solid rgba(245,197,66,.45);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.hero:after{content:"";position:absolute;inset:auto -120px -180px auto;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(245,197,66,.35),transparent 65%)}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:8px 13px;border-radius:999px}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.02;margin:20px 0 14px;max-width:820px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#f5c542,#fff0b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#d6e3f5;font-size:clamp(16px,2vw,19px);line-height:1.65;max-width:780px;margin:0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:1}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:18px;padding:18px 20px;min-width:190px;flex:1}
+.stat .big{font-size:32px;font-weight:900;color:#f5c542}.stat small{color:#c9d8ef;line-height:1.45;display:block;margin-top:4px}
+.btn{display:inline-block;background:linear-gradient(90deg,#f5c542,#ffd970);color:#0b1b35;font-weight:900;padding:14px 22px;border-radius:14px;border:0;cursor:pointer;box-shadow:0 12px 30px rgba(245,197,66,.25)}
+.btn:hover{filter:brightness(1.06)}.btn2{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+h2{font-size:clamp(26px,3.4vw,36px);margin:44px 0 8px}.muted{color:#9db0cc;line-height:1.65;max-width:820px}
+/* referral */
+.ref{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:22px}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:24px;box-shadow:0 18px 45px rgba(0,0,0,.28)}
+.card .was{font-size:14px;color:#f87171;text-decoration:line-through;font-weight:700} .card h3{margin:0 0 8px;font-size:21px}.card p{color:#b9c9e2;line-height:1.6}
+.code{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.code span{background:#081224;border:1px dashed rgba(245,197,66,.65);color:#ffe08a;font-weight:900;letter-spacing:.08em;padding:13px 16px;border-radius:12px}
+.bar{height:14px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:16px 0 8px}.bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#f5c542,#22d3ee);border-radius:999px}
+.dots{display:flex;gap:8px;margin-top:14px}.dots i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-style:normal;font-weight:800;color:#9db0cc}
+.dots i.done{background:linear-gradient(145deg,#f5c542,#ffe08a);color:#0b1b35;border-color:#f5c542}
+/* controls */
+.controls{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 6px;position:sticky;top:14px;z-index:5;background:rgba(7,15,30,.82);backdrop-filter:blur(12px);padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:18px}
+input,select{padding:14px 15px;border:1px solid rgba(255,255,255,.18);border-radius:13px;font-size:16px;background:#0d1930;color:#fff;outline:none}
+input{flex:1;min-width:220px}input:focus,select:focus{border-color:#f5c542;box-shadow:0 0 0 3px rgba(245,197,66,.2)}
+.count{color:#9db0cc;margin:12px 2px}
+/* company cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:18px;margin:16px 0}
+.company{position:relative;overflow:hidden;border-radius:24px;padding:24px;background:linear-gradient(165deg,#132746,#0a1730 70%);border:1px solid rgba(255,255,255,.13);transition:transform .25s,border-color .25s,box-shadow .25s}
+.company:hover{transform:translateY(-5px);border-color:rgba(245,197,66,.65);box-shadow:0 24px 55px rgba(0,0,0,.45)}
+.company:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#f5c542,#22d3ee,transparent)}
+.logo{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:21px;color:#0b1b35;background:linear-gradient(145deg,#ffe08a,#f5c542);box-shadow:0 12px 28px rgba(245,197,66,.28)}
+.company h3{font-size:22px;margin:16px 0 6px}.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7dd3fc;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);padding:5px 9px;border-radius:999px}
+.company p{color:#b9c9e2;line-height:1.6;min-height:76px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.meta span{font-size:13px;color:#dbe7f7;background:rgba(255,255,255,.07);padding:7px 10px;border-radius:999px}
+.company .row{display:flex;gap:10px}.company .btn{flex:1;text-align:center;padding:12px}.company .btn2{flex:0 0 auto}
+/* jobs */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+.job{border-radius:22px;padding:22px;background:linear-gradient(160deg,#10233f,#081224);border:1px solid rgba(34,211,238,.28);position:relative}
+.job:hover{border-color:rgba(245,197,66,.6)}
+.rank{position:absolute;top:18px;right:18px;color:#0b1b35;background:#f5c542;font-weight:900;border-radius:999px;padding:5px 10px;font-size:12px}
+.job h3{margin:0 70px 8px 0;font-size:19px;line-height:1.35}.job p{color:#b9c9e2;line-height:1.55}
+.job .apply{color:#ffe08a;font-weight:900}
+.previewnote{display:inline-block;color:#0b1b35;background:#7dd3fc;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:999px}
+.lock{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:20px}
+.lock .card{text-align:left}.lock .ic{font-size:28px;color:#f5c542}
+
+/* audience tabs */
+.audtabs{display:flex;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.35);border-radius:999px;padding:6px;margin:34px auto 0;max-width:560px;position:relative;z-index:2}
+.audtab{flex:1;border:0;cursor:pointer;background:transparent;color:#c9d8ef;font-weight:900;font-size:16px;padding:14px 18px;border-radius:999px;transition:.25s}
+.audtab:hover{color:#fff}.audtab.active{background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;box-shadow:0 12px 30px rgba(245,197,66,.3)}
+.audpanel{display:none;margin-top:22px}.audpanel.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.plan{position:relative;border-radius:24px;padding:28px;background:linear-gradient(165deg,#132746,#0a1730 75%);border:1px solid rgba(255,255,255,.14)}
+.plan.featured{border-color:rgba(245,197,66,.7);box-shadow:0 24px 60px rgba(245,197,66,.14)}
+.was{text-decoration:line-through;opacity:.65;font-weight:700;margin-right:8px}.usd{display:block;font-size:15px;color:#c9d8ef;font-weight:700;margin-top:4px}.plan .price{font-size:42px;font-weight:900;color:#f5c542;margin:10px 0}.plan ul{margin:16px 0 22px;padding-left:20px;color:#c9d8ef;line-height:1.9}
+.plan p{color:#b9c9e2;line-height:1.6}.badge{position:absolute;top:18px;right:18px;background:#f5c542;color:#0b1b35;font-weight:900;font-size:12px;padding:6px 10px;border-radius:999px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+footer{color:#7f93b3;margin-top:48px;line-height:1.6;font-size:14px}
+@media(max-width:900px){aside{position:fixed;z-index:20;box-shadow:30px 0 60px rgba(0,0,0,.5)}aside.closed{margin-left:-272px}.ref{grid-template-columns:1fr}main{padding-top:20px}}
+
+/* premium brand + member views */
+.pth-logo{width:52px;height:52px;flex:0 0 52px;filter:drop-shadow(0 10px 22px rgba(245,197,66,.35))}
+.pth-logo.sm{width:38px;height:38px;flex-basis:38px}.pth-logo.lg{width:72px;height:72px;flex-basis:72px}
+.brandwrap{display:flex;gap:13px;align-items:center;margin-bottom:6px}
+.brand{font-weight:950;font-size:22px;line-height:1.12;letter-spacing:.1px}
+.brand .gold,.brandname .gold{background:linear-gradient(90deg,#f5c542,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandname{font-weight:950;letter-spacing:.1px}.brandname .hub{color:#7dd3fc}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;padding:14px 16px;border:1px solid rgba(245,197,66,.35);border-radius:20px;background:linear-gradient(120deg,rgba(245,197,66,.13),rgba(255,255,255,.04));box-shadow:0 18px 45px rgba(0,0,0,.25)}
+.topbrand{display:flex;align-items:center;gap:12px;font-size:21px}
+.crownbadge{display:inline-flex;gap:7px;align-items:center;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:950;padding:7px 12px;border-radius:999px;font-size:13px}
+.herobrand{display:flex;align-items:center;gap:14px;position:relative;z-index:1;margin-bottom:18px;font-size:20px}
+footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;font-size:18px;color:#eef3fb}
+
+.price-block{margin:14px 0 6px}
+.price-was{display:block;font-size:15px;line-height:1.3;color:#f87171;text-decoration:line-through;font-weight:700;opacity:.9}
+.price-main{display:block;font-size:clamp(38px,5vw,48px);line-height:1.05;font-weight:950;color:#f5c542;letter-spacing:-.02em;margin-top:2px}
+.price-save{display:inline-block;margin-top:10px;font-size:13px;font-weight:900;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);padding:6px 11px;border-radius:999px}
+.price-usd{display:block;margin-top:9px;font-size:14px;line-height:1.4;color:#9db0cc;font-weight:700}
+.price-usd .was{font-size:13px;color:#f87171;text-decoration:line-through;opacity:.85;margin-right:5px}
+.stat .big{font-size:34px!important;line-height:1.1}
+.stat .was,.premium .was,footer .was{font-size:.78em;color:#f87171;text-decoration:line-through;font-weight:700}
+.premium .price-main-sm{font-size:20px;font-weight:950;color:#f5c542}
+@media(max-width:640px){.price-main{font-size:40px}.plan{padding:24px}}
+
+.newbadge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#22d3ee,#67e8f9);color:#06202b;font-weight:950;font-size:11px;letter-spacing:.14em;padding:6px 10px;border-radius:999px;box-shadow:0 8px 24px rgba(34,211,238,.35);vertical-align:middle;margin-left:8px}
+.plan.career-new{border-color:rgba(34,211,238,.65);box-shadow:0 24px 60px rgba(34,211,238,.16)}
+.plan.career-new:before{content:"";position:absolute;inset:0 0 auto;height:4px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#22d3ee,#f5c542,transparent)}
+.upgrade{margin:22px 0 6px;padding:22px 24px;border-radius:22px;border:1px solid rgba(245,197,66,.55);background:linear-gradient(135deg,rgba(245,197,66,.14),rgba(34,211,238,.07));display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.upgrade h3{margin:0 0 6px;font-size:22px}.upgrade p{margin:0;color:#c7d2e8;max-width:640px}.upgrade .price-main{font-size:34px}.upgrade .price-usd{display:block;margin-top:4px}
+@media(max-width:640px){.upgrade{padding:20px}.upgrade .btn{width:100%;text-align:center}}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start}
+.tcard{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:24px}
+.thead{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;font-weight:950;font-size:18px;color:#0b1b35;background:linear-gradient(145deg,#ffe08a,#f5c542);border:2px solid rgba(255,224,138,.75);box-shadow:0 10px 26px rgba(245,197,66,.28)}
+.avatar.cy{background:linear-gradient(145deg,#a5f3fc,#22d3ee);border-color:rgba(165,243,252,.8);box-shadow:0 10px 26px rgba(34,211,238,.25)}
+.avatar.pu{background:linear-gradient(145deg,#ddd6fe,#a78bfa);border-color:rgba(221,214,254,.8);box-shadow:0 10px 26px rgba(167,139,250,.25)}
+.thead h3{margin:0;font-size:19px}.stars{color:#f5c542;letter-spacing:2px;font-size:13px;margin-top:3px}
+.tcard p{color:#c9d8ef;line-height:1.65;margin:0}
+
+.upgrade-pop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,18,.72);backdrop-filter:blur(6px)}
+.upgrade-pop.on{display:flex}
+.upgrade-card{position:relative;max-width:460px;width:100%;background:linear-gradient(160deg,#142d55,#0b1b35 60%,#3a2c07 135%);border:1px solid rgba(245,197,66,.65);border-radius:24px;padding:30px;box-shadow:0 34px 90px rgba(0,0,0,.6);text-align:left}
+.upgrade-card .crown{font-size:30px;color:#f5c542}
+.upgrade-card h3{font-size:26px;margin:10px 0 8px;color:#fff}
+.upgrade-card p{color:#d6e3f5;line-height:1.65;margin:0 0 14px}
+.upgrade-card .amt{font-size:38px;font-weight:900;color:#f5c542}
+.upgrade-card .amt small{display:block;font-size:13px;color:#9db0cc;font-weight:600;margin-top:4px}
+.upgrade-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.upgrade-x{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
+.pop-demo{margin:10px 0 0;text-align:right}
+.pop-demo button{background:none;border:0;color:#9db0cc;font-size:13px;cursor:pointer;text-decoration:underline}
+@media(max-width:560px){.upgrade-card{padding:24px}.upgrade-actions .btn{flex:1;text-align:center}}
+.simple{list-style:none;padding:0!important;margin:14px 0 18px;color:#e6eefb!important;line-height:1.45!important}
+.simple li{margin:9px 0;padding-left:26px;position:relative}
+.simple li:before{content:"✓";position:absolute;left:0;color:#22d3ee;font-weight:950}
+.simple b{color:#fff}.upgrade .simple{margin:10px 0 0}.upgrade .simple li:before{color:#f5c542}
+.notprice{color:#f87171;text-decoration:line-through;font-weight:800}
+</style></head><body>
+<div class="layout">
+<aside id="panel">
+<button class="hidebtn" id="hideBtn" aria-label="Close side panel">Hide</button>
+<div class="brandwrap"><svg class="pth-logo" viewBox="0 0 64 64" role="img" aria-label="Payments Training Hub logo"><defs><linearGradient id="pthg11" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#c99312"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1b35" stroke="url(#pthg11)" stroke-width="2.5"/><path d="M22 13l3.5 4L32 11l6.5 6L42 13l-1.8 8H23.8z" fill="url(#pthg11)"/><path d="M32 27c-4.5-3.2-10-4-16-2.8v24c6-1.2 11.5-.4 16 2.8 4.5-3.2 10-4 16-2.8v-24c-6-1.2-11.5-.4-16 2.8z" fill="#fff7dd"/><path d="M32 27v24" stroke="#c99312" stroke-width="2"/><path d="M20 34c3-.5 6-.2 8.5 1M20 40c3-.5 6-.2 8.5 1M44 34c-3-.5-6-.2-8.5 1M44 40c-3-.5-6-.2-8.5 1" stroke="#9db0cc" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M18 45c9-7 18-8 27-3" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 38l6 3.5-6.5 2.5z" fill="#22d3ee"/></svg><div class="brand">Payments<br><span class="gold">Training</span> Hub</div></div>
+<div class="sub">Learn payments. Crack interviews. Get hired.</div>
+<nav id="nav"></nav>
+<div class="premium"><b><span class="crown">&#9819;</span> All-in-One</b><p>Integrated Course + Career Vault together: <span class='was'>Rs 6,798</span> Rs 3,799 <span class='usd'><span class='was'>$82.99</span> $45.99</span></p></div>
+</aside>
+<main>
+<button class="showbtn" id="showBtn">Open menu</button>
+<header class="topbar"><div class="topbrand"><svg class="pth-logo" viewBox="0 0 64 64" role="img" aria-label="Payments Training Hub logo"><defs><linearGradient id="pthg12" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#c99312"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1b35" stroke="url(#pthg12)" stroke-width="2.5"/><path d="M22 13l3.5 4L32 11l6.5 6L42 13l-1.8 8H23.8z" fill="url(#pthg12)"/><path d="M32 27c-4.5-3.2-10-4-16-2.8v24c6-1.2 11.5-.4 16 2.8 4.5-3.2 10-4 16-2.8v-24c-6-1.2-11.5-.4-16 2.8z" fill="#fff7dd"/><path d="M32 27v24" stroke="#c99312" stroke-width="2"/><path d="M20 34c3-.5 6-.2 8.5 1M20 40c3-.5 6-.2 8.5 1M44 34c-3-.5-6-.2-8.5 1M44 40c-3-.5-6-.2-8.5 1" stroke="#9db0cc" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M18 45c9-7 18-8 27-3" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 38l6 3.5-6.5 2.5z" fill="#22d3ee"/></svg><span class="brandname">Payments <span class="gold">Training</span> <span class="hub">Hub</span></span></div></header>
+<section class="hero">
+<div class="herobrand"><svg class="pth-logo" viewBox="0 0 64 64" role="img" aria-label="Payments Training Hub logo"><defs><linearGradient id="pthg13" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#c99312"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1b35" stroke="url(#pthg13)" stroke-width="2.5"/><path d="M22 13l3.5 4L32 11l6.5 6L42 13l-1.8 8H23.8z" fill="url(#pthg13)"/><path d="M32 27c-4.5-3.2-10-4-16-2.8v24c6-1.2 11.5-.4 16 2.8 4.5-3.2 10-4 16-2.8v-24c-6-1.2-11.5-.4-16 2.8z" fill="#fff7dd"/><path d="M32 27v24" stroke="#c99312" stroke-width="2"/><path d="M20 34c3-.5 6-.2 8.5 1M20 40c3-.5 6-.2 8.5 1M44 34c-3-.5-6-.2-8.5 1M44 40c-3-.5-6-.2-8.5 1" stroke="#9db0cc" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M18 45c9-7 18-8 27-3" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 38l6 3.5-6.5 2.5z" fill="#22d3ee"/></svg><span class="brandname">Payments <span class="gold">Training</span> <span class="hub">Hub</span></span></div><span class="eyebrow">&#9819; Career Vault Preview</span>
+<h1>Master Payments. <em>Build Your Career.</em></h1>
+<p><b>Prepare company by company. Know what to say.</b> Interview questions with answers, top jobs checked daily, and direct career page links to apply.</p>
+<div class="stats">
+<div class="stat"><div class="big">Rs 3,799</div><small><span class="was">Rs 6,798</span> All-in-One: Integrated Course + Career Vault. <span class='was'>$82.99</span> $45.99</small></div>
+<div class="stat"><div class="big">Rs 300 credit</div><small>For every friend who joins through you, up to 5 referrals. Use it toward Career Vault or your All-in-One upgrade.</small></div>
+<div class="stat"><div class="big">100 / company</div><small>Extensive questions with detailed answers, examples and follow-ups.</small></div>
+<div class="stat"><div class="big">Top 5 jobs</div><small>Relevant openings per company with career page links.</small></div>
+</div>
+<div class="cta"><a class="btn" href="#companies">Explore companies</a><a class="btn btn2" href="#jobs">See job preview</a></div>
+</section>
+
+
+<div class="audtabs" role="tablist" aria-label="Audience">
+<button class="audtab active" id="tabInd" role="tab" aria-selected="true">For Individuals</button>
+<button class="audtab" id="tabTeam" role="tab" aria-selected="false">For Teams</button>
+</div>
+
+<section class="audpanel active" id="panelInd" role="tabpanel">
+<h2>For Individuals</h2>
+<p class="muted">Start with free lessons. Then three simple choices: Integrated, Career Vault, or All-in-One.</p>
+<div class="plans">
+<div class="plan"><h3>Integrated Course</h3><div class="price-block"><span class="price-was">Rs 4,799</span><span class="price-main">Rs 2,999</span><span class="price-save">Save Rs 1,800</span><span class="price-usd"><span class="was">$57.99</span>$35.99</span></div><p>Complete payments and business analysis learning in one structured journey.</p><ul><li>Full course, lessons and practice</li><li>Payment cases and tests</li><li>Interview preparation foundations</li><li>One year access</li></ul><a class="btn btn2" href="#companies">Get Instant Access</a></div>
+<div class="plan featured"><span class="badge">Best value</span><h3>All-in-One</h3><div class="price-block"><span class="price-was">Rs 6,798</span><span class="price-main">Rs 3,799</span><span class="price-save">Save Rs 2,999</span><span class="price-usd"><span class="was">$82.99</span>$45.99</span></div><p>Integrated Course + Career Vault together in one complete package.</p><ul><li>Everything in Integrated Course</li><li>Career Vault: interview answers + top jobs daily</li><li>Learn, prepare and apply in one place</li></ul><a class="btn" href="#companies">Get All-in-One Access</a></div>
+<div class="plan career-new"><h3>Career Vault<span class="newbadge">NEW</span></h3><div class="price-block"><span class="price-was">Rs 1,999</span><span class="price-main">Rs 1,299</span><span class="price-save">Save Rs 700</span><span class="price-usd"><span class="was">$24.99</span>$15.99</span></div><p><b>Prepare company by company. Know what to say.</b></p><ul class="simple"><li><b>Interview questions with answers</b> for each company</li><li><b>What to say</b> in the interview, in simple words</li><li><b>Top jobs checked daily</b> for each company</li><li><b>Direct career page link</b> to apply</li></ul><p>Or unlock free with 5 referrals.</p><a class="btn btn2" href="#companies">Explore companies</a></div>
+</div>
+</section>
+
+<div class="upgrade"><div><h3>You already have Integrated? Add Career Vault.</h3><ul class="simple"><li>You keep your Integrated Course</li><li>You get Career Vault also</li><li><b>Pay only Rs 800 difference</b>, not <span class="notprice">Rs 1,299</span></li></ul><p style="margin-top:10px">Paid full Rs 2,999 only? Upgrade Rs 800. Paid less, like Rs 2,399? Career Vault is Rs 1,299.</p></div><div><span class="price-main">Rs 800 only</span><span class="price-usd">Paid full $35.99? Pay only $10 more. Paid less in USD? $15.99.</span></div><a class="btn" href="#">Upgrade for Rs 800</a></div><div class="pop-demo"><button type="button" id="upgradePopDemo">Preview upgrade popup</button></div>
+<section class="audpanel" id="panelTeam" role="tabpanel">
+<h2>For Teams</h2>
+<p class="muted">Upskill your payments, banking and business analysis team with one premium learning home.</p>
+<div class="plans">
+<div class="plan featured"><span class="badge">Teams</span><h3>Team Licences</h3><div class="price">Custom</div><p>Bulk licences for Integrated Course and Career Vault, priced by team size.</p><ul><li>Bulk licences, simple onboarding</li><li>Team dashboard for managers</li><li>Progress and completion reporting</li><li>Custom interview guides for your hiring</li></ul><a class="btn" href="#contact">Request Team Pricing</a></div>
+<div class="plan"><h3>What managers see</h3><p>Beautiful reporting without chasing spreadsheets.</p><ul><li>Who started, who completed, who is stuck</li><li>Topic strengths across the team</li><li>Interview readiness by role</li><li>Monthly progress summary</li></ul><a class="btn btn2" href="#contact">Request team demo</a></div>
+</div>
+<div class="teamgrid">
+<div class="card"><h3>Bulk licences</h3><p>One purchase, seats for the whole team, easy invites.</p></div>
+<div class="card"><h3>Team dashboard</h3><p>Managers see progress, completion and readiness at a glance.</p></div>
+<div class="card"><h3>Custom interview guides</h3><p>Guides shaped around your roles, products and interview style.</p></div>
+<div class="card" id="contact"><h3>Bring Payments Training Hub to your team</h3><p>Tell us your team size and goals. We will shape the right plan.</p><p><a class="btn" href="https://www.paymentstraininghub.com/courses">Contact us</a></p></div>
+</div>
+</section>
+
+<section><h2>What you will learn</h2><p class="muted">SWIFT and ISO 20022, cards, APIs, reconciliation, investigations, sanctions, liquidity, transaction banking and business analysis.</p><div class="grid"><div class="card"><h3>Curriculum preview</h3><p>Payment flows, message mapping, exceptions, testing and real payment cases.</p></div><div class="card"><h3>Career Vault: what you get</h3><ul class="simple"><li>Company interview questions with answers</li><li>What to say, in simple words</li><li>Top jobs checked daily</li><li>Direct career page link to apply</li></ul></div><div class="card"><h3>Instant access</h3><p>Secure payment, instant access after successful payment, and support when you need help.</p></div></div><h2>Learners say</h2><div class="tgrid">
+<div class="tcard"><div class="thead"><div class="avatar" aria-hidden="true">S</div><div><h3>Sneha</h3><div class="stars">★★★★★</div></div></div><p>Honestly I was confused between SWIFT, SEPA and all those message names. After few lessons it started making sense, like actually how payment moves from one bank to another. Examples are very practical, not only theory.</p></div>
+<div class="tcard"><div class="thead"><div class="avatar cy" aria-hidden="true">P</div><div><h3>Prashanthi</h3><div class="stars">★★★★★</div></div></div><p>Very structured. I can revise one topic at a time and it connects properly.</p></div>
+<div class="tcard"><div class="thead"><div class="avatar pu" aria-hidden="true">SR</div><div><h3>Suman Raj</h3><div class="stars">★★★★★</div></div></div><p>I joined mainly for interview preparation because I was not confident explaining payment flows. The way topics are explained in simple language helped me a lot. Some lessons I had to watch twice, but then concepts became clear and I could answer in my own words.</p></div>
+</div></section>
+<h2>Your referral progress</h2>
+<p class="muted">Share your code, watch your progress grow, and earn Rs 300 credit every time a friend joins through you. Use your credit toward Career Vault or your All-in-One upgrade.</p>
+<section class="ref">
+<div class="card"><h3>2 of 5 referrals done</h3><p>Rs 600 credit earned. Three more friends and the full Career Vault is yours.</p>
+<div class="bar"><i></i></div><div class="dots"><i class="done">1</i><i class="done">2</i><i>3</i><i>4</i><i>5</i></div></div>
+<div class="card"><h3>Your referral code</h3><p>Share it with friends preparing for payments roles. Your progress updates here as they join.</p>
+<div class="code"><span>PTH-DEMO-2026</span><button class="btn" id="copyBtn">Copy code</button></div>
+<p id="copyMsg" aria-live="polite"></p></div>
+</section>
+
+<h2 id="companies">Company guides</h2>
+<p class="muted">Search a company, filter by category or role, and explore the full guide inside: extensive answers, scenarios, revision paths and top jobs.</p>
+<div class="controls">
+<input id="q" type="search" placeholder="Search Barclays, KPMG, Fiserv, cards, ISO 20022..." aria-label="Search companies">
+<select id="cat" aria-label="Category"><option value="">All categories</option><option>Bank</option><option>Big Four</option><option>Consulting / IT</option><option>Payments / Product</option></select>
+<select id="role" aria-label="Role"><option value="">All roles</option><option>Business Analyst</option><option>Product Owner</option><option>Payments SME</option><option>Operations</option><option>Architect</option></select>
+</div>
+<div class="count" id="count"></div>
+<section class="grid" id="grid"></section>
+
+<h2 id="jobs">Top jobs preview</h2>
+<p class="muted"><span class="previewnote">Preview only</span> &nbsp;A taste of the experience inside: top 5 relevant jobs per company, career page links and a guide matched to the role.</p>
+<section class="jobs" id="jobsGrid"></section>
+
+<h2>Everything inside Career Vault</h2>
+<section class="lock">
+<div class="card"><div class="ic">&#10024;</div><h3>Full guide inside</h3><ul class="simple"><li>Questions they can ask you</li><li>Answers you can say in your own words</li><li>Top jobs and career page link</li></ul></div>
+<div class="card"><div class="ic">&#9819;</div><h3>Career Vault<span class="newbadge">NEW</span></h3><div class="price-block"><span class="price-was">Rs 1,999</span><span class="price-main">Rs 1,299</span><span class="price-save">Save Rs 700</span><span class="price-usd"><span class="was">$24.99</span>$15.99</span></div><ul class="simple"><li>Interview questions with answers</li><li>What to say in the interview</li><li>Top jobs checked daily</li><li>Career page link to apply</li></ul></div>
+<div class="card"><div class="ic">&#127873;</div><h3>All-in-One</h3><div class="price-block"><span class="price-was">Rs 6,798</span><span class="price-main">Rs 3,799</span><span class="price-save">Save Rs 2,999</span><span class="price-usd"><span class="was">$82.99</span>$45.99</span></div><p>Integrated Course + Career Vault together. Your referral credit can bring your upgrade closer.</p></div>
+</section>
+<footer><div class="brandline"><svg class="pth-logo" viewBox="0 0 64 64" role="img" aria-label="Payments Training Hub logo"><defs><linearGradient id="pthg14" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5c542"/><stop offset="1" stop-color="#c99312"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1b35" stroke="url(#pthg14)" stroke-width="2.5"/><path d="M22 13l3.5 4L32 11l6.5 6L42 13l-1.8 8H23.8z" fill="url(#pthg14)"/><path d="M32 27c-4.5-3.2-10-4-16-2.8v24c6-1.2 11.5-.4 16 2.8 4.5-3.2 10-4 16-2.8v-24c-6-1.2-11.5-.4-16 2.8z" fill="#fff7dd"/><path d="M32 27v24" stroke="#c99312" stroke-width="2"/><path d="M20 34c3-.5 6-.2 8.5 1M20 40c3-.5 6-.2 8.5 1M44 34c-3-.5-6-.2-8.5 1M44 40c-3-.5-6-.2-8.5 1" stroke="#9db0cc" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M18 45c9-7 18-8 27-3" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M40 38l6 3.5-6.5 2.5z" fill="#22d3ee"/></svg><span class="brandname">Payments <span class="gold">Training</span> <span class="hub">Hub</span></span></div>Learn payments. Crack interviews. Grow your career.</footer>
+</main></div>
+<script>
+const icons={home:'M3 11l9-8 9 8v10H3z',book:'M5 3h14v18H5z M9 3v18',path:'M6 19c6 0 6-14 12-14 M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4',case:'M4 8h16v11H4z M9 8V5h6v3',test:'M6 3h12v18H6z M9 8h6 M9 12h6',mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z M5 11a7 7 0 0 0 14 0 M12 18v3',lib:'M5 4h4v16H5z M11 4h4v16h-4z M17 5l3 1-4 15-3-1z',chart:'M4 20V10 M10 20V4 M16 20v-8 M22 20H2',bag:'M6 8h12l1 13H5z M9 8V6a3 3 0 0 1 6 0v2',help:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9 1-.9 1.7 M12 17h.01'};
+const nav=[['Home','home'],['Courses & Free Lessons','book'],['Learning Paths','path'],['Payment Cases','case'],['Tests & Practice','test'],['Interview Preparation','mic'],['Career Vault','bag'],['Reference Library','lib'],['My Progress','chart'],['My Purchases','bag'],['Help & Support','help']];
+document.getElementById('nav').innerHTML=nav.map(n=>'<a href="#" class="'+(n[0]==='Career Vault'?'active':'')+'"><svg viewBox="0 0 24 24"><path d="'+icons[n[1]]+'"/></svg>'+n[0]+'</a>').join('');
+
+const tabInd=document.getElementById('tabInd'),tabTeam=document.getElementById('tabTeam'),panelInd=document.getElementById('panelInd'),panelTeam=document.getElementById('panelTeam');
+function setAud(team){tabInd.classList.toggle('active',!team);tabTeam.classList.toggle('active',team);tabInd.setAttribute('aria-selected',String(!team));tabTeam.setAttribute('aria-selected',String(team));panelInd.classList.toggle('active',!team);panelTeam.classList.toggle('active',team)}
+tabInd.onclick=()=>setAud(false);tabTeam.onclick=()=>setAud(true);
+const panel=document.getElementById('panel'),showBtn=document.getElementById('showBtn');
+document.getElementById('hideBtn').onclick=()=>{panel.classList.add('closed');showBtn.classList.add('on')};
+showBtn.onclick=()=>{panel.classList.remove('closed');showBtn.classList.remove('on')};
+document.getElementById('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('PTH-DEMO-2026');document.getElementById('copyMsg').textContent='Code copied.'}catch(e){document.getElementById('copyMsg').textContent='Code: PTH-DEMO-2026'}};
+const C=[
+['Barclays','Bank','Business Analyst','UK payments, cards, transaction banking and change delivery.','Faster Payments, CHAPS, cards, ISO 20022'],
+['JPMorgan Chase','Bank','Payments SME','Global payments, treasury services and large-scale transformation.','SWIFT, liquidity, APIs, investigations'],
+['Citi','Bank','Product Owner','Treasury and trade, global payments and digital channels.','Cash management, APIs, reconciliation'],
+['Standard Chartered','Bank','Business Analyst','Transaction banking across Asia, Africa and Middle East.','Trade, cash, SWIFT, sanctions'],
+['Wells Fargo','Bank','Operations','US payments, treasury management and payment operations.','ACH, wires, RTP, exceptions'],
+['Goldman Sachs','Bank','Architect','Transaction banking platform and engineering-led payments.','APIs, real-time payments, data'],
+['KPMG','Big Four','Business Analyst','Banking transformation, payments advisory and regulatory change.','Operating model, ISO 20022, risk'],
+['Deloitte','Big Four','Product Owner','Payments modernisation and core banking transformation.','Agile delivery, APIs, migration'],
+['PwC','Big Four','Business Analyst','Financial services consulting and payments strategy.','Cards, fraud, digital payments'],
+['EY','Big Four','Payments SME','Banking consulting, risk and payments transformation.','AML, sanctions, operating model'],
+['Accenture','Consulting / IT','Business Analyst','Banking platforms, payments hubs and digital transformation.','Payment hub, APIs, UAT'],
+['Capgemini','Consulting / IT','Architect','Payments engineering and banking solution delivery.','ISO 20022, microservices, testing'],
+['TCS','Consulting / IT','Business Analyst','Core banking and payments product delivery at scale.','Core banking, SWIFT, reconciliation'],
+['Infosys','Consulting / IT','Product Owner','Finacle, digital banking and payments transformation.','Finacle, APIs, channels'],
+['Wipro','Consulting / IT','Operations','Banking operations, payments processing and support.','Investigations, exceptions, SLA'],
+['Cognizant','Consulting / IT','Business Analyst','Payments, cards and banking domain delivery.','Cards, disputes, ISO 20022'],
+['Fiserv','Payments / Product','Payments SME','Issuer processing, acquiring and payment platforms.','Cards, authorisation, settlement'],
+['FIS','Payments / Product','Architect','Banking and payments technology platforms.','Real-time payments, core, APIs'],
+['Mastercard','Payments / Product','Product Owner','Card networks, tokenisation and payment innovation.','3-D Secure, tokens, chargebacks'],
+['Visa','Payments / Product','Business Analyst','Global card network and digital payment products.','Authorisation, clearing, fraud'],
+['PayPal','Payments / Product','Product Owner','Digital wallets, checkout and cross-border payments.','Checkout, risk, disputes'],
+['Stripe','Payments / Product','Architect','Developer-first payments infrastructure.','APIs, webhooks, reconciliation'],
+['Razorpay','Payments / Product','Business Analyst','India payments gateway and business banking.','UPI, cards, payouts, KYC'],
+['SWIFT','Payments / Product','Payments SME','Global financial messaging and ISO 20022 migration.','MT/MX, CBPR+, gpi']];
+const grid=document.getElementById('grid'),q=document.getElementById('q'),cat=document.getElementById('cat'),role=document.getElementById('role'),count=document.getElementById('count');
+function initials(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function render(){
+ const term=q.value.trim().toLowerCase();
+ const list=C.filter(c=>(!cat.value||c[1]===cat.value)&&(!role.value||c[2]===role.value)&&(!term||c.join(' ').toLowerCase().includes(term)));
+ count.textContent=list.length+' company guides'+(term?' for "'+q.value.trim()+'"':'');
+ grid.innerHTML=list.map(c=>'<article class="company"><div class="logo">'+initials(c[0])+'</div><h3>'+c[0]+'</h3><span class="tag">'+c[1]+'</span><p>'+c[3]+'</p><div class="meta"><span>100 questions</span><span>'+c[2]+'</span><span>Top 5 jobs</span></div><p style="min-height:auto"><b style="color:#ffe08a">Focus:</b> '+c[4]+'</p><div class="row"><a class="btn" href="#jobs">Preview guide</a><a class="btn btn2" href="#jobs">Careers</a></div></article>').join('')||'<div class="card"><h3>No company found</h3><p>Try another company, category or role.</p></div>';
+}
+[q,cat,role].forEach(el=>el.addEventListener('input',render));render();
+const J=[
+['Senior Business Analyst, Payments','Barclays','Pune / Bengaluru','Business Analyst'],
+['Product Owner, Transaction Banking','JPMorgan Chase','Mumbai / Bengaluru','Product Owner'],
+['Payments Consultant','KPMG','Gurugram / Bengaluru','Consulting'],
+['Business Analyst, Payment Hub','Accenture','Hyderabad / Pune','Business Analyst'],
+['Product Manager, Issuer Processing','Fiserv','Pune / Chennai','Product']];
+document.getElementById('jobsGrid').innerHTML=J.map((j,i)=>'<article class="job"><span class="rank">#'+(i+1)+' Preview</span><h3>'+j[0]+'</h3><p><b style="color:#fff">'+j[1]+'</b><br>'+j[2]+' &middot; '+j[3]+'</p><p>Guide match: interview pattern, likely topics, revision path and mock set for this company.</p><a class="apply" href="#companies">View company guide &rarr;</a></article>').join('');
+
+</script>
+<div class="upgrade-pop" id="upgradePop" role="dialog" aria-modal="true" aria-labelledby="upgradePopTitle">
+ <div class="upgrade-card">
+  <button class="upgrade-x" id="upgradePopClose" aria-label="Close">&times;</button>
+  <div class="crown">&#9819;</div>
+  <h3 id="upgradePopTitle">Add Career Vault for Rs 800 only</h3><ul class="simple"><li>You already have Integrated</li><li>Add interview answers + top jobs daily</li><li><b>Pay Rs 800 difference</b>, not <span class="notprice">Rs 1,299</span></li></ul><div class="amt">Rs 800<small>Paid full Rs 2,999 only? Rs 800. Paid less? Rs 1,299. Paid full $35.99? $10. Paid less in USD? $15.99.</small></div>
+  <div class="upgrade-actions"><a class="btn" href="#">Upgrade for Rs 800</a><button class="btn btn2" id="upgradePopLater" type="button">Later</button></div>
+ </div>
+</div>
+<script>
+(function(){
+ var KEY='pth-allinone-upgrade-popup-last',THREE_DAYS=3*24*60*60*1000;
+ var pop=document.getElementById('upgradePop');
+ function blockedPath(){return /lesson|checkout|payment/i.test(location.pathname)}
+ function eligible(){return true} /* Live: signed-in active Integrated buyer without Career Vault, server-verified. */
+ /* First eligible entry at least 3 days after last show/dismiss; showing stamps timer, so once only. */
+ function due(){try{var t=+localStorage.getItem(KEY)||0;return Date.now()-t>=THREE_DAYS}catch(e){return true}}
+ function stamp(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}
+ function show(force){if(!force&&(!eligible()||blockedPath()||!due()))return;pop.classList.add('on');stamp()}
+ function hide(){pop.classList.remove('on');stamp()}
+ document.getElementById('upgradePopClose').addEventListener('click',hide);
+ document.getElementById('upgradePopLater').addEventListener('click',hide);
+ pop.addEventListener('click',function(e){if(e.target===pop)hide()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
+ var demo=document.getElementById('upgradePopDemo');
+ if(demo)demo.addEventListener('click',function(){show(true)});
+ setTimeout(function(){show(false)},4000);
+})();
+</script>
+<div style='position:fixed;bottom:16px;left:16px;right:16px;background:#e8c66a;color:#071633;padding:14px;border-radius:14px;font-weight:800;text-align:center;z-index:99'>Career Vault checkout opening soon. <a href='/contact'>Contact us to get access first</a></div></body></html>
