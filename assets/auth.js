@@ -1512,6 +1512,9 @@ document.addEventListener('DOMContentLoaded',function(){
 /* Paid-only support: visible only to signed-in users with a purchase record or owned access. */
 document.addEventListener('DOMContentLoaded',function(){
   function showPaidSupport(){
+    /* Checkout has its own support line and a sticky pay bar; a floating
+       support pill overlaps it on mobile. */
+    if(/^\/payment(\/|$|\.html$)/.test(location.pathname)) return;
     if(document.getElementById('pa-paid-support')) return;
     var a=document.createElement('a'); a.id='pa-paid-support';
     a.textContent='Not having access? Contact support';

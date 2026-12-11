@@ -109,6 +109,9 @@ function paIsBuyer(){
   var set=paOwnedSet(); return Object.keys(set).some(function(id){return !!set[id];});
 }
 function paHideCostsForBuyers(){
+  /* Checkout must always show prices to a signed-in buyer (e.g. Career
+     Vault / upgrade they do not own yet); buyer-no-costs applies elsewhere. */
+  if(/^\/payment(\/|$|\.html$)/.test(location.pathname))return;
   if(!paIsBuyer())return;
   document.documentElement.classList.add('pa-buyer-no-costs');
   if(!document.getElementById('pa-buyer-no-costs-style')){
