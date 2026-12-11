@@ -92,12 +92,14 @@ function paBundleOwned(bid){
   try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return true;}catch(e){}
   var set = paOwnedSet();
   if(set[bid]) return true;
-  if(set.integrated && String(bid).indexOf('mba-') !== 0) return true;
+  if((set['all-in-one'] || set['all-in-one-upgrade']) && (bid === 'career-vault' || bid === 'all-in-one' || bid === 'all-in-one-upgrade')) return true;
+  if(set['all-in-one'] && bid === 'integrated') return true;
+  if(set.integrated && String(bid).indexOf('mba-') !== 0 && ['career-vault','all-in-one','all-in-one-upgrade'].indexOf(bid) === -1) return true;
   return false;
 }
 function paBundleOpenUrl(bid){
   var map = (typeof PA_BUNDLE_URL !== 'undefined' && PA_BUNDLE_URL) || {};
-  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies'};
+  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','all-in-one':'career-vault','all-in-one-upgrade':'career-vault'};
   var u = map[bid] || extra[bid] || 'courses';
   return u.charAt(0) === '/' ? u : '/' + u;
 }
@@ -167,7 +169,7 @@ function paRefreshOwnedUI(){
         a.dataset.paOrigText = a.textContent;
       }
       a.href = paBundleOpenUrl(bid);
-      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5'};
+      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'All-in-One','all-in-one-upgrade':'All-in-One'};
       var label='Open '+(names[bid]||'course');
       a.textContent = label;
       a.classList.add('pa-owned-link');
@@ -484,7 +486,7 @@ function paPaypalReady(){
    actually charged always comes from the server response in
    paRenderPaypalButtons. Never change these without the owner's
    approval, and keep them in step with the server price table. */
-var PA_USD_PRICES = {'group-1': '8.99', 'group-2': '8.99', 'group-3': '8.99', 'group-4': '8.99', 'group-5': '8.99', 'simulator': '5.99', 'investigation-lab': '5.99', 'studio': '9.99', 'practice': '11.99', 'interview': '18.99', 'integrated': '29.99', 'test-series': '5.99', 'capstone': '4.99'};
+var PA_USD_PRICES = {'group-1': '8.99', 'group-2': '8.99', 'group-3': '8.99', 'group-4': '8.99', 'group-5': '8.99', 'simulator': '5.99', 'investigation-lab': '5.99', 'studio': '9.99', 'practice': '11.99', 'interview': '18.99', 'integrated': '29.99', 'test-series': '5.99', 'capstone': '4.99', 'career-vault': '15.99', 'all-in-one': '45.99', 'all-in-one-upgrade': '10.00'};
 function paRenderPaypalAmount(bid){
   var amt = document.getElementById('pa-paypal-amount');
   if(!amt) return;

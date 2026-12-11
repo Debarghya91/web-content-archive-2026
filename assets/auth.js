@@ -1597,7 +1597,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
  st.textContent='#pa-offer-banner{position:relative;background:linear-gradient(90deg,#0b1b35,#142d55 60%,#3a2c07);color:#eef3fb;font:600 14px/1.45 Inter,system-ui,sans-serif;text-align:center;padding:11px 48px 11px 16px;border-bottom:1px solid rgba(245,197,66,.55)}#pa-offer-banner s{color:#f87171}#pa-offer-banner b{color:#f5c542}#pa-offer-banner a{color:#f5c542;font-weight:900;text-decoration:none;margin-left:8px}#pa-offer-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#eef3fb;font-size:20px;line-height:1;cursor:pointer;padding:6px}';
  document.head.appendChild(st);
  var d=document.createElement('div');d.id='pa-offer-banner';d.setAttribute('role','region');d.setAttribute('aria-label','Limited offer');
- d.innerHTML='Integrated Course <s>Rs 4,799</s> <b>Rs 2,999</b> for a limited period. <a href="/courses/bundle-the-integrated-course">View course</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
+ d.innerHTML='\u265B <b>All-in-One</b>: Integrated Course + Career Vault together, best value. <a href="/#pth-home2">See All-in-One</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
  document.body.insertBefore(d,document.body.firstChild);
  document.getElementById('pa-offer-close').addEventListener('click',function(){try{sessionStorage.setItem('pa-offer-dismissed','1')}catch(e){} d.remove();});
 }catch(e){}});
@@ -1613,14 +1613,18 @@ document.addEventListener('DOMContentLoaded',function(){
       return client.from('user_purchases').select('*').eq('user_id',user.id);
     }).then(function(resp){
       if(!resp||resp.error||!resp.data) return;
-      var ok=resp.data.some(function(r){
+      var alreadyVault=resp.data.some(function(r){return /career-vault|all-in-one/.test(String(r.product_id||''))&&(!r.status||String(r.status).toLowerCase()==='active');});
+      var ok=!alreadyVault&&resp.data.some(function(r){
         if(!/integrated/i.test(String(r.product_id||''))) return false;
         if(r.status&&String(r.status).toLowerCase()!=='active') return false;
         var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
         var cur=String(r.currency||'').toUpperCase();
         return (amt===2999&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
       });
-      if(ok){ el.hidden=false; el.style.display='flex'; el.removeAttribute('aria-hidden'); window.__pthUpgradeEligible=true; } else { el.hidden=true; el.style.display='none'; }
+      if(ok){ el.hidden=false; el.style.setProperty('display','flex','important'); el.removeAttribute('aria-hidden'); window.__pthUpgradeEligible=true; } else { el.hidden=true; el.style.setProperty('display','none','important'); window.__pthUpgradeEligible=false; }
     }).catch(function(){});
   });
 });
+
+/* pth-price-gate: prices visible only after sign-in */
+document.addEventListener('DOMContentLoaded',function(){try{paAuthLoadClient(function(client){if(!client)return;client.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;document.documentElement.classList.toggle('pth-signed-in',!!u);}).catch(function(){});});}catch(e){}});
