@@ -1588,17 +1588,18 @@ document.addEventListener('DOMContentLoaded',function(){try{
  if(h1&&h1.parentNode)h1.parentNode.insertBefore(d,h1.nextSibling);else main.insertBefore(d,main.firstChild);
 }catch(e){}});
 
-/* Scrolling offer bar for non-buyers */
+/* Professional top notification bar for non-buyers, dismissible, no scrolling */
 document.addEventListener('DOMContentLoaded',function(){try{
+ if(sessionStorage.getItem('pa-offer-dismissed')==='1')return;
  var c=null;try{c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null')}catch(e){}
  if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))return;
  var st=document.createElement('style');
- st.textContent='#pa-offer-banner{overflow:hidden;background:#0B1B30;color:#fff;font-size:14px;font-weight:700;line-height:1.4;padding:9px 0;white-space:nowrap}.pa-offer-track{display:inline-block;min-width:200%;animation:pa-offer-scroll 22s linear infinite}.pa-offer-track span{display:inline-block;padding-right:48px}.pa-offer-track s{color:#FCA5A5}.pa-offer-track a{color:#FBBF24;font-weight:800}@keyframes pa-offer-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.pa-offer-track{animation:none;min-width:0;text-align:center;display:block}}';
+ st.textContent='#pa-offer-banner{position:relative;background:linear-gradient(90deg,#0b1b35,#142d55 60%,#3a2c07);color:#eef3fb;font:600 14px/1.45 Inter,system-ui,sans-serif;text-align:center;padding:11px 48px 11px 16px;border-bottom:1px solid rgba(245,197,66,.55)}#pa-offer-banner s{color:#f87171}#pa-offer-banner b{color:#f5c542}#pa-offer-banner a{color:#f5c542;font-weight:900;text-decoration:none;margin-left:8px}#pa-offer-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#eef3fb;font-size:20px;line-height:1;cursor:pointer;padding:6px}';
  document.head.appendChild(st);
- var msg='Limited offer for a short period only: Integrated Course <s>Rs 4,799</s> <b>Rs 2,999</b>. <a href="/courses/bundle-the-integrated-course">View course</a>';
- var d=document.createElement('div');d.id='pa-offer-banner';d.setAttribute('aria-label','Limited offer: Integrated Course Rs 2,999, regular Rs 4,799');
- d.innerHTML='<div class="pa-offer-track"><span>'+msg+'</span><span aria-hidden="true">'+msg+'</span></div>';
+ var d=document.createElement('div');d.id='pa-offer-banner';d.setAttribute('role','region');d.setAttribute('aria-label','Limited offer');
+ d.innerHTML='Integrated Course <s>Rs 4,799</s> <b>Rs 2,999</b> for a limited period. <a href="/courses/bundle-the-integrated-course">View course</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
  document.body.insertBefore(d,document.body.firstChild);
+ document.getElementById('pa-offer-close').addEventListener('click',function(){try{sessionStorage.setItem('pa-offer-dismissed','1')}catch(e){} d.remove();});
 }catch(e){}});
 
 /* Upgrade banner: only full-price Integrated buyers (Rs 2,999 / $35.99). Fail-closed if amount not recorded. */
