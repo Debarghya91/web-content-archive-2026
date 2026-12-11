@@ -2730,3 +2730,79 @@ table{border-collapse:collapse}th{background:var(--pf-navy);color:#fff}td,th{pad
 #pfDrawer .pf-drawer-profile{padding:10px 16px!important;gap:8px!important}
 #pfDrawer .pf-drawer-brand{padding:16px 18px!important}
 #pfDrawer .pf-drawer-list{padding:10px 0!important}
+
+/* ===== Contrast guard 11 Dec 2026 (sitewide audit: popups/cards/buttons,
+   mobile + web, light + dark). Root causes: global navy heading/link
+   rules override inherited light text on navy surfaces; the 9 Dec dialog
+   rule forces white bg + dark text on every [role=dialog] incl. navy
+   popups and dim overlays; auth.js dark blanket pales text without
+   flipping every light surface; --pf-navy flips light in dark mode but
+   is used as a background. Dark surface = light text, light/gold
+   surface = dark text, always. ===== */
+/* Navy/dark surfaces: descendants readable */
+:is(.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.fw-card,.studio-canvas,.ctrl-popover,.pf-tour-card,.pf-player-card,.pa-premium-banner,.pf-footer,.pf-header,header.site-header,#pa-offer-banner,#pth-aio-popup,#pa-help-panel,#pfDrawer.pf-drawer,[style*="background:linear-gradient(135deg,#0b1b35"],[style*="background:linear-gradient(160deg,#0b1b35"],[style*="background:#0b1b35"],[style*="background: #0b1b35"],[style*="background:#0B1B30"],[style*="background:#0D1C38"],[style*="background:#101B30"],[style*="background:#111827"]) :is(h1,h2,h3,h4,h5,h6,p,li,span,b,strong,small,label,summary,blockquote,td,th,div){color:#eef3fb!important}
+:is(.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.guided-banner,.hp-section-quiz,.fw-card,.pa-premium-banner,.pf-footer,#pa-offer-banner,#pth-aio-popup,#pa-help-panel) a:not([class*="btn"]):not([data-pth-cta]){color:#ffe08a!important}
+:is(.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.fw-card,#pth-aio-popup,#pa-help-panel) :is(.eyebrow,[class*="eyebrow"],[class*="kicker"]){color:#f5c542!important}
+/* Gold/light badges, pills, prices inside dark surfaces: dark text */
+.pth-save,.pth-best .pth-badge,.pth-badge{background:linear-gradient(90deg,#f5c542,#ffe08a)!important;color:#0b1b35!important}
+.pa-pay-recommended-badge{background:#92400e!important;color:#fff7ed!important}
+.pth-price,.pth-home2 .pth-price{color:#f5c542!important}
+.pth-cross,s{color:#fca5a5!important}
+html:not(.pf-dark) :is(.card,.bundle-card,.course-card,.plan-card,.pa-order-summary,.pa-pay-section) s{color:#b91c1c!important}
+/* Gold primary buttons: dark label incl. wrapped spans, both modes */
+:is(.pf-btn-primary,.btn-primary,.pth-btn,.studio-btn-primary,button[type="submit"],a[data-pth-cta],#pa-help-panel a),:is(.pf-btn-primary,.btn-primary,.pth-btn,.studio-btn-primary,button[type="submit"],a[data-pth-cta],#pa-help-panel a) *{color:#0b1b35!important}
+html.pf-dark :is(.pf-btn-primary,.btn-primary,.pth-btn,button[type="submit"]),html.pf-dark :is(.pf-btn-primary,.btn-primary,.pth-btn,button[type="submit"]) *{color:#0b1b35!important}
+/* Navy buttons: white label */
+:is(.pa-buy-prompt-btn-primary,.dive-btn.active,.pf-chip.is-selected,.pf-chip[aria-pressed="true"],.sit-btn-primary),:is(.pa-buy-prompt-btn-primary,.dive-btn.active,.pf-chip.is-selected,.sit-btn-primary) *{color:#ffffff!important}
+/* Dialogs/popups: overlay stays dim, card readable; navy popups stay navy */
+:is(.pa-welcome-overlay,.pa-confirm-overlay,.pa-buy-prompt-overlay,[class*="overlay"][role="dialog"]){background:rgba(4,12,28,.72)!important;color:#eef3fb!important}
+:is(.pa-welcome-card,.pa-confirm-card,.pa-buy-prompt-card,.modal-card,.modal-content,.popup-card){background:#ffffff!important;color:#0b1b30!important}
+:is(.pa-welcome-card,.pa-confirm-card,.pa-buy-prompt-card,.modal-card,.modal-content,.popup-card) :is(h1,h2,h3,h4,p,li,span,b,strong,small,label,div){color:#0b1b30!important}
+:is(.pa-welcome-heading,.pa-confirm-heading){color:#0b1b30!important;font-weight:800}
+:is(.pa-welcome-btn,.pa-confirm-btn){background:#f5c542!important;color:#0b1b35!important;font-weight:800}
+#pth-aio-popup,#pa-help-panel{background:linear-gradient(160deg,#142d55,#0b1b35)!important;color:#eef3fb!important;border:1px solid rgba(245,197,66,.55)!important}
+#pth-aio-popup h2{color:#ffffff!important}
+#pth-aio-popup p{color:#e2e8f0!important}
+#pa-help-panel strong{color:#ffffff!important}
+#pa-help-panel p{color:#c7d2e4!important}
+#pa-help-toggle{background:#0b1b35!important;color:#ffffff!important;border:1px solid rgba(245,197,66,.6)!important}
+#pa-help-toggle span{background:#f5c542!important;color:#0b1b35!important}
+/* Drawer is dark in both modes */
+#pfDrawer .pf-drawer-foot-title,#pfDrawer .pf-drawer-keep-title{color:#f9fafb!important}
+#pfDrawer .pf-drawer-foot-sub,#pfDrawer .pf-drawer-cat,#pfDrawer .pf-drawer-group,#pfDrawer .pf-drawer-keep-sub{color:#a8b8d0!important}
+#pfDrawer .pf-drawer-profile{background:#101b30!important;border-bottom-color:#1f2937!important}
+#pfDrawer .pf-drawer-profile-text{color:#e5e7eb!important}
+#pfDrawer .pf-drawer-keep{background:#111827!important;border-color:#374151!important}
+#pfDrawer :is(h1,h2,h3,p,li,span,b,strong,small){color:#d5dfed!important}
+#pfDrawer .pf-drawer-row:hover,#pfDrawer .pf-drawer-row.pf-drawer-active{background:#1e3a5f!important}
+#pfDrawer .pf-drawer-row:hover :is(span,b,strong,div),#pfDrawer .pf-drawer-row.pf-drawer-active :is(span,b,strong,div){color:#ffffff!important}
+/* Light-mode fixes */
+body .lesson-readtime{color:#47576e!important}
+.fw-card a{color:#93c5fd!important}
+.brand span,.logo span{color:#0369a1!important}
+.studio-canvas svg text[fill="#64748B"]{fill:#a8b8d0!important}
+input::placeholder,textarea::placeholder{color:#64748b!important;opacity:1}
+button:disabled{color:#47576e!important;background:#e2e8f0!important;opacity:1!important}
+/* Dark mode: surfaces auth.js blanket missed */
+html.pf-dark th{background:#1f2937!important;color:#f9fafb!important}
+html.pf-dark th code{color:#93c5fd!important}
+html.pf-dark .goal-card{border-color:#374151!important;background:#111827!important}
+html.pf-dark .goal-head{background:#1f2937!important}
+html.pf-dark .goal-head b,html.pf-dark .goal-chev{color:#f9fafb!important}
+html.pf-dark .goal-body{color:#d1d5db!important;background:#111827!important}
+html.pf-dark .ic-option,html.pf-dark .ic-btn-secondary{background:#1f2937!important;color:#e5e7eb!important;border-color:#4b5563!important}
+html.pf-dark .ic-option-label{color:#f9fafb!important}
+html.pf-dark .ic-option-detail{color:#a8b8d0!important}
+html.pf-dark :focus-visible{outline-color:#93c5fd!important}
+html.pf-dark :is(input,select,textarea){background:#1f2937!important;color:#f9fafb!important;border-color:#4b5563!important}
+html.pf-dark :is(input,select,textarea):focus{border-color:#93c5fd!important;outline-color:#93c5fd!important}
+html.pf-dark input::placeholder,html.pf-dark textarea::placeholder{color:#9ca3af!important}
+html.pf-dark body .lesson-readtime{color:#a8b8d0!important}
+html.pf-dark .brand span,html.pf-dark .logo span{color:#38bdf8!important}
+html.pf-dark :is(.card,.bundle-card,.course-card,.plan-card,.pa-order-summary,.pa-pay-section,.pa-app-alt,.modal-card,.popup-card,.pa-welcome-card,.pa-confirm-card){background:#111827!important;color:#e5e7eb!important;border-color:#374151!important}
+html.pf-dark :is(.card,.bundle-card,.course-card,.plan-card,.pa-order-summary,.pa-pay-section,.modal-card,.popup-card,.pa-welcome-card,.pa-confirm-card) :is(h1,h2,h3,h4,p,li,span,b,strong,small,label,div){color:#e5e7eb!important}
+html.pf-dark :is(.pa-welcome-heading,.pa-confirm-heading){color:#f9fafb!important}
+html.pf-dark button:disabled{color:#9ca3af!important;background:#1f2937!important}
+html.pf-dark table{background:#111827!important}
+html.pf-dark td{color:#e5e7eb!important;border-color:#374151!important}
+@media(max-width:820px){#pth-aio-popup h2{color:#ffffff!important}#pth-aio-popup p{color:#e2e8f0!important}#pa-help-panel p{color:#c7d2e4!important}}
