@@ -598,8 +598,43 @@ function paRenderCheckoutSummary(){
     p2b.textContent=(b.validity_label||'1 year of access')+' · One payment, no subscription · Instant access after payment';
     box.appendChild(p2b);
   }
+  /* Itemised total, Goibibo style: every rupee explained */
+  if(!b.price_placeholder){
+    var lines=document.createElement('div'); lines.className='pth-co-lines';
+    function line(label,amt,cls){var r=document.createElement('div');r.className='pth-co-line'+(cls?' '+cls:'');var l=document.createElement('span');l.textContent=label;var v=document.createElement('span');v.className='amt';v.textContent=amt;r.appendChild(l);r.appendChild(v);lines.appendChild(r);}
+    var listP=Number(b.list_price_inr||b.price_inr), nowP=Number(b.price_inr);
+    line(b.name+' (1 year access)','Rs. '+listP.toLocaleString('en-IN'));
+    if(listP>nowP) line('Your saving today','- Rs. '+(listP-nowP).toLocaleString('en-IN'),'disc');
+    line('Taxes and payment fees','Included');
+    line('Total to pay','Rs. '+nowP.toLocaleString('en-IN'),'total');
+    box.appendChild(lines);
+    var pn=document.createElement('p'); pn.className='pth-co-terms';
+    pn.textContent='No extra charges at payment. A discount code, if you apply one, is confirmed before the payment page opens.';
+    box.appendChild(pn);
+  }
   var p3=document.createElement('p');
   var a=document.createElement('a'); a.href='payment'; a.textContent='Choose a different plan'; p3.appendChild(a); box.appendChild(p3);
+  /* 5-second clarity: hero selected line + sticky mobile bar */
+  var sel=document.getElementById('pth-co-selected');
+  if(sel) sel.innerHTML='You are buying: <b></b> \u00b7 1 year access \u00b7 instant unlock after payment';
+  if(sel) sel.querySelector('b').textContent=b.name;
+  var sn=document.getElementById('pth-co-sticky-name'); if(sn) sn.textContent=b.name;
+  var stot=document.getElementById('pth-co-sticky-total');
+  var signedIn=document.documentElement.classList.contains('pth-signed-in');
+  if(stot) stot.textContent=signedIn&&!b.price_placeholder?('Rs. '+Number(b.price_inr).toLocaleString('en-IN')):'';
+  var sm=document.getElementById('pth-co-sticky-meta');
+  if(sm) sm.textContent=signedIn?'1 year \u00b7 instant access':'Sign in to see price';
+  var sb=document.getElementById('pth-co-sticky-btn');
+  if(sb){ sb.textContent=signedIn?'Pay securely':'Sign in';
+    sb.onclick=function(){
+      if(!document.documentElement.classList.contains('pth-signed-in')){location.href='signin';return;}
+      var cf=document.getElementById('pa-cashfree-pay');
+      if(cf&&!cf.disabled){cf.click();}
+      else{var sec=document.getElementById('pa-cashfree-section'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'center'});}
+    };
+  }
+  /* Remove distractions once a product is selected */
+  ['pth-co-plans','pth-co-plans-head','pth-co-notsure'].forEach(function(id){var el=document.getElementById(id); if(el) el.style.display='none';});
   return bid;
 }
 /* ===== Cart (19 Nov 2026, owner order: "Add to cart") ===== */
