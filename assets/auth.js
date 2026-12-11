@@ -1623,26 +1623,86 @@ document.addEventListener('DOMContentLoaded',function(){try{
  document.getElementById('pa-offer-close').addEventListener('click',function(){try{sessionStorage.setItem('pa-offer-dismissed','1')}catch(e){} d.remove();});
 }catch(e){}});
 
-/* Upgrade banner: only full-price Integrated buyers (Rs 2,999 / $35.99). Fail-closed if amount not recorded. */
+/* All-in-One popup + upgrade banner (11 Dec 2026, owner order).
+   Popup: signed-in registered users and existing buyers only, at most
+   once every 3 days per user per browser; dismissing (X, Later,
+   backdrop, Escape) or clicking the CTA restarts the 3-day timer.
+   Never on lesson pages, checkout/payment, sign-in or Career Vault.
+   Never for users who already own Career Vault / All-in-One.
+   Full-price Integrated buyers (Rs 2,999 / $35.99 recorded) get the
+   Rs 800 / $10 upgrade; other Integrated buyers get Career Vault
+   Rs 1,299 / $15.99; registered non-buyers get All-in-One
+   Rs 3,799 / $45.99. Fail-closed on price: no recorded full amount,
+   no Rs 800 offer. */
 document.addEventListener('DOMContentLoaded',function(){
-  var el=document.getElementById('pth-upgrade'); if(!el) return;
+  var path=location.pathname||'';
+  var popupAllowed=!/(\/lessons?\/|lesson|payment|checkout|signin|signup|career-vault)/i.test(path);
   paAuthLoadClient(function(client){
     if(!client) return;
+    var currentUser=null;
     client.auth.getSession().then(function(res){
       var user=res.data&&res.data.session&&res.data.session.user;
       if(!user) return null;
+      currentUser=user;
       return client.from('user_purchases').select('*').eq('user_id',user.id);
     }).then(function(resp){
-      if(!resp||resp.error||!resp.data) return;
-      var alreadyVault=resp.data.some(function(r){return /career-vault|all-in-one/.test(String(r.product_id||''))&&(!r.status||String(r.status).toLowerCase()==='active');});
-      var ok=!alreadyVault&&resp.data.some(function(r){
+      if(!currentUser||!resp||resp.error||!resp.data) return;
+      var rows=resp.data.filter(function(r){return !r.status||String(r.status).toLowerCase()==='active';});
+      var alreadyVault=rows.some(function(r){return /career-vault|all-in-one/.test(String(r.product_id||''));});
+      var hasIntegrated=rows.some(function(r){return /integrated/i.test(String(r.product_id||''));});
+      var fullPrice=rows.some(function(r){
         if(!/integrated/i.test(String(r.product_id||''))) return false;
-        if(r.status&&String(r.status).toLowerCase()!=='active') return false;
-        var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
         var cur=String(r.currency||'').toUpperCase();
+        var minor=Number(r.amount_minor);
+        if(minor>0) return (minor===299900&&(!cur||cur==='INR'))||(minor===3599&&cur==='USD');
+        var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
         return (amt===2999&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
       });
-      if(ok){ el.hidden=false; el.style.setProperty('display','flex','important'); el.removeAttribute('aria-hidden'); window.__pthUpgradeEligible=true; } else { el.hidden=true; el.style.setProperty('display','none','important'); window.__pthUpgradeEligible=false; }
+      var el=document.getElementById('pth-upgrade');
+      var upgradeOk=!alreadyVault&&fullPrice;
+      window.__pthUpgradeEligible=upgradeOk;
+      if(el){
+        if(upgradeOk){ el.hidden=false; el.style.setProperty('display','flex','important'); el.removeAttribute('aria-hidden'); }
+        else { el.hidden=true; el.style.setProperty('display','none','important'); }
+      }
+      if(!popupAllowed||alreadyVault) return;
+      var key='pthAllInOnePopupAt:'+currentUser.id;
+      var last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
+      if(Date.now()-last<3*864e5) return;
+      var offer;
+      if(upgradeOk) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'Rs 800',was:'Rs 1,299',note:'Special upgrade price for full-price Integrated buyers \u00B7 $10 international',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
+      else if(hasIntegrated) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'Rs 1,299',was:'Rs 1,999',note:'One payment \u00B7 1 year access \u00B7 $15.99 international',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
+      else offer={badge:'\u265B BEST VALUE',title:'Get All-in-One Access',body:'Integrated Course + Career Vault together: master payments, then win the interview with company questions, clear answers and top jobs checked daily.',price:'Rs 3,799',was:'Rs 6,798',note:'One payment \u00B7 1 year access \u00B7 $45.99 international',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
+      setTimeout(function(){
+        try{
+          if(document.getElementById('pth-aio-popup')) return;
+          if(document.querySelector('[role="dialog"]:not([hidden])')) return;
+          var stamp=function(){ try{ localStorage.setItem(key,String(Date.now())); }catch(e){} };
+          stamp();
+          var wrap=document.createElement('div');
+          wrap.id='pth-aio-popup';
+          wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label',offer.title);
+          wrap.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);backdrop-filter:blur(3px);font-family:Inter,system-ui,sans-serif';
+          wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:linear-gradient(160deg,#142d55,#0b1b35 65%);color:#eef3fb;border:1px solid rgba(245,197,66,.65);border-radius:22px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 4px rgba(245,197,66,.08);text-align:center">'
+            +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
+            +'<div style="display:inline-block;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">'+offer.badge+'</div>'
+            +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#fff">'+offer.title+'</h2>'
+            +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#cbd5e1">'+offer.body+'</p>'
+            +'<div style="margin:0 0 4px"><s style="color:#f87171;font-size:15px">'+offer.was+'</s> <span style="color:#f5c542;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
+            +'<p style="margin:0 0 20px;font-size:12.5px;color:#94a3b8">'+offer.note+'</p>'
+            +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px;box-shadow:0 10px 26px rgba(245,197,66,.35)">'+offer.cta+'</a>'
+            +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button>'
+            +'</div>';
+          var close=function(){ stamp(); wrap.remove(); document.removeEventListener('keydown',onKey); };
+          var onKey=function(e){ if(e.key==='Escape') close(); };
+          wrap.addEventListener('click',function(e){ if(e.target===wrap) close(); });
+          wrap.querySelectorAll('[data-pth-close]').forEach(function(b){ b.addEventListener('click',close); });
+          var cta=wrap.querySelector('[data-pth-cta]');
+          if(cta) cta.addEventListener('click',stamp);
+          document.addEventListener('keydown',onKey);
+          document.body.appendChild(wrap);
+        }catch(e){}
+      },2500);
     }).catch(function(){});
   });
 });
