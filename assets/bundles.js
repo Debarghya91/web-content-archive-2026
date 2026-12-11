@@ -572,12 +572,11 @@ function paRenderCheckoutSummary(){
       var li=document.createElement('li'); li.textContent=t; ul.appendChild(li);
     });
     what.appendChild(ul);
-    var steps=document.createElement('div'); steps.className='pth-co-steps';
-    [['1. Sign in','So access lands on your account'],['2. Pay securely','Cashfree for India, PayPal international'],['3. Start instantly','Open your course and learn']].forEach(function(x){
-      var d=document.createElement('div'); var bb=document.createElement('b'); bb.textContent=x[0];
-      d.appendChild(bb); d.appendChild(document.createTextNode(x[1])); steps.appendChild(d);
-    });
-    what.appendChild(steps);
+    var selfNote=document.createElement('p'); selfNote.className='pth-co-self';
+    var selfTitle=document.createElement('b'); selfTitle.textContent='Self-learning platform. ';
+    selfNote.appendChild(selfTitle);
+    selfNote.appendChild(document.createTextNode('Learn at your own pace and revisit anytime during your access period.'));
+    what.appendChild(selfNote);
   }
   var p1 = document.createElement('p'); p1.className='pth-co-name'; p1.textContent = b.name; box.appendChild(p1);
   if(b.meta){ var pm=document.createElement('p'); pm.className='pth-co-meta'; pm.textContent=b.meta; box.appendChild(pm); }
