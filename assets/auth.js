@@ -1686,12 +1686,12 @@ document.addEventListener('DOMContentLoaded',function(){
           wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:linear-gradient(160deg,#142d55,#0b1b35 65%);color:#eef3fb;border:1px solid rgba(245,197,66,.65);border-radius:22px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 4px rgba(245,197,66,.08);text-align:center">'
             +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
             +'<div style="display:inline-block;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">'+offer.badge+'</div>'
-            +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#fff">'+offer.title+'</h2>'
-            +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#cbd5e1">'+offer.body+'</p>'
-            +'<div style="margin:0 0 4px"><s style="color:#f87171;font-size:15px">'+offer.was+'</s> <span style="color:#f5c542;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
-            +'<p style="margin:0 0 20px;font-size:12.5px;color:#94a3b8">'+offer.note+'</p>'
+            +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#ffffff!important">'+offer.title+'</h2>'
+            +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#e2e8f0!important">'+offer.body+'</p>'
+            +'<div style="margin:0 0 4px"><s style="color:#fca5a5!important;font-size:15px">'+offer.was+'</s> <span style="color:#f5c542!important;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
+            +'<p style="margin:0 0 20px;font-size:12.5px;color:#cbd5e1!important">'+offer.note+'</p>'
             +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px;box-shadow:0 10px 26px rgba(245,197,66,.35)">'+offer.cta+'</a>'
-            +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#94a3b8;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button>'
+            +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#cbd5e1!important;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button>'
             +'</div>';
           var close=function(){ stamp(); wrap.remove(); document.removeEventListener('keydown',onKey); };
           var onKey=function(e){ if(e.key==='Escape') close(); };
