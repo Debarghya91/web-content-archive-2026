@@ -552,42 +552,54 @@ function paRenderCheckoutSummary(){
     box.appendChild(po);
     return bid;
   }
-  var p1 = document.createElement('p');
-  p1.textContent = b.name + ' (' + (b.meta || '') + ')';
-  box.appendChild(p1);
-  var p2 = document.createElement('p');
-  p2.appendChild(document.createTextNode('Price: '));
+  var BENEFITS = {
+    'integrated': ['Understand banking and master payments, step by step','Real payment journeys, cases, tests and interview preparation','BA, product, SWIFT and ISO 20022 in one structured course'],
+    'career-vault': ['Company interview questions with clear answers','What to say in the interview, in simple words','Top jobs checked daily with direct career page links'],
+    'all-in-one': ['Integrated Course plus Career Vault together','Learn the domain, then prepare to get hired','Best value: less than buying both separately'],
+    'all-in-one-upgrade': ['Add Career Vault to your Integrated Course','Company interview questions with clear answers','Top jobs checked daily with direct career page links']
+  };
+  var what = document.getElementById('pth-co-what');
+  if(what){
+    var items = BENEFITS[bid] || ['Structured learning you can follow at your pace','Practical examples, not just theory','Access unlocks on your account after payment'];
+    what.innerHTML = '';
+    var kick = document.createElement('div'); kick.className='pth-co-kicker'; kick.textContent='What you get'; what.appendChild(kick);
+    var wh = document.createElement('h2'); wh.textContent = b.name; what.appendChild(wh);
+    var ul = document.createElement('ul');
+    items.concat(['Instant access after payment, for a full year','No subscription. One payment only.']).forEach(function(t){
+      var li=document.createElement('li'); li.textContent=t; ul.appendChild(li);
+    });
+    what.appendChild(ul);
+    var steps=document.createElement('div'); steps.className='pth-co-steps';
+    [['1. Sign in','So access lands on your account'],['2. Pay securely','Cashfree for India, PayPal international'],['3. Start instantly','Open your course and learn']].forEach(function(x){
+      var d=document.createElement('div'); var bb=document.createElement('b'); bb.textContent=x[0];
+      d.appendChild(bb); d.appendChild(document.createTextNode(x[1])); steps.appendChild(d);
+    });
+    what.appendChild(steps);
+  }
+  var p1 = document.createElement('p'); p1.className='pth-co-name'; p1.textContent = b.name; box.appendChild(p1);
+  if(b.meta){ var pm=document.createElement('p'); pm.className='pth-co-meta'; pm.textContent=b.meta; box.appendChild(pm); }
+  var p2 = document.createElement('p'); p2.className='pth-co-price';
   if(b.price_placeholder){
-    var na = document.createElement('b');
-    na.textContent = 'Pricing to be announced';
-    p2.appendChild(na);
+    var na=document.createElement('b'); na.textContent='Pricing to be announced'; p2.appendChild(na);
   } else {
     if(b.list_price_inr && Number(b.list_price_inr) > Number(b.price_inr)){
-      var struck = document.createElement('s');
-      struck.textContent = 'Rs. ' + Number(b.list_price_inr).toLocaleString('en-IN');
-      p2.appendChild(struck);
-      p2.appendChild(document.createTextNode(' '));
+      var struck=document.createElement('s'); struck.textContent='Rs. '+Number(b.list_price_inr).toLocaleString('en-IN'); p2.appendChild(struck);
     }
-    var strong = document.createElement('b');
-    strong.textContent = 'Rs. ' + Number(b.price_inr).toLocaleString('en-IN');
-    p2.appendChild(strong);
+    var strong=document.createElement('span'); strong.className='now';
+    strong.textContent='Rs. '+Number(b.price_inr).toLocaleString('en-IN'); p2.appendChild(strong);
+    if(b.list_price_inr && Number(b.list_price_inr) > Number(b.price_inr)){
+      var save=document.createElement('span'); save.className='pth-co-save';
+      save.textContent='Save Rs. '+(Number(b.list_price_inr)-Number(b.price_inr)).toLocaleString('en-IN'); p2.appendChild(save);
+    }
   }
   box.appendChild(p2);
   if(!b.price_placeholder){
-    var p2b = document.createElement('p');
-    var terms = (b.validity_label || '1 year of access') + '. Launch offer.';
-    if(bid !== 'integrated' && b.renewal_price_inr){
-      terms += ' Renewal: Rs. ' + Number(b.renewal_price_inr).toLocaleString('en-IN') + ' for a further year.';
-    }
-    p2b.textContent = terms;
+    var p2b=document.createElement('p'); p2b.className='pth-co-terms';
+    p2b.textContent=(b.validity_label||'1 year of access')+' · One payment, no subscription · Instant access after payment';
     box.appendChild(p2b);
   }
-  var p3 = document.createElement('p');
-  var a = document.createElement('a');
-  a.href = 'payment';
-  a.textContent = 'Choose a different course';
-  p3.appendChild(a);
-  box.appendChild(p3);
+  var p3=document.createElement('p');
+  var a=document.createElement('a'); a.href='payment'; a.textContent='Choose a different plan'; p3.appendChild(a); box.appendChild(p3);
   return bid;
 }
 /* ===== Cart (19 Nov 2026, owner order: "Add to cart") ===== */
@@ -666,6 +678,7 @@ function paCartRender(){
   if(!host) return;
   var ids = paCartGet();
   host.innerHTML = '';
+  host.style.display = ids.length ? '' : 'none';
   var h = document.createElement('h3');
   h.textContent = ids.length ? 'Your cart (' + ids.length + ')' : 'Your cart';
   host.appendChild(h);
