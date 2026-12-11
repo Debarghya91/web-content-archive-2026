@@ -1509,20 +1509,37 @@ document.addEventListener('DOMContentLoaded',function(){
   var st=document.createElement('style');st.textContent='@media(max-width:960px){#pa-contact-us{display:none!important}}';document.head.appendChild(st);
   document.body.appendChild(a);
 });
-/* Paid-only support: visible only to signed-in users with a purchase record or owned access. */
+/* Paid-only support: compact toggle, expands to a small panel. */
 document.addEventListener('DOMContentLoaded',function(){
   function showPaidSupport(){
-    /* Checkout has its own support line and a sticky pay bar; a floating
-       support pill overlaps it on mobile. */
     if(/^\/payment(\/|$|\.html$)/.test(location.pathname)) return;
-    if(document.getElementById('pa-paid-support')) return;
-    var a=document.createElement('a'); a.id='pa-paid-support';
-    a.textContent='Not having access? Contact support';
-    a.href='https://www.linkedin.com/company/payments-training-hub'; a.target='_blank'; a.rel='noopener';
-    a.setAttribute('aria-label','Not having access? Contact support on LinkedIn');
-    a.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9999;background:linear-gradient(135deg,#142d55,#0b1b35);color:#eef3fb;border:1px solid #f5c542;border-radius:999px;padding:12px 18px;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)';
-    var st=document.createElement('style');st.textContent='@media(max-width:960px){#pa-paid-support{left:12px!important;bottom:104px!important;padding:10px 14px!important;font-size:13px!important;max-width:calc(100vw - 150px)}}';
-    document.head.appendChild(st); document.body.appendChild(a);
+    if(document.getElementById('pa-help')) return;
+    var wrap=document.createElement('div'); wrap.id='pa-help';
+    wrap.innerHTML='<div id="pa-help-panel" role="dialog" aria-label="Support" hidden>'
+      +'<button type="button" id="pa-help-close" aria-label="Close">\u00d7</button>'
+      +'<strong>Need help?</strong>'
+      +'<p>Access, payment or course issue? Message us and we will sort it out.</p>'
+      +'<a href="https://www.linkedin.com/company/payments-training-hub" target="_blank" rel="noopener">Message support</a>'
+      +'</div>'
+      +'<button type="button" id="pa-help-toggle" aria-expanded="false" aria-controls="pa-help-panel"><span aria-hidden="true">?</span> Need help</button>';
+    var st=document.createElement('style');
+    st.textContent='#pa-help{position:fixed;left:18px;bottom:18px;z-index:9999;font-family:Inter,system-ui,sans-serif}'
+      +'#pa-help-toggle{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#142d55,#0b1b35);color:#eef3fb;border:1px solid #f5c542;border-radius:999px;padding:10px 16px 10px 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s ease,box-shadow .15s ease}'
+      +'#pa-help-toggle:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.4)}'
+      +'#pa-help-toggle span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f5c542;color:#0b1b35;font-weight:900}'
+      +'#pa-help-panel{position:absolute;left:0;bottom:calc(100% + 10px);width:280px;max-width:calc(100vw - 36px);background:#0b1b35;color:#eef3fb;border:1px solid #f5c542;border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.45)}'
+      +'#pa-help-panel strong{display:block;font-size:16px;margin-bottom:6px}'
+      +'#pa-help-panel p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#c7d2e4}'
+      +'#pa-help-panel a{display:block;text-align:center;background:#f5c542;color:#0b1b35;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800;text-decoration:none}'
+      +'#pa-help-close{position:absolute;top:8px;right:10px;background:none;border:0;color:#c7d2e4;font-size:20px;line-height:1;cursor:pointer;padding:4px}'
+      +'@media(max-width:960px){#pa-help{left:12px;bottom:104px}#pa-help-panel{max-width:calc(100vw - 24px)}}';
+    document.head.appendChild(st); document.body.appendChild(wrap);
+    var toggle=document.getElementById('pa-help-toggle'), panel=document.getElementById('pa-help-panel');
+    function setOpen(open){ panel.hidden=!open; toggle.setAttribute('aria-expanded',open?'true':'false'); }
+    toggle.addEventListener('click',function(){ setOpen(panel.hidden); });
+    document.getElementById('pa-help-close').addEventListener('click',function(){ setOpen(false); toggle.focus(); });
+    document.addEventListener('click',function(e){ if(!panel.hidden && !wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !panel.hidden){ setOpen(false); toggle.focus(); } });
   }
   try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))showPaidSupport();}catch(e){}
   paAuthLoadClient(function(client){
