@@ -1312,7 +1312,7 @@
         (expectBits.length ? '<p>' + expectBits.join(' &middot; ') + '</p>' : '') +
         '<p>What to expect: work through ' + stepNames + '. ' + objectives + '</p>' +
         '<p>Payment Situations is a paid product. Cases open in full once you have access.</p>' +
-        '<p><a class="pf-btn-primary" href="/payment?bundle=practice">How to buy</a> ' +
+        '<p><a class="pf-btn-primary" href="/payment?bundle=all-in-one">How to buy</a> ' +
         '<button type="button" class="pf-btn-secondary" data-action="inv-exit">Back to case</button></p></div>';
       bindLockedExit(container, callbacks);
       return false;

@@ -486,7 +486,7 @@ function paPaypalReady(){
    actually charged always comes from the server response in
    paRenderPaypalButtons. Never change these without the owner's
    approval, and keep them in step with the server price table. */
-var PA_USD_PRICES = {'group-1': '8.99', 'group-2': '8.99', 'group-3': '8.99', 'group-4': '8.99', 'group-5': '8.99', 'simulator': '5.99', 'investigation-lab': '5.99', 'studio': '9.99', 'practice': '11.99', 'interview': '18.99', 'integrated': '35.99', 'test-series': '5.99', 'capstone': '4.99', 'career-vault': '15.99', 'all-in-one': '45.99', 'all-in-one-upgrade': '10.00'};
+var PA_USD_PRICES = {'integrated': '35.99', 'career-vault': '15.99', 'all-in-one': '45.99', 'all-in-one-upgrade': '10.00'};
 function paRenderPaypalAmount(bid){
   var amt = document.getElementById('pa-paypal-amount');
   if(!amt) return;
@@ -1675,8 +1675,8 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   if(part){
     var buy = document.createElement('a');
     buy.className = 'pa-gate-buy';
-    buy.href = '/payment?bundle=' + encodeURIComponent(partId);
-    buy.textContent = 'Buy ' + String(part.name).split(':')[0] + (isBuyer ? '' : ' for Rs. ' + Number(part.sale).toLocaleString('en-IN'));
+    buy.href = '/payment?bundle=all-in-one';
+    buy.textContent = 'Get All-in-One';
     panel.appendChild(buy);
   }
   var foot = document.createElement('p');

@@ -994,7 +994,7 @@
     var pTs = document.createElement('p');
     pTs.appendChild(document.createTextNode('Or unlock all 105 tests with the Test Series, Rs. 499 for 1 year. '));
     var tsLink = document.createElement('a');
-    tsLink.href = '/payment?bundle=test-series';
+    tsLink.href = '/payment?bundle=all-in-one';
     tsLink.textContent = 'Buy the Test Series';
     pTs.appendChild(tsLink);
     panel.appendChild(pTs);
