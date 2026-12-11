@@ -1508,6 +1508,28 @@ document.addEventListener('DOMContentLoaded',function(){
   a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9999;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
   document.body.appendChild(a);
 });
+/* Paid-only support: visible only to signed-in users with a purchase record or owned access. */
+document.addEventListener('DOMContentLoaded',function(){
+  function showPaidSupport(){
+    if(document.getElementById('pa-paid-support')) return;
+    var a=document.createElement('a'); a.id='pa-paid-support';
+    a.textContent='Not having access? Contact support';
+    a.href='https://www.linkedin.com/company/payments-training-hub'; a.target='_blank'; a.rel='noopener';
+    a.setAttribute('aria-label','Not having access? Contact support on LinkedIn');
+    a.style.cssText='position:fixed;left:18px;bottom:18px;z-index:9999;background:linear-gradient(135deg,#142d55,#0b1b35);color:#eef3fb;border:1px solid #f5c542;border-radius:999px;padding:12px 18px;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+    var st=document.createElement('style');st.textContent='@media(max-width:960px){#pa-paid-support{left:12px!important;bottom:104px!important;padding:10px 14px!important;font-size:13px!important;max-width:calc(100vw - 150px)}}';
+    document.head.appendChild(st); document.body.appendChild(a);
+  }
+  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))showPaidSupport();}catch(e){}
+  paAuthLoadClient(function(client){
+    if(!client) return;
+    client.auth.getSession().then(function(res){
+      var user=res.data&&res.data.session&&res.data.session.user;
+      if(!user) return null;
+      return client.from('user_purchases').select('product_id').eq('user_id',user.id).limit(1);
+    }).then(function(resp){ if(resp&&!resp.error&&resp.data&&resp.data.length) showPaidSupport(); }).catch(function(){});
+  });
+});
 document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
