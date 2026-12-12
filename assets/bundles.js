@@ -93,7 +93,7 @@ function paBundleOwned(bid){
   var set = paOwnedSet();
   if(set[bid]) return true;
   if((set['all-in-one'] || set['all-in-one-upgrade']) && (bid === 'career-vault' || bid === 'all-in-one' || bid === 'all-in-one-upgrade')) return true;
-  if(set['all-in-one'] && bid === 'integrated') return true;
+  if(set['all-in-one'] && bid !== 'career-vault' && String(bid).indexOf('mba-') !== 0) return true;
   if(set.integrated && String(bid).indexOf('mba-') !== 0 && ['career-vault','all-in-one','all-in-one-upgrade'].indexOf(bid) === -1) return true;
   return false;
 }
@@ -489,7 +489,7 @@ function paPaypalReady(){
    actually charged always comes from the server response in
    paRenderPaypalButtons. Never change these without the owner's
    approval, and keep them in step with the server price table. */
-var PA_USD_PRICES = {'integrated': '35.99', 'career-vault': '15.99', 'all-in-one': '45.99', 'all-in-one-upgrade': '10.00'};
+var PA_USD_PRICES = {'integrated': '35.99', 'career-vault': '15.99', 'all-in-one': '45.99', 'all-in-one-upgrade': '10.00', 'group-1': '8.99', 'group-2': '8.99', 'group-3': '8.99', 'group-4': '8.99', 'group-5': '8.99', 'studio': '9.99', 'simulator': '5.99', 'investigation-lab': '5.99', 'practice': '11.99', 'interview': '18.99'};
 function paRenderPaypalAmount(bid){
   var amt = document.getElementById('pa-paypal-amount');
   if(!amt) return;
