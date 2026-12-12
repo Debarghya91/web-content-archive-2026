@@ -1368,3 +1368,75 @@ html.pf-dark body :is(.lesson-list li a:hover,.pf-cases-drawer-item:hover) :is(s
 html.pf-dark body :is(#pa-welcome,#pa-owned-banner,#pa-path,#pa-lesson-tracker) :is(span,b,strong,p,li,small,h1,h2,h3){color:#F3F4F6 !important;}
 .pa-palette button[aria-pressed="true"],.pa-palette button.answered,.pa-palette button.marked{background:#FEF3C7 !important;color:#713F12 !important;border-color:#D97706 !important;}
 .pa-palette button.current{background:#173F8C !important;color:#FFFFFF !important;}
+
+/* 12 Dec 2026 table flaw fix: auth.js injects a dark blanket
+   html.pf-dark td/span/b/strong{color:#F3F4F6!important} after the
+   stylesheets, which left highlighted explorer rows cream with white
+   text on mobile. This final guard outranks it in both modes, and
+   gives the Meaning column most of the width instead of equal thirds. */
+html body .lesson-main .studio-canvas table.explorer-table tr.field-active td,
+html body .lesson-main .studio-canvas table.explorer-table tr.beat-current td,
+html.pf-dark body .lesson-main .studio-canvas table.explorer-table tr.field-active td,
+html.pf-dark body .lesson-main .studio-canvas table.explorer-table tr.beat-current td,
+html body .studio-canvas table tr.field-active td,
+html body .studio-canvas table tr.beat-current td,
+html.pf-dark body .studio-canvas table tr.field-active td,
+html.pf-dark body .studio-canvas table tr.beat-current td,
+html body .studio-canvas table td.field-active,
+html.pf-dark body .studio-canvas table td.field-active{background:#FEF3C7 !important;color:#111827 !important;}
+html body .studio-canvas table tr.field-active td :is(code,span,b,strong,p,li,a,small,em),
+html body .studio-canvas table tr.beat-current td :is(code,span,b,strong,p,li,a,small,em),
+html.pf-dark body .studio-canvas table tr.field-active td :is(code,span,b,strong,p,li,a,small,em),
+html.pf-dark body .studio-canvas table tr.beat-current td :is(code,span,b,strong,p,li,a,small,em),
+html body .studio-canvas table td.field-active :is(code,span,b,strong,p,li,a,small,em),
+html.pf-dark body .studio-canvas table td.field-active :is(code,span,b,strong,p,li,a,small,em){color:#111827 !important;}
+body .lesson-main .studio-canvas table.explorer-table{table-layout:fixed;}
+body .lesson-main .studio-canvas table.explorer-table th,
+body .lesson-main .studio-canvas table.explorer-table td{overflow-wrap:break-word;word-break:normal;}
+body .lesson-main .studio-canvas table.explorer-table code{overflow-wrap:break-word;word-break:normal;white-space:normal;}
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(1),
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(1){width:24%;}
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(2),
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(2){width:58%;}
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(3),
+body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(3){width:18%;}
+body .lesson-main .studio-canvas table.explorer-table:not(:has(>thead>tr>th:nth-child(3))) th:nth-child(1),
+body .lesson-main .studio-canvas table.explorer-table:not(:has(>thead>tr>th:nth-child(3))) td:nth-child(1){width:32%;}
+body .lesson-main .studio-canvas table.explorer-table:not(:has(>thead>tr>th:nth-child(3))) th:nth-child(2),
+body .lesson-main .studio-canvas table.explorer-table:not(:has(>thead>tr>th:nth-child(3))) td:nth-child(2){width:68%;}
+@media(max-width:700px){
+  body .lesson-main .studio-canvas table.explorer-table{font-size:13px;line-height:1.45;}
+  body .lesson-main .studio-canvas table.explorer-table th,
+  body .lesson-main .studio-canvas table.explorer-table td{padding:8px 7px;overflow-wrap:break-word;word-break:normal;}
+  body .lesson-main .studio-canvas table.explorer-table code{font-size:12px;overflow-wrap:break-word;word-break:normal;}
+}
+
+/* Outrank the pf-theme navy-surface blanket
+   :is(...,#pa-help-panel,...) :is(...,td,th){color:#eef3fb!important}
+   whose :is() takes ID specificity and forced white text onto cream
+   highlighted rows. Matching that ID in :is() plus the table classes
+   puts this guard above it. */
+html body .lesson-main :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.field-active td,
+html body .lesson-main :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-current td,
+html.pf-dark body .lesson-main :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.field-active td,
+html.pf-dark body .lesson-main :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-current td,
+html body :is(#pa-help-panel,.studio-canvas) table tr.field-active td,
+html body :is(#pa-help-panel,.studio-canvas) table tr.beat-current td,
+html.pf-dark body :is(#pa-help-panel,.studio-canvas) table tr.field-active td,
+html.pf-dark body :is(#pa-help-panel,.studio-canvas) table tr.beat-current td,
+html body :is(#pa-help-panel,.studio-canvas) table td.field-active,
+html.pf-dark body :is(#pa-help-panel,.studio-canvas) table td.field-active{background:#FEF3C7 !important;color:#111827 !important;}
+html body :is(#pa-help-panel,.studio-canvas) table tr.field-active td :is(code,span,b,strong,p,li,a,small,em,div),
+html body :is(#pa-help-panel,.studio-canvas) table tr.beat-current td :is(code,span,b,strong,p,li,a,small,em,div),
+html.pf-dark body :is(#pa-help-panel,.studio-canvas) table tr.field-active td :is(code,span,b,strong,p,li,a,small,em,div),
+html.pf-dark body :is(#pa-help-panel,.studio-canvas) table tr.beat-current td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827 !important;}
+
+/* pf-features dark guard 12 Dec 2026: pale hl/bad/done/failed unreadable in dark */
+html.pf-dark body :is(#pa-help-panel,.pf-tablewrap) table tr.hl td{background:#14393A !important;color:#E5E7EB !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-tablewrap) table tr.bad td{background:#4A1D1D !important;color:#FECACA !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-tablewrap) table tr.hl td :is(code,span,b,strong,p,li,a,small,em,div){color:#E5E7EB !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-tablewrap) table tr.bad td :is(code,span,b,strong,p,li,a,small,em,div){color:#FECACA !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-flow) .node.done{background:#14393A !important;color:#E5E7EB !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-flow) .node.failed{background:#4A1D1D !important;color:#FECACA !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-flow) .node.done :is(code,span,b,strong,p,li,a,small,em,div){color:#E5E7EB !important;}
+html.pf-dark body :is(#pa-help-panel,.pf-flow) .node.failed :is(code,span,b,strong,p,li,a,small,em,div){color:#FECACA !important;}
