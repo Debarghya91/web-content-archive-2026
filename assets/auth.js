@@ -1501,56 +1501,7 @@ function paConfirmDialogMaybeShow(afterDismiss){
 })();
 
 document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });
-document.addEventListener('DOMContentLoaded',function(){
-  if(document.getElementById('pa-contact-us')) return;
-  var a=document.createElement('a'); a.id='pa-contact-us'; a.textContent='Contact us';
-  a.href='https://www.linkedin.com/company/payments-training-hub'; a.target='_blank'; a.rel='noopener';
-  a.style.cssText='position:fixed;right:18px;bottom:18px;z-index:9998;background:#0B1B30;color:#fff;border:1px solid #5EEAD4;border-radius:999px;padding:12px 18px;font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)';
-  var st=document.createElement('style');st.textContent='@media(max-width:960px){#pa-contact-us{display:none!important}}';document.head.appendChild(st);
-  document.body.appendChild(a);
-});
-/* Paid-only support: compact toggle, expands to a small panel. */
-document.addEventListener('DOMContentLoaded',function(){
-  function showPaidSupport(){
-    if(/^\/payment(\/|$|\.html$)/.test(location.pathname)) return;
-    if(document.getElementById('pa-help')) return;
-    var wrap=document.createElement('div'); wrap.id='pa-help';
-    wrap.innerHTML='<div id="pa-help-panel" role="dialog" aria-label="Support" hidden>'
-      +'<button type="button" id="pa-help-close" aria-label="Close">\u00d7</button>'
-      +'<strong>Need help?</strong>'
-      +'<p>Access, payment or course issue? This opens our Payments Training Hub LinkedIn Page. Tap Message there and we will sort it out.</p>'
-      +'<a href="https://www.linkedin.com/company/payments-training-hub" target="_blank" rel="noopener">Message on LinkedIn</a>'
-      +'</div>'
-      +'<button type="button" id="pa-help-toggle" aria-expanded="false" aria-controls="pa-help-panel"><span aria-hidden="true">?</span> Need help</button>';
-    var st=document.createElement('style');
-    st.textContent='#pa-help{position:fixed;left:18px;bottom:18px;z-index:9999;font-family:Inter,system-ui,sans-serif}'
-      +'#pa-help-toggle{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#142d55,#0b1b35);color:#eef3fb;border:1px solid #f5c542;border-radius:999px;padding:10px 16px 10px 10px;font:700 14px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s ease,box-shadow .15s ease}'
-      +'#pa-help-toggle:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.4)}'
-      +'#pa-help-toggle span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f5c542;color:#0b1b35;font-weight:900}'
-      +'#pa-help-panel{position:absolute;left:0;bottom:calc(100% + 10px);width:280px;max-width:calc(100vw - 36px);background:#0b1b35;color:#eef3fb;border:1px solid #f5c542;border-radius:16px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.45)}'
-      +'#pa-help-panel strong{display:block;font-size:16px;margin-bottom:6px}'
-      +'#pa-help-panel p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#c7d2e4}'
-      +'#pa-help-panel a{display:block;text-align:center;background:#f5c542;color:#0b1b35;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800;text-decoration:none}'
-      +'#pa-help-close{position:absolute;top:8px;right:10px;background:none;border:0;color:#c7d2e4;font-size:20px;line-height:1;cursor:pointer;padding:4px}'
-      +'@media(max-width:960px){#pa-help{left:12px;bottom:104px}#pa-help-panel{max-width:calc(100vw - 24px)}}';
-    document.head.appendChild(st); document.body.appendChild(wrap);
-    var toggle=document.getElementById('pa-help-toggle'), panel=document.getElementById('pa-help-panel');
-    function setOpen(open){ panel.hidden=!open; toggle.setAttribute('aria-expanded',open?'true':'false'); }
-    toggle.addEventListener('click',function(){ setOpen(panel.hidden); });
-    document.getElementById('pa-help-close').addEventListener('click',function(){ setOpen(false); toggle.focus(); });
-    document.addEventListener('click',function(e){ if(!panel.hidden && !wrap.contains(e.target)) setOpen(false); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !panel.hidden){ setOpen(false); toggle.focus(); } });
-  }
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))showPaidSupport();}catch(e){}
-  paAuthLoadClient(function(client){
-    if(!client) return;
-    client.auth.getSession().then(function(res){
-      var user=res.data&&res.data.session&&res.data.session.user;
-      if(!user) return null;
-      return client.from('user_purchases').select('product_id').eq('user_id',user.id).limit(1);
-    }).then(function(resp){ if(resp&&!resp.error&&resp.data&&resp.data.length) showPaidSupport(); }).catch(function(){});
-  });
-});
+/* Support entry point is Help & Support in the side panel only. No floating help or contact pills. */
 document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
@@ -1567,7 +1518,7 @@ document.addEventListener('DOMContentLoaded',function(){
   }).catch(function(){});
 });
 
-document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='.pf-book-position{display:inline-block;background:#0B1B30;color:#F6D365!important;border:1px solid #C9A326;border-radius:999px;padding:7px 14px;font-size:15px!important;font-weight:800!important;margin:10px 0}.pf-agenda-label{font-size:15px!important;font-weight:800!important;color:#8A6D1F!important}html.pf-dark h1,html.pf-dark h2,html.pf-dark h3,html.pf-dark h4,html.pf-dark p,html.pf-dark li,html.pf-dark td,html.pf-dark th,html.pf-dark label,html.pf-dark summary{color:#F3F4F6!important}html.pf-dark a{color:#BFDBFE!important}html.pf-dark .chip,html.pf-dark [class*=chip],html.pf-dark [class*=tag]{background:#1E3A5F!important;color:#DBEAFE!important;border-color:#93C5FD!important}html.pf-dark body{background:#0B1220!important;color:#F3F4F6!important}html.pf-dark #start-here>div,html.pf-dark .flagship,html.pf-dark .section,html.pf-dark .pf-stripe-card,html.pf-dark #pa-path,html.pf-dark #pa-welcome,html.pf-dark #pa-lesson-tracker,html.pf-dark #pa-owned-banner,html.pf-dark .card,html.pf-dark .pf-card,html.pf-dark .fw-card,html.pf-dark .course-card,html.pf-dark .bundle-card{background:#111827!important;color:#F3F4F6!important;border-color:#374151!important}html.pf-dark :is(#pa-path,#pa-welcome,#pa-lesson-tracker,#pa-owned-banner) :is(h1,h2,h3,p,li,span,b,strong,small){color:#F3F4F6!important}html.pf-dark #pa-path a,html.pf-dark #pa-welcome a{color:#F6D365!important}html.pf-dark [style*="background:#F"],html.pf-dark [style*="background: #F"],html.pf-dark [style*="background:#E"],html.pf-dark [style*="background: #E"],html.pf-dark [style*="background:#fff"],html.pf-dark [style*="background:white"],html.pf-dark [style*="background-color:#F"],html.pf-dark [style*="background-color: #F"],html.pf-dark [style*="background-color:#E"],html.pf-dark [style*="background-color: #E"]{background:#111827!important;color:#F3F4F6!important}html.pf-dark [style*="background: rgb(2"],html.pf-dark [style*="background-color: rgb(2"]{background:#111827!important;color:#F3F4F6!important}html.pf-dark span,html.pf-dark b,html.pf-dark strong,html.pf-dark small{color:#F3F4F6!important}html.pf-dark .pf-book-position,html.pf-dark .pf-book-position *{color:#F6D365!important}html.pf-dark .pf-btn-primary,html.pf-dark .pf-btn-primary *{color:#fff!important}html.pf-dark .chip,html.pf-dark [class*=chip],html.pf-dark [class*=tag],html.pf-dark .chip *,html.pf-dark [class*=chip] *{background:#1E3A5F!important;color:#DBEAFE!important}@media(max-width:960px){#pa-contact-us{bottom:104px!important;right:12px!important;padding:10px 14px!important}}';document.head.appendChild(st);});
+document.addEventListener('DOMContentLoaded',function(){var st=document.createElement('style');st.textContent='.pf-book-position{display:inline-block;background:#0B1B30;color:#F6D365!important;border:1px solid #C9A326;border-radius:999px;padding:7px 14px;font-size:15px!important;font-weight:800!important;margin:10px 0}.pf-agenda-label{font-size:15px!important;font-weight:800!important;color:#8A6D1F!important}html.pf-dark h1,html.pf-dark h2,html.pf-dark h3,html.pf-dark h4,html.pf-dark p,html.pf-dark li,html.pf-dark td,html.pf-dark th,html.pf-dark label,html.pf-dark summary{color:#F3F4F6!important}html.pf-dark a{color:#BFDBFE!important}html.pf-dark .chip,html.pf-dark [class*=chip],html.pf-dark [class*=tag]{background:#1E3A5F!important;color:#DBEAFE!important;border-color:#93C5FD!important}html.pf-dark body{background:#0B1220!important;color:#F3F4F6!important}html.pf-dark #start-here>div,html.pf-dark .flagship,html.pf-dark .section,html.pf-dark .pf-stripe-card,html.pf-dark #pa-path,html.pf-dark #pa-welcome,html.pf-dark #pa-lesson-tracker,html.pf-dark #pa-owned-banner,html.pf-dark .card,html.pf-dark .pf-card,html.pf-dark .fw-card,html.pf-dark .course-card,html.pf-dark .bundle-card{background:#111827!important;color:#F3F4F6!important;border-color:#374151!important}html.pf-dark :is(#pa-path,#pa-welcome,#pa-lesson-tracker,#pa-owned-banner) :is(h1,h2,h3,p,li,span,b,strong,small){color:#F3F4F6!important}html.pf-dark #pa-path a,html.pf-dark #pa-welcome a{color:#F6D365!important}html.pf-dark [style*="background:#F"],html.pf-dark [style*="background: #F"],html.pf-dark [style*="background:#E"],html.pf-dark [style*="background: #E"],html.pf-dark [style*="background:#fff"],html.pf-dark [style*="background:white"],html.pf-dark [style*="background-color:#F"],html.pf-dark [style*="background-color: #F"],html.pf-dark [style*="background-color:#E"],html.pf-dark [style*="background-color: #E"]{background:#111827!important;color:#F3F4F6!important}html.pf-dark [style*="background: rgb(2"],html.pf-dark [style*="background-color: rgb(2"]{background:#111827!important;color:#F3F4F6!important}html.pf-dark span,html.pf-dark b,html.pf-dark strong,html.pf-dark small{color:#F3F4F6!important}html.pf-dark .pf-book-position,html.pf-dark .pf-book-position *{color:#F6D365!important}html.pf-dark .pf-btn-primary,html.pf-dark .pf-btn-primary *{color:#fff!important}html.pf-dark .chip,html.pf-dark [class*=chip],html.pf-dark [class*=tag],html.pf-dark .chip *,html.pf-dark [class*=chip] *{background:#1E3A5F!important;color:#DBEAFE!important}';document.head.appendChild(st);});
 /* Lesson tracker: hierarchy position + resume last lesson */
 document.addEventListener('DOMContentLoaded',function(){try{
  var m=location.pathname.match(/\/lessons\/(ch(\d+)s(\d+))/);var last=null;

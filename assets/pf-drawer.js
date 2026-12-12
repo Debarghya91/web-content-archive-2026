@@ -254,7 +254,7 @@ function initSwipe(){
 function init(){
   drawer = $('#pfDrawer');
   scrim = $('#pfDrawerScrim');
-  var names={learn:'Courses & Free Lessons',practice:'Tests & Practice',interviewPrep:'Interview Preparation',reference:'Reference Library',communityChallenge:'Community',profile:'Profile & Settings'};
+  var names={helpAndSupport:'Help & Support',learn:'Courses & Free Lessons',practice:'Tests & Practice',interviewPrep:'Interview Preparation',reference:'Reference Library',communityChallenge:'Community',profile:'Profile & Settings'};
   Object.keys(names).forEach(function(k){var el=document.querySelector('[data-drawer="'+k+'"]');if(el){var t=el.querySelector('.pf-drawer-title')||el;if(t===el){}else t.textContent=names[k];}});
   markActive();
   repointPurchasesRow();
