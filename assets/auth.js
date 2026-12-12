@@ -208,7 +208,38 @@ function paAuthSyncSignInLinks(signedIn){
     else if(a.dataset.paOrigText){ a.textContent=a.dataset.paOrigText; a.href='/signin'; }
   });
 }
-function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false);
+/* Sign out row at the bottom of the side panel (13 Dec 2026): the
+   header button alone was too small to find, and it stayed hidden
+   until the async session check finished. One clear row, shown
+   only while signed in, on mobile and desktop. */
+function paAuthSyncSignOutRow(signedIn){
+  try{
+    var list = document.querySelector('#pfDrawer .pf-drawer-list');
+    if(!list) return;
+    var row = document.getElementById('pfDrawerSignOut');
+    if(!row){
+      row = document.createElement('button');
+      row.type = 'button';
+      row.id = 'pfDrawerSignOut';
+      row.className = 'pf-drawer-row pf-drawer-signout';
+      row.innerHTML = '<span class="pf-drawer-icon"><svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="pf-drawer-row-text"><span class="pf-drawer-title">Sign out</span></span>';
+      row.addEventListener('click', function(){ paAuthSignOut(); });
+      list.appendChild(row);
+    }
+    row.style.display = signedIn ? 'flex' : 'none';
+  }catch(e){}
+}
+function paAuthStoredUser(){
+  try{
+    var raw = paAuthStorage.getItem(PA_AUTH_TOKEN_KEY);
+    if(!raw) return null;
+    var data = JSON.parse(raw);
+    if(data && data.access_token && data.user) return data.user;
+    if(data && data.access_token) return { email: '' };
+  }catch(e){}
+  return null;
+}
+function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutRow(false);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
@@ -218,7 +249,7 @@ function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false);
   if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'none';
 }
-function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true);
+function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOutRow(true);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
@@ -1496,7 +1527,14 @@ function paConfirmDialogMaybeShow(afterDismiss){
   if(!PA_AUTH_CONFIG.enabled) return;
   var path = window.location.pathname || '';
   var needsAuth = /signin\.html$/.test(path) || /dashboard\.html$/.test(path) || /reset-password\.html$/.test(path);
-  if(needsAuth || paAuthHasStoredSession()){ paAuthShowUI(); paAuthRefreshState(); }
+  if(needsAuth || paAuthHasStoredSession()){
+    paAuthShowUI();
+    /* Show Sign out at once from the stored session; the async
+       server check below still corrects it if the session is dead. */
+    var storedUser = paAuthStoredUser();
+    if(storedUser) paAuthShowSignedIn(storedUser);
+    paAuthRefreshState();
+  }
   else { paAuthShowSignedOut(); }
 })();
 
