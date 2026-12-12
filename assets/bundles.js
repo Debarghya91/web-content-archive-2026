@@ -116,7 +116,7 @@ function paHideCostsForBuyers(){
   document.documentElement.classList.add('pa-buyer-no-costs');
   if(!document.getElementById('pa-buyer-no-costs-style')){
     var s=document.createElement('style');s.id='pa-buyer-no-costs-style';
-    s.textContent='.bundle-price,.flagship-price,.flagship-seats,.flagship-offer-label,.price,.pf-price,.pf-price-note,.mba-offers,.mba-pricing,.mba-offers-price,[class*="price"],[id*="Price"],[id*="price"],#pa-flash15-banner,#pa-offer-banner{display:none!important}';
+    s.textContent='.bundle-price,.flagship-price,.flagship-seats,.flagship-offer-label,.price,.pf-price,.pf-price-note,.mba-offers,.mba-pricing,.mba-offers-price,.pth-cross,.pth-price,.pth-save,.pth-usd,[class*="price"],[id*="Price"],[id*="price"],#pa-flash15-banner,#pa-offer-banner{display:none!important}';
     document.head.appendChild(s);
   }
   var path=location.pathname.replace(/\/+$/,'')||'/';
