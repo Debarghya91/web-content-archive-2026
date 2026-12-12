@@ -957,47 +957,12 @@
     panel.appendChild(h);
     var p1 = document.createElement('p');
     if(gate === 'multi'){
-      p1.textContent = title + ' covers several groups. Buying any two groups unlocks all 105 tests, or buy the Test Series for Rs. 499 to unlock all 105 tests. Buying one group unlocks the tests in that group only.';
+      p1.textContent = title + ' is included with the Integrated Course and All-in-One, which unlock all 105 tests.';
     } else {
       var gm = PA_TEST_GROUP_META[gate];
-      p1.textContent = title + ' is part of ' + gm.name + '. Buying the group unlocks all ' + gm.tests + ' tests in the group, plus ' + gm.lessons + ' lessons in ' + gm.chapters + ' chapters, for 1 year.';
+      p1.textContent = title + ' is part of ' + gm.name + '. It is included with the Integrated Course and All-in-One.';
     }
     panel.appendChild(p1);
-    if(gate !== 'multi'){
-      var gm2 = PA_TEST_GROUP_META[gate];
-      var price = document.createElement('p');
-      var struck = document.createElement('s');
-      struck.textContent = 'Rs. ' + Number(gm2.list).toLocaleString('en-IN');
-      price.appendChild(struck);
-      price.appendChild(document.createTextNode(' '));
-      var sale = document.createElement('b');
-      sale.textContent = 'Rs. ' + Number(gm2.sale).toLocaleString('en-IN');
-      price.appendChild(sale);
-      price.appendChild(document.createTextNode(' for 1 year of access.'));
-      panel.appendChild(price);
-      var buy = document.createElement('p');
-      var buyLink = document.createElement('a');
-      buyLink.href = '/payment?bundle=' + gate;
-      buyLink.textContent = 'Buy ' + gm2.name;
-      buyLink.setAttribute('style', 'display:inline-block;padding:10px 18px;background:#1d4ed8;color:#fff;border-radius:8px;text-decoration:none');
-      buy.appendChild(buyLink);
-      panel.appendChild(buy);
-    } else {
-      var browse = document.createElement('p');
-      var browseLink = document.createElement('a');
-      browseLink.href = '/courses';
-      browseLink.textContent = 'Browse the groups';
-      browseLink.setAttribute('style', 'display:inline-block;padding:10px 18px;background:#1d4ed8;color:#fff;border-radius:8px;text-decoration:none');
-      browse.appendChild(browseLink);
-      panel.appendChild(browse);
-    }
-    var pTs = document.createElement('p');
-    pTs.appendChild(document.createTextNode('Or unlock all 105 tests with the Test Series, Rs. 499 for 1 year. '));
-    var tsLink = document.createElement('a');
-    tsLink.href = '/payment?bundle=all-in-one';
-    tsLink.textContent = 'Buy the Test Series';
-    pTs.appendChild(tsLink);
-    panel.appendChild(pTs);
     var p2 = document.createElement('p');
     p2.appendChild(document.createTextNode('Want the whole library? The Integrated Course unlocks all 103 chapters and 918 lessons, and every test. '));
     var integLink = document.createElement('a');
@@ -1006,7 +971,7 @@
     p2.appendChild(integLink);
     panel.appendChild(p2);
     var p3 = document.createElement('p');
-    p3.appendChild(document.createTextNode('Already bought a group? '));
+    p3.appendChild(document.createTextNode('Already bought? '));
     var signLink = document.createElement('a');
     signLink.href = '/signin';
     signLink.textContent = 'Sign in';
