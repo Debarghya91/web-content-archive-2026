@@ -1599,7 +1599,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
 }catch(e){}});
 
 /* Professional top notification bar for non-buyers, dismissible, no scrolling */
-document.addEventListener('DOMContentLoaded',function(){try{
+document.addEventListener('DOMContentLoaded',function(){return; /* Career Vault hidden: All-in-One top bar off */ try{
  if(sessionStorage.getItem('pa-offer-dismissed')==='1')return;
  var c=null;try{c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null')}catch(e){}
  if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))return;
@@ -1623,7 +1623,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
    ₹1,299 / $15.99; registered non-buyers get All-in-One
    ₹3,799 / $45.99. Fail-closed on price: no recorded full amount,
    no ₹800 offer. */
-document.addEventListener('DOMContentLoaded',function(){
+document.addEventListener('DOMContentLoaded',function(){return; /* Career Vault hidden: popup/upgrade off */
   var path=location.pathname||'';
   var popupAllowed=!/(\/lessons?\/|lesson|payment|checkout|signin|signup|career-vault)/i.test(path);
   paAuthLoadClient(function(client){

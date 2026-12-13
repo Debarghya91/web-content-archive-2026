@@ -19,9 +19,9 @@
         (res[1]||[]).forEach(function(c){ if(c.currency==='INR'&&c.status==='available'&&(!c.expires_at||Date.parse(c.expires_at)>now)) bal+=c.amount_minor; });
         var done=Array.isArray(res[2])?res[2].length:0;
         if(!code){render('<h2>Refer and earn ₹300</h2><p>Your referral code is being set up. Please refresh in a minute.</p>');return;}
-        var link='https://www.paymentstraininghub.com/payment?bundle=all-in-one&ref='+code;
+        var link='https://www.paymentstraininghub.com/payment?bundle=integrated&ref='+code;
         render('<h2>Refer and earn ₹300</h2>'+
-          '<p>Share your code. When your friend buys Integrated, Career Vault or All-in-One, you get <b>₹300 credit</b>. Maximum 5 referrals, ₹1,500 credit. Credit works on Career Vault and All-in-One.</p>'+
+          '<p>Share your code. When your friend buys Integrated or a smaller course, you get <b>₹300 credit</b>. Maximum 5 referrals, ₹1,500 credit. Credit works on Career Vault and All-in-One.</p>'+
           '<p>Your code: <b style="font-size:1.3em;letter-spacing:2px">'+code+'</b> '+
           '<button type="button" class="studio-btn" id="pa-ref-copy">Copy link</button></p>'+
           '<p>Referrals completed: <b>'+done+' / 5</b> &middot; Credit balance: <b>₹'+(bal/100).toLocaleString('en-IN')+'</b></p>'+
