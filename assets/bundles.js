@@ -93,6 +93,10 @@ function paBundleOwned(bid){
   var set = paOwnedSet();
   if(set[bid]) return true;
   if((set['all-in-one'] || set['all-in-one-upgrade']) && (bid === 'career-vault' || bid === 'all-in-one' || bid === 'all-in-one-upgrade')) return true;
+  /* No double-pay: Career Vault owners already have what the upgrade
+     adds; Integrated + Career Vault together already is All-in-One. */
+  if(set['career-vault'] && (bid === 'career-vault' || bid === 'all-in-one-upgrade')) return true;
+  if(set.integrated && set['career-vault'] && bid === 'all-in-one') return true;
   if(set['all-in-one'] && bid !== 'career-vault' && String(bid).indexOf('mba-') !== 0) return true;
   if(set.integrated && String(bid).indexOf('mba-') !== 0 && ['career-vault','all-in-one','all-in-one-upgrade'].indexOf(bid) === -1) return true;
   return false;
@@ -122,7 +126,11 @@ function paHideCostsForBuyers(){
     var bid=a.dataset.paOwnedBid||'';
     if(!bid){var m=/[?&]bundle=([^&#]*)/.exec(a.getAttribute('href')||'');try{bid=m?decodeURIComponent(m[1]):'';}catch(e){bid=m?m[1]:'';}}
     if(!bid||!paBundleOwned(bid))return;
-    var card=a.closest('article,.pth-card,.bundle-card,section');
+    /* Hide prices only inside this product's own card/box. Never the
+       whole section: pricing.html keeps every product in one section,
+       so section-level hiding blanked all prices for any owner. */
+    var card=a.closest('article,.pth-card,.bundle-card,.lesson-box,.pf-stripe-card');
+    if(!card){var sec=a.closest('section');if(sec&&sec.querySelectorAll('.price,.bundle-price').length<=1)card=sec;}
     if(card)card.classList.add('pa-owned-card');
   });
 }
