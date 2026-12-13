@@ -121,7 +121,8 @@ function paHideCostsForBuyers(){
   if(/^\/payment(\/|$|\.html$)/.test(location.pathname))return;
   var st=PA_GATE_RESOLVED_STATE; if(st&&st.isAdmin)return;
   try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return;}catch(e){}
-  if(!paIsBuyer())return;
+  if(!paIsBuyer()){document.documentElement.classList.remove('pa-buyer');return;}
+  document.documentElement.classList.add('pa-buyer');
   document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){
     var bid=a.dataset.paOwnedBid||'';
     if(!bid){var m=/[?&]bundle=([^&#]*)/.exec(a.getAttribute('href')||'');try{bid=m?decodeURIComponent(m[1]):'';}catch(e){bid=m?m[1]:'';}}
@@ -226,7 +227,6 @@ function paRequestOwnedState(){
     if(!raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') === -1) return;
   } catch(e){}
   PA_OWNED_GATE_REQUESTED = true;
-  try{if(!localStorage.getItem('pa-owned-cache-v1')&&!document.getElementById('pa-owned-hide')){var hs=document.createElement('style');hs.id='pa-owned-hide';hs.textContent='a[href*="payment?bundle="]{visibility:hidden}';document.head.appendChild(hs);setTimeout(function(){var x=document.getElementById('pa-owned-hide');if(x)x.remove();},4000);}}catch(e){}
   paGateState().then(function(){
     paApplyLocks();
     if(document.getElementById('pa-cart') && typeof paCartRender === 'function') paCartRender();
@@ -1538,7 +1538,6 @@ function paGateState(){
       var st = {isAdmin: !!isAdmin, owned: owned || {}, signedIn: !!signedIn};
       PA_GATE_RESOLVED_STATE = st;
       try{if(st.signedIn)localStorage.setItem('pa-owned-cache-v1',JSON.stringify({isAdmin:st.isAdmin,owned:st.owned}));else localStorage.removeItem('pa-owned-cache-v1');}catch(e){}
-      try{var hs=document.getElementById('pa-owned-hide');if(hs)hs.remove();}catch(e){}
       resolve(st);
     }
     /* bundles.js runs before auth.js, and paApplyLocks() calls this
