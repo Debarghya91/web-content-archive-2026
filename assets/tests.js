@@ -957,10 +957,10 @@
     panel.appendChild(h);
     var p1 = document.createElement('p');
     if(gate === 'multi'){
-      p1.textContent = title + ' is included with the Integrated Course, which unlock all 105 tests.';
+      p1.textContent = title + ' is included with the Integrated Course and All-in-One, which unlock all 105 tests.';
     } else {
       var gm = PA_TEST_GROUP_META[gate];
-      p1.textContent = title + ' is part of ' + gm.name + '. It is included with the Integrated Course.';
+      p1.textContent = title + ' is part of ' + gm.name + '. It is included with the Integrated Course and All-in-One.';
     }
     panel.appendChild(p1);
     var p2 = document.createElement('p');

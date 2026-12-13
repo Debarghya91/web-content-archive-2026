@@ -452,7 +452,6 @@ function paCheckoutBundleData(){
   return [];
 }
 function paCheckoutBundle(bid){
-  if(bid==='career-vault'||bid==='all-in-one'||bid==='all-in-one-upgrade') return null; /* Career Vault hidden until quality passes */
   var data = paCheckoutBundleData();
   for(var i = 0; i < data.length; i++){ if(data[i].id === bid) return data[i]; }
   return null;
@@ -1675,8 +1674,8 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   if(part){
     var buy = document.createElement('a');
     buy.className = 'pa-gate-buy';
-    buy.href = '/payment?bundle=integrated';
-    buy.textContent = 'Get the Integrated Course';
+    buy.href = '/payment?bundle=all-in-one';
+    buy.textContent = 'Get All-in-One';
     panel.appendChild(buy);
   }
   var foot = document.createElement('p');
