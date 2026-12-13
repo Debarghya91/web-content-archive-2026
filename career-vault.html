@@ -166,6 +166,14 @@ footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;fo
 .qbody .structured li::marker{color:#f5c542}
 .qbody .structured li ul{margin:6px 0 4px}
 .qbody .structured b{color:#e8f2ff}
+.qbody .structured{font-size:16px;line-height:1.75}
+.qbody .structured h5{font-size:16px;margin:20px 0 8px}
+.qbody .structured p,.qbody .structured li{font-size:16px;line-height:1.75;color:#dbe7f7}
+.qbody .structured ol{margin:6px 0 14px;padding-left:24px}
+.qbody .structured ol li{margin:8px 0;padding-left:4px}
+.qbody .structured ol li::marker{color:#f5c542;font-weight:900}
+.qbody .structured strong{color:#e8f2ff}
+@media(max-width:640px){.qbody .structured p,.qbody .structured li{font-size:16px;line-height:1.7}}
 .qcard.locked{display:flex;flex-direction:column;justify-content:center;text-align:center;border-style:dashed;border-color:rgba(34,211,238,.55)}
 .qcard.locked p{color:#b9c9e2;line-height:1.65}.lockic{font-size:38px}
 .unlockbar{margin:10px 0 6px;padding:24px;border-radius:22px;border:1px solid rgba(245,197,66,.55);background:linear-gradient(135deg,rgba(245,197,66,.15),rgba(34,211,238,.07));display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -425,14 +433,74 @@ function richSentence(x){
  return esc(x);
 }
 function structured(t){
- var ss=sentences(t);
- if(!ss.length)return'';
- if(ss.length<=3)return '<div class="structured">'+ss.map(function(x){return '<p>'+richSentence(x)+'</p>'}).join('')+'</div>';
- var intro=ss.slice(0,2),close=ss.slice(-1),mid=ss.slice(2,-1);
- var html='<div class="structured"><h5>Start here</h5><p>'+intro.map(richSentence).join(' ')+'</p>';
- html+='<h5>Key points to cover</h5><ul>'+mid.map(function(x){return '<li>'+richSentence(x)+'</li>'}).join('')+'</ul>';
- html+='<h5>Close with this</h5><p>'+richSentence(close[0])+'</p></div>';
- return html;
+ var raw=String(t==null?'':t).replace(/\r\n?/g,'\n').trim();
+ if(!raw)return'';
+ // New-format headings. Detailed-answer headings match case-insensitively;
+ // example labels are common words, so they must match case exactly.
+ var DET=['In simple words','Step by step','Why it matters','What can go wrong','How to close your answer'];
+ var EX=['Situation','What happens','What you do','Result'];
+ var text=raw;
+ function mark(h,flags){
+  var e=h.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  // Heading alone on its line (optional markdown ##, **bold**, trailing colon).
+  text=text.replace(new RegExp('(^|\\n)[ \\t]*(?:#{1,6}[ \\t]*)?(?:\\*\\*)?'+e+'(?:\\*\\*)?[ \\t]*:?[ \\t]*(?=\\n|$)','g'+flags),'$1\n@@'+h+'@@\n');
+  // Heading with colon, body on the same line (line start or inline after a space).
+  text=text.replace(new RegExp('(^|[ \\t])(?:#{1,6}[ \\t]*)?(?:\\*\\*)?'+e+'(?:\\*\\*)?[ \\t]*:[ \\t]+','g'+flags),'$1\n@@'+h+'@@\n');
+ }
+ DET.forEach(function(h){mark(h,'i')});
+ EX.forEach(function(h){mark(h,'')});
+ var parts=text.split(/\n@@(.+?)@@\n?/);
+ var heads=(parts.length-1)/2;
+ if(heads<2){ // Legacy text: original sentence-splitting behaviour, unchanged.
+  var ss=sentences(t);
+  if(!ss.length)return'';
+  if(ss.length<=3)return '<div class="structured">'+ss.map(function(x){return '<p>'+richSentence(x)+'</p>'}).join('')+'</div>';
+  var intro=ss.slice(0,2),close=ss.slice(-1),mid=ss.slice(2,-1);
+  var legacy='<div class="structured"><h5>Start here</h5><p>'+intro.map(richSentence).join(' ')+'</p>';
+  legacy+='<h5>Key points to cover</h5><ul>'+mid.map(function(x){return '<li>'+richSentence(x)+'</li>'}).join('')+'</ul>';
+  legacy+='<h5>Close with this</h5><p>'+richSentence(close[0])+'</p></div>';
+  return legacy;
+ }
+ function fmt(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}
+ function bodyHtml(body,head){
+  body=String(body||'').trim();
+  if(!body)return'';
+  // Inline numbered steps on one line ("1. ... 2. ...") become separate lines.
+  if(head==='Step by step'||/(^|\n)[ \t]*1[.)][ \t]/.test(body))
+   body=body.replace(/([^\n])[ \t]+(?=\d{1,2}[.)][ \t])/g,'$1\n');
+  body=body.replace(/[ \t]*\u2022[ \t]+/g,'\n- ');
+  var html='',mode='',buf=[],blank=true;
+  function flush(){
+   if(!buf.length){mode='';return}
+   if(mode==='p')html+='<p>'+fmt(buf.join(' '))+'</p>';
+   else html+='<'+mode+'>'+buf.map(function(x){return '<li>'+fmt(x)+'</li>'}).join('')+'</'+mode+'>';
+   buf=[];mode='';
+  }
+  body.split('\n').forEach(function(line){
+   line=line.trim();
+   if(!line){flush();blank=true;return}
+   var num=line.match(/^\d{1,2}[.)][ \t]+(.+)$/);
+   var bul=line.match(/^[-*][ \t]+(.+)$/);
+   if(num||bul){
+    var want=num?'ol':'ul';
+    if(mode!==want){flush();mode=want}
+    buf.push((num||bul)[1].trim());
+   }else if((mode==='ol'||mode==='ul')&&!blank&&buf.length){
+    buf[buf.length-1]+=' '+line; // wrapped continuation of the last item
+   }else{
+    if(mode!=='p'){flush();mode='p'}
+    buf.push(line);
+   }
+   blank=false;
+  });
+  flush();
+  return html;
+ }
+ var html='<div class="structured">';
+ if(parts[0].trim())html+=bodyHtml(parts[0],'');
+ for(var i=1;i<parts.length;i+=2)
+  html+='<h5>'+esc(parts[i])+'</h5>'+bodyHtml(parts[i+1],parts[i]);
+ return html+'</div>';
 }
 function structureStatic(){
  document.querySelectorAll('.sampleco .qbody').forEach(function(body){
@@ -465,7 +533,7 @@ function render(){
  document.getElementById('cvMore').style.display=shown<current.length?'':'none';
 }
 function start(){
- fetch('assets/career-vault-data.json?v=20261213examples1').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+ fetch('assets/career-vault-data.json?v=20261213quality1').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
