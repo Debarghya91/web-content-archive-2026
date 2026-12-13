@@ -429,7 +429,7 @@ function sentences(t){
  t=String(t==null?'':t).replace(/\s+/g,' ').trim();
  if(!t)return[];
  var ph='\u0001';
- t=t.replace(/(\d)\.(\d)/g,'$1'+ph+'$2').replace(/\b(e\.g|i\.e|etc|Mr|Mrs|Ms|Dr|U\.S|U\.K)\./gi,function(m){return m.replace(/\./g,ph)});
+ t=t.replace(/(\d)\.(\d)/g,'$1'+ph+'$2').replace(/([A-Za-z])\.(\d)/g,'$1'+ph+'$2').replace(/\b(e\.g|i\.e|etc|Mr|Mrs|Ms|Dr|U\.S|U\.K)\./gi,function(m){return m.replace(/\./g,ph)});
  var out=t.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[t];
  return out.map(function(x){return x.split(ph).join('.').trim()}).filter(Boolean);
 }
@@ -448,7 +448,7 @@ function structured(t){
  if(!raw)return'';
  // New-format headings. Detailed-answer headings match case-insensitively;
  // example labels are common words, so they must match case exactly.
- var DET=['In simple words','Step by step','Why it matters','What can go wrong','How to close your answer'];
+ var DET=['In simple words','Step by step','Why it matters','What can go wrong','How to close your answer','Simple summary','Ordered actions','Risk to avoid','Decision and follow-through','Plain-English view','What I do, in order','The situation in one line','My sequence'];
  var EX=['Situation','What happens','What you do','Result'];
  var text=raw;
  function mark(h,flags){
@@ -457,6 +457,8 @@ function structured(t){
   text=text.replace(new RegExp('(^|\\n)[ \\t]*(?:#{1,6}[ \\t]*)?(?:\\*\\*)?'+e+'(?:\\*\\*)?[ \\t]*:?[ \\t]*(?=\\n|$)','g'+flags),'$1\n@@'+h+'@@\n');
   // Heading with colon, body on the same line (line start or inline after a space).
   text=text.replace(new RegExp('(^|[ \\t])(?:#{1,6}[ \\t]*)?(?:\\*\\*)?'+e+'(?:\\*\\*)?[ \\t]*:[ \\t]+','g'+flags),'$1\n@@'+h+'@@\n');
+  // Heading inline after a sentence, body on the next line.
+  text=text.replace(new RegExp('(^|[ \\t])(?:#{1,6}[ \\t]*)?(?:\\*\\*)?'+e+'(?:\\*\\*)?[ \\t]*(?=\\n)','g'+flags),'$1\n@@'+h+'@@');
  }
  DET.forEach(function(h){mark(h,'i')});
  EX.forEach(function(h){mark(h,'')});
@@ -468,7 +470,15 @@ function structured(t){
   if(ss.length<=3)return '<div class="structured">'+ss.map(function(x){return '<p>'+richSentence(x)+'</p>'}).join('')+'</div>';
   var intro=ss.slice(0,2),close=ss.slice(-1),mid=ss.slice(2,-1);
   var legacy='<div class="structured"><h5>Start here</h5><p>'+intro.map(richSentence).join(' ')+'</p>';
-  legacy+='<h5>Key points to cover</h5><ul>'+mid.map(function(x){return '<li>'+richSentence(x)+'</li>'}).join('')+'</ul>';
+  var numbered=mid.some(function(x){return /^\d{1,2}[.)]$/.test(x.trim())||/^\d{1,2}[.)][ \t]/.test(x.trim())});
+  var points=[];
+  mid.forEach(function(x){
+   var m=x.trim().match(/^\d{1,2}[.)][ \t]*(.*)$/);
+   if(m){if(m[1])points.push(m[1]);}
+   else if(numbered&&/^(Step by step|Key points)/i.test(x.trim())){}
+   else points.push(x);
+  });
+  legacy+='<h5>Key points to cover</h5><'+(numbered?'ol':'ul')+'>'+points.map(function(x){return '<li>'+richSentence(x)+'</li>'}).join('')+'</'+(numbered?'ol':'ul')+'>';
   legacy+='<h5>Close with this</h5><p>'+richSentence(close[0])+'</p></div>';
   return legacy;
  }
@@ -489,6 +499,7 @@ function structured(t){
   }
   body.split('\n').forEach(function(line){
    line=line.trim();
+   if(/^(\d{1,2}[.)][ \t]*)+$/.test(line))return;
    if(!line){flush();blank=true;return}
    var num=line.match(/^\d{1,2}[.)][ \t]+(.+)$/);
    var bul=line.match(/^[-*][ \t]+(.+)$/);
@@ -509,8 +520,7 @@ function structured(t){
  }
  var html='<div class="structured">';
  if(parts[0].trim())html+=bodyHtml(parts[0],'');
- for(var i=1;i<parts.length;i+=2)
-  html+='<h5>'+esc(parts[i])+'</h5>'+bodyHtml(parts[i+1],parts[i]);
+ for(var i=1;i<parts.length;i+=2){var bh=bodyHtml(parts[i+1],parts[i]);if(bh)html+='<h5>'+esc(parts[i])+'</h5>'+bh;}
  return html+'</div>';
 }
 function structureStatic(){
