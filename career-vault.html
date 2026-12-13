@@ -159,7 +159,22 @@ footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;fo
 .unlockbar h3{margin:0 0 6px;font-size:22px}.unlockbar p{margin:0;color:#c9d8ef}
 @media(max-width:640px){.qcard{padding:20px}.unlockbar .btn{width:100%;text-align:center}}
 </style><link rel="preconnect" href="https://eofsotgclhwsdwvbbtib.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/pf-theme.css?v=20261213signout1"></head><body class="cv-dark">
+<link rel="stylesheet" href="assets/pf-theme.css?v=20261213signout1"><style>
+/* 13 Dec 2026 layout fix: pf-theme.css loads after this page's inline
+   styles and its generic .layout grid (1fr + 340px), main, .topbar and
+   body rules overrode this page's flex shell, squeezing all content
+   into a 340px right column with a blank middle on desktop. These
+   scoped rules restore the intended shell. */
+body.cv-dark{padding:0!important;font-size:16px;line-height:1.55}
+body.cv-dark .layout{display:flex!important;grid-template-columns:none!important;min-height:100vh;width:100%}
+body.cv-dark .layout>aside{width:272px;flex:0 0 272px}
+body.cv-dark .layout>aside.closed{margin-left:-272px}
+body.cv-dark .layout>main{flex:1 1 auto;min-width:0;width:auto;max-width:1240px;margin:0 auto;padding:30px clamp(18px,4vw,46px) 60px}
+body.cv-dark .topbar{background:linear-gradient(120deg,rgba(245,197,66,.13),rgba(255,255,255,.04))!important;border:1px solid rgba(245,197,66,.35);box-shadow:0 18px 45px rgba(0,0,0,.25)}
+body.cv-dark .qscroll{display:grid;grid-template-columns:minmax(0,1fr);overflow:visible}
+body.cv-dark .qcard{flex:none;width:auto;min-width:0}
+@media(max-width:900px){body.cv-dark .layout>main{padding:20px 16px 48px}}
+</style></head><body class="cv-dark">
 <div class="layout">
 <aside id="panel">
 <button class="hidebtn" id="hideBtn" aria-label="Close side panel">Hide</button>
