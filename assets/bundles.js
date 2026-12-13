@@ -526,7 +526,7 @@ function paRenderCheckoutSummary(){
       var names = [];
       cartIds.forEach(function(id){
         var cb = paCheckoutBundle(id);
-        if(cb) names.push(cb.name + ' (Rs. ' + Number(cb.price_inr).toLocaleString('en-IN') + ')');
+        if(cb) names.push(cb.name + ' (₹' + Number(cb.price_inr).toLocaleString('en-IN') + ')');
       });
       p0.textContent = 'No course selected for checkout yet. Your cart has ' + names.join(', ') + '. Use the Pay button in your cart to pay for one, or pick a course from the catalogue below.';
     } else {
@@ -579,13 +579,13 @@ function paRenderCheckoutSummary(){
     var na=document.createElement('b'); na.textContent='Pricing to be announced'; p2.appendChild(na);
   } else {
     if(b.list_price_inr && Number(b.list_price_inr) > Number(b.price_inr)){
-      var struck=document.createElement('s'); struck.textContent='Rs. '+Number(b.list_price_inr).toLocaleString('en-IN'); p2.appendChild(struck);
+      var struck=document.createElement('s'); struck.textContent='₹'+Number(b.list_price_inr).toLocaleString('en-IN'); p2.appendChild(struck);
     }
     var strong=document.createElement('span'); strong.className='now';
-    strong.textContent='Rs. '+Number(b.price_inr).toLocaleString('en-IN'); p2.appendChild(strong);
+    strong.textContent='₹'+Number(b.price_inr).toLocaleString('en-IN'); p2.appendChild(strong);
     if(b.list_price_inr && Number(b.list_price_inr) > Number(b.price_inr)){
       var save=document.createElement('span'); save.className='pth-co-save';
-      save.textContent='Save Rs. '+(Number(b.list_price_inr)-Number(b.price_inr)).toLocaleString('en-IN'); p2.appendChild(save);
+      save.textContent='Save ₹'+(Number(b.list_price_inr)-Number(b.price_inr)).toLocaleString('en-IN'); p2.appendChild(save);
     }
   }
   box.appendChild(p2);
@@ -599,10 +599,10 @@ function paRenderCheckoutSummary(){
     var lines=document.createElement('div'); lines.className='pth-co-lines';
     function line(label,amt,cls){var r=document.createElement('div');r.className='pth-co-line'+(cls?' '+cls:'');var l=document.createElement('span');l.textContent=label;var v=document.createElement('span');v.className='amt';v.textContent=amt;r.appendChild(l);r.appendChild(v);lines.appendChild(r);}
     var listP=Number(b.list_price_inr||b.price_inr), nowP=Number(b.price_inr);
-    line(b.name+' (1 year access)','Rs. '+listP.toLocaleString('en-IN'));
-    if(listP>nowP) line('Your saving today','- Rs. '+(listP-nowP).toLocaleString('en-IN'),'disc');
+    line(b.name+' (1 year access)','₹'+listP.toLocaleString('en-IN'));
+    if(listP>nowP) line('Your saving today','- ₹'+(listP-nowP).toLocaleString('en-IN'),'disc');
     line('Taxes and payment fees','Included');
-    line('Total to pay','Rs. '+nowP.toLocaleString('en-IN'),'total');
+    line('Total to pay','₹'+nowP.toLocaleString('en-IN'),'total');
     box.appendChild(lines);
     var pn=document.createElement('p'); pn.className='pth-co-terms';
     pn.textContent='No extra charges at payment. A discount code, if you apply one, is confirmed before the payment page opens.';
@@ -617,7 +617,7 @@ function paRenderCheckoutSummary(){
   var sn=document.getElementById('pth-co-sticky-name'); if(sn) sn.textContent=b.name;
   var stot=document.getElementById('pth-co-sticky-total');
   var signedIn=document.documentElement.classList.contains('pth-signed-in');
-  if(stot) stot.textContent=signedIn&&!b.price_placeholder?('Rs. '+Number(b.price_inr).toLocaleString('en-IN')):'';
+  if(stot) stot.textContent=signedIn&&!b.price_placeholder?('₹'+Number(b.price_inr).toLocaleString('en-IN')):'';
   var sm=document.getElementById('pth-co-sticky-meta');
   if(sm) sm.textContent=signedIn?'1 year \u00b7 instant access':'Sign in to see price';
   var sb=document.getElementById('pth-co-sticky-btn');
@@ -728,7 +728,7 @@ function paCartRender(){
     li.className = 'pa-cart-item';
     var name = document.createElement('span');
     var ownedItem = paBundleOwned(id);
-    name.textContent = ownedItem ? (b.name + ' - Owned') : (b.name + ' — Rs. ' + Number(b.price_inr).toLocaleString('en-IN'));
+    name.textContent = ownedItem ? (b.name + ' - Owned') : (b.name + ' — ₹' + Number(b.price_inr).toLocaleString('en-IN'));
     li.appendChild(name);
     var pay = document.createElement('a');
     pay.href = ownedItem ? paBundleOpenUrl(id) : ('payment?bundle=' + encodeURIComponent(id));
@@ -746,7 +746,7 @@ function paCartRender(){
   host.appendChild(ul);
   var total = document.createElement('p');
   var tb = document.createElement('b');
-  tb.textContent = 'Total: Rs. ' + Number(paCartTotal()).toLocaleString('en-IN');
+  tb.textContent = 'Total: ₹' + Number(paCartTotal()).toLocaleString('en-IN');
   total.appendChild(tb);
   total.appendChild(document.createTextNode(' — pay for one course at a time, starting with any item above.'));
   host.appendChild(total);
@@ -955,7 +955,7 @@ function paStartCashfreeCheckout(bid){
       /* The amount shown is the server-returned amount only: it is
          the price actually charged, including any applied discount. */
       if(data.amount != null){
-        paCheckoutStatus('Total: Rs. ' + Number(data.amount).toLocaleString('en-IN') + (data.promo_code ? ' with code ' + String(data.promo_code) : '') + '. Opening Cashfree checkout.');
+        paCheckoutStatus('Total: ₹' + Number(data.amount).toLocaleString('en-IN') + (data.promo_code ? ' with code ' + String(data.promo_code) : '') + '. Opening Cashfree checkout.');
       } else {
         paCheckoutStatus('Payment started. Opening Cashfree checkout.');
       }
@@ -1645,11 +1645,11 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     var price = document.createElement('p');
     price.className = 'pa-gate-price';
     var struck = document.createElement('s');
-    struck.textContent = 'Rs. ' + Number(part.list).toLocaleString('en-IN');
+    struck.textContent = '₹' + Number(part.list).toLocaleString('en-IN');
     price.appendChild(struck);
     price.appendChild(document.createTextNode(' '));
     var sale = document.createElement('b');
-    sale.textContent = 'Rs. ' + Number(part.sale).toLocaleString('en-IN');
+    sale.textContent = '₹' + Number(part.sale).toLocaleString('en-IN');
     price.appendChild(sale);
     price.appendChild(document.createTextNode(' for 1 year of access.'));
     panel.appendChild(price);
@@ -1658,11 +1658,11 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   p2.appendChild(document.createTextNode('Want the whole library? ' + integ.name + ' unlocks all ' + integ.chapters + ' chapters and ' + integ.lessons + ' lessons' + (isBuyer ? '. ' : ' for ')));
   if(!isBuyer){
     var struck2 = document.createElement('s');
-    struck2.textContent = 'Rs. ' + Number(integ.list).toLocaleString('en-IN');
+    struck2.textContent = '₹' + Number(integ.list).toLocaleString('en-IN');
     p2.appendChild(struck2);
     p2.appendChild(document.createTextNode(' '));
     var sale2 = document.createElement('b');
-    sale2.textContent = 'Rs. ' + Number(integ.sale).toLocaleString('en-IN');
+    sale2.textContent = '₹' + Number(integ.sale).toLocaleString('en-IN');
     p2.appendChild(sale2);
     p2.appendChild(document.createTextNode('. '));
   }

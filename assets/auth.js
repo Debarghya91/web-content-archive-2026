@@ -1618,11 +1618,11 @@ document.addEventListener('DOMContentLoaded',function(){try{
    backdrop, Escape) or clicking the CTA restarts the 3-day timer.
    Never on lesson pages, checkout/payment, sign-in or Career Vault.
    Never for users who already own Career Vault / All-in-One.
-   Full-price Integrated buyers (Rs 2,999 / $35.99 recorded) get the
-   Rs 800 / $10 upgrade; other Integrated buyers get Career Vault
-   Rs 1,299 / $15.99; registered non-buyers get All-in-One
-   Rs 3,799 / $45.99. Fail-closed on price: no recorded full amount,
-   no Rs 800 offer. */
+   Full-price Integrated buyers (₹2,999 / $35.99 recorded) get the
+   ₹800 / $10 upgrade; other Integrated buyers get Career Vault
+   ₹1,299 / $15.99; registered non-buyers get All-in-One
+   ₹3,799 / $45.99. Fail-closed on price: no recorded full amount,
+   no ₹800 offer. */
 document.addEventListener('DOMContentLoaded',function(){
   var path=location.pathname||'';
   var popupAllowed=!/(\/lessons?\/|lesson|payment|checkout|signin|signup|career-vault)/i.test(path);
@@ -1659,9 +1659,9 @@ document.addEventListener('DOMContentLoaded',function(){
       var last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
       if(Date.now()-last<3*864e5) return;
       var offer;
-      if(upgradeOk) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'Rs 800',was:'Rs 1,299',note:'Special upgrade price for full-price Integrated buyers \u00B7 $10 international',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
-      else if(hasIntegrated) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'Rs 1,299',was:'Rs 1,999',note:'One payment \u00B7 1 year access \u00B7 $15.99 international',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
-      else offer={badge:'\u265B BEST VALUE',title:'Get All-in-One Access',body:'Integrated Course + Career Vault together: master payments, then win the interview with company questions, clear answers and top jobs checked daily.',price:'Rs 3,799',was:'Rs 6,798',note:'One payment \u00B7 1 year access \u00B7 $45.99 international',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
+      if(upgradeOk) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'₹800',was:'₹1,299',note:'Special upgrade price for full-price Integrated buyers \u00B7 $10 international',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
+      else if(hasIntegrated) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers, top jobs checked daily, direct career page links.',price:'₹1,299',was:'₹1,999',note:'One payment \u00B7 1 year access \u00B7 $15.99 international',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
+      else offer={badge:'\u265B BEST VALUE',title:'Get All-in-One Access',body:'Integrated Course + Career Vault together: master payments, then win the interview with company questions, clear answers and top jobs checked daily.',price:'₹3,799',was:'₹6,798',note:'One payment \u00B7 1 year access \u00B7 $45.99 international',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
       setTimeout(function(){
         try{
           if(document.getElementById('pth-aio-popup')) return;

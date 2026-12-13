@@ -65,7 +65,7 @@ function paClaimsRenderPending(rows){
   }
   rows.forEach(function(row){
     var card = paClaimsEl('div', null, 'pa-pay-section');
-    card.appendChild(paClaimsEl('h3', paClaimsShortProduct(row.product_id) + '  Rs ' + Number(row.amount).toLocaleString('en-IN')));
+    card.appendChild(paClaimsEl('h3', paClaimsShortProduct(row.product_id) + '  ₹' + Number(row.amount).toLocaleString('en-IN')));
     card.appendChild(paClaimsEl('p', 'UTR: ' + String(row.utr || '')));
     if(row.payer_name) card.appendChild(paClaimsEl('p', 'Payer name: ' + String(row.payer_name)));
     card.appendChild(paClaimsEl('p', 'Submitted ' + paClaimsDate(row.submitted_at) + '  Claim id: ' + String(row.id || ''), 'pa-pay-note'));
@@ -102,7 +102,7 @@ function paClaimsRenderDecided(rows){
   host.appendChild(paClaimsEl('h2', 'Recently decided', 'pf-section-header'));
   rows.forEach(function(row){
     var div = paClaimsEl('div', null, 'pa-upi-claim');
-    div.appendChild(paClaimsEl('p', paClaimsShortProduct(row.product_id) + '  Rs ' + Number(row.amount).toLocaleString('en-IN') + '  ' + String(row.status || '')));
+    div.appendChild(paClaimsEl('p', paClaimsShortProduct(row.product_id) + '  ₹' + Number(row.amount).toLocaleString('en-IN') + '  ' + String(row.status || '')));
     div.appendChild(paClaimsEl('p', 'UTR: ' + String(row.utr || '') + '  Submitted ' + paClaimsDate(row.submitted_at), 'pa-pay-note'));
     host.appendChild(div);
   });
