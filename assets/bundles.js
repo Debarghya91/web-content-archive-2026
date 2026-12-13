@@ -128,7 +128,8 @@ function paHideCostsForBuyers(){
 }
 
 function paPremiumFeeling(){
-  if(!paIsBuyer())return;
+  var signedIn=false;try{signedIn=!!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||!!sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');}catch(e){}
+  if(!signedIn||!paIsBuyer()){document.querySelectorAll('.pa-premium-badge').forEach(function(x){x.remove();});document.documentElement.classList.remove('pa-premium-member');return;}
   document.documentElement.classList.add('pa-premium-member');
   if(!document.getElementById('pa-premium-style')){
     var st=document.createElement('style');st.id='pa-premium-style';
@@ -145,7 +146,7 @@ function paPremiumFeeling(){
   });
   if(!document.querySelector('.pa-premium-badge')){
     var target=null;
-    document.querySelectorAll('header a,nav a').forEach(function(a){var t=(a.textContent||'').trim();if(!target&&/^(Dashboard|My purchases|Account|Profile)$/i.test(t))target=a;});
+    document.querySelectorAll('header a:not(#pfDrawer a),nav a:not(#pfDrawer a)').forEach(function(a){var t=(a.textContent||'').trim();if(!target&&/^(Dashboard|My purchases|Account|Profile)$/i.test(t))target=a;});
     if(target){var badge=document.createElement('span');badge.className='pa-premium-badge';badge.innerHTML='♛ Premium';target.parentNode.insertBefore(badge,target.nextSibling);}
   }
 }

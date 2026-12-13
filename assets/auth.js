@@ -245,7 +245,7 @@ function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutR
   var dash = document.getElementById('authDashLink');
   var out = document.getElementById('authSignOutBtn');
   if(st) st.textContent = 'Not signed in';
-  if(inLink) inLink.style.display = 'inline';
+  if(inLink) inLink.style.display = 'inline-flex';
   if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'none';
 }
@@ -256,8 +256,8 @@ function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOu
   var out = document.getElementById('authSignOutBtn');
   if(st) st.textContent = 'Signed in: ' + (user.email || '');
   if(inLink) inLink.style.display = 'none';
-  if(dash) dash.style.display = 'inline';
-  if(out) out.style.display = 'inline-block';
+  if(dash) dash.style.display = 'inline-flex';
+  if(out) out.style.display = 'inline-flex';
 }
 function paAuthRefreshState(){
   if(!PA_AUTH_CONFIG.enabled) return;
