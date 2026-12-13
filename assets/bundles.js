@@ -137,7 +137,12 @@ function paHideCostsForBuyers(){
 
 function paPremiumFeeling(){
   var signedIn=false;try{signedIn=!!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||!!sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');}catch(e){}
-  if(!signedIn||!paIsBuyer()){document.querySelectorAll('.pa-premium-badge').forEach(function(x){x.remove();});document.documentElement.classList.remove('pa-premium-member');return;}
+  if(!signedIn||!paIsBuyer()){document.querySelectorAll('.pa-premium-badge,.pf-acct-crown').forEach(function(x){x.remove();});document.documentElement.classList.remove('pa-premium-member');var bx0=document.getElementById('authBox');if(bx0)bx0.classList.remove('pf-is-premium');return;}
+  /* Premium crown for paid users (13 Dec 2026): gold crown badge
+     overlapping the account-card avatar. Paid/owned only, never
+     signed-out or free accounts. */
+  var acctBox=document.getElementById('authBox');
+  if(acctBox&&!acctBox.querySelector('.pf-acct-crown')){acctBox.classList.add('pf-is-premium');var crown=document.createElement('span');crown.className='pf-acct-crown';crown.title='Premium member';crown.setAttribute('aria-label','Premium member');crown.textContent='\u265B';acctBox.appendChild(crown);}
   document.documentElement.classList.add('pa-premium-member');
   if(!document.getElementById('pa-premium-style')){
     var st=document.createElement('style');st.id='pa-premium-style';

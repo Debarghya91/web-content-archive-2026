@@ -249,6 +249,8 @@ function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutR
   if(inLink) inLink.style.display = 'inline-flex';
   if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'none';
+  var cr0=document.querySelector('#authBox .pf-acct-crown'); if(cr0) cr0.remove();
+  var box0=document.getElementById('authBox'); if(box0) box0.classList.remove('pf-is-premium');
 }
 function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOutRow(true);
   var st = document.getElementById('authState');
@@ -257,7 +259,10 @@ function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOu
   var out = document.getElementById('authSignOutBtn');
   if(st){ var em=user.email||''; st.innerHTML='<span class="pf-acct-label">Signed in</span><span class="pf-acct-main"></span>'; st.querySelector('.pf-acct-main').textContent=em; st.title=em; var ic=document.querySelector('#authBox .pf-drawer-profile-icon'); if(ic&&em){ic.dataset.initial='1';ic.textContent=em.charAt(0).toUpperCase();} }
   if(inLink) inLink.style.display = 'none';
-  if(dash) dash.style.display = 'inline-flex';
+  /* No Dashboard button in the account card once signed in
+     (13 Dec 2026): it squeezed the label/email column and wrapped
+     "SIGNED IN". My Progress still leads to the dashboard. */
+  if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'inline-flex';
 }
 function paAuthRefreshState(){
