@@ -529,10 +529,13 @@ function topics(a){if(!a)return'';if(typeof a==='string')a=[a];return '<ul>'+a.m
 function render(){
  var co=document.getElementById('cvCompany').value,term=document.getElementById('cvSearch').value.trim().toLowerCase(),diff=document.getElementById('cvDiff').value;
  var company=DATA.companies.filter(function(c){return c.company===co})[0]||DATA.companies[0];
- current=company.questions.filter(function(q){return(!diff||q.difficulty===diff)&&(!term||(q.topic+' '+q.question+' '+q.short_answer).toLowerCase().indexOf(term)>-1)});
+ current=company.questions.filter(function(q){var base=(company.base_scenarios&&q.base_id!=null)?company.base_scenarios[q.base_id]:'';return(!diff||q.difficulty===diff)&&(!term||(q.topic+' '+base+' '+q.question+' '+q.short_answer).toLowerCase().indexOf(term)>-1)});
  document.getElementById('cvCount').textContent=company.company+': showing '+Math.min(shown,current.length)+' of '+current.length+' questions (100 in this guide, 4,000 across 40 companies)';
+ var lastBase=null;
  document.getElementById('cvList').innerHTML=current.slice(0,shown).map(function(q,i){
-  return '<article class="qcard"><div class="qmeta"><span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
+  var baseHead='';
+  if(company.base_scenarios&&q.base_id!=null&&q.base_id!==lastBase){lastBase=q.base_id;baseHead='<div class="qcard" style="border-color:#f5c542"><div class="qmeta"><span class="tag">Base scenario</span></div><h3 style="margin:6px 0">'+esc(company.base_scenarios[q.base_id])+'</h3><p class="muted" style="margin:0">The questions below are sub-questions on this base scenario. Read the base once, then answer each sub-question.</p></div>';}
+  return baseHead+'<article class="qcard"><div class="qmeta"><span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
   +'<h3>'+(i+1)+'. '+esc(q.question)+'</h3><p class="qshort"><b>Say this first:</b> '+esc(q.short_answer)+'</p>'
   +'<details><summary>Read the full answer</summary><div class="qbody"><h4>Detailed answer</h4>'+structured(q.detailed_answer)
   +(q.example?'<h4>Example to quote</h4>'+structured(q.example):'')
@@ -545,7 +548,7 @@ function render(){
 }
 function start(){
  if(window.cvOwnerView)window.cvOwnerView();
- fetch('assets/career-vault-data.json?v=restore100').then(function(r){return r.json()}).then(function(d){
+ fetch('assets/career-vault-data.json?v=base-subquestions1').then(function(r){return r.json()}).then(function(d){
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
