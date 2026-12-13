@@ -244,7 +244,8 @@ function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutR
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
   var out = document.getElementById('authSignOutBtn');
-  if(st) st.textContent = 'Not signed in';
+  if(st){ st.innerHTML = '<span class="pf-acct-label">Welcome</span><span class="pf-acct-main">Not signed in</span>'; st.removeAttribute('title'); }
+  var ic0=document.querySelector('#authBox .pf-drawer-profile-icon'); if(ic0&&ic0.dataset.initial){delete ic0.dataset.initial;ic0.innerHTML='<svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';}
   if(inLink) inLink.style.display = 'inline-flex';
   if(dash) dash.style.display = 'none';
   if(out) out.style.display = 'none';
@@ -254,7 +255,7 @@ function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOu
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
   var out = document.getElementById('authSignOutBtn');
-  if(st) st.textContent = 'Signed in: ' + (user.email || '');
+  if(st){ var em=user.email||''; st.innerHTML='<span class="pf-acct-label">Signed in</span><span class="pf-acct-main"></span>'; st.querySelector('.pf-acct-main').textContent=em; st.title=em; var ic=document.querySelector('#authBox .pf-drawer-profile-icon'); if(ic&&em){ic.dataset.initial='1';ic.textContent=em.charAt(0).toUpperCase();} }
   if(inLink) inLink.style.display = 'none';
   if(dash) dash.style.display = 'inline-flex';
   if(out) out.style.display = 'inline-flex';
