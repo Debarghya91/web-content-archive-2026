@@ -587,7 +587,7 @@ function start(){
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
-  var q=(document.getElementById('q')||{}).value||'';
+  var q=window.cvPendingCompany||(document.getElementById('q')||{}).value||'';
   if(q.trim()){var m=d.companies.filter(function(c){return c.company.toLowerCase().indexOf(q.trim().toLowerCase())===0})[0];if(m)sel.value=m.company;}
   document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 40 company guides are open below, 100 questions each.</p>';
   document.getElementById('cvApp').hidden=false;
@@ -624,6 +624,15 @@ function check(){
  setTimeout(check,400);
 }
 window.cvRecheck=function(){tries=0;document.getElementById('cvStatus').innerHTML='<p style="margin:0">Checking your access...</p>';check()};
+document.addEventListener('click',function(e){
+ var a=e.target.closest?e.target.closest('[data-co]'):null;
+ if(!a)return;
+ e.preventDefault();
+ window.cvPendingCompany=a.getAttribute('data-co');
+ var sel=document.getElementById('cvCompany');
+ if(DATA&&sel&&sel.options.length){sel.value=window.cvPendingCompany;shown=20;render();}
+ var t=document.getElementById('full-vault');if(t)t.scrollIntoView({behavior:'smooth'});
+});
 structureStatic();
 check();
 })();
