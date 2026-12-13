@@ -36,7 +36,7 @@ function paRecordActivity(kind, lessonId){
     if(e.key==='Escape'){pfCloseDetail();return;}
     if(!document.querySelector('.studio'))return;
     var q=function(s){return document.querySelector(s)};
-    if(e.key==='ArrowRight'&&e.shiftKey){var n=q('.upnext a, .studio-btn.primary');if(n&&n.href)location.href=n.href;}
+    if(e.key==='ArrowRight'&&e.shiftKey){var n=q('.go-next, .upnext a');if(n){if(n.href)location.href=n.href;else n.click();}}
   });
   /* FAQ: when a question opens, scroll it into view so the answer is
      visible without the user hunting for it. */
