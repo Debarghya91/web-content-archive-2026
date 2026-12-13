@@ -1636,11 +1636,25 @@ document.addEventListener('DOMContentLoaded',function(){
       return client.from('user_purchases').select('*').eq('user_id',user.id);
     }).then(function(resp){
       if(!currentUser||!resp||resp.error||!resp.data) return;
-      var rows=resp.data.filter(function(r){return !r.status||String(r.status).toLowerCase()==='active';});
-      var alreadyVault=rows.some(function(r){return /career-vault|all-in-one/.test(String(r.product_id||''));});
-      var hasIntegrated=rows.some(function(r){return /integrated/i.test(String(r.product_id||''));});
+      var rows=resp.data.filter(function(r){
+        var st=String(r.status||'').toLowerCase();
+        if(/cancel|refund|revok|expired|failed/.test(st)) return false;
+        if(r.expires_at&&Date.parse(r.expires_at)<=Date.now()) return false;
+        return true;
+      });
+      var rowId=function(r){return String(r.product_id||r.bundle_id||r.product||r.sku||'').toLowerCase().replace(/_/g,'-');};
+      var paidAllInOne=rows.some(function(r){
+        var cur=String(r.currency||'').toUpperCase();
+        var minor=Number(r.amount_minor);
+        var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
+        return ((minor===379900||minor===359900)&&(!cur||cur==='INR'))||(minor===4599&&cur==='USD')||((amt===3799||amt===3599)&&(!cur||cur==='INR'))||(amt===45.99&&cur==='USD');
+      });
+      var cachedAllInOne=false;
+      try{var oc=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');cachedAllInOne=!!(oc&&(oc.isAdmin||(oc.owned&&(oc.owned['all-in-one']||oc.owned['all-in-one-upgrade']||oc.owned['career-vault']))));}catch(e){}
+      var alreadyVault=!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin)||cachedAllInOne||paidAllInOne||rows.some(function(r){return /career-vault|all-in-one/.test(rowId(r));});
+      var hasIntegrated=rows.some(function(r){return /integrated/.test(rowId(r));});
       var fullPrice=rows.some(function(r){
-        if(!/integrated/i.test(String(r.product_id||''))) return false;
+        if(!/integrated/.test(rowId(r))) return false;
         var cur=String(r.currency||'').toUpperCase();
         var minor=Number(r.amount_minor);
         if(minor>0) return (minor===299900&&(!cur||cur==='INR'))||(minor===3599&&cur==='USD');
