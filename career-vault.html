@@ -204,7 +204,12 @@ body.cv-dark .stat{text-align:left}
 body.cv-dark h2{color:#eef3fb}
 @media(max-width:900px){body.cv-dark .layout>aside{position:fixed;left:0;top:0;z-index:60;width:min(85vw,272px);box-shadow:30px 0 60px rgba(0,0,0,.5)}body.cv-dark .layout>aside.closed{margin-left:min(-85vw,-272px)}}
 @media(max-width:900px){body.cv-dark .layout>main{padding:20px 16px 48px}}
-</style></head><body class="cv-dark">
+</style><style id="cv-owner-css">
+html.cv-owner .premium,html.cv-owner #samples,html.cv-owner .sampleco,html.cv-owner .unlockbar,html.cv-owner .qcard.locked,html.cv-owner .previewnote,html.cv-owner section.lock{display:none!important}
+html.cv-owner .stats .stat:first-child,html.cv-owner #samples+p{display:none!important}
+</style>
+<script>try{var _c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(_c&&(_c.isAdmin||(_c.owned&&(_c.owned['career-vault']||_c.owned['all-in-one']||_c.owned['all-in-one-upgrade']))))document.documentElement.classList.add('cv-owner')}catch(e){}</script>
+</head><body class="cv-dark">
 <div class="layout">
 <aside id="panel">
 <button class="hidebtn" id="hideBtn" aria-label="Close side panel">Hide</button>
@@ -403,11 +408,17 @@ document.getElementById('jobsGrid').innerHTML=J.map((j,i)=>'<article class="job"
 
 </script>
 <script defer src="assets/bundles.js?v=20261213rupee1"></script><script defer src="assets/auth.js?v=20261213rupee1"></script><script>
-(function(){function fix(){try{if(typeof paBundleOwned==='function'&&paBundleOwned('career-vault')){
-document.querySelectorAll('.qcard.locked,.unlockbar').forEach(function(e){e.style.display='none'});
-var eb=document.querySelector('.eyebrow');if(eb)eb.textContent='\u265B Career Vault \u00B7 Your access is active';
-return true}}catch(e){}return false}
-var n=0,t=setInterval(function(){if(fix()||++n>20)clearInterval(t)},500);window.addEventListener('load',fix)})();
+window.cvOwnerView=function(){
+ document.documentElement.classList.add('cv-owner');
+ var eb=document.querySelector('.eyebrow');if(eb)eb.textContent='\u265B Career Vault \u00B7 Your access is active';
+ var sm=document.getElementById('samples');if(sm&&sm.nextElementSibling)sm.nextElementSibling.style.display='none';
+ document.querySelectorAll('.hero .cta a[href="#samples"]').forEach(function(a){a.href='#full-vault';a.textContent='Open your company guides'});
+ var jh=document.getElementById('jobs');if(jh){jh.textContent='Top jobs';if(jh.nextElementSibling)jh.nextElementSibling.innerHTML='Top relevant jobs per company, with career page links and a guide matched to the role.'}
+ document.querySelectorAll('#jobsGrid .rank').forEach(function(r){r.textContent=r.textContent.replace(/\s*Preview\s*/,'')});
+ document.querySelectorAll('main h2').forEach(function(h){if(h.textContent.trim()==='Everything inside Career Vault')h.style.display='none'});
+};
+(function(){function fix(){try{if(typeof paBundleOwned==='function'&&paBundleOwned('career-vault')){window.cvOwnerView();return true}}catch(e){}return false}
+var n=0,t=setInterval(function(){if(fix()||++n>40)clearInterval(t)},500);window.addEventListener('load',fix)})();
 </script><script>
 (function(){
 var DATA=null,shown=20,current=[];
@@ -533,7 +544,8 @@ function render(){
  document.getElementById('cvMore').style.display=shown<current.length?'':'none';
 }
 function start(){
- fetch('assets/career-vault-data.json?v=20261213quality1').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+ if(window.cvOwnerView)window.cvOwnerView();
+ fetch('assets/career-vault-data.json?v=20261213quality3
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
@@ -546,6 +558,7 @@ function start(){
  }).catch(function(){document.getElementById('cvStatus').innerHTML='<p style="margin:0">Your access is active, but the question bank could not load. Please refresh this page.</p>'});
 }
 function locked(signedIn){
+ document.documentElement.classList.remove('cv-owner');
  document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">The full 4,000-question bank across 40 companies opens with Career Vault or All-in-One access'+(signedIn?'.':' after sign-in.')+'</p><a class="btn" href="/payment?bundle=career-vault">Get Career Vault Access</a>'+(signedIn?'':' <a class="btn btn2" href="signin">Sign in</a>');
 }
 var tries=0;
