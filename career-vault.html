@@ -214,7 +214,7 @@ body.cv-dark h2{color:#eef3fb}
 <p><b>Prepare company by company. Know what to say.</b> Interview questions with answers, top jobs checked daily, and direct career page links to apply.</p>
 <div class="stats">
 <div class="stat"><div class="big">Free preview</div><small>Three questions each from Barclays, Citi and Mastercard, with full answers.</small></div>
-<div class="stat"><div class="big">2,000 questions</div><small>100 extensive questions for each of 20 companies, with detailed answers, examples and follow-ups.</small></div>
+<div class="stat"><div class="big">4,000 questions</div><small>100 extensive questions for each of 40 companies, with detailed answers, examples and follow-ups.</small></div>
 <div class="stat"><div class="big">Top 5 jobs</div><small>Relevant openings per company with career page links.</small></div>
 </div>
 <div class="cta"><a class="btn" href="#samples">View free preview</a><a class="btn btn2" href="#companies">Explore companies</a></div>
@@ -292,7 +292,7 @@ How to structure your answer: open with the short answer in one line, then expla
 <div class="unlockbar"><div><h3>Want every company guide?</h3><p>Pricing and checkout are on the homepage, one simple place.</p></div><a class="btn" href="/payment?bundle=career-vault">Get Career Vault Access</a></div>
 
 <h2 id="full-vault">Your full Career Vault</h2>
-<p class="muted">20 company guides, 100 questions each, 2,000 in total. Pick a company, search a topic, and read the full answer with example, interviewer checks, common mistakes and follow-ups.</p>
+<p class="muted">40 company guides, 100 questions each, 4,000 in total. Pick a company, search a topic, and read the full answer with example, interviewer checks, common mistakes and follow-ups.</p>
 <div id="cvStatus" class="card" style="margin:18px 0"><p style="margin:0">Checking your access...</p></div>
 <div id="cvApp" hidden>
 <div class="controls" style="position:static">
@@ -355,7 +355,27 @@ const C=[
 ['Cognizant','Consulting / IT','Business Analyst','Payments, cards and banking domain delivery.','Cards, disputes, ISO 20022'],
 ['Fiserv','Payments / Product','Payments SME','Issuer processing, acquiring and payment platforms.','Cards, authorisation, settlement'],
 ['Mastercard','Payments / Product','Product Owner','Card networks, tokenisation and payment innovation.','3-D Secure, tokens, chargebacks'],
-['Visa','Payments / Product','Business Analyst','Global card network and digital payment products.','Authorisation, clearing, fraud']];
+['Visa','Payments / Product','Business Analyst','Global card network and digital payment products.','Authorisation, clearing, fraud'],
+['Bank of America','Bank','Business Analyst','US transaction banking, CashPro and merchant services.','RTP, FedNow, ACH, lockbox, APIs'],
+['Deutsche Bank','Bank','Payments SME','Euro clearing, corporate bank and global transaction banking.','SEPA Instant, T2, sanctions, FX'],
+['BNP Paribas','Bank','Business Analyst','European corporate banking, trade and securities services.','Cash pooling, trade, acquiring'],
+['UBS','Bank','Product Owner','Global wealth management and Swiss universal banking.','Wealth payments, custody, SEPA'],
+['DBS','Bank','Product Owner','Digital banking, PayNow and corporate APIs across Asia.','PayNow, FAST, APIs, tokenisation'],
+['BNY','Bank','Operations','Custody, treasury services and institutional payments.','RTP, liquidity, virtual accounts'],
+['State Street','Bank','Business Analyst','Global custody, fund services and institutional FX.','Custody cash, NAV, reconciliation'],
+['HCLTech','Consulting / IT','Business Analyst','Banking transformation and payment hub implementation.','ISO 20022 migration, testing, SLAs'],
+['Tech Mahindra','Consulting / IT','Architect','High-volume payments processing and digital channels.','Orchestration, UPI, DevOps'],
+['LTIMindtree','Consulting / IT','Business Analyst','Payment hub modernisation and real-time payments delivery.','UPI, IMPS, open banking, SRE'],
+['PayPal','Payments / Product','Product Owner','Wallets, checkout, Braintree acquiring and payouts.','Disputes, risk, subscriptions'],
+['Stripe','Payments / Product','Product Owner','Payments infrastructure, Billing, Connect and Radar.','APIs, webhooks, idempotency, fraud'],
+['Adyen','Payments / Product','Payments SME','Global acquiring and unified commerce platform.','Local methods, RevenueProtect, POS'],
+['Razorpay','Payments / Product','Business Analyst','Indian gateway, UPI, Route and business payouts.','UPI AutoPay, e-mandates, settlement'],
+['PhonePe','Payments / Product','Product Owner','UPI consumer and merchant platform at scale.','UPI, mandates, fraud, BBPS'],
+['FIS','Payments / Product','Payments SME','Issuer processing, acquiring and core banking.','Authorisation, clearing, RTP'],
+['Temenos','Payments / Product','Business Analyst','Core banking and payments hub software, SaaS.','Transact, Payments Hub, migration'],
+['Finastra','Payments / Product','Business Analyst','Payments, trade, treasury and lending software.','Global PAYplus, trade, APIs'],
+['Revolut','Payments / Product','Product Owner','Neobank, multi-currency accounts, cards and FX.','AML, safeguarding, disputes'],
+['Wise','Payments / Product','Business Analyst','Cross-border transfers and multi-currency accounts.','Mid-market rate, payout partners, compliance']];
 const grid=document.getElementById('grid'),q=document.getElementById('q'),cat=document.getElementById('cat'),role=document.getElementById('role'),count=document.getElementById('count');
 function initials(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function render(){
@@ -431,7 +451,7 @@ function render(){
  var co=document.getElementById('cvCompany').value,term=document.getElementById('cvSearch').value.trim().toLowerCase(),diff=document.getElementById('cvDiff').value;
  var company=DATA.companies.filter(function(c){return c.company===co})[0]||DATA.companies[0];
  current=company.questions.filter(function(q){return(!diff||q.difficulty===diff)&&(!term||(q.topic+' '+q.question+' '+q.short_answer).toLowerCase().indexOf(term)>-1)});
- document.getElementById('cvCount').textContent=company.company+': showing '+Math.min(shown,current.length)+' of '+current.length+' questions (100 in this guide, 2,000 across 20 companies)';
+ document.getElementById('cvCount').textContent=company.company+': showing '+Math.min(shown,current.length)+' of '+current.length+' questions (100 in this guide, 4,000 across 40 companies)';
  document.getElementById('cvList').innerHTML=current.slice(0,shown).map(function(q,i){
   return '<article class="qcard"><div class="qmeta"><span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
   +'<h3>'+(i+1)+'. '+esc(q.question)+'</h3><p class="qshort"><b>Say this first:</b> '+esc(q.short_answer)+'</p>'
@@ -445,11 +465,11 @@ function render(){
  document.getElementById('cvMore').style.display=shown<current.length?'':'none';
 }
 function start(){
- fetch('assets/career-vault-data.json?v=20261213follow1').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+ fetch('assets/career-vault-data.json?v=20261213wave2').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
-  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 20 company guides are open below, 100 questions each.</p>';
+  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 40 company guides are open below, 100 questions each.</p>';
   document.getElementById('cvApp').hidden=false;
   ['cvCompany','cvSearch','cvDiff'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){shown=20;render()})});
   document.getElementById('cvMore').onclick=function(){shown+=20;render()};
@@ -458,7 +478,7 @@ function start(){
  }).catch(function(){document.getElementById('cvStatus').innerHTML='<p style="margin:0">Your access is active, but the question bank could not load. Please refresh this page.</p>'});
 }
 function locked(signedIn){
- document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">The full 2,000-question bank across 20 companies opens with Career Vault or All-in-One access'+(signedIn?'.':' after sign-in.')+'</p><a class="btn" href="/payment?bundle=career-vault">Get Career Vault Access</a>'+(signedIn?'':' <a class="btn btn2" href="signin">Sign in</a>');
+ document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">The full 4,000-question bank across 40 companies opens with Career Vault or All-in-One access'+(signedIn?'.':' after sign-in.')+'</p><a class="btn" href="/payment?bundle=career-vault">Get Career Vault Access</a>'+(signedIn?'':' <a class="btn btn2" href="signin">Sign in</a>');
 }
 var tries=0;
 function check(){
