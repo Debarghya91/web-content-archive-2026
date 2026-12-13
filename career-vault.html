@@ -575,20 +575,29 @@ function render(){
   +'</div></details></article>'}).join('')||'<div class="card"><h3>No question found</h3><p>Try another topic or clear the search.</p></div>';
  document.getElementById('cvMore').style.display=shown<current.length?'':'none';
 }
+var started=false;
 function start(){
+ if(started)return;started=true;
  if(window.cvOwnerView)window.cvOwnerView();
- fetch('assets/career-vault-data.json?v=20261213-noat1').then(function(r){return r.json()}).then(function(d){
+ document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> Loading the question bank...</p>';
+ var ctl=('AbortController' in window)?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort()},45000):null;
+ fetch('assets/career-vault-data.json?v=20261213-noat1',ctl?{signal:ctl.signal}:undefined).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  if(timer)clearTimeout(timer);
   DATA=d;
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
+  var q=(document.getElementById('q')||{}).value||'';
+  if(q.trim()){var m=d.companies.filter(function(c){return c.company.toLowerCase().indexOf(q.trim().toLowerCase())===0})[0];if(m)sel.value=m.company;}
   document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 40 company guides are open below, 100 questions each.</p>';
   document.getElementById('cvApp').hidden=false;
   ['cvCompany','cvSearch','cvDiff'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){shown=20;render()})});
   document.getElementById('cvMore').onclick=function(){shown+=20;render()};
   document.querySelectorAll('[data-co]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-co');shown=20;render()})});
   render();
- }).catch(function(){document.getElementById('cvStatus').innerHTML='<p style="margin:0">Your access is active, but the question bank could not load. Please refresh this page.</p>'});
+ }).catch(function(){started=false;document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">Your access is active, but the question bank could not load.</p><button class="btn" type="button" onclick="window.cvRetry()">Try again</button>'});
 }
+window.cvRetry=function(){start()};
 function locked(signedIn){
  document.documentElement.classList.remove('cv-owner');
  document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">The full 4,000-question bank across 40 companies opens with Career Vault or All-in-One access'+(signedIn?'.':' after sign-in.')+'</p><a class="btn" href="/payment?bundle=career-vault">Get Career Vault Access</a>'+(signedIn?'':' <a class="btn btn2" href="signin">Sign in</a>');
@@ -596,17 +605,25 @@ function locked(signedIn){
 var tries=0;
 function check(){
  tries++;
+ if(typeof paBundleOwned==='function'&&paBundleOwned('career-vault')){start();return}
  if(typeof paGateState==='function'){
+  var settled=false;
+  var timer=setTimeout(function(){
+   if(settled)return;settled=true;
+   if(typeof paBundleOwned==='function'&&paBundleOwned('career-vault')){start();return}
+   document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">Access check is taking longer than usual.</p><button class="btn" type="button" onclick="window.cvRecheck()">Check again</button>';
+  },6000);
   paGateState().then(function(st){
+   if(settled)return;settled=true;clearTimeout(timer);
    var owned=st&&(st.isAdmin||(st.owned&&(st.owned['career-vault']||st.owned['all-in-one']||st.owned['all-in-one-upgrade'])));
    if(owned)start();else locked(!!(st&&st.signedIn));
-  }).catch(function(){locked(false)});
+  }).catch(function(){if(settled)return;settled=true;clearTimeout(timer);locked(false)});
   return;
  }
- if(typeof paBundleOwned==='function'&&paBundleOwned('career-vault')){start();return}
  if(tries>30){locked(false);return}
  setTimeout(check,400);
 }
+window.cvRecheck=function(){tries=0;document.getElementById('cvStatus').innerHTML='<p style="margin:0">Checking your access...</p>';check()};
 structureStatic();
 check();
 })();
