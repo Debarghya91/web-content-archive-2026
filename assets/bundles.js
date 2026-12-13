@@ -109,20 +109,11 @@ function paIsBuyer(){
   var set=paOwnedSet(); return Object.keys(set).some(function(id){return !!set[id];});
 }
 function paHideCostsForBuyers(){
-  /* Prices stay visible signed-out and for signed-in non-buyers, and on
-     courses a buyer does not own yet. Only an owned card hides its price.
-     Admin sees all prices for checking. Checkout always shows prices. */
-  if(/^\/payment(\/|$|\.html$)/.test(location.pathname))return;
-  var st=PA_GATE_RESOLVED_STATE; if(st&&st.isAdmin)return;
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return;}catch(e){}
-  if(!paIsBuyer())return;
-  document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){
-    var bid=a.dataset.paOwnedBid||'';
-    if(!bid){var m=/[?&]bundle=([^&#]*)/.exec(a.getAttribute('href')||'');try{bid=m?decodeURIComponent(m[1]):'';}catch(e){bid=m?m[1]:'';}}
-    if(!bid||!paBundleOwned(bid))return;
-    var card=a.closest('article,.pth-card,.bundle-card,section,div');
-    if(card)card.classList.add('pa-owned-card');
-  });
+  /* Prices are visible to everyone (13 Dec 2026 owner order): signed-out,
+     signed-in, buyers, premium and admin, on owned and unowned cards
+     alike. Owned cards keep their price next to the Open button so the
+     value is clear. This only clears any stale hiding class. */
+  document.querySelectorAll('.pa-owned-card').forEach(function(card){card.classList.remove('pa-owned-card');});
 }
 
 function paPremiumFeeling(){
@@ -182,7 +173,7 @@ function paRefreshOwnedUI(){
     var fe=document.getElementById('flagshipEyebrow'); if(fe) fe.textContent='Your programme \u00b7 All-in-one access';
     var fh=document.getElementById('flagshipHeading'); if(fh) fh.textContent='Your Integrated Course';
     var fo=document.getElementById('flagshipOfferLabel'); if(fo) fo.textContent='Included in your access';
-    var fp=document.getElementById('flagshipPrice'); if(fp) fp.style.display='none';
+    var fp=document.getElementById('flagshipPrice'); if(fp) fp.style.display='';
     var fs=document.getElementById('flagshipSeats'); if(fs) fs.style.display='none';
     var fa=document.getElementById('flagshipAccess'); if(fa) fa.textContent='Your Integrated Course is ready whenever you are.';
     var fc=document.getElementById('flagshipCta'); if(fc) fc.textContent='Continue learning \u2192';
