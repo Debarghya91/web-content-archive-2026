@@ -3017,3 +3017,21 @@ html.pf-dark #pfDrawer .pf-drawer-signout .pf-drawer-title,html.pf-dark #pfDrawe
 #pfDrawer #authSignOutBtn{flex:1 1 100%!important;order:4!important}
 #pfDrawer .pf-acct-crown{position:absolute;top:8px;left:50px;z-index:2;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#ffe08a,#d9a400);color:#0b1b35;border:2px solid #081630;box-shadow:0 4px 12px rgba(245,197,66,.45);font-size:14px;line-height:1;pointer-events:none}
 .pf-new-sign{display:inline-flex;align-items:center;vertical-align:middle;margin-left:7px;padding:2px 7px;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f5c542);color:#0b1b35;font-size:9.5px;font-weight:900;letter-spacing:.1em;line-height:1.4;box-shadow:0 3px 10px rgba(245,197,66,.35)}
+
+/* Table contrast fix (14 Dec 2026): the contrast guard forces light
+   text on td/th inside dark surfaces, but the base table rule kept a
+   white background, so rows were near-white text on white (homepage
+   "Which one should you buy?" table). Tables on dark surfaces now get
+   a navy background with light text in both modes; the white explorer
+   card keeps dark text; pf-tablewrap darkens in dark mode instead of
+   staying white under light text. */
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.fw-card,.ctrl-popover,.pf-tour-card,.pf-player-card,.pa-premium-banner,#pa-offer-banner,#pth-aio-popup,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table){background:#0b1e3f!important;color:#eef3fb!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.fw-card,.ctrl-popover,.pf-tour-card,.pf-player-card,.pa-premium-banner,#pa-offer-banner,#pth-aio-popup,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table) td{background:transparent!important;color:#eef3fb!important;border-color:#38507a!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.fw-card,#pa-help-panel) table:not(.explorer-table) tr:hover td{background:#142d55!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.fw-card,#pa-help-panel) table:not(.explorer-table) td :is(b,strong,span,small,em,li,p){color:#eef3fb!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.fw-card,#pa-help-panel) table:not(.explorer-table) td a{color:#ffe08a!important}
+html body .studio-canvas table.explorer-table td{color:#111827!important}
+html body .studio-canvas table.explorer-table td :is(b,strong,span,small,em,li,p){color:#111827!important}
+html.pf-dark .pf-tablewrap{background:#111827!important;border-color:#374151!important}
+html.pf-dark .pf-tablewrap td{background:transparent!important}
+html.pf-dark .pf-tablewrap tr:hover td{background:#1f2937!important}
