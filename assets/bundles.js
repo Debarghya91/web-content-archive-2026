@@ -565,9 +565,9 @@ function paRenderCheckoutSummary(){
   }
   var BENEFITS = {
     'integrated': ['Understand banking and master payments, step by step','Real payment journeys, cases, tests and interview preparation','BA, product, SWIFT and ISO 20022 in one structured course'],
-    'career-vault': ['Company interview questions with clear answers','What to say in the interview, in simple words','Top jobs checked daily with direct career page links'],
-    'all-in-one': ['Integrated Course plus Career Vault together','Learn the domain, then prepare to get hired','Best value: less than buying both separately'],
-    'all-in-one-upgrade': ['Add Career Vault to your Integrated Course','Company interview questions with clear answers','Top jobs checked daily with direct career page links']
+    'career-vault': ['Company interview questions with clear answers','What to say in the interview, in simple words','Official company career-page links'],
+    'all-in-one': ['Integrated Course plus Career Vault together','Includes every smaller course: Groups 1–5, BA/PO Studio, Payment Simulator, Investigation Lab, Practice Experiences and Interview Ready','Do not buy Integrated, Career Vault or any smaller course separately'],
+    'all-in-one-upgrade': ['Add Career Vault to your Integrated Course','Company interview questions with clear answers','Official company career-page links']
   };
   var what = document.getElementById('pth-co-what');
   if(what){
