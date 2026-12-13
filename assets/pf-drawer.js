@@ -101,6 +101,7 @@ function activeKeys(){
   if(file === 'ba-studio.html') return {drawer:'baStudio', tab:''};
   if(file === 'signin.html') return {drawer:'profile', tab:''};
   if(file === 'pricing.html' || file === 'payment.html' || file === 'my-purchases.html') return {drawer:'myPurchases', tab:''};
+  if(file === 'career-vault.html' || file === 'career-vault') return {drawer:'careerVault', tab:''};
   if(file === 'support.html' || file === 'contact.html') return {drawer:'helpAndSupport', tab:''};
   if(file === 'about.html') return {drawer:'about', tab:''};
   return {drawer:'', tab:''};
@@ -254,8 +255,19 @@ function initSwipe(){
 function init(){
   drawer = $('#pfDrawer');
   scrim = $('#pfDrawerScrim');
-  var names={helpAndSupport:'Help & Support',learn:'Courses & Free Lessons',practice:'Tests & Practice',interviewPrep:'Interview Preparation',reference:'Reference Library',communityChallenge:'Community',profile:'Profile & Settings'};
+  var names={helpAndSupport:'Help & Support',learn:'Courses & Free Lessons',practice:'Tests & Practice',reference:'Reference Library',communityChallenge:'Community',profile:'Profile & Settings'};
   Object.keys(names).forEach(function(k){var el=document.querySelector('[data-drawer="'+k+'"]');if(el){var t=el.querySelector('.pf-drawer-title')||el;if(t===el){}else t.textContent=names[k];}});
+  /* Interview Prep row replaced by Career Vault with a NEW sign
+     (13 Dec 2026), including on any stale cached page markup. */
+  var cvRow=document.querySelector('[data-drawer="interviewPrep"],[data-drawer="careerVault"]');
+  if(cvRow){
+    cvRow.setAttribute('data-drawer','careerVault');
+    cvRow.href=cvRow.href.replace(/interview-prep(\.html)?$/,'career-vault');
+    var cvTitle=cvRow.querySelector('.pf-drawer-title');
+    if(cvTitle) cvTitle.innerHTML='Career Vault <span class="pf-new-sign">NEW</span>';
+    var cvSub=cvRow.querySelector('.pf-drawer-sub');
+    if(cvSub) cvSub.textContent='Company interview guides and questions';
+  }
   markActive();
   repointPurchasesRow();
   initAppearance();
