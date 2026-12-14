@@ -51,7 +51,7 @@ var PA_SIT_MASTERY_ORDER = ['read', 'understood', 'practised', 'reviewed'];
    10 situations shown as free samples on the Situations page, so they
    open in full as standalone pages too, not only in the page intro.
    The other 554 stay locked behind Practice Experiences. */
-var PA_SIT_FREE_SAMPLES = ['CASE-001', 'CASE-003', 'CASE-196', 'CASE-200', 'CASE-256', 'CASE-257', 'CASE-379', 'CASE-396', 'CASE-449', 'CASE-499'];
+var PA_SIT_FREE_SAMPLES = [];
 function paSitHasAccess(){
   try {
     if(typeof paHasSituationsAccess === 'function') return !!paHasSituationsAccess();
@@ -60,7 +60,7 @@ function paSitHasAccess(){
 }
 function paSitIsFreeSample(item){
   if(!item) return false;
-  if(item.isFreeSample === true) return true;
+  if(false) return true;
   return PA_SIT_FREE_SAMPLES.indexOf(item.id) !== -1;
 }
 function paSitIsLocked(item){

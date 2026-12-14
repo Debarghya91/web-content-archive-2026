@@ -1420,8 +1420,6 @@ var PA_GATE_EARLY = (function(){
   if(!paBuyPromptHasSession()) return lessonId;
   var ch = paGateChapterOf(lessonId);
   if(!ch) return null;
-  if(PA_LESSON_GATE.first[ch] === lessonId) return null;
-  if(!PA_LESSON_GATE.part[ch]) return null;
   return lessonId;
 })();
 if(PA_GATE_EARLY){
@@ -1436,10 +1434,14 @@ if(PA_GATE_EARLY){
   })();
 }
 
-function paGateIsShortUnit(){
-  try { return /\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(window.location.pathname || ''); }
-  catch(e){ return false; }
+function paGateLockedPageKind(){
+  var p = window.location.pathname || '';
+  if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(p)) return 'short';
+  if(/^\/(free-kits|free-kit-[a-z0-9-]+)(\.html)?$/.test(p)) return 'kit';
+  if(/^\/weekly-case(\.html)?$/.test(p)) return 'weekly';
+  return null;
 }
+function paGateIsShortUnit(){ return !!paGateLockedPageKind(); }
 var PA_SHORT_EARLY = paGateIsShortUnit();
 if(PA_SHORT_EARLY){
   (function(){
@@ -1453,7 +1455,9 @@ if(PA_SHORT_EARLY){
 }
 function paGateApplyShortUnit(state){
   if(!paGateIsShortUnit()) return;
-  var unlocked = !!(state && (state.isAdmin || (state.owned && state.owned.integrated)));
+  var kind = paGateLockedPageKind();
+  var owned = (state && state.owned) || {};
+  var unlocked = !!(state && (state.isAdmin || owned.integrated || owned['all-in-one'] || (kind === 'weekly' && owned.practice)));
   var early = document.getElementById('pa-short-gate-early-styles');
   if(unlocked){
     if(early && early.parentNode) early.parentNode.removeChild(early);
@@ -1476,10 +1480,10 @@ function paGateApplyShortUnit(state){
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'Included in the Integrated Course');
   var h = document.createElement('h2');
-  h.textContent = 'Included in the Integrated Course';
+  h.textContent = kind === 'weekly' ? 'Included in Practice Experiences' : 'Included in the Integrated Course';
   panel.appendChild(h);
   var p = document.createElement('p');
-  p.textContent = 'This short course is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue.';
+  p.textContent = kind === 'weekly' ? 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. The free video lessons are open after free sign-in.' : 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. The free video lessons are open after free sign-in.';
   panel.appendChild(p);
   var buy = document.createElement('a');
   buy.className = 'pa-gate-buy';
@@ -1523,10 +1527,9 @@ function paGateChapterOf(lessonId){
 function paGateCanRead(lessonId, state){
   var ch = paGateChapterOf(lessonId);
   if(!ch) return true;
-  if(PA_LESSON_GATE.first[ch] === lessonId) return true;
-  if(!PA_LESSON_GATE.part[ch]) return true;
   if(state && state.isAdmin) return true;
-  if(state && state.owned && state.owned.integrated) return true;
+  if(state && state.owned && (state.owned.integrated || state.owned['all-in-one'])) return true;
+  if(!PA_LESSON_GATE.part[ch]) return false;
   if(state && state.owned && state.owned[PA_LESSON_GATE.part[ch]]) return true;
   return false;
 }
@@ -1693,7 +1696,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   }
   var foot = document.createElement('p');
   foot.className = 'pa-gate-foot';
-  foot.appendChild(document.createTextNode('The first lesson of every chapter is free to read in full. '));
+  var fv=document.createElement('a'); fv.href='/free-lessons'; fv.textContent='Watch the free video lessons'; foot.appendChild(fv); foot.appendChild(document.createTextNode('. '));
   var chLink = null;
   if(main){
     var anchors = main.querySelectorAll('a[href*="/chapters/"]');
@@ -1844,7 +1847,6 @@ function paGateBadgeLessonLinks(state){
     var locked = !paGateCanRead(lessonId, state);
     var badge = null, cls = null;
     if(locked){ badge = 'Locked'; cls = 'pa-gate-locked'; }
-    else if(PA_LESSON_GATE.first[ch] === lessonId){ badge = 'Free'; cls = 'pa-gate-free'; }
     else continue;
     a.setAttribute('data-pa-gate', locked ? 'locked' : 'free');
     var s = document.createElement('span');
@@ -1933,8 +1935,8 @@ function paFreePromptOnClick(ev){
   if(!paFreePromptIsFreeTarget(url)) return;
   if(paBuyPromptHasSession()) return;
   var shown = paBuyPromptShow(href, {
-    title: 'Sign in to start this free lesson',
-    body: 'This lesson is free. Sign in or create a free Payments Training Hub account to start it, and you return straight to the lesson.',
+    title: 'Sign in to continue',
+    body: 'Course lessons need an account and course access. Sign in, or watch the free video lessons first.',
     signupLabel: 'Create free account',
     fallback: '/courses'
   });
@@ -1947,8 +1949,8 @@ function paFreePromptGateDirectArrival(){
   try{ url = new URL(window.location.href); }catch(e){ return; }
   if(!paFreePromptIsFreeTarget(url)) return;
   paBuyPromptShow(url.pathname + url.search, {
-    title: 'Sign in to start this free lesson',
-    body: 'This lesson is free. Sign in or create a free Payments Training Hub account to start it, and you return straight to the lesson.',
+    title: 'Sign in to continue',
+    body: 'Course lessons need an account and course access. Sign in, or watch the free video lessons first.',
     signupLabel: 'Create free account',
     fallback: url.pathname,
     noDismiss: true

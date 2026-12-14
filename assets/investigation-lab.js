@@ -448,7 +448,7 @@
      the entitlement check resolves, cases past the first 2 stay
      locked (fail closed). A locked case shows its teaser plus
      the unlock card, never its scenario, evidence or decisions. */
-  var LAB_FREE_COUNT = 2;
+  var LAB_FREE_COUNT = 0;
   var labHasAccess = false;
   var labOpenLocked = null;
   function labCaseLocked(index){
