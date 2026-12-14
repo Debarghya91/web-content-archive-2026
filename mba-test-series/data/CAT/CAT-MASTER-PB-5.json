@@ -1,0 +1,640 @@
+{
+ "mock_id": "CAT-MASTER-PB-5",
+ "title": "Master Test 2: Payments Business Analyst (Open Book)",
+ "exam": "CAT",
+ "duration_minutes": 60,
+ "marking": {
+  "correct": 3,
+  "wrong": -1,
+  "unattempted": 0
+ },
+ "sections": [
+  {
+   "id": "S1",
+   "name": "Section 1",
+   "order": 1,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  },
+  {
+   "id": "S2",
+   "name": "Section 2",
+   "order": 2,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  },
+  {
+   "id": "S3",
+   "name": "Section 3",
+   "order": 3,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  }
+ ],
+ "items": [
+  {
+   "id": "pb-01-05",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A product owner says clearing and settlement are the same step. What should the BA explain?",
+   "options": [
+    "Clearing exchanges and validates payment instructions; settlement moves the funds between banks",
+    "Clearing moves funds and settlement only sends messages",
+    "Both steps happen only for card payments",
+    "Settlement happens before the payment is authorised"
+   ],
+   "correct_index": 0,
+   "explanation": "Clearing is the exchange, sorting, and validation of payment instructions between banks. Settlement is the actual movement of funds, often through central bank accounts. Treating them as one step hides timing, risk, and reconciliation requirements.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 1: Payment Basics for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-02-06",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A payment shows 'accepted by the scheme' but not 'settled'. What is the right interpretation?",
+   "options": [
+    "The payee has definitely received spendable funds",
+    "The scheme has accepted the instruction, but final funds movement has not yet completed",
+    "The payment has failed and must be resent",
+    "The payer has not been debited yet in any case"
+   ],
+   "correct_index": 1,
+   "explanation": "Scheme acceptance confirms the instruction passed scheme checks and entered processing. Settlement is a separate step that moves funds between banks. A BA must not report acceptance to customers as final receipt of funds.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 2: Payment Lifecycle and States",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-03-07",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A BA must explain why a NEFT payment sent just after a batch cutoff waits for the next batch. What is the reason?",
+   "options": [
+    "The bank lost the payment",
+    "NEFT only works on Mondays",
+    "NEFT processes in scheduled batches, so late instructions join the next batch",
+    "The payee bank refused the payment"
+   ],
+   "correct_index": 2,
+   "explanation": "NEFT groups instructions into batches processed on a schedule. An instruction arriving after a batch closes must wait for the following batch. Cutoff and batch rules must be visible to customers and operations so waits are expected.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 3: India Rails - UPI, IMPS, NEFT, RTGS",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-04-08",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A same-day ACH payment is requested late in the day. What must the BA confirm about cutoffs?",
+   "options": [
+    "Same-day ACH has no cutoffs at all",
+    "Cutoffs only apply to international payments",
+    "All ACH payments settle instantly regardless of timing",
+    "The submission must meet the same-day ACH processing window, or it will settle on a later schedule"
+   ],
+   "correct_index": 3,
+   "explanation": "Same-day ACH has defined submission windows, and instructions missing a window settle later. Cutoff rules must be in requirements, customer guidance, and operations runbooks. Assuming instant settlement for all ACH creates failed expectations.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 4: US Rails - Fedwire, FedNow, ACH, CHIPS",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-05-09",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A corporate asks for structured remittance information on a SEPA credit transfer. Why does this matter to the payee?",
+   "options": [
+    "It makes the payment slower for no reason",
+    "It lets the payee reconcile the payment automatically against invoices",
+    "It hides the payer identity",
+    "It removes the need for an IBAN"
+   ],
+   "correct_index": 1,
+   "explanation": "Structured remittance data, such as invoice references in defined fields, supports automated reconciliation by the payee. Unstructured free text is harder to match. For corporates, good remittance data reduces manual work and breaks.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 5: Europe Rails - SEPA and T2",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-06-10",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A UK bank is moving CHAPS payments to ISO 20022. What is the main data benefit the BA should highlight?",
+   "options": [
+    "Richer structured data, including remittance information and party details, improving automation and reconciliation",
+    "Less data can be carried",
+    "Payments become anonymous",
+    "No validation is needed"
+   ],
+   "correct_index": 0,
+   "explanation": "ISO 20022 carries richer structured data than the older formats, supporting better remittance detail, party identification, and straight-through processing. This improves reconciliation and compliance screening. Migration requirements must capture the new data fields.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 6: UK Rails - Faster Payments, CHAPS, BACS",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-07-01",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A bank sends a single customer credit transfer via SWIFT using the MT format. Which message type is used?",
+   "options": [
+    "MT202",
+    "MT950",
+    "MT940",
+    "MT103"
+   ],
+   "correct_index": 3,
+   "explanation": "MT103 is the single customer credit transfer message, carrying payer, payee, amount, and remittance details. MT202 covers bank-to-bank transfers, while MT940 and MT950 are statement messages. A BA must know MT103 as the core customer payment message.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 7: SWIFT MT Messages Essentials",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-08-02",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A message identifier reads 'pacs.008.001.08'. What does the 'pacs' part indicate?",
+   "options": [
+    "It is a pain initiation message",
+    "It is a statement message",
+    "It belongs to the payments clearing and settlement message family",
+    "It is a securities message"
+   ],
+   "correct_index": 2,
+   "explanation": "The pacs family covers payments clearing and settlement messages exchanged between financial institutions. Pain covers payment initiation, camt covers cash management, and other families cover other domains. The prefix tells the BA which business area the message serves.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 8: ISO 20022 Fundamentals",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-09-03",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A pacs.008 carries a UETR. What is the UETR used for?",
+   "options": [
+    "To uniquely track the payment end to end across all banks and systems",
+    "To set the exchange rate",
+    "To identify the card number",
+    "To replace the amount field"
+   ],
+   "correct_index": 0,
+   "explanation": "The Unique End-to-End Transaction Reference (UETR) stays with the payment across every leg, enabling tracking through gpi and investigations. It does not set rates or amounts. Requirements must preserve the UETR through mapping and forwarding.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 9: pacs.008 and Payment Messages",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-10-04",
+   "section": "S1",
+   "type": "mcq",
+   "question": "What is the key feature of a cover payment?",
+   "options": [
+    "No banks are involved",
+    "The payment instruction goes directly to the payee bank while funds move separately through correspondent accounts",
+    "The payer hand-delivers cash",
+    "The payment is never settled"
+   ],
+   "correct_index": 1,
+   "explanation": "In a cover payment, the instruction travels directly to the creditor bank while the funding moves through correspondent accounts via a separate cover message. This can speed the instruction and improve data. The BA must understand both legs to trace breaks.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 10: Correspondent Banking and Nostro Vostro",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-11-05",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A corporate treasurer complains that a payment credited a day later than expected. What should the BA check first?",
+   "options": [
+    "The colour of the payment screen",
+    "The value date, cutoff, currency calendar, and rail timing for that payment",
+    "The customer's shoe size",
+    "The bank's advertising"
+   ],
+   "correct_index": 1,
+   "explanation": "Late credit is usually explained by value-date rules, cutoff times, holidays, or rail timing. Checking these facts first gives a clear answer before escalating. Other factors are irrelevant to settlement timing.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 11: Charges, FX and Value Dating",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-12-06",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A payment hub must handle end-of-day processing. What should the BA specify for in-flight payments at day-end?",
+   "options": [
+    "Abandon them with no record",
+    "Force all of them to settle instantly",
+    "Define which states roll to the next day, which complete, and how statuses and value dates are handled",
+    "Delete their audit trails"
+   ],
+   "correct_index": 2,
+   "explanation": "Day-end boundaries need explicit rules for payments in each state so none are lost, duplicated, or mis-valued. Value dates, cutoffs, and reconciliation all depend on these rules. Abandoning or forcing settlement creates breaks.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 12: Cutoffs, Calendars and Settlement Timing",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-13-07",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A card payment is authorised but the merchant never clears it. What happens to the cardholder hold?",
+   "options": [
+    "It stays forever",
+    "It is converted to a chargeback automatically",
+    "The authorisation hold expires after a defined period and the funds become available again",
+    "The card is cancelled"
+   ],
+   "correct_index": 2,
+   "explanation": "Authorisation holds expire if no clearing record arrives within the scheme or issuer timeframe, releasing the held funds. Requirements must state hold durations and customer messaging. Expiry is normal; it is not a chargeback or cancellation.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 13: Cards Lifecycle for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-14-08",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A payment mentions a sanctioned country only in free-text remittance information. What should the design do?",
+   "options": [
+    "Ignore remittance text entirely",
+    "Screen relevant free-text fields as well as structured fields, under compliance-approved rules",
+    "Delete the remittance text",
+    "Approve it because the payee name is clean"
+   ],
+   "correct_index": 1,
+   "explanation": "Sanctions risk can hide in remittance and narrative fields, so screening scope must cover agreed text fields, not only names. Compliance defines which fields are screened and how alerts are handled. Ignoring text creates evasion risk.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 14: Sanctions Screening Basics for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-15-09",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A fraud team wants to block a payment in real time. What must the BA specify for the customer experience?",
+   "options": [
+    "No message at all",
+    "Automatic account closure with no explanation",
+    "A message accusing the customer of fraud",
+    "A clear message explaining the payment is held for security checks, with a route to contact the bank"
+   ],
+   "correct_index": 3,
+   "explanation": "Held payments need clear, neutral messaging and a contact route so genuine customers can resolve the hold quickly. Accusatory or silent handling damages trust and increases complaints. Security and service must be balanced.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 15: AML, KYC and Fraud Basics for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-16-10",
+   "section": "S2",
+   "type": "mcq",
+   "question": "What happens if a participant in a netting system cannot meet its net settlement obligation?",
+   "options": [
+    "Nothing; the system ignores it",
+    "All other payments are doubled",
+    "Default procedures apply, which may include unwinding, guarantees, or loss sharing under system rules",
+    "The system closes forever"
+   ],
+   "correct_index": 2,
+   "explanation": "Netting systems have default rules to handle a participant shortfall, protecting other participants and system stability. Procedures, guarantees, and loss-sharing are defined in advance. A BA must understand that netting carries this dependency risk.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 16: Clearing, Netting and Settlement Models",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-17-01",
+   "section": "S2",
+   "type": "mcq",
+   "question": "What is the purpose of payment reconciliation?",
+   "options": [
+    "To design marketing campaigns",
+    "To set payment fees",
+    "To delete old records",
+    "To confirm that internal records, bank statements, and ledger entries agree, and to surface breaks for investigation"
+   ],
+   "correct_index": 3,
+   "explanation": "Reconciliation compares records from different sources to prove completeness and accuracy. Differences, or breaks, signal errors, missing settlements, or fraud. It is a core financial control, not a marketing or pricing activity.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 17: Reconciliation for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-18-02",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A customer says a payment has not arrived. What is the correct first investigation step?",
+   "options": [
+    "Tell the customer to send it again immediately",
+    "Refund without checking",
+    "Trace the payment by reference, status, and tracking data to establish where it is in the chain",
+    "Ignore the query for a week"
+   ],
+   "correct_index": 2,
+   "explanation": "Tracing by UETR, references, and status establishes whether the payment is queued, settled, rejected, or lost. This evidence guides the next step. Immediate resending risks duplication, and blind refunds risk loss.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 18: Exceptions and Investigations Basics",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-19-03",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A pacs.002 reports status RJCT. What does this mean?",
+   "options": [
+    "The payment was accepted",
+    "The payment instruction was rejected",
+    "The payment is pending forever",
+    "The payment was returned after settlement"
+   ],
+   "correct_index": 1,
+   "explanation": "RJCT is the ISO 20022 status for rejection of an instruction. ACCP indicates acceptance. Status codes must be mapped to customer and operations messages so each outcome is handled correctly.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 19: Error Codes, Rejects and Returns",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-20-04",
+   "section": "S2",
+   "type": "mcq",
+   "question": "An MT message carries an unstructured address in two free-text lines. How should it map to structured MX address elements?",
+   "options": [
+    "Copy both lines into the town field",
+    "Parse and allocate components to the correct structured elements where possible, with rules for unparseable data and manual review",
+    "Delete the address",
+    "Put the whole address in the amount field"
+   ],
+   "correct_index": 1,
+   "explanation": "Free-text addresses need parsing rules, fallbacks, and review handling to populate structured elements without losing or misplacing data. Blind copying corrupts screening and routing. Mapping specs must define parsing and exception rules.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 20: Field Mapping MT to MX Basics",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-21-05",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A BA finds two stakeholders want conflicting cutoff behaviours. What is the right approach?",
+   "options": [
+    "Pick one silently",
+    "Implement both at the same time",
+    "Surface the conflict, gather evidence on scheme rules and customer impact, and facilitate a documented decision",
+    "Ignore both stakeholders"
+   ],
+   "correct_index": 2,
+   "explanation": "Conflicts need facilitated resolution with evidence and a recorded decision. Silent choices and dual implementations create inconsistency. A BA's role is to make trade-offs explicit and get agreement.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 21: Requirements for a Payments Migration",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-22-06",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A BA is profiling payment data before migration. What does profiling reveal?",
+   "options": [
+    "Data patterns, value distributions, quality issues, and edge cases in the actual data",
+    "Staff opinions only",
+    "Future stock prices",
+    "Office layouts"
+   ],
+   "correct_index": 0,
+   "explanation": "Data profiling examines real values to find formats, ranges, duplicates, missing data, and outliers. It grounds mapping and validation in evidence rather than assumptions. Profiling prevents surprises at cutover.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 22: Mapping Documents and Data Analysis",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-23-07",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A third-party provider asks for a customer's online banking password to initiate a payment. What is the correct response?",
+   "options": [
+    "Share the password",
+    "Write the password in the API spec",
+    "Email the password to the provider",
+    "Refuse: authentication must use secure redirect or token-based flows, never password sharing"
+   ],
+   "correct_index": 3,
+   "explanation": "Open banking and secure API models never require password sharing. Customers authenticate directly with their bank and grant scoped tokens. Password sharing enables fraud and breaches security rules.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 23: API Specs for Payment Initiation",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-24-08",
+   "section": "S3",
+   "type": "mcq",
+   "question": "Why must UAT use realistic payment volumes and data shapes?",
+   "options": [
+    "Realistic data is unnecessary",
+    "Because small clean samples hide performance, data quality, and exception issues that appear at real scale",
+    "Because testers prefer easy data",
+    "Because production data can be copied without controls"
+   ],
+   "correct_index": 1,
+   "explanation": "Realistic volumes, messy data, and edge cases reveal performance and handling issues that tiny clean samples miss. Test data must be realistic but properly controlled and masked. Scale testing matters for payment hubs.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 24: UAT for a Hub Go-Live",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-25-09",
+   "section": "S3",
+   "type": "mcq",
+   "question": "Test data must cover a payment just below, at, and just above a limit. What technique is this?",
+   "options": [
+    "Random guessing",
+    "No testing",
+    "Happy-path testing only",
+    "Boundary value testing, which checks behaviour at the edges of a rule"
+   ],
+   "correct_index": 3,
+   "explanation": "Boundary testing probes the edges where defects cluster: just inside, exactly on, and just outside a limit. It proves limit enforcement precisely. Random or happy-path testing misses edge defects.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 25: Test Data and Certification",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-26-10",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A hub upgrade requires zero payment loss. What release approach best supports this?",
+   "options": [
+    "Switch off the hub with no plan",
+    "A controlled release with draining, version compatibility, rollback, and reconciliation checks",
+    "Delete in-flight payments first",
+    "Release without testing"
+   ],
+   "correct_index": 1,
+   "explanation": "Safe releases drain or migrate in-flight work, keep versions compatible, allow rollback, and verify reconciliation after. Unplanned switch-offs lose payments. Release requirements are part of hub architecture.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 26: Payment Hub Architecture for a BA",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-27-01",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A cross-border payment shows as settled by the sender bank but the payee bank has no record. What is the most likely investigation path?",
+   "options": [
+    "Assume the payee is lying",
+    "Close the case with no evidence",
+    "Send a duplicate immediately",
+    "Trace the UETR and leg-by-leg confirmations to find where the chain breaks, then query the last confirming bank"
+   ],
+   "correct_index": 3,
+   "explanation": "Leg-by-leg tracing with UETR and gpi confirmations locates the break: which bank last confirmed and which has no record. Targeted queries then resolve the gap. Duplicates and assumptions worsen the case.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 27: Advanced Exceptions and Multi-Leg Investigations",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-28-02",
+   "section": "S3",
+   "type": "mcq",
+   "question": "During parallel run, the new system produces a different charge total for the same payments. What must happen?",
+   "options": [
+    "Ignore the difference",
+    "Go live with the difference",
+    "Investigate the difference, determine which system is correct, fix the defect, and re-run the comparison",
+    "Delete the comparison report"
+   ],
+   "correct_index": 2,
+   "explanation": "Output differences are findings that must be explained: defect, rule change, or data difference. Each needs a decision and evidence. Ignoring charge differences risks customer and ledger impact at go-live.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 28: Migration Cutover and Parallel Run Scenarios",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-29-03",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A participant fails to fund its net settlement obligation. What protects the other participants?",
+   "options": [
+    "Nothing at all",
+    "Doubling the obligation",
+    "Hope",
+    "System default procedures, guarantees, collateral, or loss-sharing rules defined in advance"
+   ],
+   "correct_index": 3,
+   "explanation": "Netting systems define default handling in advance: guarantees, collateral, and loss sharing protect survivors. These arrangements are part of system design and risk management. Hope is not a control.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 29: Reconciliation Breaks and Settlement Failures",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "pb-30-04",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A payment hub go-live is in two weeks and UAT shows the exception queue is unusable for operations. What should the BA recommend?",
+   "options": [
+    "Go live and train staff later",
+    "Let customers handle exceptions",
+    "Remove the exception queue",
+    "Treat queue usability as a go-live blocker: fix the queue, retest with operations, and delay if needed rather than launching unworkable operations"
+   ],
+   "correct_index": 3,
+   "explanation": "An unusable exception queue means operations cannot resolve failures, so go-live would strand payments. Fixing and retesting with operators is required, even if it delays launch. Removing the queue removes the control.",
+   "difficulty": "medium",
+   "topic": "Payments BA Test 30: End-to-End Applied Scenarios - BA in Action",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  }
+ ],
+ "certificate_name": "Certificate of Completion: Payments Business Analyst Master Test",
+ "master_id": "MASTER-PB",
+ "pass_correct": 24,
+ "open_book": true
+}

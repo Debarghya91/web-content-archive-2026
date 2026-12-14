@@ -1,0 +1,640 @@
+{
+ "mock_id": "CAT-MASTER-PX-6",
+ "title": "Master Test 3: Expert Payments (Open Book)",
+ "exam": "CAT",
+ "duration_minutes": 60,
+ "marking": {
+  "correct": 3,
+  "wrong": -1,
+  "unattempted": 0
+ },
+ "sections": [
+  {
+   "id": "S1",
+   "name": "Section 1",
+   "order": 1,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  },
+  {
+   "id": "S2",
+   "name": "Section 2",
+   "order": 2,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  },
+  {
+   "id": "S3",
+   "name": "Section 3",
+   "order": 3,
+   "question_count": 10,
+   "time_limit_minutes": 20
+  }
+ ],
+ "items": [
+  {
+   "id": "px-01-06",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A bank's SEPA implementation team is debating whether the SCT and SDD schemes can share one processing engine. What is the strongest argument that they need distinct rule handling?",
+   "options": [
+    "SCT and SDD use completely different currencies.",
+    "SDD payments never settle in central bank money.",
+    "SCT is a push payment and SDD is a pull payment, so mandates, consent and refund rights differ fundamentally.",
+    "SCT has no exception handling while SDD has extensive rules."
+   ],
+   "correct_index": 2,
+   "explanation": "In SCT the payer pushes funds, while in SDD the payee pulls funds under a mandate given by the payer. That difference drives mandate management, pre-notification, consent checks and the distinct refund rights for direct debits. A shared engine is possible, but the scheme rule handling must reflect these different models.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 1: SEPA Rulebooks in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-02-07",
+   "section": "S1",
+   "type": "mcq",
+   "question": "An SCT payment is stopped for sanctions screening and the screening result is a genuine match. What should the bank do?",
+   "options": [
+    "Release the payment to avoid breaching the scheme timeline.",
+    "Return the payment without recording the screening outcome.",
+    "Ask the payer to resend with a different beneficiary name.",
+    "Follow sanctions obligations, which override scheme timing, and handle the payment per the sanctions regime."
+   ],
+   "correct_index": 3,
+   "explanation": "Sanctions obligations are legal duties that override scheme execution timelines. A genuine match must be handled according to the applicable sanctions regime, which may require blocking or reporting. Releasing the payment to meet a timeline would breach the law.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 2: SCT Scheme Rules and Timelines",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-03-08",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A debtor claims an SDD collection was never authorised. The creditor produces a mandate, but the debtor says the signature is forged. What is the right handling?",
+   "options": [
+    "The creditor's word settles the matter with no investigation.",
+    "The debtor bank must refuse all future mandates from that creditor.",
+    "The claim must be investigated as an unauthorised transaction, with the mandate evidence examined and the scheme refund rules applied.",
+    "The debtor must prove forgery in court before any refund."
+   ],
+   "correct_index": 2,
+   "explanation": "An unauthorised claim triggers the scheme and legal protections for the debtor, including extended refund rights for unauthorised collections. The mandate evidence must be examined rather than assumed valid. The bank and creditor must follow the defined investigation and refund process.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 3: SDD Core and B2B in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-04-09",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A bank's T2 reference data for a counterparty BIC is outdated. What is the most likely operational impact?",
+   "options": [
+    "No impact, because BICs never change.",
+    "Payments will automatically find the new BIC.",
+    "Only the statement narrative will be affected.",
+    "Payments may be rejected, misrouted or delayed until the reference data is corrected."
+   ],
+   "correct_index": 3,
+   "explanation": "BICs and participant data change over time as banks merge, rename or restructure. Outdated reference data causes validation failures, misrouting or delays. Reference data must be refreshed from authoritative sources and validated before payments are released.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 4: TARGET Services: T2 in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-05-10",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A BA is documenting TIPS timeout handling. Which requirement best captures the expert approach?",
+   "options": [
+    "On timeout, always assume failure.",
+    "On timeout, delete the payment record.",
+    "On timeout, wait for the customer to complain.",
+    "On timeout, mark the payment as uncertain, trigger an automated status investigation, and block duplicate resends until the outcome is known."
+   ],
+   "correct_index": 3,
+   "explanation": "Timeout means unknown, not failed. The system must preserve the payment state as uncertain, investigate automatically and prevent duplicate resends that could double-pay. This design protects the customer and the bank from the most damaging timeout outcome, an accidental duplicate.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 5: TIPS Instant Payments in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-06-01",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A bank receives a pacs.008 in a newer ISO 20022 version than its system supports. What is the safest handling?",
+   "options": [
+    "Process it anyway and ignore unknown elements.",
+    "Convert it to an MT message automatically.",
+    "Reject or hold it per the usage guidelines, since version mismatch can change meaning and validation.",
+    "Strip all new elements and process the remainder."
+   ],
+   "correct_index": 2,
+   "explanation": "Message versions define the exact schema, fields and rules. Processing a newer version as if it were an older one risks misreading data or missing mandatory information. The safe handling is to reject or hold under the agreed guidelines until the version is supported.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 6: ISO 20022 Message Versions and Supplementary Data",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-07-02",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A sanctions screening engine flags a payment because the beneficiary town name matches a sanctioned location. The structured country code shows a different, unsanctioned country. What should the analyst do?",
+   "options": [
+    "Release the payment immediately without review.",
+    "Block the payment permanently with no investigation.",
+    "Delete the town field and rescreen.",
+    "Investigate using all structured fields together, since town names repeat across countries and the full address context matters."
+   ],
+   "correct_index": 3,
+   "explanation": "Town names are ambiguous across countries, which is exactly why structured addresses carry country codes and other components. The analyst must consider the full address context, the party identity and other evidence before deciding. Neither automatic release nor automatic blocking is sound without that review.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 7: Structured Addresses and Party Identification",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-08-03",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A payment chain includes an intermediary bank. Why must the original instruction preserve the full payment information through each hop?",
+   "options": [
+    "Because intermediaries need the data for marketing.",
+    "Because the information is decorative.",
+    "Because each bank must be able to screen, process and pass on the payment with complete and accurate data.",
+    "Because the beneficiary bank ignores it anyway."
+   ],
+   "correct_index": 2,
+   "explanation": "Every bank in the chain has screening, processing and record-keeping duties. Truncating or altering payment information breaks screening, causes repair and can breach transparency requirements. Complete data must flow end to end, with charges and deductions handled transparently.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 8: CBPR+ Usage Guidelines and Message Design",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-09-04",
+   "section": "S1",
+   "type": "mcq",
+   "question": "Why must a return carry the original payment references, such as the original instruction identification?",
+   "options": [
+    "For decoration only.",
+    "Because returns must look identical to new payments.",
+    "So the payer bank can match the return to the original payment, update its state and reconcile automatically.",
+    "To confuse the reconciliation system."
+   ],
+   "correct_index": 2,
+   "explanation": "Returns are matched to originals by reference. Without the original identifiers, the payer bank cannot link the funds to the original instruction, update the customer position or reconcile. Reference linkage is what makes returns processable without manual investigation.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 9: Reject vs Return Rules in CBPR+",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-10-05",
+   "section": "S1",
+   "type": "mcq",
+   "question": "A pacs.008 includes structured remittance information with an invoice reference. Why does the beneficiary value this?",
+   "options": [
+    "It has no value to the beneficiary.",
+    "It increases the payment amount.",
+    "It replaces the need for an invoice.",
+    "It lets the beneficiary's systems match the payment to the open invoice automatically, without manual allocation."
+   ],
+   "correct_index": 3,
+   "explanation": "Structured remittance data carries references the beneficiary's receivables system can match automatically. This drives auto-allocation, reduces manual cash application and speeds up reconciliation. Rich remittance data is one of the main business benefits of ISO 20022.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 10: pacs and pain Messages in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-11-06",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A bank sets an intraday liquidity buffer. What should determine the size of the buffer?",
+   "options": [
+    "A random number chosen each morning.",
+    "The colour of the treasury dashboard.",
+    "The profile of expected flows, the size of large payments, historical volatility and stress scenarios.",
+    "The number of branches the bank has."
+   ],
+   "correct_index": 2,
+   "explanation": "Buffers must reflect the actual risk: large payment sizes, flow volatility, concentration of outflows and plausible stress events such as a delayed inflow. A buffer sized to the real profile protects settlement without tying up excessive funds. Random or cosmetic sizing provides no protection.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 11: Intraday Liquidity Management",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-12-07",
+   "section": "S2",
+   "type": "mcq",
+   "question": "During a stress event, a bank's queue grows and its funding options narrow. What is the most appropriate escalation?",
+   "options": [
+    "Escalate to treasury and senior management early, with queue data and funding options, and communicate with affected counterparties as needed.",
+    "Wait silently and hope the queue clears.",
+    "Cancel all queued payments without notice.",
+    "Blame the payment system operator publicly."
+   ],
+   "correct_index": 0,
+   "explanation": "Early escalation gives treasury time to arrange funding and management time to make decisions before cutoffs. Queue data and options make the escalation actionable. Silence wastes the window in which action is possible.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 12: Queues, Gridlock and Liquidity Optimisation",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-13-08",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A bank's collateral management system fails to update after a securities settlement. What is the immediate risk?",
+   "options": [
+    "The bank will have too much collateral.",
+    "The bank may overstate or understate its available collateral, leading to failed credit draws or unnecessarily constrained payments.",
+    "No risk, because collateral data is never used.",
+    "The payment system will fix the data automatically."
+   ],
+   "correct_index": 1,
+   "explanation": "Collateral availability data drives credit decisions. Stale data can make the bank believe it has capacity it lacks, causing failed draws, or believe it lacks capacity it has, constraining payments unnecessarily. Accurate, timely collateral data is an operational necessity.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 13: Liquidity Funding and Collateral",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-14-09",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A bank detects a pattern of fraud through a specific third-party provider. What should it do?",
+   "options": [
+    "Block all third-party access permanently without process.",
+    "Ignore the pattern.",
+    "Follow the regulatory process for addressing the risk, which may include reporting, investigation and proportionate measures, while preserving lawful access.",
+    "Charge the provider a fine directly."
+   ],
+   "correct_index": 2,
+   "explanation": "Fraud concerns must be handled through the defined regulatory process, with evidence, reporting and proportionate action. Blanket blocking without process would breach open banking duties, while ignoring fraud would breach security duties. The framework balances access with risk management.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 14: PSD2 and PSD3 in Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-15-10",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A BA is specifying FEMA purpose code validation. Which design is most effective?",
+   "options": [
+    "A governed list of purpose codes, with the code required, validated against the transaction type and supporting documents, and exceptions routed for review.",
+    "Free text purpose with no validation.",
+    "A single purpose code for all payments.",
+    "No purpose code at all."
+   ],
+   "correct_index": 0,
+   "explanation": "Purpose codes must be accurate and consistent for reporting and compliance. A governed list with validation against transaction type and documents, plus exception handling, ensures accuracy. Free text or a single code destroys the classification value.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 15: FEMA and Cross-Border Regulation",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-16-01",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A bank processes payment messages containing names, addresses and account numbers. Why is this personal data under GDPR?",
+   "options": [
+    "It is not personal data because it is financial.",
+    "Only names count as personal data.",
+    "It identifies or can identify individuals, directly or indirectly, so GDPR applies to its processing.",
+    "Account numbers are never personal data."
+   ],
+   "correct_index": 2,
+   "explanation": "Personal data is any information relating to an identified or identifiable person. Payment data routinely identifies payers and beneficiaries, so it falls squarely within GDPR. Financial context does not remove data protection duties.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 16: GDPR for Payment Data",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-17-02",
+   "section": "S2",
+   "type": "mcq",
+   "question": "What is an impact tolerance in operational resilience terms?",
+   "options": [
+    "The maximum profit a bank will accept.",
+    "The maximum tolerable disruption to an important business service, in terms such as duration and volume, before harm becomes unacceptable.",
+    "The number of staff allowed on holiday.",
+    "A marketing target."
+   ],
+   "correct_index": 1,
+   "explanation": "Impact tolerance expresses how much disruption an important service can absorb before the harm to customers or the system becomes unacceptable. It is set by the board and drives resilience investment and testing. Services must be able to remain within tolerance under severe but plausible scenarios.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 17: Operational Resilience and Regulatory Expectations",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-18-03",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A hub processes payments from many channels. Why should channel adapters be separated from core payment processing?",
+   "options": [
+    "Separation is unnecessary.",
+    "So channels can bypass core controls.",
+    "So each channel can be added or changed without touching core logic, and core rules apply consistently regardless of channel.",
+    "So core logic can be duplicated per channel."
+   ],
+   "correct_index": 2,
+   "explanation": "Adapters translate channel-specific formats into a common internal model, while core processing applies shared validation, routing and state rules. This separation lets new channels be added cheaply and ensures consistent control. Duplicating core logic per channel creates drift and gaps.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 18: Payment Hub Design and State Machines",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-19-04",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A payment service processes the same message twice because of a redelivery from the message queue. What design prevents double posting?",
+   "options": [
+    "Idempotent consumers that check whether the message was already processed, using a unique message identifier and a processed-record store.",
+    "Processing messages as fast as possible.",
+    "Deleting messages immediately.",
+    "Using only one server."
+   ],
+   "correct_index": 0,
+   "explanation": "Message queues offer at-least-once delivery, so consumers must tolerate redelivery. An idempotent consumer records processed message identifiers and skips duplicates, ensuring each message's effect happens once. This is a fundamental pattern for reliable payment processing.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 19: Idempotency and Duplicate Handling",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-20-05",
+   "section": "S2",
+   "type": "mcq",
+   "question": "A payment service uses bulkheads to isolate dependencies. What does this mean?",
+   "options": [
+    "The service runs on a ship.",
+    "All dependencies share one pool.",
+    "Bulkheads remove the need for timeouts.",
+    "Resources such as thread pools are partitioned per dependency, so one slow dependency cannot consume all capacity."
+   ],
+   "correct_index": 3,
+   "explanation": "Bulkheads, borrowed from ship design, partition resources so a failure in one compartment does not flood the whole vessel. In software, separate thread pools or connection pools per dependency contain the blast radius of a slow or failing dependency. Other dependencies keep working.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 20: Resilience Patterns and Failure Design",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-21-06",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A webhook delivers a payment status update, but the receiving system is down. What must the webhook design handle?",
+   "options": [
+    "Retries with backoff, durable event storage and a way for the receiver to reconcile missed events.",
+    "Nothing; lost webhooks do not matter.",
+    "Sending each event only once with no retry.",
+    "Deleting the event."
+   ],
+   "correct_index": 0,
+   "explanation": "Webhooks are delivered over unreliable networks to systems that may be down. Reliable design requires durable events, retries with backoff and a reconciliation mechanism such as a status query API. Fire-and-forget delivery loses critical status updates.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 21: API Design for Payment Initiation",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-22-07",
+   "section": "S3",
+   "type": "mcq",
+   "question": "An investigation query uses the wrong payment reference. What is the likely result?",
+   "options": [
+    "The query will fail to match, causing delay while the correct reference is established.",
+    "The receiving bank will guess the correct payment.",
+    "The payment will be refunded automatically.",
+    "References do not matter in investigations."
+   ],
+   "correct_index": 0,
+   "explanation": "Investigation queries match on references such as the transaction identification. A wrong reference means the receiving bank cannot find the payment, so the query stalls until corrected. Reference accuracy is as important in investigations as in the original payment.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 22: Multi-Leg Investigations and Case Management",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-23-08",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A suspense account holds unreconciled payment items. What is the correct discipline for suspense accounts?",
+   "options": [
+    "Let items accumulate indefinitely.",
+    "Clear items promptly, age and escalate old items, and never use suspense as a permanent home for unexplained differences.",
+    "Use suspense to hide losses.",
+    "Post all payments to suspense."
+   ],
+   "correct_index": 1,
+   "explanation": "Suspense accounts are temporary holding places for items awaiting resolution. Discipline requires prompt clearing, ageing review and escalation, so unexplained items do not accumulate. Using suspense to hide losses is a serious control failure.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 23: Nostro Breaks and Reconciliation Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-24-09",
+   "section": "S3",
+   "type": "mcq",
+   "question": "An uncertain payment is resolved as settled after investigation. What must happen to the customer communication?",
+   "options": [
+    "The customer must be told the confirmed outcome, the payment state updated and any temporary holds or blocks released.",
+    "Nothing; the customer will guess.",
+    "The customer must be told it failed.",
+    "The payment must be reversed anyway."
+   ],
+   "correct_index": 0,
+   "explanation": "Resolution of uncertainty must close the loop: the customer learns the confirmed outcome, the system reflects the true state and any protective holds are released. Leaving the customer in uncertainty after resolution is a service failure.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 24: Timeout, Reversal and Uncertainty Design",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-25-10",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A BA is documenting settlement failure handling. Which requirement best serves operations?",
+   "options": [
+    "Failures should not happen.",
+    "On settlement failure, the system must identify the failing leg, notify operations with the cause, apply the defined retry or unwind procedure and update participant positions consistently.",
+    "Failures should be hidden.",
+    "Operations should guess the cause."
+   ],
+   "correct_index": 1,
+   "explanation": "Failure handling requirements must name the detection, notification, procedure and position update steps. This gives operations a defined playbook and gives developers testable behaviour. Hoping failures do not happen is not a design.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 25: Settlement Design and Failure Modes",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-26-01",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A bank has no branch in the destination country. How does correspondent banking let it pay beneficiaries there?",
+   "options": [
+    "It cannot pay at all.",
+    "It sends cash by courier.",
+    "It asks the beneficiary to collect funds in person.",
+    "It holds a nostro account with a correspondent bank in that country, which pays the beneficiary from the account on its instructions."
+   ],
+   "correct_index": 3,
+   "explanation": "Correspondent banking uses accounts held with banks in other countries: the nostro account. The respondent bank instructs its correspondent to pay the beneficiary, and the correspondent debits the nostro account. This network of accounts is the backbone of cross-border payments.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 26: Correspondent Banking Depth",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-27-02",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A card transaction is declined offline by the chip. What does this mean?",
+   "options": [
+    "The issuer declined it online.",
+    "The card is fake.",
+    "The chip and terminal decided to decline without contacting the issuer, based on risk parameters and card settings.",
+    "The terminal is broken."
+   ],
+   "correct_index": 2,
+   "explanation": "EMV supports offline processing: the chip and terminal apply risk management rules, such as floor limits and velocity checks, and can decline without issuer contact. Offline declines protect against risk when connectivity is unavailable. They do not prove the card is fake or the terminal is broken.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 27: Card Scheme Depth: EMV and Tokenisation",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-28-03",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A subscription merchant charges a card monthly without the customer being present. Which 3D Secure flow supports this?",
+   "options": [
+    "Standard customer-present challenge every month.",
+    "3RI, or 3D Secure Requestor Initiated, which authenticates merchant-initiated transactions using the original authentication context.",
+    "No authentication is ever needed.",
+    "Magnetic stripe fallback."
+   ],
+   "correct_index": 1,
+   "explanation": "3RI allows merchants to request authentication for transactions where the cardholder is not present, such as recurring charges, building on the original cardholder authentication. This supports SCA for merchant-initiated transactions without requiring the customer to be present each time. It is designed for the recurring and instalment use cases.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 28: 3D Secure, 3RI and Authentication",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-29-04",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A merchant's chargeback ratio rises sharply. What is the strategic risk?",
+   "options": [
+    "No risk; ratios do not matter.",
+    "Scheme monitoring programmes, fines, higher processing costs and potential loss of card acceptance if ratios stay excessive.",
+    "The merchant earns a bonus.",
+    "Only the issuer is affected."
+   ],
+   "correct_index": 1,
+   "explanation": "Schemes monitor chargeback ratios as a health indicator. Excessive ratios trigger monitoring programmes, remediation requirements, fines and, in extreme cases, termination of acceptance. Managing the root causes of disputes is therefore a strategic priority, not just an operational task.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 29: Chargeback Rules and Dispute Strategy",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  },
+  {
+   "id": "px-30-05",
+   "section": "S3",
+   "type": "mcq",
+   "question": "A regulator asks for payment data that includes another customer's personal data. What must the bank consider?",
+   "options": [
+    "Send everything without review.",
+    "Refuse all regulatory requests.",
+    "Send the data to the media as well.",
+    "The lawful basis for disclosure, data minimisation, the regulator's powers and whether third-party data can be redacted or must be included."
+   ],
+   "correct_index": 3,
+   "explanation": "Regulatory disclosure must be lawful, proportionate and minimal. The bank must check the regulator's authority, disclose only what is required and protect third-party data where possible. Blind disclosure breaches data protection; blanket refusal breaches regulatory duties.",
+   "difficulty": "medium",
+   "topic": "Payments Expert Test 30: Expert Judgment: Design Trade-offs and Regulatory Edge Cases",
+   "passage": null,
+   "diagram": null,
+   "set_id": null,
+   "set_title": null
+  }
+ ],
+ "certificate_name": "Certificate of Completion: Expert Payments Master Test",
+ "master_id": "MASTER-PX",
+ "pass_correct": 24,
+ "open_book": true
+}
