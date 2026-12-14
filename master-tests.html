@@ -63,10 +63,14 @@ function ls(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function session(){return new Promise(function(res){if(typeof paAuthLoadClient!=="function")return res(null);paAuthLoadClient(function(c){c.auth.getSession().then(function(r){res(r.data&&r.data.session)}).catch(function(){res(null)})})})}
 function backendSets(sess){if(!sess)return Promise.resolve({});return fetch("https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/learner_results?user_id=eq."+sess.user.id+"&kind=eq.master-seen&select=item_id",{headers:{apikey:"sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU",Authorization:"Bearer "+sess.access_token}}).then(function(r){return r.json()}).then(function(rows){var m={};(rows||[]).forEach(function(r){var p=r.item_id.split(":");(m[p[0]]=m[p[0]]||[]).push(+p[1])});return m}).catch(function(){return{}})}
-Promise.all([paGateState(),session()]).then(function(a){var st=a[0],sess=a[1];return backendSets(sess).then(function(be){
+function masterInit(tries){tries=tries||0;
+ if(typeof paGateState!=="function"){if(tries>50){document.getElementById("masterList").innerHTML='<p>Access check could not load. <button class="studio-btn primary" onclick="location.reload()">Try again</button></p>';return}setTimeout(function(){masterInit(tries+1)},200);return}
+ var gate=Promise.race([paGateState(),new Promise(function(r){setTimeout(function(){r(null)},8000)})]);
+ Promise.all([gate,session()]).then(function(a){var st=a[0],sess=a[1];return backendSets(sess).then(function(be){
  var owned=st&&(st.isAdmin||(st.owned&&(st.owned.integrated||st.owned["test-series"]||st.owned["all-in-one"])));
  var groups=0;if(st&&st.owned)for(var i=1;i<=5;i++)if(st.owned["group-"+i])groups++;
  if(groups>=2)owned=true;
+ if(!owned&&typeof paBundleOwned==='function'&&(paBundleOwned('integrated')||paBundleOwned('all-in-one')||paBundleOwned('test-series')))owned=true;
  var el=document.getElementById("masterList");
  if(!owned){el.innerHTML='<p>Master Tests are included with the Integrated Course and All-in-One. <a href="pricing">See pricing</a> or <a href="signin">sign in</a> if you already bought.</p>';return}
  el.innerHTML=MASTERS.map(function(m){
@@ -91,6 +95,8 @@ Promise.all([paGateState(),session()]).then(function(a){var st=a[0],sess=a[1];re
    location.href="mba-test-series/player.html?mock="+mock.mock_id;
   });
  }});
-})});
+});}).catch(function(){document.getElementById("masterList").innerHTML='<p>Access check failed. <button class="studio-btn primary" onclick="location.reload()">Try again</button></p>'});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){masterInit(0)});else masterInit(0);
 </script></body>
 </html>
