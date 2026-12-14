@@ -613,7 +613,7 @@ function start(){
  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> Loading the question bank...</p>';
  var ctl=('AbortController' in window)?new AbortController():null;
  var timer=ctl?setTimeout(function(){ctl.abort()},45000):null;
- fetch('assets/career-vault-data.json?v=20261214-club2',Object.assign({cache:'no-cache'},ctl?{signal:ctl.signal}:{})).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+ fetch('assets/career-vault-data.json?v=20261214-club3',Object.assign({cache:'no-cache'},ctl?{signal:ctl.signal}:{})).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   if(timer)clearTimeout(timer);
   DATA=d;
   d.companies.forEach(function(c){c.questions.forEach(function(q){var base=(c.base_scenarios&&q.base_id!=null)?c.base_scenarios[q.base_id]:'';q._h=(c.company+' '+base+' '+JSON.stringify(q)).toLowerCase()})});

@@ -1772,6 +1772,37 @@
     {
      "topic": "API idempotency key collision",
      "difficulty": "Hard",
+     "type": "Technical",
+     "question": "A bank migrates seven years of payment history to a new hub. Finance wants balances only; investigations need full status history and audit trails. Storage cost is the sponsor's objection. What do you migrate?",
+     "short_answer": "Migrate what investigations and audit must reconstruct, not only balances: when history is needed for disputes, sanctions review or regulatory enquiry, retain full status and audit trail; when it is only analytical, summarise. Tier storage by access need.",
+     "detailed_answer": "Classify seven years of history by legal retention, dispute window, investigation use, audit requirement and client reporting need. Balances alone cannot explain why a payment was repaired, screened, rejected, returned, recalled or credited late, nor who approved a manual intervention. The flip is reconstructability: if a payment may still be investigated, disputed, audited or produced to a regulator, migrate its identifiers, amounts, parties, status sequence, timestamps, messages, screening outcomes, operator actions and document links; if retention has expired and no hold applies, archive or purge under policy. Use tiered storage to answer cost: hot data for recent and open items, warm searchable archive for closed history, cold immutable storage for rarely accessed records, with indexes on UETR, account, counterparty, amount and date. Preserve original message and translated forms where meaning may differ, and prove migration with record counts, control totals, hash checks and sampled end-to-end reconstruction. Finance receives balances and ledger continuity, investigations receive event history, and the sponsor sees cost per retention tier rather than a false choice between everything online and balances only. Retention decisions should be reviewed when dispute windows, tax periods or legal holds change, with deletion certificates for records finally purged under approved policy.",
+     "example": "A three-year-old payment is disputed after a beneficiary claims late credit. Balances show the debit, but archived status history proves screening hold, repair, bank acceptance, settlement and credit times. Because the archive is indexed by UETR, investigations reconstruct the case in minutes without keeping all seven years in the expensive transactional store. Finance still receives balance continuity, while investigators retain the event trail needed for old payment disputes.",
+     "interviewer_checks": [
+      "Reconstructability as migration criterion",
+      "Tiered storage by access need",
+      "Migration proof beyond record counts"
+     ],
+     "common_mistakes": [
+      "Migrating balances without status history",
+      "Keeping everything hot regardless of use",
+      "Deleting records under legal hold"
+     ],
+     "follow_ups": [
+      {
+       "question": "How do you control archive cost?",
+       "answer": "Separate indexes and metadata from large message payloads, compress immutable records, and place older closed history in colder tiers with defined retrieval times. Cost falls without losing searchability, provided identifiers, status events and audit actions remain queryable for investigations. Retrieval service levels should differ by tier and be tested, so cold storage does not become inaccessible storage."
+      },
+      {
+       "question": "What proves migration is complete?",
+       "answer": "Reconcile counts and value totals by period and status, verify hashes for sampled messages, and reconstruct representative disputed, returned and manually repaired payments end to end. A matching balance alone does not prove that history, approvals or timestamps survived migration. Sampling should include edge cases and manual interventions, not only clean straight-through payments."
+      }
+     ],
+     "base_id": 1,
+     "section": "Reconciliation, operations and exception handling"
+    },
+    {
+     "topic": "API idempotency key collision",
+     "difficulty": "Hard",
      "type": "Technical: idempotency key scoping and confidentiality",
      "question": "Two corporate clients use the same idempotency key format, and one client's retry returns another client's payment status. No money moved twice, but confidentiality is breached. What is your immediate and long-term response?",
      "short_answer": "I would treat this as a confidentiality incident first and a design defect second. Stop the cross-client disclosure, assess what was exposed, notify through the right channels, then rescope idempotency keys per client so collisions can never return another client's data.",
@@ -1802,37 +1833,6 @@
       "Tenant isolation",
       "Payment confidentiality"
      ],
-     "section": "Reconciliation, operations and exception handling"
-    },
-    {
-     "topic": "API idempotency key collision",
-     "difficulty": "Hard",
-     "type": "Technical",
-     "question": "A bank migrates seven years of payment history to a new hub. Finance wants balances only; investigations need full status history and audit trails. Storage cost is the sponsor's objection. What do you migrate?",
-     "short_answer": "Migrate what investigations and audit must reconstruct, not only balances: when history is needed for disputes, sanctions review or regulatory enquiry, retain full status and audit trail; when it is only analytical, summarise. Tier storage by access need.",
-     "detailed_answer": "Classify seven years of history by legal retention, dispute window, investigation use, audit requirement and client reporting need. Balances alone cannot explain why a payment was repaired, screened, rejected, returned, recalled or credited late, nor who approved a manual intervention. The flip is reconstructability: if a payment may still be investigated, disputed, audited or produced to a regulator, migrate its identifiers, amounts, parties, status sequence, timestamps, messages, screening outcomes, operator actions and document links; if retention has expired and no hold applies, archive or purge under policy. Use tiered storage to answer cost: hot data for recent and open items, warm searchable archive for closed history, cold immutable storage for rarely accessed records, with indexes on UETR, account, counterparty, amount and date. Preserve original message and translated forms where meaning may differ, and prove migration with record counts, control totals, hash checks and sampled end-to-end reconstruction. Finance receives balances and ledger continuity, investigations receive event history, and the sponsor sees cost per retention tier rather than a false choice between everything online and balances only. Retention decisions should be reviewed when dispute windows, tax periods or legal holds change, with deletion certificates for records finally purged under approved policy.",
-     "example": "A three-year-old payment is disputed after a beneficiary claims late credit. Balances show the debit, but archived status history proves screening hold, repair, bank acceptance, settlement and credit times. Because the archive is indexed by UETR, investigations reconstruct the case in minutes without keeping all seven years in the expensive transactional store. Finance still receives balance continuity, while investigators retain the event trail needed for old payment disputes.",
-     "interviewer_checks": [
-      "Reconstructability as migration criterion",
-      "Tiered storage by access need",
-      "Migration proof beyond record counts"
-     ],
-     "common_mistakes": [
-      "Migrating balances without status history",
-      "Keeping everything hot regardless of use",
-      "Deleting records under legal hold"
-     ],
-     "follow_ups": [
-      {
-       "question": "How do you control archive cost?",
-       "answer": "Separate indexes and metadata from large message payloads, compress immutable records, and place older closed history in colder tiers with defined retrieval times. Cost falls without losing searchability, provided identifiers, status events and audit actions remain queryable for investigations. Retrieval service levels should differ by tier and be tested, so cold storage does not become inaccessible storage."
-      },
-      {
-       "question": "What proves migration is complete?",
-       "answer": "Reconcile counts and value totals by period and status, verify hashes for sampled messages, and reconstruct representative disputed, returned and manually repaired payments end to end. A matching balance alone does not prove that history, approvals or timestamps survived migration. Sampling should include edge cases and manual interventions, not only clean straight-through payments."
-      }
-     ],
-     "base_id": 1,
      "section": "Reconciliation, operations and exception handling"
     },
     {
