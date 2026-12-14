@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 </script>
 <script>
-var NAMES={"MASTER-BA":"Business Analysis","MASTER-PB":"Payments Business Analysis","MASTER-PX":"Advanced Payments"};
+var NAMES={"MASTER-BA":"Business Analyst","MASTER-PB":"Payments Business Analyst","MASTER-PX":"Payments Expert"};
 var mid=new URLSearchParams(location.search).get("master")||"MASTER-BA";
 function ls(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 var rec=ls("pth-master-"+mid),box=document.getElementById("certBox");
@@ -72,9 +72,9 @@ else{var res=ls("mba-ts-result-"+rec.lastMock);
     var cid="PTH-"+mid.replace("MASTER-","")+"-"+h.toString(36).toUpperCase().padStart(8,"0");
     var date=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
     var cert={id:cid,master:mid,name:name,correct:correct,total:30,date:date};localStorage.setItem("pth-certificate-"+mid,JSON.stringify(cert));
-    document.getElementById("certOut").innerHTML='<div style="border:6px double #b8860b;outline:2px solid #f5c542;outline-offset:-14px;background:linear-gradient(160deg,#0b1f4d,#10294f);color:#fff;padding:56px 40px;text-align:center;margin:20px 0;font-family:Georgia,serif;box-shadow:0 12px 32px rgba(0,0,0,.35)"><p>Payments Training Hub</p><h2 style="color:#f5c542">Certificate of Completion</h2><p>This certifies that</p><h3 style="color:#fff">'+name.replace(/</g,"&lt;")+'</h3><p>has successfully completed the assessment for the Certificate of Completion in '+NAMES[mid]+'</p><p>Score: '+correct+' / 30 correct &middot; '+date+'</p><p>Certificate ID: '+cid+'</p><p>Verify at paymentstraininghub.com/verify</p></div><p><button onclick="window.print()">Print / save as PDF</button></p>';
+    document.getElementById("certOut").innerHTML='<div style="border:6px double #b8860b;outline:2px solid #f5c542;outline-offset:-14px;background:linear-gradient(160deg,#0b1f4d,#10294f);color:#fff;padding:56px 40px;text-align:center;margin:20px 0;font-family:Georgia,serif;box-shadow:0 12px 32px rgba(0,0,0,.35)"><p>Payments Training Hub</p><h2 style="color:#f5c542">Certificate of Completion</h2><p>This certifies that</p><h3 style="color:#fff">'+name.replace(/</g,"&lt;")+'</h3><p>has successfully completed the assessment for the Certificate of Completion as '+NAMES[mid]+'</p><p>Score: '+correct+' / 30 correct &middot; '+date+'</p><p>Certificate ID: '+cid+'</p><p>Verify at paymentstraininghub.com/verify</p></div><p><button onclick="window.print()">Print / save as PDF</button></p>';
     var verifyUrl="https://www.paymentstraininghub.com/verify?id="+cid;
-    var li="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name="+encodeURIComponent("Certificate of Completion in "+NAMES[mid])+"&organizationName="+encodeURIComponent("Payments Training Hub")+"&certUrl="+encodeURIComponent(verifyUrl)+"&certId="+encodeURIComponent(cid);
+    var li="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name="+encodeURIComponent("Certificate of Completion as "+NAMES[mid])+"&organizationName="+encodeURIComponent("Payments Training Hub")+"&certUrl="+encodeURIComponent(verifyUrl)+"&certId="+encodeURIComponent(cid);
     document.getElementById("certOut").insertAdjacentHTML("beforeend",'<p id="certifierStatus">Issuing verifiable Certifier credential...</p><canvas id="certQr" width="160" height="160"></canvas><p><a href="'+verifyUrl+'">Verify this certificate</a> &middot; <a href="'+li+'" target="_blank" rel="noopener">Add to LinkedIn</a></p>');
     (function drawQr(t){if(window.QRCode&&QRCode.toCanvas){QRCode.toCanvas(document.getElementById("certQr"),verifyUrl,{width:160},function(){})}else if(t<25)setTimeout(function(){drawQr(t+1)},200)})(0);
     (function waitAuth(t){
@@ -82,7 +82,7 @@ else{var res=ls("mba-ts-result-"+rec.lastMock);
      paAuthLoadClient(function(c){c.auth.getSession().then(function(r){var sess=r.data&&r.data.session;
       if(!sess){document.getElementById("certifierStatus").textContent="Sign in to issue the verifiable Certifier credential.";return}
       var H={apikey:"sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU",Authorization:"Bearer "+sess.access_token,"Content-Type":"application/json"};
-      fetch("https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/course_certificates",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},H),body:JSON.stringify([{id:cid,user_id:sess.user.id,course_id:mid,course_name:"Certificate of Completion in "+NAMES[mid],learner_name:name,correct_count:correct,total_questions:30,score_percent:Math.round(correct/30*100)}])})
+      fetch("https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/course_certificates",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},H),body:JSON.stringify([{id:cid,user_id:sess.user.id,course_id:mid,course_name:"Certificate of Completion as "+NAMES[mid],learner_name:name,correct_count:correct,total_questions:30,score_percent:Math.round(correct/30*100)}])})
       .then(function(){return fetch("https://eofsotgclhwsdwvbbtib.supabase.co/functions/v1/issue-certifier-credential",{method:"POST",headers:H,body:JSON.stringify({certificate_id:cid,course:mid.toLowerCase(),recipient_name:name,recipient_email:sess.user.email})})})
       .then(function(r){return r.json()}).then(function(d){
         document.getElementById("certifierStatus").innerHTML=d&&d.ok?("Verifiable Certifier credential issued"+(d.certifier_url?' &middot; <a href="'+d.certifier_url+'" target="_blank" rel="noopener">View credential</a>':"")+". Wallet email sent."):("Certifier issuance pending: "+((d&&d.message)||"please try again later")+". Your certificate above and verify link still work.");
