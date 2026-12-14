@@ -38,6 +38,7 @@
 <script defer src="assets/codehl.js"></script>
 <script defer src="assets/nav.js"></script>
 <script defer src="assets/pf-enhance.js?v=20261214fix2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
 
@@ -72,8 +73,22 @@ else{var res=ls("mba-ts-result-"+rec.lastMock);
     var date=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
     var cert={id:cid,master:mid,name:name,correct:correct,total:30,date:date};localStorage.setItem("pth-certificate-"+mid,JSON.stringify(cert));
     document.getElementById("certOut").innerHTML='<div style="border:6px double #b8860b;background:#0b1f4d;color:#fff;padding:40px;text-align:center;margin:20px 0"><p>Payments Training Hub</p><h2 style="color:#f5c542">Certificate of Completion</h2><p>This certifies that</p><h3 style="color:#fff">'+name.replace(/</g,"&lt;")+'</h3><p>passed the open-book '+NAMES[mid]+'</p><p>Score: '+correct+' / 30 correct &middot; '+date+'</p><p>Certificate ID: '+cid+'</p><p>Verify at paymentstraininghub.com/verify</p></div><p><button onclick="window.print()">Print / save as PDF</button></p>';
-    if(typeof paAuthLoadClient==="function")paAuthLoadClient(function(c){c.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(!s)return;
-     fetch("https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/course_certificates",{method:"POST",headers:{apikey:"sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU",Authorization:"Bearer "+s.access_token,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{id:cid,user_id:s.user.id,course_id:mid,course_name:"Certificate of Completion: "+NAMES[mid],learner_name:name,correct_count:correct,total_questions:30,score_percent:Math.round(correct/30*100)}])}).catch(function(){})})});
+    var verifyUrl="https://www.paymentstraininghub.com/verify?id="+cid;
+    var li="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name="+encodeURIComponent("Certificate of Completion: "+NAMES[mid])+"&organizationName="+encodeURIComponent("Payments Training Hub")+"&certUrl="+encodeURIComponent(verifyUrl)+"&certId="+encodeURIComponent(cid);
+    document.getElementById("certOut").insertAdjacentHTML("beforeend",'<p id="certifierStatus">Issuing verifiable Certifier credential...</p><canvas id="certQr" width="160" height="160"></canvas><p><a href="'+verifyUrl+'">Verify this certificate</a> &middot; <a href="'+li+'" target="_blank" rel="noopener">Add to LinkedIn</a></p>');
+    (function drawQr(t){if(window.QRCode&&QRCode.toCanvas){QRCode.toCanvas(document.getElementById("certQr"),verifyUrl,{width:160},function(){})}else if(t<25)setTimeout(function(){drawQr(t+1)},200)})(0);
+    (function waitAuth(t){
+     if(typeof paAuthLoadClient!=="function"){if(t<50)setTimeout(function(){waitAuth(t+1)},200);else document.getElementById("certifierStatus").textContent="Sign in to issue the verifiable Certifier credential.";return}
+     paAuthLoadClient(function(c){c.auth.getSession().then(function(r){var sess=r.data&&r.data.session;
+      if(!sess){document.getElementById("certifierStatus").textContent="Sign in to issue the verifiable Certifier credential.";return}
+      var H={apikey:"sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU",Authorization:"Bearer "+sess.access_token,"Content-Type":"application/json"};
+      fetch("https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/course_certificates",{method:"POST",headers:Object.assign({Prefer:"resolution=merge-duplicates"},H),body:JSON.stringify([{id:cid,user_id:sess.user.id,course_id:mid,course_name:"Certificate of Completion: "+NAMES[mid],learner_name:name,correct_count:correct,total_questions:30,score_percent:Math.round(correct/30*100)}])})
+      .then(function(){return fetch("https://eofsotgclhwsdwvbbtib.supabase.co/functions/v1/issue-certifier-credential",{method:"POST",headers:H,body:JSON.stringify({certificate_id:cid,course:mid.toLowerCase(),recipient_name:name,recipient_email:sess.user.email})})})
+      .then(function(r){return r.json()}).then(function(d){
+        document.getElementById("certifierStatus").innerHTML=d&&d.ok?("Verifiable Certifier credential issued"+(d.certifier_url?' &middot; <a href="'+d.certifier_url+'" target="_blank" rel="noopener">View credential</a>':"")+". Wallet email sent."):("Certifier issuance pending: "+((d&&d.message)||"please try again later")+". Your certificate above and verify link still work.");
+      }).catch(function(){document.getElementById("certifierStatus").textContent="Certifier issuance could not be reached. Your certificate above and verify link still work."});
+     })});
+    })(0);
    };
   }}}
 </script></body>
