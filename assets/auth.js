@@ -82,15 +82,34 @@ function paAuthReadCookies(key){
     return decodeURIComponent(encoded);
   } catch(e){ return null; }
 }
+function paAuthSessionStamp(raw){
+  try {
+    var d = JSON.parse(raw);
+    if(!d || !d.access_token) return -1;
+    return Number(d.expires_at || 0) || 0;
+  } catch(e){ return -1; }
+}
+function paAuthNewerSessionCopy(a, b){
+  if(!a) return b || null;
+  if(!b) return a;
+  if(a === b) return a;
+  /* Refresh-token rotation (14 Dec 2026 sudden sign-out): another tab
+     may have rotated the session into one copy while the other copy
+     still holds the spent refresh token. Always use the copy with
+     the later expiry, never the stale one, or the next refresh fails
+     with refresh_token_already_used and wipes a valid sign-in. */
+  return paAuthSessionStamp(b) > paAuthSessionStamp(a) ? b : a;
+}
 var paAuthStorage = {
   getItem: function(key){
-    var value = null;
-    try { value = localStorage.getItem(key); } catch(e){}
-    if(value !== null && value !== undefined) return value;
-    value = paAuthReadCookies(key);
-    if(value !== null){
+    var local = null;
+    try { local = localStorage.getItem(key); } catch(e){}
+    var cookie = paAuthReadCookies(key);
+    var value = paAuthNewerSessionCopy(local, cookie);
+    if(value && value !== local){
       try { localStorage.setItem(key, value); } catch(e){}
     }
+    if(value && value !== cookie) paAuthWriteCookies(key, value);
     return value;
   },
   setItem: function(key, value){
@@ -119,13 +138,11 @@ function paAuthPersistSession(session){
   try {
     var raw = null;
     try { raw = localStorage.getItem(PA_AUTH_TOKEN_KEY); } catch(e){}
-    if(raw){
-      if(!paAuthReadCookies(PA_AUTH_TOKEN_KEY)) paAuthWriteCookies(PA_AUTH_TOKEN_KEY, raw);
-    } else {
-      var fromCookie = paAuthReadCookies(PA_AUTH_TOKEN_KEY);
-      if(fromCookie){
-        try { localStorage.setItem(PA_AUTH_TOKEN_KEY, fromCookie); } catch(e){}
-      }
+    var fromCookie = paAuthReadCookies(PA_AUTH_TOKEN_KEY);
+    var newest = paAuthNewerSessionCopy(raw, fromCookie);
+    if(newest){
+      if(newest !== raw){ try { localStorage.setItem(PA_AUTH_TOKEN_KEY, newest); } catch(e){} }
+      if(newest !== fromCookie) paAuthWriteCookies(PA_AUTH_TOKEN_KEY, newest);
     }
   } catch(e){}
 })();
@@ -267,11 +284,17 @@ function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOu
 }
 function paAuthRefreshState(){
   if(!PA_AUTH_CONFIG.enabled) return;
+  /* Optimistic signed-in UI from the stored session (14 Dec 2026):
+     a slow CDN or validation round-trip must not flash "Not signed
+     in" at a signed-in learner. Only a definitive server rejection
+     (handled in paAuthValidatedSession) switches the UI out. */
+  var stored = paAuthStoredUser();
+  if(stored) paAuthShowSignedIn(stored);
   paAuthValidatedSession().then(function(session){
     var user = session && session.user;
     if(user){ paAuthShowSignedIn(user); }
-    else { paAuthShowSignedOut(); }
-  }).catch(function(){ paAuthShowSignedOut(); });
+    else if(!paAuthHasStoredSession()) { paAuthShowSignedOut(); }
+  }).catch(function(){ if(!paAuthHasStoredSession()) paAuthShowSignedOut(); });
 }
 /* One OTP request at a time: a double tap used to send two codes, and
    only the newest code worked, so the first code the learner typed
@@ -491,26 +514,53 @@ function paAuthIsDefinitiveAuthRejection(error){
 }
 function paAuthValidatedSession(){
   return paAuthCurrentSession().then(function(session){
-    if(!session) return null;
+    if(!session){
+      /* getSession can return null after a refresh race in another
+         tab rotated the token. If a stored session still exists,
+         trust it for UI/access checks instead of signing out. */
+      var storedRaw = null;
+      try { storedRaw = paAuthStorage.getItem(PA_AUTH_TOKEN_KEY); } catch(e){}
+      if(storedRaw && paAuthSessionStamp(storedRaw) >= 0){
+        try { return JSON.parse(storedRaw); } catch(e){}
+      }
+      return null;
+    }
     return new Promise(function(resolve){
       paAuthLoadClient(function(client){
         if(!client){ resolve(session); return; }
         client.auth.getUser().then(function(res){
-          if(res.error){
-            if(paAuthIsDefinitiveAuthRejection(res.error)){
+          if(!res.error && res.data && res.data.user){ resolve(session); return; }
+          if(res.error && !paAuthIsDefinitiveAuthRejection(res.error)){
+            resolve(session); return;
+          }
+          /* Definitive-looking rejection (14 Dec 2026 sudden
+             sign-out): an expired access token or a refresh-token
+             rotation race must NOT wipe both stored copies. Try one
+             refresh first; only clear when refresh also definitively
+             fails AND storage has not been updated by another tab. */
+          var beforeRaw = null;
+          try { beforeRaw = paAuthStorage.getItem(PA_AUTH_TOKEN_KEY); } catch(e){}
+          function afterRefresh(refreshSession, refreshError){
+            if(refreshSession){ resolve(refreshSession); return; }
+            var nowRaw = null;
+            try { nowRaw = paAuthStorage.getItem(PA_AUTH_TOKEN_KEY); } catch(e){}
+            if(nowRaw && nowRaw !== beforeRaw &&
+               paAuthSessionStamp(nowRaw) > paAuthSessionStamp(beforeRaw)){
+              try { resolve(JSON.parse(nowRaw)); return; } catch(e){}
+            }
+            if(refreshError && paAuthIsDefinitiveAuthRejection(refreshError)){
               paAuthClearLocalSession();
               resolve(null);
             } else {
               resolve(session);
             }
-            return;
           }
-          if(!res.data || !res.data.user){
-            paAuthClearLocalSession();
-            resolve(null);
-            return;
-          }
-          resolve(session);
+          try {
+            client.auth.refreshSession().then(function(rres){
+              afterRefresh(rres && rres.data ? rres.data.session : null,
+                           rres ? rres.error : null);
+            }).catch(function(err){ afterRefresh(null, err); });
+          } catch(e){ afterRefresh(null, e); }
         }).catch(function(){ resolve(session); });
       });
     });
