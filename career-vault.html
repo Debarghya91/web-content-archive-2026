@@ -195,7 +195,7 @@ footer .brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px;fo
 .unlockbar h3{margin:0 0 6px;font-size:22px}.unlockbar p{margin:0;color:#c9d8ef}
 @media(max-width:640px){.qcard{padding:20px}.unlockbar .btn{width:100%;text-align:center}}
 </style><link rel="preconnect" href="https://eofsotgclhwsdwvbbtib.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/pf-theme.css?v=20261214buy1"><style>
+<link rel="stylesheet" href="assets/pf-theme.css?v=20261214banner1"><style>
 /* 13 Dec 2026 layout fix: pf-theme.css loads after this page's inline
    styles and its generic .layout grid (1fr + 340px), main, .topbar and
    body rules overrode this page's flex shell, squeezing all content
@@ -353,7 +353,7 @@ html.cv-owner .stats .stat:first-child,html.cv-owner #samples+p{display:none!imp
 </div>
 <div class="count" id="cvCount"></div>
 <div id="cvList" style="display:grid;grid-template-columns:minmax(0,1fr);gap:16px"></div>
-<p style="text-align:center;margin:24px 0"><button class="btn" id="cvMore" type="button">Show more questions</button></p>
+<div id="cvPager" style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:24px 0"></div>
 </div>
 <h2 id="companies">Company guides</h2>
 <p class="muted">Search a company, filter by category or role, and explore the full guide inside: extensive answers, scenarios, revision paths and the official career page link.</p>
@@ -445,7 +445,8 @@ window.cvOwnerView=function(){
  document.documentElement.classList.add('cv-owner');
  var eb=document.querySelector('.eyebrow');if(eb)eb.textContent='\u265B Career Vault \u00B7 Your access is active';
  var sm=document.getElementById('samples');if(sm&&sm.nextElementSibling)sm.nextElementSibling.style.display='none';
- document.querySelectorAll('.hero .cta a[href="#samples"]').forEach(function(a){a.href='#full-vault';a.textContent='Open your company guides'});
+ var cta=document.querySelector('.hero .cta');if(cta)cta.style.display='none';
+ document.querySelectorAll('aside .premium a[href="#samples"]').forEach(function(a){a.style.display='none'});
  var jh=document.getElementById('jobs');if(jh){jh.textContent='Company career pages'}
   document.querySelectorAll('main h2').forEach(function(h){if(h.textContent.trim()==='Everything inside Career Vault')h.style.display='none'});
 };
@@ -453,7 +454,7 @@ window.cvOwnerView=function(){
 var n=0,t=setInterval(function(){if(fix()||++n>40)clearInterval(t)},500);window.addEventListener('load',fix)})();
 </script><script>
 (function(){
-var DATA=null,shown=20,current=[];
+var DATA=null,PAGE=1,PER=10,current=[],COMPANY=null,SEARCH=null,cache={},searchTimer=null,VER='20261214-page10';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function list(a){if(!a)return'';if(typeof a==='string')a=[a];return '<ul>'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
 
@@ -568,65 +569,125 @@ function structureStatic(){
 }
 function followups(a){if(!a||!a.length)return'';return a.map(function(f){if(typeof f==='string')return '<details class="followup"><summary>'+esc(f)+'</summary></details>';return '<details class="followup"><summary>'+esc(f.question)+'</summary><p><span class="fanswer-label">Model answer</span></p>'+structured(f.answer)+'</details>'}).join('')}
 function topics(a){if(!a)return'';if(typeof a==='string')a=[a];return '<ul>'+a.map(function(x){x=String(x);if(/^https?:/.test(x)){var label=x.split('#')[1]||x;label=label.replace(/[-_]/g,' ');return '<li><a href="'+esc(x)+'" style="color:#7dd3fc;text-decoration:underline">'+esc(label)+'</a></li>'}return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
-function render(){
- var co=document.getElementById('cvCompany').value,term=document.getElementById('cvSearch').value.trim().toLowerCase(),diff=document.getElementById('cvDiff').value;
- var terms=term.split(/\s+/).filter(Boolean);
- var items=[];
- DATA.companies.forEach(function(company){
-  if(!terms.length&&company.company!==co)return;
-  company.questions.forEach(function(q){
-   if(diff&&q.difficulty!==diff)return;
-   if(terms.length&&!terms.every(function(t){return q._h.indexOf(t)>-1}))return;
-   var score=0;
-   if(terms.length){var tp=q.topic.toLowerCase(),qu=q.question.toLowerCase(),sh=(q.short_answer||'').toLowerCase();
-    terms.forEach(function(t){if(tp.indexOf(t)>-1)score+=5;if(qu.indexOf(t)>-1)score+=3;if(sh.indexOf(t)>-1)score+=2;score+=1});
-    if(qu.indexOf(term)>-1)score+=6;if(tp.indexOf(term)>-1)score+=6;}
-   items.push({c:company,q:q,s:score});
+
+function fullBody(q){
+ return '<h4>How to answer it</h4>'+structured(q.detailed_answer)
+ +(q.example?'<h4>Practical example</h4>'+structured(q.example):'')
+ +'<h4>What the interviewer checks</h4>'+list(q.interviewer_checks)
+ +'<h4>Follow-up questions with model answers ('+(q.follow_ups?q.follow_ups.length:0)+')</h4><p class="muted">Tap each follow-up to open its model answer.</p>'+followups(q.follow_ups)
+ +'<h4>Common mistakes</h4>'+list(q.common_mistakes)
+ +(q.lesson_topics&&q.lesson_topics.length?'<h4>Revise these topics</h4>'+topics(q.lesson_topics):'');
+}
+function pager(total){
+ var pages=Math.max(1,Math.ceil(total/PER)),el=document.getElementById('cvPager');
+ if(pages<2){el.innerHTML='';return}
+ var h='<button class="btn btn2" type="button" data-page="prev" '+(PAGE<=1?'disabled':'')+'>&larr; Prev</button>';
+ var from=Math.max(1,Math.min(PAGE-2,pages-4)),to=Math.min(pages,from+4);
+ for(var i=from;i<=to;i++)h+='<button class="btn'+(i===PAGE?'':' btn2')+'" type="button" data-page="'+i+'">'+i+'</button>';
+ h+='<span class="muted">Page '+PAGE+' of '+pages+'</span><button class="btn btn2" type="button" data-page="next" '+(PAGE>=pages?'disabled':'')+'>Next &rarr;</button>';
+ el.innerHTML=h;
+ el.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){
+  var v=b.getAttribute('data-page');
+  PAGE=v==='prev'?PAGE-1:v==='next'?PAGE+1:parseInt(v,10);
+  render();document.getElementById('full-vault').scrollIntoView({behavior:'smooth'});
+ }});
+}
+function card(it,i,terms){
+ var q=it.q,company=it.c;
+ return '<article class="qcard"><div class="qmeta">'+(terms.length?'<span class="tag">'+esc(company.company)+'</span>':'')+'<span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
+ +'<h3>'+i+'. '+esc(q.question)+'</h3><p class="qshort"><b>Direct answer:</b> '+esc(q.short_answer)+'</p>'
+ +'<details class="cvfull" data-ci="'+it.ci+'" data-qi="'+it.qi+'"><summary>Read the full answer</summary><div class="qbody"><p class="muted">Loading answer...</p></div></details></article>';
+}
+function bindDetails(){
+ document.querySelectorAll('details.cvfull').forEach(function(det){
+  det.addEventListener('toggle',function(){
+   if(!det.open||det.dataset.done)return;det.dataset.done='1';
+   var ci=+det.dataset.ci,qi=+det.dataset.qi;
+   loadCompany(ci).then(function(c){
+    det.querySelector('.qbody').innerHTML=fullBody(c.questions[qi]);
+   }).catch(function(){det.dataset.done='';det.querySelector('.qbody').innerHTML='<p>Answer could not load. Close and reopen to retry.</p>'});
   });
  });
- if(terms.length)items.sort(function(a,b){return b.s-a.s});
- var dupHidden=0;
- if(terms.length){var seen={};items=items.filter(function(it){var k=it.q.question.toLowerCase().replace(/\W+/g,' ').trim();if(seen[k]){dupHidden++;return false}seen[k]=1;return true});}
- current=items;
- document.getElementById('cvCount').textContent=terms.length
-  ? items.length+' matching questions across all 40 companies'+(dupHidden?' ('+dupHidden+' identical questions in other guides shown once)':'')+' - clear the search to browse one guide'
-  : co+': showing '+Math.min(shown,items.length)+' of '+items.length+' questions (100 in this guide, 4,000 across 40 companies)';
- var lastBase=null,lastSection=null;
- document.getElementById('cvList').innerHTML=items.slice(0,shown).map(function(it,i){
-  var q=it.q,company=it.c,baseHead='';
-  if(!terms.length&&q.section&&q.section!==lastSection){lastSection=q.section;var showRole=lastBase===null;lastBase=1;var secCount=(company.sections||[]).filter(function(x){return x.name===q.section})[0];baseHead='<div class="qcard" style="border-color:#f5c542"><div class="qmeta"><span class="tag">Section</span>'+(secCount?'<span class="tag">'+secCount.count+' questions</span>':'')+'</div><h3 style="margin:6px 0">'+esc(q.section)+'</h3><p class="muted" style="margin:0">Similar questions are clubbed together in this section. Read the shared context once, then work through each sub-question.</p>'+(showRole&&company.base_scenarios&&company.base_scenarios.length?'<p style="margin:8px 0 0"><b>Your role in this guide:</b> '+esc(company.base_scenarios.join(' '))+'</p>':'')+'</div>';}
-  return baseHead+'<article class="qcard"><div class="qmeta">'+(terms.length?'<span class="tag">'+esc(company.company)+'</span>':'')+'<span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
-  +'<h3>'+(i+1)+'. '+esc(q.question)+'</h3><p class="qshort"><b>Direct answer:</b> '+esc(q.short_answer)+'</p>'
-  +'<details><summary>Read the full answer</summary><div class="qbody"><h4>How to answer it</h4>'+structured(q.detailed_answer)
-  +(q.example?'<h4>Practical example</h4>'+structured(q.example):'')
-  +'<h4>What the interviewer checks</h4>'+list(q.interviewer_checks)
-  +'<h4>Follow-up questions with model answers ('+(q.follow_ups?q.follow_ups.length:0)+')</h4><p class="muted">Tap each follow-up to open its model answer.</p>'+followups(q.follow_ups)
-  +'<h4>Common mistakes</h4>'+list(q.common_mistakes)
-  +(q.lesson_topics&&q.lesson_topics.length?'<h4>Revise these topics</h4>'+topics(q.lesson_topics):'')
-  +'</div></details></article>'}).join('')||'<div class="card"><h3>No question found</h3><p>Try fewer words, another topic, or clear the search.</p></div>';
- document.getElementById('cvMore').style.display=shown<items.length?'':'none';
+}
+function render(){
+ var co=document.getElementById('cvCompany').value,term=document.getElementById('cvSearch').value.trim().toLowerCase(),diff=document.getElementById('cvDiff').value;
+ var terms=term.split(/\s+/).filter(Boolean),items=[];
+ if(terms.length){
+  if(!SEARCH){document.getElementById('cvCount').textContent='Searching all 4,000 questions...';loadSearch();return}
+  SEARCH.forEach(function(e){
+   if(diff&&e[5]!==diff)return;
+   var hay=e[8];
+   if(!terms.every(function(t){return hay.indexOf(t)>-1}))return;
+   var score=0,tp=e[2].toLowerCase(),qu=e[3].toLowerCase(),sh=e[4].toLowerCase();
+   terms.forEach(function(t){if(tp.indexOf(t)>-1)score+=5;if(qu.indexOf(t)>-1)score+=3;if(sh.indexOf(t)>-1)score+=2;score+=1});
+   if(qu.indexOf(term)>-1)score+=6;if(tp.indexOf(term)>-1)score+=6;
+   items.push({ci:e[0],qi:e[1],c:DATA.companies[e[0]],q:{topic:e[2],question:e[3],short_answer:e[4],difficulty:e[5],type:e[6],section:e[7]},s:score});
+  });
+  items.sort(function(a,b){return b.s-a.s});
+  var seen={},dupHidden=0;
+  items=items.filter(function(it){var k=it.q.question.toLowerCase().replace(/\W+/g,' ').trim();if(seen[k]){dupHidden++;return false}seen[k]=1;return true});
+  current=items;
+  var pages=Math.max(1,Math.ceil(items.length/PER));if(PAGE>pages)PAGE=pages;
+  document.getElementById('cvCount').textContent=items.length+' matching questions across all 40 companies'+(dupHidden?' ('+dupHidden+' identical questions in other guides shown once)':'')+' - showing 10 per page, clear the search to browse one guide';
+  var a=(PAGE-1)*PER;
+  document.getElementById('cvList').innerHTML=items.slice(a,a+PER).map(function(it,i){return card(it,a+i+1,terms)}).join('')||'<div class="card"><h3>No question found</h3><p>Try fewer words, another topic, or clear the search.</p></div>';
+ }else{
+  if(!COMPANY||COMPANY.company!==co){document.getElementById('cvCount').textContent='Loading '+co+' guide (10 questions per page)...';loadCompanyByName(co).then(render);return}
+  COMPANY.questions.forEach(function(q,qi){if(!diff||q.difficulty===diff)items.push({ci:COMPANY._ci,qi:qi,c:COMPANY,q:q})});
+  current=items;
+  var pages2=Math.max(1,Math.ceil(items.length/PER));if(PAGE>pages2)PAGE=pages2;
+  var a2=(PAGE-1)*PER,pageItems=items.slice(a2,a2+PER);
+  document.getElementById('cvCount').textContent=co+': showing '+(items.length?(a2+1)+' to '+(a2+pageItems.length):'0')+' of '+items.length+' questions (100 in this guide, 4,000 across 40 companies)';
+  var lastSection=null,html='';
+  pageItems.forEach(function(it,i){
+   var q=it.q;
+   if(q.section&&q.section!==lastSection){lastSection=q.section;
+    var secCount=(COMPANY.sections||[]).filter(function(x){return x.name===q.section})[0];
+    var firstInGuide=(a2+i===0);
+    html+='<div class="qcard" style="border-color:#f5c542"><div class="qmeta"><span class="tag">Section</span>'+(secCount?'<span class="tag">'+secCount.count+' questions</span>':'')+'</div><h3 style="margin:6px 0">'+esc(q.section)+'</h3><p class="muted" style="margin:0">Similar questions are clubbed together in this section. Read the shared context once, then work through each sub-question.</p>'+(firstInGuide&&COMPANY.base_scenarios&&COMPANY.base_scenarios.length?'<p style="margin:8px 0 0"><b>Your role in this guide:</b> '+esc(COMPANY.base_scenarios.join(' '))+'</p>':'')+'</div>';}
+   html+=card(it,a2+i+1,terms);
+  });
+  document.getElementById('cvList').innerHTML=html||'<div class="card"><h3>No question found</h3><p>Try another level or company.</p></div>';
+ }
+ pager(items.length);bindDetails();
+}
+function loadCompany(ci){
+ var meta=DATA.companies[ci];
+ if(cache[meta.slug])return Promise.resolve(cache[meta.slug]);
+ return fetch('assets/career-vault/'+meta.slug+'.json?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(c){c._ci=ci;cache[meta.slug]=c;return c});
+}
+function loadCompanyByName(name){
+ var ci=DATA.companies.findIndex(function(c){return c.company===name});
+ return loadCompany(ci<0?0:ci).then(function(c){COMPANY=c;return c});
+}
+function loadSearch(){
+ if(SEARCH||loadSearch.busy)return;loadSearch.busy=true;
+ fetch('assets/career-vault/search.json?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+  d.forEach(function(e){e.push((DATA.companies[e[0]].company+' '+e[2]+' '+e[3]+' '+e[4]+' '+e[6]+' '+e[7]).toLowerCase())});
+  SEARCH=d;loadSearch.busy=false;render();
+ }).catch(function(){loadSearch.busy=false;document.getElementById('cvCount').textContent='Search could not load. Clear the search to browse a guide, or try again.'});
 }
 var started=false;
 function start(){
  if(started)return;started=true;
  if(window.cvOwnerView)window.cvOwnerView();
  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> Loading the question bank...</p>';
- var ctl=('AbortController' in window)?new AbortController():null;
- var timer=ctl?setTimeout(function(){ctl.abort()},45000):null;
- fetch('assets/career-vault-data.json?v=20261214-generic1',Object.assign({cache:'no-cache'},ctl?{signal:ctl.signal}:{})).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
-  if(timer)clearTimeout(timer);
+ fetch('assets/career-vault/index.json?v='+VER).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
   DATA=d;
-  d.companies.forEach(function(c){c.questions.forEach(function(q){var base=(c.base_scenarios&&q.base_id!=null)?c.base_scenarios[q.base_id]:'';q._h=(c.company+' '+base+' '+JSON.stringify(q)).toLowerCase()})});
   var sel=document.getElementById('cvCompany');
   sel.innerHTML=d.companies.map(function(c){return '<option>'+esc(c.company)+'</option>'}).join('');
   var q=window.cvPendingCompany||(document.getElementById('q')||{}).value||'';
   if(q.trim()){var m=d.companies.filter(function(c){return c.company.toLowerCase().indexOf(q.trim().toLowerCase())===0})[0];if(m)sel.value=m.company;}
-  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 40 company guides are open below, 100 questions each.</p>';
+  return loadCompanyByName(sel.value);
+ }).then(function(){
+  document.getElementById('cvStatus').innerHTML='<p style="margin:0"><b style="color:#f5c542">Your Career Vault access is active.</b> All 40 company guides are open below, 100 questions each, 10 per page.</p>';
   document.getElementById('cvApp').hidden=false;
-  ['cvCompany','cvSearch','cvDiff'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){shown=20;render()})});
-  document.getElementById('cvMore').onclick=function(){shown+=20;render()};
-  document.querySelectorAll('[data-co]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-co');shown=20;render()})});
+  document.getElementById('cvCompany').addEventListener('input',function(){PAGE=1;render()});
+  document.getElementById('cvDiff').addEventListener('input',function(){PAGE=1;render()});
+  document.getElementById('cvSearch').addEventListener('input',function(){PAGE=1;clearTimeout(searchTimer);searchTimer=setTimeout(render,180)});
   render();
+  // Prefetch search index in idle time so the first search click is fast.
+  if('requestIdleCallback' in window)requestIdleCallback(function(){loadSearch()},{timeout:4000});
  }).catch(function(){started=false;document.getElementById('cvStatus').innerHTML='<p style="margin:0 0 14px">Your access is active, but the question bank could not load.</p><button class="btn" type="button" onclick="window.cvRetry()">Try again</button>'});
 }
 window.cvRetry=function(){start()};
@@ -662,7 +723,7 @@ document.addEventListener('click',function(e){
  e.preventDefault();
  window.cvPendingCompany=a.getAttribute('data-co');
  var sel=document.getElementById('cvCompany');
- if(DATA&&sel&&sel.options.length){sel.value=window.cvPendingCompany;shown=20;render();}
+ if(DATA&&sel&&sel.options.length){sel.value=window.cvPendingCompany;PAGE=1;render();}
  var t=document.getElementById('full-vault');if(t)t.scrollIntoView({behavior:'smooth'});
 });
 structureStatic();
