@@ -74,7 +74,7 @@
       });
     });
   }
-  function downloadText(filename, text){
+  function downloadText(filename, text){ return false;
     var blob = new Blob([text], {type: "text/plain;charset=utf-8"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

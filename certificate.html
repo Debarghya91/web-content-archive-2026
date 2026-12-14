@@ -34,10 +34,10 @@
 <script defer src="assets/learner-sync.js"></script>
 <script defer src="assets/site-search.js?v=20261214fix2"></script>
 <script defer src="assets/pf-drawer.js?v=20261214fix2"></script>
-<script defer src="assets/tests.js?v=20261214freevid1"></script>
+<script defer src="assets/tests.js?v=20261214nodl1"></script>
 <script defer src="assets/codehl.js"></script>
 <script defer src="assets/nav.js"></script>
-<script defer src="assets/pf-enhance.js?v=20261214fix2"></script>
+<script defer src="assets/pf-enhance.js?v=20261214nodl1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
@@ -72,7 +72,7 @@ else{var res=ls("mba-ts-result-"+rec.lastMock);
     var cid="PTH-"+mid.replace("MASTER-","")+"-"+h.toString(36).toUpperCase().padStart(8,"0");
     var date=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
     var cert={id:cid,master:mid,name:name,correct:correct,total:30,date:date};localStorage.setItem("pth-certificate-"+mid,JSON.stringify(cert));
-    document.getElementById("certOut").innerHTML='<div style="border:6px double #b8860b;outline:2px solid #f5c542;outline-offset:-14px;background:linear-gradient(160deg,#0b1f4d,#10294f);color:#fff;padding:56px 40px;text-align:center;margin:20px 0;font-family:Georgia,serif;box-shadow:0 12px 32px rgba(0,0,0,.35)"><p>Payments Training Hub</p><h2 style="color:#f5c542">Certificate of Completion</h2><p>This certifies that</p><h3 style="color:#fff">'+name.replace(/</g,"&lt;")+'</h3><p>has successfully completed the assessment for the Certificate of Completion as '+NAMES[mid]+'</p><p>Score: '+correct+' / 30 correct &middot; '+date+'</p><p>Certificate ID: '+cid+'</p><p>Verify at paymentstraininghub.com/verify</p></div><p><button onclick="window.print()">Print / save as PDF</button></p>';
+    document.getElementById("certOut").innerHTML='<div style="border:6px double #b8860b;outline:2px solid #f5c542;outline-offset:-14px;background:linear-gradient(160deg,#0b1f4d,#10294f);color:#fff;padding:56px 40px;text-align:center;margin:20px 0;font-family:Georgia,serif;box-shadow:0 12px 32px rgba(0,0,0,.35)"><p>Payments Training Hub</p><h2 style="color:#f5c542">Certificate of Completion</h2><p>This certifies that</p><h3 style="color:#fff">'+name.replace(/</g,"&lt;")+'</h3><p>has successfully completed the assessment for the Certificate of Completion as '+NAMES[mid]+'</p><p>Score: '+correct+' / 30 correct &middot; '+date+'</p><p>Certificate ID: '+cid+'</p><p>Verify at paymentstraininghub.com/verify</p></div><p><button onclick="window.print()">Print certificate</button></p>';
     var verifyUrl="https://www.paymentstraininghub.com/verify?id="+cid;
     var li="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name="+encodeURIComponent("Certificate of Completion as "+NAMES[mid])+"&organizationName="+encodeURIComponent("Payments Training Hub")+"&certUrl="+encodeURIComponent(verifyUrl)+"&certId="+encodeURIComponent(cid);
     document.getElementById("certOut").insertAdjacentHTML("beforeend",'<p id="certifierStatus">Issuing verifiable Certifier credential...</p><canvas id="certQr" width="160" height="160"></canvas><p><a href="'+verifyUrl+'">Verify this certificate</a> &middot; <a href="'+li+'" target="_blank" rel="noopener">Add to LinkedIn</a></p>');

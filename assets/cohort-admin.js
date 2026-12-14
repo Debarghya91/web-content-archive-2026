@@ -28,6 +28,7 @@ function paCohortAdminCsvValue(value){
   return s;
 }
 function paCohortAdminDownloadCsv(){
+  return false; /* downloads disabled */
   var lines = ['email,cohort_id,registered_at,user_id'];
   PA_COHORT_ADMIN_ROWS.forEach(function(row){
     lines.push([

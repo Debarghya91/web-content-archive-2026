@@ -91,7 +91,7 @@
       return null;
     } catch (e) { return null; }
   }
-  function downloadText(filename, text) {
+  function downloadText(filename, text) { return false; /* downloads disabled */
     try {
       var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
       var a = document.createElement("a");
@@ -489,7 +489,7 @@
       try { _backupDate = safeStore().getItem(BACKUP_DATE_KEY); } catch (e) {}
       if (!_backupDate) {
         h += '<p class="pa-notice"><strong>Back up your progress.</strong> Everything here lives in this browser only. ' +
-          '<a href="#backup">Download a backup</a> so a cleared browser or a new device does not wipe it.</p>';
+          ' so a cleared browser or a new device does not wipe it.</p>';
       }
       h += '<div class="hp-dash">';
       if (summary.nextLesson) {
@@ -681,7 +681,7 @@
          separate working links inside it. */
       h += '<div class="pf-card hp-card"><a href="' + esc(p.url) + '" style="text-decoration:none"><b>' + esc(p.title) + '</b></a>' +
         '<span>' + (p.done ? 'Brief read, marked complete.' : 'Not started yet.') + ' ' +
-        '<a href="' + esc(p.brief) + '">Download the brief</a></span></div>';
+        '<a href="' + esc(p.url) + '">Read the brief</a></span></div>';
     });
     h += '</div><p class="pa-note">A capstone counts as complete when you open its brief from the ' +
       'projects page. The deliverables themselves are yours to keep; the academy does not ' +
@@ -751,7 +751,7 @@
       'covers lessons, tests, placement, labs, ISO exercises, Payment Situations progress, notes ' +
       'and bookmarks, practice scores and your portfolio name. It does not include any payment ' +
       'or account details, because there are no accounts.</p>' +
-      '<p><button type="button" class="pf-btn-primary studio-btn primary" onclick="PALearner.exportBackup()">Download a backup of all my progress</button></p>' +
+      '<p></p>' +
       '<h3>Restore from a backup file</h3>' +
       '<p><input type="file" id="pa-backup-file" accept=".json,application/json" onchange="PALearner.previewBackupFile(this)"></p>' +
       '<div id="pa-backup-preview"></div>' +
@@ -864,8 +864,7 @@
       'lab asks for.</p><table class="pa-table"><tr><th>Lab</th><th>Steps done</th><th>Record</th></tr>';
     summary.labRows.forEach(function (l) {
       h += '<tr><td>' + esc(l.title) + '</td><td>' + l.done + ' / ' + l.total + '</td>' +
-        '<td><button type="button" class="studio-btn" onclick="PALearner.downloadLabRecord(\'' +
-        esc(l.id) + '\')">Download record</button></td></tr>';
+        '<td></td></tr>';
     });
     h += '</table></section>';
 
@@ -881,11 +880,11 @@
     }
     h += '</section>';
 
-    h += '<section class="section pa-no-print"><h2>Download your portfolio</h2>' +
-      '<p><button type="button" class="studio-btn primary" onclick="PALearner.printPortfolio()">Print or save as PDF</button> ' +
-      '<button type="button" class="studio-btn" onclick="PALearner.downloadPortfolio()">Download portfolio (JSON)</button></p>' +
-      '<p class="pa-note">The printed report is this page. The JSON file is a machine-readable copy of ' +
-      'the same summary. To move all your progress to another browser, use ' +
+    h += '<section class="section pa-no-print"><h2>Print your portfolio</h2>' +
+      '<p><button type="button" class="studio-btn primary" onclick="PALearner.printPortfolio()">Print</button> ' +
+      '</p>' +
+      '<p class="pa-note">The printed report is this page. ' +
+      'To move all your progress to another browser, use ' +
       '<a href="dashboard#backup">Backup and restore on your dashboard</a>.</p></section>';
     return h;
   }

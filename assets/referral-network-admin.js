@@ -28,6 +28,7 @@ function paRefnetAdminCsvValue(value){
   return s;
 }
 function paRefnetAdminDownloadCsv(){
+  return false; /* downloads disabled */
   var lines = ['email,whatsapp_number,linkedin_id,mobile_number,opted_in_at,user_id'];
   PA_REFNET_ADMIN_ROWS.forEach(function(row){
     lines.push([

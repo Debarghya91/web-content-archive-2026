@@ -346,7 +346,7 @@ function paSitRenderDashboard(){
   }
   html += '</div></div>';
   html += '<div class="sit-dash-actions">'
-    + '<button type="button" class="sit-btn sit-btn-secondary" onclick="paSitDownloadReport()">Download stage completion report</button> '
+    + ' '
     + '<span class="sit-dash-status" id="sit-report-status" aria-live="polite"></span></div>';
   if(PA_SIT_DASH_FILTER === 'incomplete' || PA_SIT_DASH_FILTER === 'review'){
     var label = PA_SIT_DASH_FILTER === 'incomplete' ? 'incomplete situations' : 'situations waiting for review';
@@ -364,7 +364,7 @@ function paSitDashFilter(f){
    strongest and weakest areas, bookmarks, notes and review prompts.
    Situation content is never included. This is a learning record,
    not a certificate. */
-function paSitDownloadReport(){
+function paSitDownloadReport(){ return false;
   var st = paSitStageStats();
   var stageNames = {1: 'Payment mechanics', 2: 'Processing decisions', 3: 'Operational exceptions', 4: 'Cross-system consequences', 5: 'Complex banking scenarios', 6: 'Senior SME judgement'};
   var lines = [];
@@ -700,7 +700,7 @@ function paSitProtectElement(box){
    and reports the result in the workspace bar. Format version 2 adds
    mastery states and the last-visited time; version 1 files still
    import, with mastery left empty. */
-function paSitExportData(){
+function paSitExportData(){ return false;
   var st = document.getElementById('sit-data-status');
   var p = paSitProgress();
   var payload = {

@@ -555,7 +555,7 @@
       h += '<p>Work through the revision list above, then retake the test to check the gaps are closed.</p>' +
         '<p><button type="button" data-pa="retake">Retake this test after revision</button></p>';
     }
-    h += '<p><button type="button" data-pa="download-receipt">Download your result receipt</button> ' +
+    h += '<p> ' +
       '<button type="button" data-pa="print-result">Print this result</button></p>';
     return h;
   }
@@ -1164,7 +1164,7 @@
     }
     /* Downloads the current result as a JSON receipt file. Browser
        only; in Node there is no document, so this is never called. */
-    function downloadReceipt() {
+    function downloadReceipt() { return false;
       var res = runner.getResult();
       if (!res) return;
       var fb2 = buildFeedback(res, questions, { basePrefix: paBasePrefix() });

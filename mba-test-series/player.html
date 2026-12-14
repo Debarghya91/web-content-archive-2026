@@ -2505,13 +2505,13 @@
     box.innerHTML = '<b>Your result could not be saved in this browser (storage full or blocked).</b><br>' +
       E.escapeHtml('Your answers are still here and the test is NOT submitted yet. Free up browser storage, or download your answers as a backup, then try submitting again.') +
       '<br><br><button type="button" class="mba-btn mba-btn-primary" id="retrySubmitBtn">Retry submit</button> ' +
-      '<button type="button" class="mba-btn mba-btn-secondary" id="downloadAnswersBtn">Download answers as JSON</button>';
+      '';
     $('retrySubmitBtn').addEventListener('click', function () {
       box.hidden = true;
       submitFailed = false;
       finalize(false);
     });
-    $('downloadAnswersBtn').addEventListener('click', function () {
+    $('downloadAnswersBtn') && $('downloadAnswersBtn').addEventListener('click', function () { return false;
       var blob = new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

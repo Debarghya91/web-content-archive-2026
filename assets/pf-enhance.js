@@ -701,3 +701,20 @@ if(document.readyState === 'loading'){
 
 (function(){var r=document.querySelector('.pth-home2');if(!r)return;r.querySelectorAll('[data-pth-tab]').forEach(function(b){b.onclick=function(){r.querySelectorAll('[data-pth-tab]').forEach(function(x){x.classList.toggle('on',x===b)});r.querySelectorAll('[data-pth-pane]').forEach(function(p){p.hidden=p.dataset.pthPane!==b.dataset.pthTab})}});
 })();
+
+/* Nothing downloadable (14 Dec 2026 owner rule): strip download
+   affordances sitewide, media streams inline only. */
+(function(){
+  function guard(root){
+    (root||document).querySelectorAll('video,audio').forEach(function(m){
+      try{m.controlsList.add('nodownload');m.controlsList.add('noremoteplayback');}catch(e){}
+      m.setAttribute('controlsList','nodownload noremoteplayback');
+      if(m.tagName==='VIDEO'){m.setAttribute('playsinline','');m.disablePictureInPicture=true;if(!m.getAttribute('preload'))m.setAttribute('preload','none');}
+      if(!m.dataset.pfNoDl){m.dataset.pfNoDl='1';m.addEventListener('contextmenu',function(e){e.preventDefault();});}
+    });
+    (root||document).querySelectorAll('a[download],a[href$=".pdf"],a[href$=".zip"],a[href$=".csv"],a[href$=".xlsx"]').forEach(function(a){a.removeAttribute('download');a.removeAttribute('href');});
+  }
+  function run(){guard(document);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  if('MutationObserver' in window){var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,300);}).observe(document.documentElement,{subtree:true,childList:true});}
+})();
