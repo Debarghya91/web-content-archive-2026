@@ -718,3 +718,17 @@ if(document.readyState === 'loading'){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
   if('MutationObserver' in window){var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,300);}).observe(document.documentElement,{subtree:true,childList:true});}
 })();
+
+/* Signed-in users never see sign-in CTAs (15 Dec 2026). */
+(function(){
+  function signedIn(){try{if(document.documentElement.classList.contains('pth-signed-in'))return true;
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+      if(/^sb-.*-auth-token$/.test(k)&&/access_token/.test(localStorage.getItem(k)||''))return true;}
+    return false;}catch(e){return false;}}
+  function hide(){if(!signedIn())return false;
+    document.documentElement.classList.add('pth-signed-in');
+    document.querySelectorAll('a[href*="signin"]').forEach(function(a){
+      if(/sign\s*in/i.test(a.textContent||'')&&!/sign\s*out/i.test(a.textContent||''))a.style.display='none';});
+    return true;}
+  if(!hide()){var n=0,t=setInterval(function(){if(hide()||++n>40)clearInterval(t);},500);}
+})();

@@ -56,7 +56,7 @@
 <p class="fl-kicker">Payments Training Hub · Free video lessons</p>
 <h1>Payments Domain Knowledge End to End: ISO 20022, SWIFT, Clearing and Investigations</h1><p><b>Payments get stuck. Learn how to find out why.</b></p>
 <p>Accepted but not completed. Beneficiary not received. API success, but no settlement. These free lessons take real payment problems end to end and explain them clearly, so you build deep domain knowledge, practical judgement and interview readiness. Skills that are not easily found in definitions and slides.</p>
-<p><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free and start watching</a></p>
+<p><a class="pf-btn-primary" id="flHeroCta" href="signin?next=/free-lessons">Sign in free and start watching</a></p>
 </section>
 <div class="fl-points">
 <div class="fl-point"><b>Real problems first</b><br>Stuck, held, missing and misread payments, not theory alone.</div>
@@ -69,10 +69,10 @@
 <article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/trailer.jpg?v=20261214thumb2" src="free-videos/trailer.mp4" aria-label="Payments Training Hub trailer" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video></div><div class="fl-body"><p class="fl-meta">Trailer · 0:40</p><h3>Payments are moving. Learn how they really work.</h3></div></article>
 <article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/welcome.jpg?v=20261214thumb2" src="free-videos/welcome.mp4" aria-label="Welcome to Payments Training Hub" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video></div><div class="fl-body"><p class="fl-meta">Welcome · 1:00</p><h3>Welcome to Payments Training Hub</h3></div></article>
 </div>
-<h2>8 free lessons, about 31 minutes</h2>
-<p>Free after free sign-in. No card required.</p>
+<h2 id="flLessons">8 free lessons, about 31 minutes</h2>
+<p id="flLessonsSub">Free after free sign-in. No card required.</p>
 <div class="fl-grid">
-<article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/iso-swift-intro.jpg?v=20261214thumb2" data-fl-src="free-videos/iso-swift-intro.mp4" aria-label="Start here: ISO 20022 and SWIFT, without the confusion" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video><div class="fl-lock"><span class="fl-lock-pill">Free after free sign-in</span><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free to watch</a></div></div><div class="fl-body"><p class="fl-meta">Free video lesson · 3:36</p><h3>Start here: ISO 20022 and SWIFT, without the confusion</h3><p>What BIC and IBAN really identify, why structured data matters, and how a payment instruction travels from India to Germany.</p></div></article>
+<article class="fl-card" id="flFirstLesson"><div class="fl-media"><video id="flFirstVideo" controls preload="none" poster="free-videos/iso-swift-intro.jpg?v=20261214thumb2" data-fl-src="free-videos/iso-swift-intro.mp4" aria-label="Start here: ISO 20022 and SWIFT, without the confusion" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video><div class="fl-lock"><span class="fl-lock-pill">Free after free sign-in</span><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free to watch</a></div></div><div class="fl-body"><p class="fl-meta">Free video lesson · 3:36</p><h3>Start here: ISO 20022 and SWIFT, without the confusion</h3><p>What BIC and IBAN really identify, why structured data matters, and how a payment instruction travels from India to Germany.</p></div></article>
 <article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/payment-lifecycle.jpg?v=20261214thumb2" data-fl-src="free-videos/payment-lifecycle.mp4" aria-label="Where does a payment actually go after you press send?" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video><div class="fl-lock"><span class="fl-lock-pill">Free after free sign-in</span><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free to watch</a></div></div><div class="fl-body"><p class="fl-meta">Free video lesson · 4:33</p><h3>Where does a payment actually go after you press send?</h3><p>Follow one payment end to end through validation, clearing, settlement and credit, and see exactly where it can stop.</p></div></article>
 <article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/screening.jpg?v=20261214thumb2" data-fl-src="free-videos/screening.mp4" aria-label="Accepted by the bank, but still not completed. Why?" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video><div class="fl-lock"><span class="fl-lock-pill">Free after free sign-in</span><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free to watch</a></div></div><div class="fl-body"><p class="fl-meta">Free video lesson · 3:48</p><h3>Accepted by the bank, but still not completed. Why?</h3><p>Screening, sanctions checks and controls that hold a payment after acceptance, and what to check first.</p></div></article>
 <article class="fl-card"><div class="fl-media"><video controls preload="none" poster="free-videos/investigation.jpg?v=20261214thumb2" data-fl-src="free-videos/investigation.mp4" aria-label="Beneficiary says: money has not arrived. Now what?" controlsList="nodownload noremoteplayback" playsinline disablepictureinpicture></video><div class="fl-lock"><span class="fl-lock-pill">Free after free sign-in</span><a class="pf-btn-primary" href="signin?next=/free-lessons">Sign in free to watch</a></div></div><div class="fl-body"><p class="fl-meta">Free video lesson · 4:05</p><h3>Beneficiary says: money has not arrived. Now what?</h3><p>Investigate a missing payment with evidence: status, trace, UETR, repair versus recall, and what to tell the customer.</p></div></article>
@@ -88,11 +88,26 @@
 </section>
 <script>
 (function(){
-  function signedIn(){try{return !!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||document.cookie.indexOf('pth_auth_')!==-1;}catch(e){return false;}}
-  var vids=document.querySelectorAll('video[data-fl-src]');
-  if(signedIn()){vids.forEach(function(v){v.src=v.getAttribute('data-fl-src');});}
-  else{vids.forEach(function(v){v.removeAttribute('controls');v.parentNode.classList.add('locked');});}
-  document.querySelectorAll('video').forEach(function(v){v.addEventListener('play',function(){document.querySelectorAll('video').forEach(function(o){if(o!==v)o.pause();});});});
+  function signedIn(){try{if(document.documentElement.classList.contains('pth-signed-in'))return true;
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&/access_token/.test(localStorage.getItem(k)||''))return true;}
+    return document.cookie.indexOf('pth_auth_')!==-1;}catch(e){return false;}}
+  var vids=document.querySelectorAll('video[data-fl-src]'),applied=false;
+  function apply(){
+    if(!signedIn())return false;
+    if(applied)return true; applied=true;
+    document.documentElement.classList.add('pth-signed-in');
+    var cta=document.getElementById('flHeroCta');
+    if(cta){var cont=false;try{cont=!!localStorage.getItem('pth_fl_watched');}catch(e){}
+      cta.textContent=cont?'Continue watching':'Start watching';cta.setAttribute('href','#flFirstLesson');cta.onclick=function(ev){ev.preventDefault();var card=document.getElementById('flFirstLesson'),v=document.getElementById('flFirstVideo');if(card)card.scrollIntoView({behavior:'smooth',block:'start'});if(v){if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}};}
+    var sub=document.getElementById('flLessonsSub');if(sub)sub.textContent='Included free with your account. No card required.';
+    vids.forEach(function(v){if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');v.setAttribute('controls','');v.parentNode.classList.remove('locked');});
+    return true;
+  }
+  if(!apply()){vids.forEach(function(v){v.removeAttribute('controls');v.parentNode.classList.add('locked');});
+    var n=0,t=setInterval(function(){if(apply()||++n>40)clearInterval(t);},500);}
+  document.querySelectorAll('video').forEach(function(v){v.addEventListener('play',function(){
+    try{localStorage.setItem('pth_fl_watched','1');}catch(e){}
+    document.querySelectorAll('video').forEach(function(o){if(o!==v)o.pause();});});});
   var tries=0;(function hideCta(){try{if(typeof paIsBuyer==='function'&&paIsBuyer()){document.getElementById('flCta').style.display='none';return;}}catch(e){} if(++tries<20)setTimeout(hideCta,500);})();
 })();
 </script>
@@ -106,6 +121,6 @@
 <script defer src="assets/pf-drawer.js?v=20261214fix2"></script>
 <script defer src="assets/codehl.js"></script>
 <script defer src="assets/nav.js"></script>
-<script defer src="assets/pf-enhance.js?v=20261214nodl1"></script>
+<script defer src="assets/pf-enhance.js?v=20261215signin1"></script>
 </body>
 </html>
