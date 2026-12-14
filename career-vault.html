@@ -591,10 +591,10 @@ function render(){
  document.getElementById('cvCount').textContent=terms.length
   ? items.length+' matching questions across all 40 companies'+(dupHidden?' ('+dupHidden+' identical questions in other guides shown once)':'')+' - clear the search to browse one guide'
   : co+': showing '+Math.min(shown,items.length)+' of '+items.length+' questions (100 in this guide, 4,000 across 40 companies)';
- var lastBase=null;
+ var lastBase=null,lastSection=null;
  document.getElementById('cvList').innerHTML=items.slice(0,shown).map(function(it,i){
   var q=it.q,company=it.c,baseHead='';
-  if(!terms.length&&company.base_scenarios&&q.base_id!=null&&q.base_id!==lastBase){lastBase=q.base_id;baseHead='<div class="qcard" style="border-color:#f5c542"><div class="qmeta"><span class="tag">Base scenario</span></div><h3 style="margin:6px 0">'+esc(company.base_scenarios[q.base_id])+'</h3><p class="muted" style="margin:0">The questions below are sub-questions on this base scenario. Read the base once, then answer each sub-question.</p></div>';}
+  if(!terms.length&&q.section&&q.section!==lastSection){lastSection=q.section;var showRole=lastBase===null;lastBase=1;var secCount=(company.sections||[]).filter(function(x){return x.name===q.section})[0];baseHead='<div class="qcard" style="border-color:#f5c542"><div class="qmeta"><span class="tag">Section</span>'+(secCount?'<span class="tag">'+secCount.count+' questions</span>':'')+'</div><h3 style="margin:6px 0">'+esc(q.section)+'</h3><p class="muted" style="margin:0">Similar questions are clubbed together in this section. Read the shared context once, then work through each sub-question.</p>'+(showRole&&company.base_scenarios&&company.base_scenarios.length?'<p style="margin:8px 0 0"><b>Your role in this guide:</b> '+esc(company.base_scenarios.join(' '))+'</p>':'')+'</div>';}
   return baseHead+'<article class="qcard"><div class="qmeta">'+(terms.length?'<span class="tag">'+esc(company.company)+'</span>':'')+'<span class="tag">'+esc(q.topic)+'</span><span class="qdiff">'+esc(q.difficulty)+'</span><span class="qfree">'+esc(q.type)+'</span></div>'
   +'<h3>'+(i+1)+'. '+esc(q.question)+'</h3><p class="qshort"><b>Direct answer:</b> '+esc(q.short_answer)+'</p>'
   +'<details><summary>Read the full answer</summary><div class="qbody"><h4>How to answer it</h4>'+structured(q.detailed_answer)
