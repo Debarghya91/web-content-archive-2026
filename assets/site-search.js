@@ -397,7 +397,6 @@
       var last = pending[pending.length - 1];
       if(last) last();
       if(pageMode && browse && !browse.hidden) renderBrowse();
-      fetchFullIndex();
     }).catch(function(){
       /* Lean index missing: fall back to the full index directly. */
       fetch(prefix + 'assets/search-index.json').then(function(r){ return r.json(); }).then(function(data){
@@ -423,12 +422,11 @@
     preloaded = true;
     ensureIndex(function(){});
   }
-  if(typeof window !== 'undefined' && window.requestIdleCallback){
-    window.requestIdleCallback(preloadIndex, {timeout: 2000});
-  } else {
-    setTimeout(preloadIndex, 1);
-  }
+  /* Lazy by design: no idle preload. The lean index loads on
+     search focus or first input only, so ordinary pages never
+     download the search index. */
   input.addEventListener('input', function(){
+    if(input.value.trim().length >= 3) fetchFullIndex(); /* on query */
     var q = input.value.trim();
     if(q.length < 2){
       clearTimeout(timer);
