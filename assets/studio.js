@@ -2148,7 +2148,7 @@ function goChapterContents(chid){
   var toc = document.getElementById('toc-' + chid);
   if(toc) toc.scrollIntoView({behavior: 'smooth'});
 }
-/* Initialise every studio queued by the chapter pages above. This block
+/* Initialise every studio queued by the module pages above. This block
    runs after the function definitions, so the queue is drained here.
    Each init is guarded so one bad scene can never abort the rest. */
 (window.__PA_STUDIO_QUEUE || []).forEach(function(item){

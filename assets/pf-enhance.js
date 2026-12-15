@@ -135,7 +135,7 @@ function pfRevealDetail(el){
 /* Copy protection (11 Nov 2026, extended 20 Nov 2026 on his order:
    NOTHING on the site is selectable or copyable). The guard was
    scoped to content pages only (lessons, situations, guides, FAQ),
-   so pathway descriptions, chapter lists, the homepage and course
+   so pathway descriptions, module lists, the homepage and course
    pages stayed selectable. The scope is now the whole body. The CSS
    in pf-theme.css disables text selection site-wide; this layer
    blocks the right-click menu and the Copy/Cut commands (keyboard,
@@ -323,7 +323,7 @@ function paUiInitPanels(){
 var paUiNpBar = null, paUiNpBtn = null, paUiNpState = null, paUiNpTitle = null;
 var paUiNpCurrent = null;
 /* Playback-triggered panel hide (17 Nov 2026, owner rule): on lesson
-   pages only, starting playback hides the chapter panel so the content
+   pages only, starting playback hides the module panel so the content
    expands, using the same body.pa-ui-rail-hidden reflow as the manual
    Hide button. Pausing or ending restores the panel, but only when
    playback hid it: the body marker pa-ui-rail-playback-hidden records
@@ -368,10 +368,10 @@ function paUiInitPlaybackHide(){
    link, and not before. There is no close on load, hover, scroll
    or outside click: only a real navigation click closes a panel.
    A link inside the menu drawer closes the drawer; a link inside
-   the chapter panel closes the chapter panel; a link to a learning
+   the module panel closes the module panel; a link to a learning
    destination anywhere on the page closes both, so the content
    opens full width. The closed state persists, exactly like the
-   manual Hide buttons, and the Menu / Show chapter panel tabs
+   manual Hide buttons, and the Menu / Show module panel tabs
    reopen the panels. Modifier-key, middle-button, new-tab,
    download and in-page anchor clicks never close a panel: the
    page stays, so the panels stay. */

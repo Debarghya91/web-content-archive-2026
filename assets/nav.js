@@ -14,7 +14,7 @@ function openChapter(id){ if(typeof pauseAllAudio === "function") pauseAllAudio(
    at load time, but this file redefines openChapter afterwards, which
    discarded the wrapper. Re-apply the guard here, on the definition
    that actually runs, so that if PA_ENFORCE_ACCESS is ever switched
-   on, a locked chapter opens its bundle instead of the chapter.
+   on, a locked module opens its bundle instead of the chapter.
    While enforcement is off, paHasAccess always returns true and
    this changes nothing. */
 if(typeof paHasAccess === "function" && typeof showBundleForChapter === "function"){
@@ -41,7 +41,7 @@ function enrolBundle(bid){ if(typeof pauseAllAudio === "function") pauseAllAudio
   window.location.href = dest; }
 /* Course rail progress (Nov 2026, Coursera-style sidebar): on a
    lesson page, read the completed lessons from localStorage, mark
-   the done lessons in this chapter's list with a green check, and
+   the done lessons in this module's list with a green check, and
    fill the Today's goal card. The studio tries to autoplay on
    every lesson open, so the ?autoplay=1 parameter documents intent
    rather than changing it. */

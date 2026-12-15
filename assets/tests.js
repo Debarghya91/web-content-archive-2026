@@ -77,9 +77,9 @@
   };
 
   /* ---------- competency feedback (10/10 plan, Priority 1) ----------
-     Chapter, domain and practice data below are copied from the real
-     source data: chapter titles and first-lesson headings from
-     content/part*.json, chapter page files from dist/chapters, domain
+     Module, domain and practice data below are copied from the real
+     source data: module titles and first-lesson headings from
+     content/part*.json, module page files from dist/chapters, domain
      names from content/test-series.json, practice links from the real
      simulator, lab and practice pages in dist. The acceptance suite
      (scripts/test-acceptance.js) re-checks every entry against those
@@ -391,7 +391,7 @@
 
   /* Pure feedback builder: given a scored result and the questions,
      return the area breakdown, the weakest five areas, the revision
-     list (each chapter linked to its real first lesson and chapter
+     list (each module linked to its real first lesson and module
      page, plus related practice), the previous attempt and the
      improvement since that attempt. No DOM, no storage, so the
      acceptance suite can run it under Node. Every link it returns is
@@ -423,7 +423,7 @@
       var q = qByIndex[item.index] || {};
       var ch = q.chapter || null;
       if (!ch || !CHAPTER_INFO[ch]) return;
-      if (!byChapter[ch]) byChapter[ch] = { chapter: ch, wrong: 0, total: 0, domain: q.domain || q.area || null };
+      if (!byChapter[ch]) byChapter[ch] = { module: ch, wrong: 0, total: 0, domain: q.domain || q.area || null };
       byChapter[ch].total++;
       if (!item.is_correct) byChapter[ch].wrong++;
     });
@@ -439,7 +439,7 @@
           practice.push({ label: p.label, url: base + p.url });
         });
       }
-      return { chapter: ch, chapter_number: bookNumber(ch),
+      return { module: ch, chapter_number: bookNumber(ch),
         book_number: (typeof BOOK_NUMBER[ch] === 'number' ? BOOK_NUMBER[ch] : null),
         chapter_title: info.t, chapter_url: base + "chapters/" + info.s,
         lesson_id: lessonId, lesson_title: info.l,
@@ -492,7 +492,7 @@
       }),
       weakest_areas: (feedback && feedback.weakest ? feedback.weakest : []).map(function (a) { return a.id; }),
       revision_chapters: (feedback && feedback.revision ? feedback.revision : []).map(function (r) {
-        return { chapter: r.chapter, title: r.chapter_title, wrong: r.wrong, total: r.total,
+        return { module: r.chapter, title: r.chapter_title, wrong: r.wrong, total: r.total,
           lesson: r.lesson_id, lesson_url: r.lesson_url, chapter_url: r.chapter_url };
       }),
       previous_attempt_percent: feedback && feedback.previous_attempt ? feedback.previous_attempt.percent : null,
@@ -526,13 +526,13 @@
       h += '<p>No weak areas: every area is at 100%.</p>';
     }
     if (fb.revision.length) {
-      h += '<h2>What to revise</h2><p>Each chapter below is one you missed questions from. Read the lesson, then try the related practice.</p><ol>';
+      h += '<h2>What to revise</h2><p>Each module below is one you missed questions from. Read the lesson, then try the related practice.</p><ol>';
       fb.revision.forEach(function (rev) {
         var _blabel = (rev.book_number == null) ? 'Outside the main reading path' : 'Module ' + rev.book_number;
         h += '<li><strong>' + _blabel + ': ' + esc(rev.chapter_title) + '</strong> - you missed ' +
           rev.wrong + ' of ' + rev.total + ' question(s) from this chapter.<br>' +
           'Start here: <a href="' + esc(rev.lesson_url) + '">' + esc(rev.lesson_title) + '</a> ' +
-          '(<a href="' + esc(rev.chapter_url) + '">whole chapter</a>)';
+          '(<a href="' + esc(rev.chapter_url) + '">whole module</a>)';
         if (rev.practice.length) {
           h += '<br>Related practice: ' + rev.practice.map(function (p) {
             return '<a href="' + esc(p.url) + '">' + esc(p.label) + '</a>';

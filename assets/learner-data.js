@@ -227,7 +227,7 @@
         var ch = chapterById[l.ch];
         if (ch && ch.domain === d.name && knownDone[l.id]) n++;
       });
-      return { name: d.name, chapters: d.chapters, done: n, total: d.lessons,
+      return { name: d.name, modules: d.chapters, done: n, total: d.lessons,
         complete: d.lessons > 0 && n >= d.lessons };
     });
     var domainsComplete = domainRows.filter(function (d) { return d.complete; }).length;
@@ -477,7 +477,7 @@
       h += '<div class="pf-empty"><p>You have not started yet, and that is fine. Three steps get you going, and each one takes only a few minutes.</p>' +
         '<ol class="pa-onboard">' +
         '<li><b>Step 1: find your level.</b> <a href="diagnostic">Take the placement test</a> (15 minutes). It tells you exactly which course to start with.</li>' +
-        '<li><b>Step 2: start Session 1.</b> <a href="courses#guided-path">Open the 8-session guided path</a> and work through Session 1, payment fundamentals. Each session maps to the chapters below it.</li>' +
+        '<li><b>Step 2: start Session 1.</b> <a href="courses#guided-path">Open the 8-session guided path</a> and work through Session 1, payment fundamentals. Each session maps to the modules below it.</li>' +
         '<li><b>Step 3: set a weekly goal.</b> Pick a number of lessons per week below. Your dashboard tracks it, and your streak counts the days you learn.</li>' +
         '</ol>' +
         '<p>Or skip the plan and start reading: <a href="lessons/ch1s1">Lesson 1: What is a Payment</a>. Your progress appears here as you learn, in this browser only.</p></div>';
@@ -540,11 +540,11 @@
        chapter. Before that, a starter state, never a 0-of-N count. */
     h += '<section class="section"><h2 class="pf-section-header">Overall progress</h2>' +
       '<div class="pf-card">' + (summary.chaptersDone === 0
-        ? '<p><b>Not started yet.</b></p><p>Finish your first chapter to see your progress here. Complete your first lesson to start your progress.</p>'
+        ? '<p><b>Not started yet.</b></p><p>Finish your first module to see your progress here. Complete your first lesson to start your progress.</p>'
         : ring(pct(summary.lessonsDone, summary.lessonsTotal)) +
           '<p><b>' + summary.lessonsDone + ' of ' + summary.lessonsTotal + ' lessons completed</b></p>' +
           '<p>' + pct(summary.lessonsDone, summary.lessonsTotal) + '% of the curriculum complete</p>' +
-          '<p>Chapters completed: ' + summary.chaptersDone + ' of ' + summary.chaptersTotal +
+          '<p>Modules completed: ' + summary.chaptersDone + ' of ' + summary.chaptersTotal +
           ' (a module counts when every lesson in it is done). Domains fully completed: ' +
           summary.domainsComplete + ' of ' + summary.domainsTotal + '.</p>' +
           bar(summary.lessonsDone, summary.lessonsTotal)) +

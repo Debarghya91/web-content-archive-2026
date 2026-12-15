@@ -1635,17 +1635,17 @@ document.addEventListener('DOMContentLoaded',function(){try{
  try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){}
  if(m){
   var crumbs=document.querySelector('.crumbs');var title=(document.querySelector('h1')||{}).textContent||document.title;
-  var chapter='';if(crumbs){var links=crumbs.querySelectorAll('a');if(links.length)chapter=links[links.length-1].textContent.trim();}
+  var module='';if(crumbs){var links=crumbs.querySelectorAll('a');if(links.length)module=links[links.length-1].textContent.trim();}
   var ids={};document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href')||'';var mm=h.match(new RegExp('ch'+m[2]+'s(\\d+)'));if(mm)ids[parseInt(mm[1],10)]=1;});
   var nums=Object.keys(ids).map(Number).sort(function(a,b){return a-b});var cur=parseInt(m[3],10);
   if(nums.indexOf(cur)<0)nums.push(cur),nums.sort(function(a,b){return a-b});
   var pos=nums.indexOf(cur)+1,total=nums.length;
-  try{localStorage.setItem('pa-last-lesson',JSON.stringify({url:location.pathname,title:title.trim(),chapter:chapter,pos:pos,total:total,ts:Date.now()}))}catch(e){}
+  try{localStorage.setItem('pa-last-lesson',JSON.stringify({url:location.pathname,title:title.trim(),module:module,pos:pos,total:total,ts:Date.now()}))}catch(e){}
   if(crumbs&&!document.getElementById('pa-lesson-tracker')){
    var d=document.createElement('div');d.id='pa-lesson-tracker';
    d.style.cssText='margin:10px 0 16px;padding:10px 14px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;background:#F7F9FC;color:#172337;font-size:13px';
    var pct=total?Math.round(pos/total*100):0;
-   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>'+(chapter||'Module')+'</b></span><span>Lesson '+pos+' of '+total+' in this chapter</span></div><div style="height:6px;background:#E3E9F2;border-radius:99px;margin-top:8px"><div style="height:6px;width:'+pct+'%;background:#C9A326;border-radius:99px"></div></div>';
+   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>'+(module||'Module')+'</b></span><span>Lesson '+pos+' of '+total+' in this module</span></div><div style="height:6px;background:#E3E9F2;border-radius:99px;margin-top:8px"><div style="height:6px;width:'+pct+'%;background:#C9A326;border-radius:99px"></div></div>';
    crumbs.parentNode.insertBefore(d,crumbs.nextSibling);
   }
  }else if(last&&last.url){
@@ -1662,7 +1662,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
  var last=null;try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){}
  var d=document.createElement('section');d.id='pa-path';
  d.style.cssText='margin:18px 0;padding:18px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:12px;background:#F7F9FC;color:#172337';
- var h='<h2 style="margin:0 0 6px">Start learning here</h2><p style="margin:0 0 12px">This is one course, numbered <b>Part &gt; Chapter &gt; Lesson</b>. Start at <b>Part 1, Chapter 1, Lesson 1</b>, finish each chapter in order, then move to the next part, through Part 10. Full numbered contents are below under Course contents.</p><p style="margin:0 0 14px"><a href="/lessons/ch1s1" style="font-weight:800;color:#8A6D1F">Start Chapter 1, Lesson 1</a> &middot; <a href="#course-contents" style="font-weight:700">See Part 1 to Part 10 contents</a></p>';
+ var h='<h2 style="margin:0 0 6px">Start learning here</h2><p style="margin:0 0 12px">This is one course, numbered <b>Part &gt; Module &gt; Lesson</b>. Start at <b>Part 1, Module 1, Lesson 1</b>, finish each module in order, then move to the next part, through Part 10. Full numbered contents are below under Course contents.</p><p style="margin:0 0 14px"><a href="/lessons/ch1s1" style="font-weight:800;color:#8A6D1F">Start Module 1, Lesson 1</a> &middot; <a href="#course-contents" style="font-weight:700">See Part 1 to Part 10 contents</a></p>';
  if(last&&last.url)h+='<p style="margin:0 0 14px"><a href="'+last.url+'" style="font-weight:700;color:#8A6D1F">Resume: '+last.title+'</a>'+(last.chapter?' <span>in '+last.chapter+'</span>':'')+'</p>';
  h+='<ol style="margin:0;padding-left:22px;line-height:1.9">'+parts.map(function(p){return '<li><a href="'+p[2]+'"><b>'+p[0]+':</b> '+p[1]+'</a></li>'}).join('')+'</ol>';
  d.innerHTML=h;
