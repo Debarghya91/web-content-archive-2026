@@ -1768,3 +1768,41 @@ document.addEventListener('DOMContentLoaded',function(){
 
 /* pth-price-gate: prices visible only after sign-in */
 document.addEventListener('DOMContentLoaded',function(){try{paAuthLoadClient(function(client){if(!client)return;client.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;document.documentElement.classList.toggle('pth-signed-in',!!u);}).catch(function(){});});}catch(e){}});
+
+/* Free courses first prompt (15 Dec 2026): once per browser, dismissible,
+   for non-signed-in visitors and just-signed-in users. Owners/admin skip. */
+document.addEventListener('DOMContentLoaded',function(){try{
+  var KEY='pthFreePromptSeenV1';
+  if(localStorage.getItem(KEY))return;
+  if(/\/(free-lessons|signin|payment|checkout)(\.html)?$/.test(location.pathname))return;
+  var c=null;try{c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null')}catch(e){}
+  if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k]}))))return;
+  var show=function(){
+    if(localStorage.getItem(KEY)||document.getElementById('pth-free-prompt'))return;
+    if(document.querySelector('[role="dialog"]:not([hidden])'))return;
+    try{localStorage.setItem(KEY,'1')}catch(e){}
+    var w=document.createElement('div');w.id='pth-free-prompt';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Free video lessons');
+    w.style.cssText='position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);font-family:Inter,system-ui,sans-serif';
+    w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:linear-gradient(160deg,#142d55,#0b1b35 65%);color:#eef3fb;border:1px solid rgba(245,197,66,.65);border-radius:22px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55);text-align:center">'
+    +'<button type="button" data-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
+    +'<div style="display:inline-block;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">FREE TO START</div>'
+    +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#ffffff!important">Watch the free video lessons</h2>'
+    +'<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#e2e8f0!important">Start with free lessons on SWIFT, ISO 20022, clearing and investigations. Free sign-in unlocks the full free set.</p>'
+    +'<a href="/free-lessons" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px">Watch free lessons</a>'
+    +'<button type="button" data-close style="margin-top:12px;background:transparent;border:0;color:#cbd5e1!important;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button></div>';
+    var close=function(){w.remove();document.removeEventListener('keydown',onKey)};
+    var onKey=function(e){if(e.key==='Escape')close()};
+    w.addEventListener('click',function(e){if(e.target===w)close()});
+    w.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close)});
+    document.addEventListener('keydown',onKey);document.body.appendChild(w);
+  };
+  paAuthLoadClient(function(client){
+    if(!client){setTimeout(show,1200);return}
+    client.auth.getSession().then(function(r){
+      var u=r.data&&r.data.session&&r.data.session.user;
+      if(!u){setTimeout(show,1200);return}
+      var t=Date.parse(u.last_sign_in_at||u.created_at||0),created=Date.parse(u.created_at||0);
+      if(Date.now()-t<10*60*1000||Date.now()-created<7*864e5)setTimeout(show,1200);
+    }).catch(function(){setTimeout(show,1200)});
+  });
+}catch(e){}});
