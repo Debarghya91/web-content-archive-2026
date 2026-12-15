@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Permanent regression guard (owner rule, 15 Dec 2026).
+
+Locks two fixes that kept resetting:
+1. Lesson table contrast: explorer-table rows readable in light and
+   dark mode (never near-white text on white), Meaning column wide
+   (15/73/12), never squeezed vertical.
+2. Bounded lesson player: the visual never goes beyond its
+   designated area and never runs two pages long. Fixed-height
+   stage, content scrolls inside it, only current-beat rows show.
+
+Both assets/pf-theme.css and assets/studio.css must carry the locked
+rules byte-identical, at the END of each file, with nothing after
+them overriding the locked properties. Run before every deploy;
+CI runs it on every push (.github/workflows/site-regression-guard.yml).
+Exit 1 on any drift. Do not weaken this guard to make a build pass:
+fix the CSS instead.
+"""
+import os
+import re
+import sys
+
+ROOT = os.environ.get(
+    "PTH_ROOT",
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+)
+
+# Exact locked declarations. Changing any of these is a deliberate
+# design change: update here in the same commit, with owner approval.
+LOCKED = [
+    # --- table contrast, light ---
+    "html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-off td,html body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-past td{background:#F8FAFC!important;color:#1F2937!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.field-active td,html body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-current td{background:#FEF3C7!important;color:#111827!important}",
+    # --- table contrast, dark ---
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#111827!important;color:#E5E7EB!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#111827!important;color:#E5E7EB!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#E5E7EB!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.field-active td,html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-current td{background:#FEF3C7!important;color:#111827!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.field-active td :is(code,span,b,strong,p,li,a,small,em,div),html.pf-dark body :is(#pa-help-panel,.studio-canvas) table.explorer-table tr.beat-current td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}",
+    # --- column widths: Meaning wide, never vertical ---
+    "body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(1),body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(1){width:15%!important}",
+    "body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(2),body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(2){width:73%!important}",
+    "body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) th:nth-child(3),body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child(3)) td:nth-child(3){width:12%!important}",
+    "@media(max-width:760px){body .lesson-main .studio-canvas table.explorer-table{display:table!important;width:100%!important}body .lesson-main .studio-canvas table.explorer-table th,body .lesson-main .studio-canvas table.explorer-table td{min-width:0!important}}",
+    # --- bounded player ---
+    "body .lesson-main .studio{max-width:100%;overflow:hidden}",
+    "body .lesson-main .studio .player{max-width:100%;overflow:hidden}",
+    "body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}",
+    "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
+    "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
+    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}",
+    "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
+    "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
+]
+
+# After the locked block starts, no later rule may touch these
+# selector/property pairs (that is how the fixes kept resetting).
+FORBIDDEN_AFTER = [
+    (r"\.studio-canvas[^{]*\{[^}]*\b(height|min-height|max-height|overflow)", "bounded player height/overflow"),
+    (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
+    (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
+]
+
+
+def check_css(path, fails):
+    css = open(os.path.join(ROOT, path), errors="ignore").read()
+    starts = []
+    for rule in LOCKED:
+        i = css.rfind(rule)
+        if i < 0:
+            fails.append(f"{path}: LOCKED rule missing: {rule[:90]}...")
+        else:
+            starts.append(i)
+    if not starts:
+        return
+    lock_start = min(starts)
+    # Locked block must be the tail: only locked rules, comments and
+    # whitespace may follow the first locked rule.
+    tail = css[lock_start:]
+    for rule in LOCKED:
+        tail = tail.replace(rule, "")
+    tail = re.sub(r"/\*.*?\*/", "", tail, flags=re.S).strip()
+    # The lesson-shell grid rule sits inside the locked block; allow it.
+    tail = tail.replace(
+        "@media(min-width:961px){.lesson-shell{grid-template-columns:4.3fr 12fr 1.2fr!important;gap:18px!important}}",
+        "",
+    ).strip()
+    if tail:
+        fails.append(f"{path}: non-locked CSS after locked block: {tail[:160]!r}")
+        for pat, label in FORBIDDEN_AFTER:
+            if re.search(pat, tail):
+                fails.append(f"{path}: override after lock ({label})")
+    return css
+
+
+def main():
+    fails = []
+    a = check_css("assets/pf-theme.css", fails)
+    b = check_css("assets/studio.css", fails)
+    # Both layers must carry identical locked rules (pf-theme loads
+    # after studio.css; divergence is how contrast kept flipping).
+    if a and b:
+        for rule in LOCKED:
+            if (rule in a) != (rule in b):
+                fails.append(f"CSS layers diverge on: {rule[:90]}...")
+    # Cache version uniform sitewide, so no page serves stale CSS.
+    import glob
+    vers = set()
+    for f in glob.glob(os.path.join(ROOT, "**/*.html"), recursive=True):
+        t = open(f, errors="ignore").read()
+        vers.update(re.findall(r"pf-theme\.css\?v=([A-Za-z0-9_-]+)", t))
+    if len(vers) != 1:
+        fails.append(f"pf-theme.css cache versions not uniform: {sorted(vers)}")
+    if fails:
+        print("FAIL player/table guard:")
+        for f in fails:
+            print(" -", f)
+        return 1
+    print(f"PASS player/table guard: {len(LOCKED)} locked rules in both CSS layers, "
+          f"locked block is file tail, cache version {sorted(vers)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
