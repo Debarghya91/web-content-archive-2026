@@ -2072,14 +2072,6 @@ function paStyleBuildBar(){
     toggle.appendChild(listBtn);
     toggle.appendChild(canvasBtn);
     bar.appendChild(toggle);
-    var opt = paStyleEl('label', 'pf-panel-hide-opt');
-    var box = document.createElement('input');
-    box.type = 'checkbox';
-    box.checked = paStyleLsGet(PA_STYLE_PANEL_KEY) !== '0';
-    box.addEventListener('change', function(){ paStylePanelOptChanged(box.checked); });
-    opt.appendChild(box);
-    opt.appendChild(document.createTextNode('Hide side panel while playing'));
-    bar.appendChild(opt);
     main.insertBefore(bar, main.firstChild);
   } catch(e){}
 }

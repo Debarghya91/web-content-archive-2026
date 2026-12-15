@@ -254,7 +254,7 @@ function paUiStyles(){
 var RAIL_KEY = 'pa-ui-rail-hidden';
 var DRAWER_KEY = 'pa-ui-drawer-hidden';
 function paUiApplyPanels(){
-  document.body.classList.toggle('pa-ui-rail-hidden', paUiLsGet(RAIL_KEY) === '1');
+  paUiLsSet(RAIL_KEY,'0');document.body.classList.remove('pa-ui-rail-hidden');document.body.classList.remove('pa-ui-rail-playback-hidden');
   paUiLsSet(DRAWER_KEY,'0');document.body.classList.remove('pa-ui-drawer-hidden');
 }
 function paUiInitPanels(){

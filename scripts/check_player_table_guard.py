@@ -61,6 +61,9 @@ LOCKED = [
     "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption,html.pf-dark body .lesson-main .studio .studio-caption{background:#292524!important;color:#FEF3C7!important;border-color:#F59E0B!important}",
     "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html.pf-dark body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#FEF3C7!important}",
     "html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}",
+    # --- no In this module panel (owner rule 15 Dec 2026) ---
+    "body .course-rail{display:none!important}",
+    "@media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}",
 ]
 
 # After the locked block starts, no later rule may touch these
@@ -70,6 +73,8 @@ FORBIDDEN_AFTER = [
     (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
     (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
     (r"studio-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
+    (r"course-rail[^{]*\{[^}]*\bdisplay\s*:\s*(?!none)", "module panel reappears"),
+    (r"lesson-shell[^{]*\{[^}]*grid-template-columns\s*:\s*4", "module panel column returns"),
 ]
 
 
@@ -91,11 +96,6 @@ def check_css(path, fails):
     for rule in LOCKED:
         tail = tail.replace(rule, "")
     tail = re.sub(r"/\*.*?\*/", "", tail, flags=re.S).strip()
-    # The lesson-shell grid rule sits inside the locked block; allow it.
-    tail = tail.replace(
-        "@media(min-width:961px){.lesson-shell{grid-template-columns:4.3fr 12fr 1.2fr!important;gap:18px!important}}",
-        "",
-    ).strip()
     if tail:
         fails.append(f"{path}: non-locked CSS after locked block: {tail[:160]!r}")
         for pat, label in FORBIDDEN_AFTER:
@@ -137,6 +137,16 @@ def main():
     if r.returncode != 0:
         fails.append("beat highlights not transcript-derived: " +
                      (r.stdout + r.stderr).strip()[:200])
+    # In this module panel removed from every page (owner rule).
+    panel = []
+    for f in glob.glob(os.path.join(ROOT, "**/*.html"), recursive=True):
+        if 'class="course-rail' in open(f, errors="ignore").read():
+            panel.append(os.path.relpath(f, ROOT))
+    if panel:
+        fails.append(f"In this module panel still in {len(panel)} pages e.g. {panel[:3]}")
+    bundles = open(os.path.join(ROOT, "assets/bundles.js"), errors="ignore").read()
+    if "Hide side panel while playing" in bundles:
+        fails.append("assets/bundles.js: hide-side-panel option returned")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
