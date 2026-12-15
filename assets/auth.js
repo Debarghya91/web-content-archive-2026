@@ -1796,13 +1796,18 @@ document.addEventListener('DOMContentLoaded',function(){try{
     w.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close)});
     document.addEventListener('keydown',onKey);document.body.appendChild(w);
   };
+  var schedule=function(){var wait=Math.max(0,4000-(Date.now()-(performance.timeOrigin||Date.now())));setTimeout(show,wait)};
   paAuthLoadClient(function(client){
-    if(!client){setTimeout(show,1200);return}
+    if(!client){schedule();return}
     client.auth.getSession().then(function(r){
       var u=r.data&&r.data.session&&r.data.session.user;
-      if(!u){setTimeout(show,1200);return}
+      if(!u){schedule();return}
       var t=Date.parse(u.last_sign_in_at||u.created_at||0),created=Date.parse(u.created_at||0);
-      if(Date.now()-t<10*60*1000||Date.now()-created<7*864e5)setTimeout(show,1200);
-    }).catch(function(){setTimeout(show,1200)});
+      if(!(Date.now()-t<10*60*1000||Date.now()-created<7*864e5))return;
+      client.from('user_purchases').select('id').eq('user_id',u.id).eq('status','active').limit(1).then(function(q){
+        if(q&&q.data&&q.data.length){try{localStorage.setItem(KEY,'1')}catch(e){}return}
+        schedule();
+      }).catch(schedule);
+    }).catch(schedule);
   });
 }catch(e){}});
