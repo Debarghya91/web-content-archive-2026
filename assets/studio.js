@@ -1090,6 +1090,7 @@ function studioRefresh(sampleId, tOverride){
     if(t >= b.t0) beatIdx = i;
   });
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
+  studioAlignApply(sampleId, t);
   studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
   var slider = document.getElementById('studio-slider-' + sampleId);
@@ -1246,6 +1247,104 @@ function studioAutoMapFields(vis, scene, beatIdx, danglingText){
   picked.forEach(function(r){ r.els.forEach(function(el){ els.push(el); }); });
   return els;
 }
+/* Visual-audio alignment (15 Dec 2026, owner rule): the visual must
+   show only what the narration is discussing. Generic templates
+   (MT viewer, XML explorer) carry fields a lesson never mentions
+   (e.g. MT940 fields in a lesson that never discusses them), and
+   beat highlight_fields were assigned cyclically, not from the
+   spoken text: audit found 2,382 of 2,687 field rows never
+   mentioned in their lesson transcript and 2,575 of 2,929 beat
+   highlights outside their spoken segment. Fix, derived from the
+   transcript itself at runtime for every lesson: a field row never
+   mentioned in the narration is hidden; the highlighted row/node
+   is the one mentioned in the sentence being spoken now (sentence
+   timing proportional to transcript length, same estimate as
+   captions and beats). Arbitrary beat highlights no longer win. */
+function studioAlignSentences(scene){
+  var tr = String(scene.transcript || '');
+  var out = [], re = /[^.!?]+[.!?]+|\S[^.!?]*$/g, m;
+  while((m = re.exec(tr)) !== null){
+    if(m[0].trim()) out.push({text: m[0].toLowerCase(), start: m.index});
+    if(m.index + m[0].length >= tr.length) break;
+  }
+  var dur = scene.duration_sec || 0, total = Math.max(1, tr.length);
+  out.forEach(function(s){ s.t0 = dur * s.start / total; });
+  return out;
+}
+function studioAlignMention(id, sentLow){
+  var raw = String(id || ''), low = raw.toLowerCase();
+  if(!low || /^beat-\d+$/.test(low)) return false;
+  var mt = low.match(/^:(\d+)([a-z])?:$/);
+  if(mt){
+    if(sentLow.indexOf(low) !== -1) return true;
+    if(new RegExp('field\\s*' + mt[1] + (mt[2] || '[a-z]?') + '\\b').test(sentLow)) return true;
+    if(mt[2] && new RegExp('\\b' + mt[1] + mt[2] + '\\b').test(sentLow)) return true;
+    var meaning = STUDIO_MT_FIELD[low];
+    if(meaning){
+      var toks = meaning.split(' ').filter(function(w){ return w.length > 3; });
+      if(toks.length && toks.every(function(w){ return sentLow.indexOf(w) !== -1; })) return true;
+    }
+    return false;
+  }
+  if(sentLow.indexOf(low) !== -1) return true;
+  var spaced = low.replace(/[-_]+/g, ' ');
+  if(spaced !== low && sentLow.indexOf(spaced) !== -1) return true;
+  var tokens = Object.keys(studioFieldTokens(raw));
+  if(tokens.length && tokens.every(function(t){
+    return new RegExp('\\b' + t).test(sentLow);
+  })) return true;
+  return false;
+}
+function studioAlignInit(st, scene, vis){
+  var sents = studioAlignSentences(scene);
+  var els = [];
+  vis.querySelectorAll('[data-field],[data-node]').forEach(function(el){
+    if(el.closest && el.closest('.beat-frame')) return;
+    var isField = el.hasAttribute('data-field');
+    var id = el.getAttribute(isField ? 'data-field' : 'data-node');
+    if(!id || id === 'payment-dot' || /^beat-\d+$/.test(id)) return;
+    var hits = {}, first = -1;
+    sents.forEach(function(s, i){
+      if(studioAlignMention(id, s.text)){ hits[i] = 1; if(first < 0) first = s.t0; }
+    });
+    /* Never discussed in this lesson: a field row must not show. */
+    if(isField && first < 0) el.style.display = 'none';
+    els.push({el: el, isField: isField, hits: hits, first: first});
+  });
+  st.align = {scene: st.scene, sents: sents, els: els, key: ''};
+}
+function studioAlignApply(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st) return;
+  var scene = st.data.scenes[st.scene];
+  var vis = document.getElementById('studio-vis-' + sampleId + '-' + st.scene);
+  if(!scene || !vis) return;
+  try {
+    if(!st.align || st.align.scene !== st.scene) studioAlignInit(st, scene, vis);
+    var a = st.align, si = 0;
+    a.sents.forEach(function(s, i){ if(t >= s.t0) si = i; });
+    var key = st.scene + '|' + si + '|' + st.beat;
+    if(a.key === key) return;
+    a.key = key;
+    var current = null;
+    a.els.forEach(function(rec){
+      var el = rec.el;
+      el.classList.remove('field-active', 'node-active', 'beat-on', 'beat-off', 'beat-past', 'beat-current');
+      if(rec.hits[si]){
+        el.classList.add(rec.isField ? 'field-active' : 'node-active', 'beat-on', 'beat-current');
+        if(rec.isField && !current) current = el;
+      } else if(rec.first >= 0 && rec.first <= t){
+        el.classList.add('beat-on', 'beat-past');
+      } else {
+        el.classList.add('beat-off');
+      }
+    });
+    if(current){
+      var cv = vis.closest ? vis.closest('.studio-canvas') : null;
+      if(cv) cv.scrollTop = Math.max(0, current.offsetTop - 70);
+    }
+  } catch(e){ if(window.console) console.error('studio align failed', sampleId, e); }
+}
 function studioApplyBeat(sampleId, beatIdx){
   var st = PA_STUDIOS[sampleId];
   var scene = st.data.scenes[st.scene];
@@ -1367,6 +1466,8 @@ function studioApplyBeat(sampleId, beatIdx){
     });
   }
   st.captionKey = null;
+  if(st.align) st.align.key = '';
+  studioAlignApply(sampleId, st.audio ? (st.audio.currentTime || 0) : 0);
   studioWriteCaption(sampleId, st.audio ? (st.audio.currentTime || 0) : 0);
   var concept = document.getElementById('studio-concept-' + sampleId);
   if(concept) concept.textContent = beat.title;

@@ -114,6 +114,21 @@ def main():
         vers.update(re.findall(r"pf-theme\.css\?v=([A-Za-z0-9_-]+)", t))
     if len(vers) != 1:
         fails.append(f"pf-theme.css cache versions not uniform: {sorted(vers)}")
+    # Visual-audio alignment lock (15 Dec 2026): runtime must hide
+    # never-mentioned field rows and highlight only the sentence
+    # being spoken; beat highlights must stay transcript-derived.
+    js = open(os.path.join(ROOT, "assets/studio.js"), errors="ignore").read()
+    for needle in ("function studioAlignApply", "function studioAlignMention",
+                   "studioAlignApply(sampleId, t)"):
+        if needle not in js:
+            fails.append(f"assets/studio.js: alignment lock missing: {needle}")
+    import subprocess
+    r = subprocess.run([sys.executable,
+                        os.path.join(ROOT, "scripts/fix_visual_alignment.py"),
+                        "--check"], capture_output=True, text=True)
+    if r.returncode != 0:
+        fails.append("beat highlights not transcript-derived: " +
+                     (r.stdout + r.stderr).strip()[:200])
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
