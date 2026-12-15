@@ -494,7 +494,7 @@
       h += '<div class="hp-dash">';
       if (summary.nextLesson) {
         var nl = summary.nextLesson;
-        var _blabel = (nl.book == null) ? 'Outside the main reading path' : 'Chapter ' + nl.book;
+        var _blabel = (nl.book == null) ? 'Outside the main reading path' : 'Module ' + nl.book;
         h += '<div class="pf-card hp-dash-card"><b>' + esc(nl.heading) + '</b><span>Next lesson: ' +
           _blabel + ': ' + esc(nl.chapterTitle) + ', lesson ' + nl.n + ' of ' + nl.chapterTotal + '</span>' +
           '<p><a href="' + esc(nl.url) + '">Open this lesson</a></p></div>';
@@ -545,7 +545,7 @@
           '<p><b>' + summary.lessonsDone + ' of ' + summary.lessonsTotal + ' lessons completed</b></p>' +
           '<p>' + pct(summary.lessonsDone, summary.lessonsTotal) + '% of the curriculum complete</p>' +
           '<p>Chapters completed: ' + summary.chaptersDone + ' of ' + summary.chaptersTotal +
-          ' (a chapter counts when every lesson in it is done). Domains fully completed: ' +
+          ' (a module counts when every lesson in it is done). Domains fully completed: ' +
           summary.domainsComplete + ' of ' + summary.domainsTotal + '.</p>' +
           bar(summary.lessonsDone, summary.lessonsTotal)) +
       '</div></section>';
@@ -802,7 +802,7 @@
     h += '<section class="section"><h2>Content viewed</h2>' +
       (summary.lessonsDone > 0
         ? '<p>' + summary.lessonsDone + ' of ' + summary.lessonsTotal + ' narrated lessons completed, across ' +
-          summary.chaptersDone + ' of ' + summary.chaptersTotal + ' chapters and ' +
+          summary.chaptersDone + ' of ' + summary.chaptersTotal + ' modules and ' +
           summary.domainsComplete + ' of ' + summary.domainsTotal + ' domains fully completed.</p>'
         : '<p>No lessons completed yet.</p>') +
       (summary.quizAttempted > 0

@@ -46,10 +46,10 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-01",
           "domain": "foundations",
-          "chapter": "ch1",
+          "module": "ch1",
           "question": "A stakeholder asks what a payment fundamentally moves between a payer and a payee. What is the best BA answer?",
           "options": [
-            "A physical bundle of cash in every case",
+            "A physical learning path of cash in every case",
             "Only a message, with no change in value",
             "Value, by changing balances or claims between parties",
             "A loan agreement signed by both parties"
@@ -66,7 +66,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-02",
           "domain": "foundations",
-          "chapter": "ch2",
+          "module": "ch2",
           "question": "A client wants to pay a supplier once, on a fixed date, and keep control of the timing. Which instrument fits best?",
           "options": [
             "A direct debit mandate",
@@ -86,7 +86,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-03",
           "domain": "foundations",
-          "chapter": "ch3",
+          "module": "ch3",
           "question": "In a card payment at a shop, who is the acquirer?",
           "options": [
             "The bank that issued the card to the shopper",
@@ -106,7 +106,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-04",
           "domain": "foundations",
-          "chapter": "ch2",
+          "module": "ch2",
           "question": "A BA is documenting payment types for a new product. What is the key difference between a push payment and a pull payment?",
           "options": [
             "In a push payment the payer sends the funds; in a pull payment the payee collects them under an authorisation",
@@ -126,7 +126,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-05",
           "domain": "foundations",
-          "chapter": "ch1",
+          "module": "ch1",
           "question": "A product owner says clearing and settlement are the same step. What should the BA explain?",
           "options": [
             "Clearing exchanges and validates payment instructions; settlement moves the funds between banks",
@@ -146,7 +146,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-06",
           "domain": "foundations",
-          "chapter": "ch3",
+          "module": "ch3",
           "question": "A new joiner asks why banks use payment schemes. What is the main purpose of a scheme?",
           "options": [
             "To lend money to small businesses",
@@ -166,7 +166,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-07",
           "domain": "foundations",
-          "chapter": "ch2",
+          "module": "ch2",
           "question": "A business receives the same rent amount from a tenant every month. Which method gives the tenant a recurring push instruction they control?",
           "options": [
             "A direct debit mandate held by the landlord",
@@ -186,7 +186,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-08",
           "domain": "foundations",
-          "chapter": "ch1",
+          "module": "ch1",
           "question": "A BA hears the term 'payment rail'. What does it mean in plain language?",
           "options": [
             "The physical track used to transport cash",
@@ -206,7 +206,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-09",
           "domain": "foundations",
-          "chapter": "ch69",
+          "module": "ch69",
           "question": "A stakeholder asks what commercial bank money is. Which answer is most accurate?",
           "options": [
             "Notes and coins issued by the central bank",
@@ -226,7 +226,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-01-10",
           "domain": "foundations",
-          "chapter": "ch3",
+          "module": "ch3",
           "question": "A BA is mapping the parties in a cross-border payment. Which party holds the account of the payee's bank in the payee's country?",
           "options": [
             "The correspondent bank that provides account services in that market",
@@ -257,7 +257,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-01",
           "domain": "foundations",
-          "chapter": "ch4",
+          "module": "ch4",
           "question": "A payment instruction arrives at a bank. What is the correct broad order of the main lifecycle stages?",
           "options": [
             "Settlement, initiation, authorisation, clearing",
@@ -277,7 +277,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-02",
           "domain": "operations",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment is stuck in a 'pending authorisation' state. What does this state most likely mean?",
           "options": [
             "The funds have already reached the payee",
@@ -297,7 +297,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-03",
           "domain": "operations",
-          "chapter": "ch4",
+          "module": "ch4",
           "question": "During validation, a payment fails because the payee account number has the wrong format. What should happen next in a well-designed flow?",
           "options": [
             "Reject it back to the originator promptly with a clear reason",
@@ -317,7 +317,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-04",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A BA is writing state requirements for a payment hub. Why must every state transition be defined with allowed next states?",
           "options": [
             "To make the screens look more detailed",
@@ -337,7 +337,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-05",
           "domain": "foundations",
-          "chapter": "ch4",
+          "module": "ch4",
           "question": "A customer submits a payment, then the system times out with no confirmation. What is the safest design principle for the retry?",
           "options": [
             "Always create a brand new payment on retry",
@@ -357,7 +357,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-06",
           "domain": "operations",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment shows 'accepted by the scheme' but not 'settled'. What is the right interpretation?",
           "options": [
             "The payee has definitely received spendable funds",
@@ -377,7 +377,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-07",
           "domain": "foundations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "Which failure mode should a BA explicitly cover when a downstream system is unavailable during payment processing?",
           "options": [
             "Assume the downstream system never fails",
@@ -397,7 +397,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-08",
           "domain": "operations",
-          "chapter": "ch4",
+          "module": "ch4",
           "question": "A payment needs two authorisers under a corporate mandate. The first authoriser approves it. What should the system do?",
           "options": [
             "Hold it as partially authorised until the second approval, or expiry, is recorded",
@@ -417,7 +417,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-09",
           "domain": "operations",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A BA is defining status messages for customers. Why should internal states not be shown verbatim to customers?",
           "options": [
             "Internal states are always wrong",
@@ -437,7 +437,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-02-10",
           "domain": "foundations",
-          "chapter": "ch4",
+          "module": "ch4",
           "question": "What is the final control that confirms a settled payment matches the bank's books and the scheme or account statement?",
           "options": [
             "Reconciliation of the payment record to statements and ledger entries",
@@ -468,7 +468,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-01",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A customer in India wants to pay a shop instantly from a mobile app using a virtual address. Which rail fits best?",
           "options": [
             "NEFT batch transfer",
@@ -488,7 +488,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-02",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A business must move a very large amount in India with immediate final settlement during RTGS hours. Which rail should the BA recommend?",
           "options": [
             "RTGS",
@@ -508,7 +508,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-03",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A customer sends money late at night in India and needs it credited immediately to another bank. Which rail is designed for instant 24x7 retail transfers?",
           "options": [
             "IMPS",
@@ -528,7 +528,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-04",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A BA is comparing NEFT and RTGS for a requirements document. What is the core settlement difference?",
           "options": [
             "NEFT needs no bank account and RTGS needs two",
@@ -548,7 +548,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-05",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A UPI payment shows as successful to the sender but the merchant says it never arrived. What should the BA specify as the first operational step?",
           "options": [
             "Tell the merchant to wait a month with no action",
@@ -568,7 +568,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-06",
           "domain": "rails",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A company wants to collect recurring loan repayments from customers across India through bank mandates. Which system is built for bulk recurring collections?",
           "options": [
             "RTGS",
@@ -588,7 +588,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-07",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A BA must explain why a NEFT payment sent just after a batch cutoff waits for the next batch. What is the reason?",
           "options": [
             "The bank lost the payment",
@@ -608,7 +608,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-08",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A product team wants UPI payments to work when the payee is identified by mobile number. What must the BA confirm in requirements?",
           "options": [
             "That any random number can receive money without registration",
@@ -628,7 +628,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-09",
           "domain": "rails",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A customer wants to pay electricity, gas, and broadband bills through one Indian platform. Which platform is designed for interoperable bill payments?",
           "options": [
             "BACS",
@@ -648,7 +648,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-03-10",
           "domain": "rails",
-          "chapter": "ch9",
+          "module": "ch9",
           "question": "A BA is writing channel guidance. When should a user choose IMPS over NEFT?",
           "options": [
             "When immediate credit at any hour matters more than batch timing",
@@ -679,7 +679,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-01",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A US bank must settle a high-value payment with immediate finality in central bank money. Which system fits?",
           "options": [
             "Fedwire Funds Service",
@@ -699,7 +699,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-02",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A US employer pays salaries every two weeks in bulk through the bank. Which rail is normally used?",
           "options": [
             "Fedwire for each salary",
@@ -719,7 +719,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-03",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A customer wants a US payment that arrives in seconds, at any hour, every day of the year. Which service is designed for this?",
           "options": [
             "Fedwire during business hours",
@@ -739,7 +739,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-04",
           "domain": "rails",
-          "chapter": "ch92",
+          "module": "ch92",
           "question": "A BA is documenting CHIPS. What best describes its role?",
           "options": [
             "A private-sector large-value clearing system that nets payments and settles through central bank accounts",
@@ -759,7 +759,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-05",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "An ACH debit is returned because the customer account has insufficient funds. What should the BA specify for the originator flow?",
           "options": [
             "Ignore the return and assume it paid",
@@ -779,7 +779,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-06",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A corporate treasurer asks why Fedwire and FedNow are both needed. What is the clearest distinction for a BA to give?",
           "options": [
             "Fedwire is the established large-value real-time gross settlement service; FedNow is the newer instant payment service for fast everyday payments around the clock",
@@ -799,7 +799,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-07",
           "domain": "rails",
-          "chapter": "ch92",
+          "module": "ch92",
           "question": "A US payment instruction uses a routing number. What is its purpose?",
           "options": [
             "To identify the individual customer account",
@@ -819,7 +819,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-08",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A same-day ACH payment is requested late in the day. What must the BA confirm about cutoffs?",
           "options": [
             "Same-day ACH has no cutoffs at all",
@@ -839,7 +839,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-09",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A bank is choosing between Fedwire and CHIPS for a large US dollar payment. What factor most affects the choice in practice?",
           "options": [
             "The colour of the bank logo",
@@ -859,7 +859,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-04-10",
           "domain": "rails",
-          "chapter": "ch10",
+          "module": "ch10",
           "question": "A FedNow payment is sent but the receiver bank is unreachable at that moment. What behaviour should the BA expect the design to handle?",
           "options": [
             "The payment waits silently forever",
@@ -890,7 +890,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-01",
           "domain": "rails",
-          "chapter": "ch11",
+          "module": "ch11",
           "question": "A company in France pays a supplier in Germany in euro from its euro account. Which scheme is the standard choice?",
           "options": [
             "Fedwire",
@@ -910,7 +910,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-02",
           "domain": "rails",
-          "chapter": "ch11",
+          "module": "ch11",
           "question": "What is T2 in the European payments landscape?",
           "options": [
             "A retail card scheme",
@@ -930,7 +930,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-03",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A SEPA Credit Transfer is sent with an incorrect IBAN. What is the most likely outcome?",
           "options": [
             "The payment is rejected or returned because the account cannot be identified or validated",
@@ -950,7 +950,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-04",
           "domain": "rails",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A customer needs a euro payment credited within seconds, day or night. Which SEPA-based service fits?",
           "options": [
             "SEPA Instant Credit Transfer (SCT Inst)",
@@ -970,7 +970,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-05",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A utility wants to collect monthly euro payments from customers across SEPA countries. What must it hold before collecting?",
           "options": [
             "A valid SEPA Direct Debit mandate from each customer",
@@ -990,7 +990,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-06",
           "domain": "rails",
-          "chapter": "ch11",
+          "module": "ch11",
           "question": "A BA is writing requirements for SEPA payments. Why is the IBAN central to the design?",
           "options": [
             "It is only a marketing reference",
@@ -1010,7 +1010,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-07",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "TIPS is mentioned in a European architecture discussion. What does TIPS provide?",
           "options": [
             "Paper cheque imaging",
@@ -1030,7 +1030,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-08",
           "domain": "rails",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A SEPA payment is due on a day that is a bank holiday in the payee country but not in the payer country. What should the BA check first?",
           "options": [
             "Ignore calendars entirely",
@@ -1050,7 +1050,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-09",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A corporate asks for structured remittance information on a SEPA credit transfer. Why does this matter to the payee?",
           "options": [
             "It makes the payment slower for no reason",
@@ -1070,7 +1070,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-05-10",
           "domain": "rails",
-          "chapter": "ch11",
+          "module": "ch11",
           "question": "A BA must explain the difference between a SEPA scheme and a clearing and settlement mechanism (CSM). What is the distinction?",
           "options": [
             "They are the same thing",
@@ -1101,7 +1101,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-01",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A UK customer sends money to a friend and expects it within seconds, day or night. Which rail is designed for this?",
           "options": [
             "BACS",
@@ -1121,7 +1121,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-02",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A UK solicitor must complete a house purchase payment with same-day final settlement in central bank money. Which rail fits?",
           "options": [
             "Faster Payments",
@@ -1141,7 +1141,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-03",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A UK employer pays monthly salaries in bulk and plans three working days ahead. Which system matches this cycle?",
           "options": [
             "BACS",
@@ -1161,7 +1161,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-04",
           "domain": "rails",
-          "chapter": "ch91",
+          "module": "ch91",
           "question": "A UK payment instruction includes a sort code and account number. What does the sort code identify?",
           "options": [
             "The individual customer",
@@ -1181,7 +1181,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-05",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A Direct Debit collection in the UK fails because the mandate was cancelled. What should the BA specify?",
           "options": [
             "Collect again the next day anyway",
@@ -1201,7 +1201,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-06",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A Faster Payments payment is sent near midnight on a Sunday. What should the customer expect?",
           "options": [
             "It will wait until Monday morning because banks are closed",
@@ -1221,7 +1221,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-07",
           "domain": "rails",
-          "chapter": "ch91",
+          "module": "ch91",
           "question": "A BA is comparing CHAPS and Faster Payments for a requirements document. What is the key practical difference?",
           "options": [
             "CHAPS is free and Faster Payments is always expensive",
@@ -1241,7 +1241,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-08",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A BACS file is submitted one day late for a salary run. What is the likely consequence the BA must explain?",
           "options": [
             "Salaries arrive early",
@@ -1261,7 +1261,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-09",
           "domain": "rails",
-          "chapter": "ch12",
+          "module": "ch12",
           "question": "A customer is asked to confirm the payee name before a UK bank transfer. What is this check designed to prevent?",
           "options": [
             "Misdirected payments and impersonation fraud, by checking the name matches the account",
@@ -1281,7 +1281,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-06-10",
           "domain": "rails",
-          "chapter": "ch91",
+          "module": "ch91",
           "question": "A UK bank is moving CHAPS payments to ISO 20022. What is the main data benefit the BA should highlight?",
           "options": [
             "Richer structured data, including remittance information and party details, improving automation and reconciliation",
@@ -1312,7 +1312,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-01",
           "domain": "messaging",
-          "chapter": "ch5",
+          "module": "ch5",
           "question": "A bank sends a single customer credit transfer via SWIFT using the MT format. Which message type is used?",
           "options": [
             "MT202",
@@ -1332,7 +1332,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-02",
           "domain": "messaging",
-          "chapter": "ch5",
+          "module": "ch5",
           "question": "A bank needs to move its own funds to another bank via SWIFT MT. Which message type fits?",
           "options": [
             "MT202",
@@ -1352,7 +1352,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-03",
           "domain": "messaging",
-          "chapter": "ch54",
+          "module": "ch54",
           "question": "What is a BIC in SWIFT messaging?",
           "options": [
             "A standard code identifying a financial institution or branch",
@@ -1372,7 +1372,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-04",
           "domain": "messaging",
-          "chapter": "ch5",
+          "module": "ch5",
           "question": "An MT103 carries field 70 for remittance information. Why does the BA care about this field?",
           "options": [
             "It sets the payment value date",
@@ -1392,7 +1392,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-05",
           "domain": "messaging",
-          "chapter": "ch5",
+          "module": "ch5",
           "question": "A SWIFT message fails validation because a mandatory field is missing. What should the receiving system do?",
           "options": [
             "Process it anyway and guess the missing value",
@@ -1412,7 +1412,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-06",
           "domain": "messaging",
-          "chapter": "ch50",
+          "module": "ch50",
           "question": "A corporate wants its bank to execute a payment instruction on its behalf using SWIFT. Which message does the corporate send as a request for transfer?",
           "options": [
             "MT202",
@@ -1432,7 +1432,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-07",
           "domain": "messaging",
-          "chapter": "ch52",
+          "module": "ch52",
           "question": "A bank sends its customer a statement of account movements via SWIFT MT. Which message type is used?",
           "options": [
             "MT103",
@@ -1452,7 +1452,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-08",
           "domain": "messaging",
-          "chapter": "ch5",
+          "module": "ch5",
           "question": "An MT message uses structured fields with tags like 32A and 59. What does the tag structure provide?",
           "options": [
             "A defined position and format for each data item so systems can parse it reliably",
@@ -1472,7 +1472,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-09",
           "domain": "messaging",
-          "chapter": "ch53",
+          "module": "ch53",
           "question": "A BA is reviewing MT103 optional fields. Why should optional fields still be specified in requirements?",
           "options": [
             "Optional fields are never used",
@@ -1492,7 +1492,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-07-10",
           "domain": "messaging",
-          "chapter": "ch54",
+          "module": "ch54",
           "question": "A new analyst thinks SWIFT moves money itself. What should the BA correct?",
           "options": [
             "SWIFT does move money directly between vaults",
@@ -1523,7 +1523,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-01",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "What is ISO 20022 in payments?",
           "options": [
             "A single bank's internal format",
@@ -1543,7 +1543,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-02",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "A message identifier reads 'pacs.008.001.08'. What does the 'pacs' part indicate?",
           "options": [
             "It is a pain initiation message",
@@ -1563,7 +1563,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-03",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "Why does ISO 20022 improve on older MT formats for a BA writing requirements?",
           "options": [
             "It carries richer structured data with clear fields for parties, remittance, and purpose, improving automation",
@@ -1583,7 +1583,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-04",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A corporate sends a payment initiation file to its bank in ISO 20022. Which message is used?",
           "options": [
             "pacs.008",
@@ -1603,7 +1603,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-05",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "A bank receives an ISO 20022 message that fails schema validation. What is the correct handling?",
           "options": [
             "Accept it and ignore the errors",
@@ -1623,7 +1623,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-06",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A BA sees a usage guideline for a CBPR+ message. What is its purpose?",
           "options": [
             "To define how a community of banks uses the base message, including mandatory fields and rules for that community",
@@ -1643,7 +1643,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-07",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "Structured address data is required in a new ISO 20022 flow. Why is structured address data better than free-text address lines?",
           "options": [
             "It separates town, postcode, and country into defined elements that screening and routing systems can use reliably",
@@ -1663,7 +1663,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-08",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "Which ISO 20022 message reports the status of a payment instruction back to the sender?",
           "options": [
             "pain.001",
@@ -1683,7 +1683,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-09",
           "domain": "messaging",
-          "chapter": "ch6",
+          "module": "ch6",
           "question": "A stakeholder asks whether ISO 20022 messages are only for cross-border payments. What is the correct answer?",
           "options": [
             "Yes, domestic payments can never use ISO 20022",
@@ -1703,7 +1703,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-08-10",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A message version changes from one release to another. What must the BA confirm before go-live?",
           "options": [
             "That old and new versions are always identical",
@@ -1734,7 +1734,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-01",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A bank sends a customer credit transfer to another bank in ISO 20022. Which message carries it?",
           "options": [
             "pain.001",
@@ -1754,7 +1754,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-02",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "In a pacs.008, what is the role of the debtor agent?",
           "options": [
             "The payee's bank",
@@ -1774,7 +1774,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-03",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 carries a UETR. What is the UETR used for?",
           "options": [
             "To uniquely track the payment end to end across all banks and systems",
@@ -1794,7 +1794,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-04",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A corporate file contains many credit transfer instructions in one pain.001. How should the bank acknowledge acceptance or rejection?",
           "options": [
             "With no response at all",
@@ -1814,7 +1814,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-05",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 is rejected by the next bank for invalid creditor account details. Which message reports this back?",
           "options": [
             "pacs.004",
@@ -1834,7 +1834,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-06",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A BA is mapping charge bearer options in pacs.008. What does the charge bearer element control?",
           "options": [
             "Who bears the transfer charges: debtor, creditor, or shared",
@@ -1854,7 +1854,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-07",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A payment needs to be returned after it was accepted and settled. Which ISO 20022 message is used?",
           "options": [
             "pacs.002",
@@ -1874,7 +1874,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-08",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 carries both an instruction ID and an end-to-end ID. Why are both needed?",
           "options": [
             "They are duplicates with no difference",
@@ -1894,7 +1894,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-09",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A pain.001 file fails a duplicate check because the same file was sent twice. What should the bank do?",
           "options": [
             "Process both files and pay twice",
@@ -1914,7 +1914,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-09-10",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A BA must explain why pacs.008 carries purpose codes. What is their main benefit?",
           "options": [
             "They classify the payment purpose in a standard way for reporting, screening, and processing",
@@ -1945,7 +1945,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-01",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "Bank A holds an account with Bank B in Bank B's country to make payments there. From Bank A's view, what is this account called?",
           "options": [
             "Vostro account",
@@ -1965,7 +1965,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-02",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "Why do banks use correspondent banking for cross-border payments?",
           "options": [
             "To avoid all regulation",
@@ -1985,7 +1985,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-03",
           "domain": "crossborder",
-          "chapter": "ch14",
+          "module": "ch14",
           "question": "In a serial cross-border payment, how do funds and instructions move?",
           "options": [
             "The payee collects cash directly",
@@ -2005,7 +2005,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-04",
           "domain": "crossborder",
-          "chapter": "ch14",
+          "module": "ch14",
           "question": "What is the key feature of a cover payment?",
           "options": [
             "No banks are involved",
@@ -2025,7 +2025,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-05",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "A nostro account shows a lower balance than expected after a busy day. What is the most likely operational cause to investigate first?",
           "options": [
             "Payments settled, fees were charged, or expected incoming funds have not yet arrived",
@@ -2045,7 +2045,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-06",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "A BA is writing requirements for nostro reconciliation. What is the main control?",
           "options": [
             "Ignore small differences forever",
@@ -2065,7 +2065,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-07",
           "domain": "crossborder",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A cross-border payment passes through three intermediary banks. What risk does a long chain create for the BA to document?",
           "options": [
             "More points of delay, fee deduction, data loss, and investigation complexity",
@@ -2085,7 +2085,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-08",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "Before opening a correspondent relationship, what due diligence must a bank perform?",
           "options": [
             "None at all",
@@ -2105,7 +2105,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-09",
           "domain": "crossborder",
-          "chapter": "ch14",
+          "module": "ch14",
           "question": "A payment uses the serial method but an intermediary deducts an unexpected fee. What is the consequence for the payee?",
           "options": [
             "The payee may receive less than the original amount unless charges were agreed as OUR",
@@ -2125,7 +2125,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-10-10",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "A BA hears the term 'de-risking' in correspondent banking. What does it usually mean?",
           "options": [
             "Banks taking on more risky relationships",
@@ -2156,7 +2156,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-01",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A sender chooses OUR charges for a cross-border payment. What does this mean for the payee?",
           "options": [
             "The payee pays all charges",
@@ -2176,7 +2176,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-02",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A payment is sent with SHA charges. What should the customer be told?",
           "options": [
             "The payee will always receive the exact sent amount",
@@ -2196,7 +2196,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-03",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A payment is converted from pounds to euro. What must the BA specify about the exchange rate?",
           "options": [
             "The rate can be decided a month later with no record",
@@ -2216,7 +2216,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-04",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "What is value date in payments?",
           "options": [
             "The date the customer first thought about paying",
@@ -2236,7 +2236,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-05",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A corporate treasurer complains that a payment credited a day later than expected. What should the BA check first?",
           "options": [
             "The colour of the payment screen",
@@ -2256,7 +2256,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-06",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A BA is documenting gpi tracking for a corporate client. What does gpi tracking provide?",
           "options": [
             "Visibility of payment status, route, and charges across banks, using the UETR",
@@ -2276,7 +2276,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-07",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A payment is sent in US dollars but the payee account is in euro. Where does conversion normally happen?",
           "options": [
             "Nowhere; dollars are credited as euro at the same number",
@@ -2296,7 +2296,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A client asks for a full breakdown of charges before sending a cross-border payment. What is the best BA response in requirements terms?",
           "options": [
             "Refuse to show any charges",
@@ -2316,7 +2316,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-09",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "What is the main risk if a payment value date falls on a currency holiday?",
           "options": [
             "Settlement may roll to the next business day, changing when funds are available and how interest is calculated",
@@ -2336,7 +2336,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-11-10",
           "domain": "crossborder",
-          "chapter": "ch15",
+          "module": "ch15",
           "question": "A BA sees a charge described as a 'lifting fee'. What does it most likely relate to?",
           "options": [
             "Lifting cash from a vault",
@@ -2367,7 +2367,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-01",
           "domain": "operations",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "A payment instruction arrives after the daily cutoff for its rail. What normally happens?",
           "options": [
             "It settles instantly anyway",
@@ -2387,7 +2387,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-02",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "Why must a BA capture time zones when writing cutoff requirements for cross-border payments?",
           "options": [
             "Time zones do not matter",
@@ -2407,7 +2407,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-03",
           "domain": "clearing",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "A payment is described as 'same-day value'. What does this promise?",
           "options": [
             "Funds are given value on the same business day, subject to cutoff and calendar rules",
@@ -2427,7 +2427,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-04",
           "domain": "operations",
-          "chapter": "ch44",
+          "module": "ch44",
           "question": "A bank holiday falls on the scheduled settlement day for a batch payment. What should operations expect?",
           "options": [
             "Settlement happens as normal because holidays do not matter",
@@ -2447,7 +2447,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-05",
           "domain": "operations",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "A BA is defining a future-dated payment feature. What is the key control?",
           "options": [
             "Release the payment immediately regardless of the date",
@@ -2467,7 +2467,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-06",
           "domain": "operations",
-          "chapter": "ch44",
+          "module": "ch44",
           "question": "A payment hub must handle end-of-day processing. What should the BA specify for in-flight payments at day-end?",
           "options": [
             "Abandon them with no record",
@@ -2487,7 +2487,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-07",
           "domain": "clearing",
-          "chapter": "ch17",
+          "module": "ch17",
           "question": "A clearing cycle closes at 15:00. A payment arrives at 15:05. What should the customer-facing status say?",
           "options": [
             "Received and scheduled for the next clearing cycle, with the expected date shown",
@@ -2507,7 +2507,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-08",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A cross-border payment involves a currency with a weekend that differs from the sender market weekend. What must the BA check?",
           "options": [
             "Nothing; weekends are the same everywhere",
@@ -2527,7 +2527,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-09",
           "domain": "operations",
-          "chapter": "ch44",
+          "module": "ch44",
           "question": "A same-day payment misses its cutoff by two minutes. The customer demands same-day value anyway. What is the correct handling?",
           "options": [
             "Grant same-day value by backdating the value date",
@@ -2547,7 +2547,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-12-10",
           "domain": "operations",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "What is 'T+1' settlement in plain language?",
           "options": [
             "Settlement one hour after the trade",
@@ -2578,7 +2578,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-01",
           "domain": "cards",
-          "chapter": "ch21",
+          "module": "ch21",
           "question": "A customer taps a card at a terminal. What happens first in the card lifecycle?",
           "options": [
             "Settlement to the merchant",
@@ -2598,7 +2598,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-02",
           "domain": "cards",
-          "chapter": "ch21",
+          "module": "ch21",
           "question": "After authorisation, what is clearing in card payments?",
           "options": [
             "The customer paying the bill",
@@ -2618,7 +2618,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-03",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A customer disputes a card transaction they do not recognise. What process is started?",
           "options": [
             "A new authorisation",
@@ -2638,7 +2638,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-04",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "What does 3D Secure add to an online card payment?",
           "options": [
             "Free delivery",
@@ -2658,7 +2658,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-05",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A mobile wallet stores a token instead of the real card number. What is the main benefit?",
           "options": [
             "The real card number is protected because merchants and devices use a token that is useless if stolen alone",
@@ -2678,7 +2678,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-06",
           "domain": "cards",
-          "chapter": "ch31",
+          "module": "ch31",
           "question": "What is interchange in card payments?",
           "options": [
             "The exchange rate for cash",
@@ -2698,7 +2698,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-07",
           "domain": "cards",
-          "chapter": "ch21",
+          "module": "ch21",
           "question": "A card payment is authorised but the merchant never clears it. What happens to the cardholder hold?",
           "options": [
             "It stays forever",
@@ -2718,7 +2718,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-08",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A BA is documenting a card refund. How does a refund differ from a chargeback?",
           "options": [
             "They are identical",
@@ -2738,7 +2738,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-09",
           "domain": "cards",
-          "chapter": "ch32",
+          "module": "ch32",
           "question": "A merchant wants to accept contactless card payments in store. What must the BA confirm about the terminal?",
           "options": [
             "That it can print adverts",
@@ -2758,7 +2758,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-13-10",
           "domain": "cards",
-          "chapter": "ch21",
+          "module": "ch21",
           "question": "A debit card purchase is declined for insufficient funds at the till. What should the customer-facing message do?",
           "options": [
             "Give a clear, discreet decline message and suggest an alternative payment method",
@@ -2789,7 +2789,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-01",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "What is sanctions screening in payments?",
           "options": [
             "Checking payment parties and details against sanctions lists to detect prohibited persons, entities, or countries",
@@ -2809,7 +2809,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-02",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "A payment matches a sanctions list entry exactly. What must happen?",
           "options": [
             "Release it immediately to avoid delay",
@@ -2829,7 +2829,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-03",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "A payment generates a possible sanctions alert that turns out to be a different person with a similar name. What is this called?",
           "options": [
             "A true match",
@@ -2849,7 +2849,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-04",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "Why should screening happen before a payment is released?",
           "options": [
             "To delay payments for fun",
@@ -2869,7 +2869,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-05",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "A BA is specifying screening for ISO 20022 payments. Why does structured party data help screening?",
           "options": [
             "It gives screening engines clean name, address, and identifier fields to match accurately, reducing false positives",
@@ -2889,7 +2889,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-06",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "A payment is held for sanctions review. What should the customer be told?",
           "options": [
             "The full details of the sanctions list match",
@@ -2909,7 +2909,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-07",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "Sanctions lists are updated frequently. What must the BA specify for list management?",
           "options": [
             "Lists never need updating",
@@ -2929,7 +2929,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-08",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "A payment mentions a sanctioned country only in free-text remittance information. What should the design do?",
           "options": [
             "Ignore remittance text entirely",
@@ -2949,7 +2949,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-09",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "An analyst clears a sanctions alert. What record must be kept?",
           "options": [
             "No record is needed",
@@ -2969,7 +2969,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-14-10",
           "domain": "compliance",
-          "chapter": "ch23",
+          "module": "ch23",
           "question": "A BA is asked whether sanctions screening applies to domestic payments too. What is the correct answer?",
           "options": [
             "Never, only cross-border payments are screened",
@@ -3000,7 +3000,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-01",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "What does KYC mean for a bank opening a new customer account?",
           "options": [
             "Keeping yearly coupons",
@@ -3020,7 +3020,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-02",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "A customer's payment pattern suddenly changes to large round-amount transfers to unrelated countries. What should happen?",
           "options": [
             "Flag it for AML monitoring review, as unusual patterns may indicate money laundering or fraud",
@@ -3040,7 +3040,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-03",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "What is the placement stage of money laundering?",
           "options": [
             "Introducing illicit funds into the financial system, for example by depositing cash",
@@ -3060,7 +3060,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-04",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A staff member suspects money laundering and considers warning the customer that a report is being made. What rule applies?",
           "options": [
             "Warning the customer is encouraged",
@@ -3080,7 +3080,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-05",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "A customer is tricked into sending money to a fraudster impersonating their bank. What type of fraud is this?",
           "options": [
             "Card skimming only",
@@ -3100,7 +3100,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-06",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "Why do banks apply transaction limits and step-up authentication for unusual payments?",
           "options": [
             "To annoy customers",
@@ -3120,7 +3120,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-07",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A BA is writing data requirements for payment records. Why must customer data be kept only as long as needed and protected?",
           "options": [
             "Data protection laws do not apply to banks",
@@ -3140,7 +3140,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-08",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "A business customer has complex ownership through several companies. What must the bank establish under KYC?",
           "options": [
             "Only the name of the receptionist",
@@ -3160,7 +3160,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-09",
           "domain": "compliance",
-          "chapter": "ch24",
+          "module": "ch24",
           "question": "A fraud team wants to block a payment in real time. What must the BA specify for the customer experience?",
           "options": [
             "No message at all",
@@ -3180,7 +3180,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-15-10",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "A payment is flagged by both fraud and sanctions systems. How should the BA prioritise handling in requirements?",
           "options": [
             "Release it quickly to clear the queue",
@@ -3211,7 +3211,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-01",
           "domain": "clearing",
-          "chapter": "ch17",
+          "module": "ch17",
           "question": "Two banks exchange many payments in a day. Under bilateral netting, what is settled?",
           "options": [
             "The net difference between what each bank owes the other",
@@ -3231,7 +3231,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-02",
           "domain": "clearing",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "What is real-time gross settlement (RTGS)?",
           "options": [
             "Settlement of net amounts once a week",
@@ -3251,7 +3251,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-03",
           "domain": "clearing",
-          "chapter": "ch17",
+          "module": "ch17",
           "question": "A multilateral netting system calculates one net position per participant. What is the main benefit?",
           "options": [
             "More payments to settle",
@@ -3271,7 +3271,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-04",
           "domain": "clearing",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "What does settlement finality mean?",
           "options": [
             "The payment can be reversed at any time",
@@ -3291,7 +3291,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-05",
           "domain": "clearing",
-          "chapter": "ch20",
+          "module": "ch20",
           "question": "A bank sends a payment before receiving the offsetting funds from another bank. What risk is it taking?",
           "options": [
             "No risk",
@@ -3311,7 +3311,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-06",
           "domain": "clearing",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "A clearing house sits between buyers and sellers in a market. What role does it play?",
           "options": [
             "It only prints statements",
@@ -3331,7 +3331,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-07",
           "domain": "clearing",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "Why does RTGS demand more intraday liquidity than deferred net settlement?",
           "options": [
             "It settles nothing",
@@ -3351,7 +3351,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-08",
           "domain": "clearing",
-          "chapter": "ch89",
+          "module": "ch89",
           "question": "A payment is queued in an RTGS system due to insufficient funds. What should the design provide?",
           "options": [
             "Queue visibility, prioritisation rules, and funding alerts so operations can act",
@@ -3371,7 +3371,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-09",
           "domain": "clearing",
-          "chapter": "ch17",
+          "module": "ch17",
           "question": "A BA is comparing deferred net settlement with RTGS for a new product. When does deferred net settlement suit best?",
           "options": [
             "For urgent high-value payments needing immediate finality",
@@ -3391,7 +3391,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-16-10",
           "domain": "clearing",
-          "chapter": "ch18",
+          "module": "ch18",
           "question": "What happens if a participant in a netting system cannot meet its net settlement obligation?",
           "options": [
             "Nothing; the system ignores it",
@@ -3422,7 +3422,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-01",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "What is the purpose of payment reconciliation?",
           "options": [
             "To design marketing campaigns",
@@ -3442,7 +3442,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-02",
           "domain": "operations",
-          "chapter": "ch71",
+          "module": "ch71",
           "question": "A bank statement line has no matching internal payment record. What is this called?",
           "options": [
             "A matched item",
@@ -3462,7 +3462,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-03",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A reconciliation break is caused by a timing difference: the payment settled after the statement cutoff. What is the correct handling?",
           "options": [
             "Write it off immediately",
@@ -3482,7 +3482,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-04",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "Why should reconciliation use unique references such as UETR or end-to-end ID?",
           "options": [
             "References make matching slower",
@@ -3502,7 +3502,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-05",
           "domain": "operations",
-          "chapter": "ch71",
+          "module": "ch71",
           "question": "A payment is recorded in the ledger twice with the same reference. What control should have prevented this?",
           "options": [
             "No control is possible",
@@ -3522,7 +3522,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-06",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A reconciliation report shows the same break ageing for 30 days with no owner. What is the BA concern?",
           "options": [
             "Ageing breaks without ownership signal weak controls and growing risk of loss or misstatement",
@@ -3542,7 +3542,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-07",
           "domain": "operations",
-          "chapter": "ch71",
+          "module": "ch71",
           "question": "What is a suspense account used for in payment operations?",
           "options": [
             "To hide profits",
@@ -3562,7 +3562,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-08",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A BA is specifying auto-matching rules. What is the risk of matching rules that are too loose?",
           "options": [
             "No risk at all",
@@ -3582,7 +3582,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-09",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A corporate customer reconciles incoming payments using remittance data. What happens when remittance data is missing?",
           "options": [
             "Reconciliation becomes automatic",
@@ -3602,7 +3602,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-17-10",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "Reconciliation is performed daily. Why is daily frequency better than monthly for payments?",
           "options": [
             "It finds breaks quickly while evidence is fresh and funds can still be recovered or corrected",
@@ -3633,7 +3633,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-01",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payment fails validation and lands in an exception queue. What is the first thing operations needs?",
           "options": [
             "No information at all",
@@ -3653,7 +3653,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-02",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "A customer says a payment has not arrived. What is the correct first investigation step?",
           "options": [
             "Tell the customer to send it again immediately",
@@ -3673,7 +3673,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-03",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "What is a payment investigation case used for?",
           "options": [
             "To design new products",
@@ -3693,7 +3693,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-04",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payment is sent to the wrong account due to a customer typing error. What is the realistic recovery path?",
           "options": [
             "The bank contacts the receiving bank to request return of funds, but recovery depends on the recipient and account status",
@@ -3713,7 +3713,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-05",
           "domain": "operations",
-          "chapter": "ch16",
+          "module": "ch16",
           "question": "A cross-border payment is delayed because an intermediary bank needs more information. What should the sending bank do?",
           "options": [
             "Do nothing and hope it clears",
@@ -3733,7 +3733,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-06",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "Why do investigation cases need service level agreements (SLAs)?",
           "options": [
             "To make reports longer",
@@ -3753,7 +3753,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-07",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "An exception queue shows 200 items with the same error code after a release. What does this pattern suggest?",
           "options": [
             "A systemic issue, such as a mapping or validation defect introduced by the release",
@@ -3773,7 +3773,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-08",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payment exception requires a manual repair to a field. What control must apply?",
           "options": [
             "Anyone can change any field with no record",
@@ -3793,7 +3793,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-09",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "A customer query about a missing payment is resolved. What should the closure record include?",
           "options": [
             "Nothing",
@@ -3813,7 +3813,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-18-10",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A BA is designing exception dashboards. Which metric matters most for operations managers?",
           "options": [
             "The number of colours on the screen",
@@ -3844,7 +3844,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-01",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "What is the difference between a reject and a return in ISO 20022 payments?",
           "options": [
             "There is no difference",
@@ -3864,7 +3864,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-02",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A payment is rejected with reason code for invalid creditor account. What should the originator do?",
           "options": [
             "Resend the identical payment repeatedly",
@@ -3884,7 +3884,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-03",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A pacs.002 reports status RJCT. What does this mean?",
           "options": [
             "The payment was accepted",
@@ -3904,7 +3904,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-04",
           "domain": "operations",
-          "chapter": "ch16",
+          "module": "ch16",
           "question": "A payment is returned because the beneficiary account is closed. Who must be informed promptly?",
           "options": [
             "Nobody",
@@ -3924,7 +3924,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-05",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "Why must error and reason codes be standardised rather than free text only?",
           "options": [
             "Standard codes let systems route, report, and automate handling consistently across banks",
@@ -3944,7 +3944,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-06",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A return arrives for a payment that was already reconciled as settled. What must operations do?",
           "options": [
             "Process the return, reverse the ledger entries as required, and notify the originator",
@@ -3964,7 +3964,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-07",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A BA sees reason code AC04 in a return. What does it generally indicate?",
           "options": [
             "Insufficient funds",
@@ -3984,7 +3984,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-08",
           "domain": "operations",
-          "chapter": "ch16",
+          "module": "ch16",
           "question": "A payment is rejected for a missing mandatory field. Where should this have been caught?",
           "options": [
             "Only at the final bank",
@@ -4004,7 +4004,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-09",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A customer receives a return with no reason given. What is the BA issue?",
           "options": [
             "No issue; reasons are optional extras",
@@ -4024,7 +4024,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-19-10",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A duplicate payment is detected after settlement. What is the correct recovery route?",
           "options": [
             "Send another duplicate to balance it",
@@ -4055,7 +4055,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-01",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "What does MT to MX migration mean?",
           "options": [
             "Moving from paper to cash",
@@ -4075,7 +4075,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-02",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "An MT103 field 59 (beneficiary customer) maps to which pacs.008 concept?",
           "options": [
             "Creditor and creditor account elements",
@@ -4095,7 +4095,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-03",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "MT field 32A carries value date, currency, and amount. What must mapping preserve?",
           "options": [
             "Only the currency",
@@ -4115,7 +4115,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-04",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "An MT message carries an unstructured address in two free-text lines. How should it map to structured MX address elements?",
           "options": [
             "Copy both lines into the town field",
@@ -4135,7 +4135,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-05",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A mapping document shows a source field with no target field. What must the BA do?",
           "options": [
             "Ignore it silently",
@@ -4155,7 +4155,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-06",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "Why must mapping rules cover character sets and field lengths?",
           "options": [
             "They do not matter",
@@ -4175,7 +4175,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-07",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "During migration, a bank must support both MT and MX for a period. What is this called?",
           "options": [
             "Coexistence, where both formats are handled with translation between them",
@@ -4195,7 +4195,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-08",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A mapping test shows the remittance reference is lost in translation. What is the impact?",
           "options": [
             "No impact",
@@ -4215,7 +4215,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-09",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "What is a data dictionary in mapping work?",
           "options": [
             "A list of staff names",
@@ -4235,7 +4235,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-20-10",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A BA is asked whether MT to MX mapping is only a technical task. What is the correct view?",
           "options": [
             "Yes, business input is never needed",
@@ -4266,7 +4266,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A bank is migrating payment flows to ISO 20022. What is the first requirements activity the BA should perform?",
           "options": [
             "Start coding immediately",
@@ -4286,7 +4286,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder says the migration must support 'all payments'. What should the BA do?",
           "options": [
             "Accept the statement as complete scope",
@@ -4306,7 +4306,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A requirement states the system must be 'fast'. Why is this requirement inadequate?",
           "options": [
             "It is perfectly adequate",
@@ -4326,7 +4326,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A migration requirement affects sanctions screening. Who must review it?",
           "options": [
             "Only the developers",
@@ -4346,7 +4346,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA finds two stakeholders want conflicting cutoff behaviours. What is the right approach?",
           "options": [
             "Pick one silently",
@@ -4366,7 +4366,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is traceability in requirements work?",
           "options": [
             "Tracking staff locations",
@@ -4386,7 +4386,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A migration must handle in-flight payments at cutover. What requirement is essential?",
           "options": [
             "Rules for draining, migrating, or completing in-flight payments with no loss, duplication, or mis-valuation",
@@ -4406,7 +4406,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is writing acceptance criteria for a payment validation rule. What makes the criteria good?",
           "options": [
             "Vague wording with no examples",
@@ -4426,7 +4426,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A change request arrives mid-migration to add a new currency. What should the BA do first?",
           "options": [
             "Assess impact on scope, design, testing, timelines, and risk, then seek governed approval",
@@ -4446,7 +4446,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-21-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Why should non-functional requirements cover resilience for a payment hub migration?",
           "options": [
             "Resilience does not matter",
@@ -4477,7 +4477,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-01",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A mapping document maps source field A to target field B. What else must it specify to be usable by developers?",
           "options": [
             "Nothing else",
@@ -4497,7 +4497,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-02",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A source system stores amounts as text with commas, such as '1,234.56'. What must mapping specify?",
           "options": [
             "Copy the text unchanged",
@@ -4517,7 +4517,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-03",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "Data analysis shows 5 percent of source records have missing payee names. What should the BA do?",
           "options": [
             "Quantify the impact, agree handling rules (reject, repair, or default) with stakeholders, and track remediation",
@@ -4537,7 +4537,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-04",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A mapping uses a code list translation, such as country codes. What must the BA verify?",
           "options": [
             "That codes are never used",
@@ -4557,7 +4557,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-05",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A target field is mandatory but the source field is optional. What mapping decision is needed?",
           "options": [
             "Leave it blank and hope",
@@ -4577,7 +4577,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-06",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A BA is profiling payment data before migration. What does profiling reveal?",
           "options": [
             "Data patterns, value distributions, quality issues, and edge cases in the actual data",
@@ -4597,7 +4597,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-07",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A mapping must handle both structured and unstructured remittance data. What should the spec define?",
           "options": [
             "Only one format matters",
@@ -4617,7 +4617,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-08",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "Two source systems store dates in different formats. What must mapping specify?",
           "options": [
             "Keep both formats mixed in the target",
@@ -4637,7 +4637,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-09",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A mapping document is version 1, but the target schema changes to version 2. What must the BA do?",
           "options": [
             "Keep using version 1 silently",
@@ -4657,7 +4657,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-22-10",
           "domain": "professional",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A stakeholder asks for a mapping sign-off. Who should sign off a payment mapping document?",
           "options": [
             "Only the BA",
@@ -4688,7 +4688,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-01",
           "domain": "apis",
-          "chapter": "ch26",
+          "module": "ch26",
           "question": "A third party wants to initiate payments via API. What is the first design concern for the BA?",
           "options": [
             "The colour of the API portal",
@@ -4708,7 +4708,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-02",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "An API specification defines an endpoint to create a payment. What must it specify about duplicate requests?",
           "options": [
             "Duplicates are welcome",
@@ -4728,7 +4728,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-03",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment initiation API returns HTTP 400. What does this generally mean?",
           "options": [
             "The request was invalid, such as missing or malformed fields, and was not processed",
@@ -4748,7 +4748,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-04",
           "domain": "apis",
-          "chapter": "ch26",
+          "module": "ch26",
           "question": "A customer consents to a third party initiating one payment. What must the consent cover?",
           "options": [
             "Nothing specific",
@@ -4768,7 +4768,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-05",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "An API spec must define error responses. What should each error include?",
           "options": [
             "Only a blank page",
@@ -4788,7 +4788,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-06",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API needs versioning. Why?",
           "options": [
             "To confuse developers",
@@ -4808,7 +4808,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-07",
           "domain": "apis",
-          "chapter": "ch26",
+          "module": "ch26",
           "question": "A third-party provider asks for a customer's online banking password to initiate a payment. What is the correct response?",
           "options": [
             "Share the password",
@@ -4828,7 +4828,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-08",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "An API must handle a payment status query. What should the status response provide?",
           "options": [
             "Only 'maybe'",
@@ -4848,7 +4848,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-09",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A BA is specifying API rate limits. Why are they needed for payment APIs?",
           "options": [
             "To protect the service from overload and abuse while allowing legitimate volumes, with clear limits and error handling",
@@ -4868,7 +4868,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-23-10",
           "domain": "apis",
-          "chapter": "ch26",
+          "module": "ch26",
           "question": "A payment initiation journey needs strong customer authentication (SCA). What does SCA require in principle?",
           "options": [
             "Only a password",
@@ -4899,7 +4899,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-01",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is the purpose of UAT for a payment hub?",
           "options": [
             "To prove developers wrote code",
@@ -4919,7 +4919,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-02",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT plan covers only happy-path payments. What is the risk?",
           "options": [
             "No risk",
@@ -4939,7 +4939,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-03",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT tester finds a defect where a payment settles twice. How should it be classified?",
           "options": [
             "Cosmetic",
@@ -4959,7 +4959,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-04",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What should entry criteria for UAT include?",
           "options": [
             "No criteria at all",
@@ -4979,7 +4979,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-05",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT defect is fixed. What must happen before the test case is marked passed?",
           "options": [
             "Mark it passed immediately",
@@ -4999,7 +4999,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-06",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Who should execute payment hub UAT?",
           "options": [
             "Business users and operations staff who will use the system, supported by testers and BAs",
@@ -5019,7 +5019,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-07",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT exit report shows 10 open high-severity defects. What is the correct go-live recommendation?",
           "options": [
             "Do not go live until defects are fixed or formally risk-accepted with mitigations by accountable owners",
@@ -5039,7 +5039,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-08",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Why must UAT use realistic payment volumes and data shapes?",
           "options": [
             "Realistic data is unnecessary",
@@ -5059,7 +5059,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-09",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT scenario tests a payment that fails sanctions screening. What must the test prove?",
           "options": [
             "That the payment is released anyway",
@@ -5079,7 +5079,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-24-10",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is a UAT traceability matrix used for?",
           "options": [
             "To list staff holidays",
@@ -5110,7 +5110,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-01",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Why must payment test data avoid real customer details?",
           "options": [
             "Real data is always required",
@@ -5130,7 +5130,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-02",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A test data set includes only valid payments. What is missing?",
           "options": [
             "Nothing",
@@ -5150,7 +5150,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-03",
           "domain": "operations",
-          "chapter": "ch83",
+          "module": "ch83",
           "question": "What is scheme certification in payments?",
           "options": [
             "A marketing award",
@@ -5170,7 +5170,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-04",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A certification test fails because a message uses the wrong version. What is the lesson?",
           "options": [
             "Versions do not matter",
@@ -5190,7 +5190,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-05",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A BA is preparing test accounts for UAT. What must be true of the accounts?",
           "options": [
             "They must be dedicated test accounts with known balances, limits, and states covering the scenarios to be tested",
@@ -5210,7 +5210,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-06",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Why should test data include payments in multiple currencies?",
           "options": [
             "Currencies do not affect processing",
@@ -5230,7 +5230,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-07",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A test environment uses production-like volumes for a performance test. What is being verified?",
           "options": [
             "That the system handles peak throughput, latency, and queue behaviour without losing or delaying payments unacceptably",
@@ -5250,7 +5250,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-08",
           "domain": "operations",
-          "chapter": "ch83",
+          "module": "ch83",
           "question": "A new participant fails certification twice. What should the programme do?",
           "options": [
             "Connect to live anyway",
@@ -5270,7 +5270,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-09",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Test data must cover a payment just below, at, and just above a limit. What technique is this?",
           "options": [
             "Random guessing",
@@ -5290,7 +5290,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-25-10",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A BA must ensure test evidence is kept for audit. What should be retained?",
           "options": [
             "Nothing",
@@ -5321,7 +5321,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-01",
           "domain": "architecture",
-          "chapter": "ch25",
+          "module": "ch25",
           "question": "What is a payment hub in plain language?",
           "options": [
             "A single bank branch",
@@ -5341,7 +5341,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-02",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A hub must keep a payment's state consistent if a component fails mid-flow. What design feature supports this?",
           "options": [
             "No state tracking at all",
@@ -5361,7 +5361,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-03",
           "domain": "architecture",
-          "chapter": "ch25",
+          "module": "ch25",
           "question": "A hub routes payments by rail, currency, value, and cutoff. What is this function called?",
           "options": [
             "Payment routing, applying business rules to choose the best rail and path",
@@ -5381,7 +5381,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-04",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A downstream system is slow to respond. What hub behaviour protects the payment flow?",
           "options": [
             "Timeouts, retries with limits, circuit breaking, and queueing so one slow system does not block all payments",
@@ -5401,7 +5401,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-05",
           "domain": "architecture",
-          "chapter": "ch48",
+          "module": "ch48",
           "question": "A BA is documenting hub interfaces. Why should each interface define its contract explicitly?",
           "options": [
             "Contracts slow work for no benefit",
@@ -5421,7 +5421,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-06",
           "domain": "architecture",
-          "chapter": "ch79",
+          "module": "ch79",
           "question": "A hub needs observability. What does this mean for operations?",
           "options": [
             "Only a logo on the dashboard",
@@ -5441,7 +5441,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-07",
           "domain": "architecture",
-          "chapter": "ch25",
+          "module": "ch25",
           "question": "A hub receives the same payment instruction twice from a channel. What must it do?",
           "options": [
             "Process both",
@@ -5461,7 +5461,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-08",
           "domain": "architecture",
-          "chapter": "ch47",
+          "module": "ch47",
           "question": "A hub integrates with a core banking system using both real-time APIs and batch files. What must the BA clarify?",
           "options": [
             "Nothing; both work the same",
@@ -5481,7 +5481,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-09",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A hub must scale for a salary-day peak. What design concern should the BA raise?",
           "options": [
             "Peak volumes do not matter",
@@ -5501,7 +5501,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-26-10",
           "domain": "architecture",
-          "chapter": "ch48",
+          "module": "ch48",
           "question": "A hub upgrade requires zero payment loss. What release approach best supports this?",
           "options": [
             "Switch off the hub with no plan",
@@ -5532,7 +5532,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-01",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A cross-border payment shows as settled by the sender bank but the payee bank has no record. What is the most likely investigation path?",
           "options": [
             "Assume the payee is lying",
@@ -5552,7 +5552,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-02",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "An intermediary bank deducts a fee but provides no charge detail. What should the investigation request?",
           "options": [
             "Nothing",
@@ -5572,7 +5572,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-03",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payment is recalled after the payee has withdrawn the funds. What is the realistic outcome?",
           "options": [
             "Automatic recovery in all cases",
@@ -5592,7 +5592,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-04",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A multi-leg investigation involves three banks in different time zones. What case practice helps most?",
           "options": [
             "A single case record with references, status per leg, agreed response times, and written interbank messages",
@@ -5612,7 +5612,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-05",
           "domain": "operations",
-          "chapter": "ch16",
+          "module": "ch16",
           "question": "A payment is stuck because the creditor agent requests beneficiary details that the debtor cannot provide. What is the next step?",
           "options": [
             "Fabricate the details",
@@ -5632,7 +5632,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-06",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "An investigation finds the same root cause affecting 50 payments. What should happen beyond fixing each case?",
           "options": [
             "Fix each case and stop",
@@ -5652,7 +5652,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-07",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A customer claims non-receipt but gpi shows the payment was credited to the payee bank. What should the bank do?",
           "options": [
             "Share the appropriate tracking evidence with the customer and ask the payee to check with their bank, offering to raise a query with the payee bank",
@@ -5672,7 +5672,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-08",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payment timeout leaves the outcome unknown: it may or may not have settled. What is the safe investigation approach?",
           "options": [
             "Assume it failed and resend",
@@ -5692,7 +5692,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-09",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "An interbank query receives no response within the agreed time. What should the case handler do?",
           "options": [
             "Give up",
@@ -5712,7 +5712,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-27-10",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A BA is designing investigation SLAs for high-value payments. What principle applies?",
           "options": [
             "All cases have the same priority",
@@ -5743,7 +5743,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-01",
           "domain": "professional",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A migration plan uses parallel running of old and new systems. What is the main benefit?",
           "options": [
             "Double the cost with no benefit",
@@ -5763,7 +5763,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-02",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "During parallel run, the new system produces a different charge total for the same payments. What must happen?",
           "options": [
             "Ignore the difference",
@@ -5783,7 +5783,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A cutover plan has no rollback step. What is the BA concern?",
           "options": [
             "No concern",
@@ -5803,7 +5803,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-04",
           "domain": "professional",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "Cutover is planned for a Friday evening before a salary Monday. What should the BA advise?",
           "options": [
             "Reconsider timing: cut over in a lower-risk window with support cover and time to fix issues before peak volumes",
@@ -5823,7 +5823,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A migration changes message formats. What must happen with counterparties before cutover?",
           "options": [
             "Nothing; they will adapt automatically",
@@ -5843,7 +5843,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-06",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A dress rehearsal for cutover reveals the runbook misses a reconciliation step. What is the value of the rehearsal?",
           "options": [
             "None",
@@ -5863,7 +5863,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "After cutover, operations report a spike in manual repairs. What should the programme do?",
           "options": [
             "Ignore it",
@@ -5883,7 +5883,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A phased cutover migrates one payment type at a time. What is the advantage over big bang?",
           "options": [
             "Smaller blast radius: issues affect one payment type and lessons improve later phases",
@@ -5903,7 +5903,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-09",
           "domain": "professional",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "During cutover, the old system must stop accepting new payments at a defined point. What is this called?",
           "options": [
             "Chaos",
@@ -5923,7 +5923,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-28-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A go-live decision meeting reviews readiness. What evidence should the BA present?",
           "options": [
             "Optimism only",
@@ -5954,7 +5954,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-01",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement file fails to arrive from a clearing system. What is the first operational action?",
           "options": [
             "Assume settlement happened",
@@ -5974,7 +5974,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-02",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A nostro break shows the bank statement has an entry for double the expected amount. What is the likely cause to check?",
           "options": [
             "The customer paid twice on purpose",
@@ -5994,7 +5994,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-03",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A participant fails to fund its net settlement obligation. What protects the other participants?",
           "options": [
             "Nothing at all",
@@ -6014,7 +6014,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-04",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A reconciliation break is traced to an FX rate difference between systems. What is the fix?",
           "options": [
             "Ignore the difference",
@@ -6034,7 +6034,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-05",
           "domain": "operations",
-          "chapter": "ch20",
+          "module": "ch20",
           "question": "A payment settles but the ledger posting fails. What risk arises?",
           "options": [
             "The books misstate the position: funds moved but records do not reflect it, until the posting is recovered and reconciled",
@@ -6054,7 +6054,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-06",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A break ages past 60 days with no resolution. What governance action is required?",
           "options": [
             "Write it off silently",
@@ -6074,7 +6074,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-07",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement system suffers an outage during the settlement window. What should the contingency plan cover?",
           "options": [
             "Nothing",
@@ -6094,7 +6094,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-08",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "Two payments with the same amount and date match incorrectly in reconciliation. What control prevents this?",
           "options": [
             "Amount-only matching",
@@ -6114,7 +6114,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-09",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A liquidity shortfall delays RTGS settlement for several payments. What should treasury and operations do?",
           "options": [
             "Ignore the queue",
@@ -6134,7 +6134,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-29-10",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A BA is designing a break-resolution workflow. What must each break record include?",
           "options": [
             "The break type, age, owner, amount, references, investigation notes, and resolution with approval where needed",
@@ -6165,7 +6165,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-01",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A corporate client wants to migrate bulk salary payments from cheques to electronic transfers. What is the BA's first recommendation step?",
           "options": [
             "Analyse volumes, payee data quality, rail options, cutoffs, and reconciliation needs, then recommend a rail and file format with a migration plan",
@@ -6185,7 +6185,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-02",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A new instant payment product is proposed. The BA finds the fraud rules would block 30 percent of genuine payments. What should the BA do?",
           "options": [
             "Launch anyway",
@@ -6205,7 +6205,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-03",
           "domain": "messaging",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A bank must support a new ISO 20022 version for cross-border payments in six months. What is the BA's critical path?",
           "options": [
             "Wait five months then start",
@@ -6225,7 +6225,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-04",
           "domain": "operations",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A payment hub go-live is in two weeks and UAT shows the exception queue is unusable for operations. What should the BA recommend?",
           "options": [
             "Go live and train staff later",
@@ -6245,7 +6245,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-05",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A stakeholder wants to add a payment feature that bypasses sanctions screening for speed. What is the BA response?",
           "options": [
             "Agree to bypass screening",
@@ -6265,7 +6265,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-06",
           "domain": "apis",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A fintech partner wants API access to initiate payments for its users. What must the BA confirm before design starts?",
           "options": [
             "Only the partner logo",
@@ -6285,7 +6285,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-07",
           "domain": "operations",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A major incident stops all Faster Payments-style instant payments for an hour. What is the BA's role in the aftermath?",
           "options": [
             "Support the post-incident review: timeline, affected payments, customer impact, root cause, and actions to prevent recurrence",
@@ -6305,7 +6305,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-08",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A programme has conflicting requirements from retail and corporate teams for one hub feature. How should the BA resolve it?",
           "options": [
             "Build two conflicting features",
@@ -6325,7 +6325,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-09",
           "domain": "compliance",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A new payment corridor opens to a higher-risk country. What must the BA ensure is in place before launch?",
           "options": [
             "Nothing extra",
@@ -6345,7 +6345,7 @@ window.PA_TEST_SERIES_PAYMENTS_BA = {
         {
           "id": "pb-30-10",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A BA is asked to summarise what makes a payments BA effective. Which summary is best?",
           "options": [
             "Knows only technology",

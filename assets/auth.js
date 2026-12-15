@@ -1250,7 +1250,7 @@ function paPurchasesProductName(productId){
   var id = String(productId || '');
   if(PA_PURCHASE_PRODUCT_NAMES[id]) return PA_PURCHASE_PRODUCT_NAMES[id];
   if(PA_PURCHASE_PRODUCT_NAMES['com.paymentstraininghub.app.' + id]) return PA_PURCHASE_PRODUCT_NAMES['com.paymentstraininghub.app.' + id];
-  return id || 'Course bundle';
+  return id || 'Course learning path';
 }
 function paPurchasesEscape(text){
   return String(text == null ? '' : text)
@@ -1645,7 +1645,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
    var d=document.createElement('div');d.id='pa-lesson-tracker';
    d.style.cssText='margin:10px 0 16px;padding:10px 14px;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;background:#F7F9FC;color:#172337;font-size:13px';
    var pct=total?Math.round(pos/total*100):0;
-   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>'+(chapter||'Chapter')+'</b></span><span>Lesson '+pos+' of '+total+' in this chapter</span></div><div style="height:6px;background:#E3E9F2;border-radius:99px;margin-top:8px"><div style="height:6px;width:'+pct+'%;background:#C9A326;border-radius:99px"></div></div>';
+   d.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b>'+(chapter||'Module')+'</b></span><span>Lesson '+pos+' of '+total+' in this chapter</span></div><div style="height:6px;background:#E3E9F2;border-radius:99px;margin-top:8px"><div style="height:6px;width:'+pct+'%;background:#C9A326;border-radius:99px"></div></div>';
    crumbs.parentNode.insertBefore(d,crumbs.nextSibling);
   }
  }else if(last&&last.url){

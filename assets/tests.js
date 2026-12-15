@@ -528,7 +528,7 @@
     if (fb.revision.length) {
       h += '<h2>What to revise</h2><p>Each chapter below is one you missed questions from. Read the lesson, then try the related practice.</p><ol>';
       fb.revision.forEach(function (rev) {
-        var _blabel = (rev.book_number == null) ? 'Outside the main reading path' : 'Chapter ' + rev.book_number;
+        var _blabel = (rev.book_number == null) ? 'Outside the main reading path' : 'Module ' + rev.book_number;
         h += '<li><strong>' + _blabel + ': ' + esc(rev.chapter_title) + '</strong> - you missed ' +
           rev.wrong + ' of ' + rev.total + ' question(s) from this chapter.<br>' +
           'Start here: <a href="' + esc(rev.lesson_url) + '">' + esc(rev.lesson_title) + '</a> ' +
@@ -639,7 +639,7 @@
     var bundle = AREA_BUNDLE[worst] || { bundle_id: "integrated", bundle_name: "The Integrated Course" };
     return { rule_id: "weakest-area-fallback", bundle_id: bundle.bundle_id,
       bundle_name: bundle.bundle_name, overall_percent: overall,
-      reason: "Your lowest scoring area is the best place to start, so we recommend the bundle that covers it." };
+      reason: "Your lowest scoring area is the best place to start, so we recommend the learning path that covers it." };
   }
 
   /* ---------- first-visit diagnostic prompt ---------- */
@@ -929,7 +929,7 @@
      open. Fail closed: no gate state means the lock panel, never the test. */
   var PA_TEST_FREE = {};
   var PA_TEST_GATE = {"ba-01":"group-5","ba-02":"group-5","ba-03":"group-5","ba-04":"group-5","ba-05":"group-5","ba-06":"group-5","ba-07":"group-5","ba-08":"group-5","ba-09":"group-4","ba-10":"group-5","ba-11":"group-5","ba-12":"group-5","ba-13":"group-5","ba-14":"group-5","ba-15":"group-5","ba-16":"group-5","ba-17":"group-5","ba-18":"group-5","ba-19":"group-5","ba-20":"group-5","ba-21":"group-5","ba-22":"group-5","ba-23":"group-5","ba-24":"group-5","ba-25":"group-5","ba-26":"group-5","ba-27":"group-5","ba-28":"group-5","ba-29":"group-4","ba-30":"group-5","pb-01":"group-1","pb-02":"group-1","pb-03":"group-1","pb-04":"group-1","pb-05":"group-1","pb-06":"group-1","pb-07":"group-2","pb-08":"group-2","pb-09":"group-2","pb-10":"group-2","pb-11":"group-2","pb-12":"group-3","pb-13":"group-4","pb-14":"group-3","pb-15":"group-3","pb-16":"group-3","pb-17":"group-3","pb-18":"group-3","pb-19":"group-2","pb-20":"group-2","pb-21":"group-5","pb-22":"group-2","pb-23":"group-4","pb-24":"group-4","pb-25":"group-4","pb-26":"group-4","pb-27":"group-2","pb-28":"group-5","pb-29":"group-3","pb-30":"group-5","px-01":"group-1","px-02":"group-1","px-03":"group-1","px-04":"group-1","px-05":"group-1","px-06":"group-2","px-07":"group-2","px-08":"group-2","px-09":"group-2","px-10":"group-2","px-11":"group-3","px-12":"group-3","px-13":"group-3","px-14":"group-4","px-15":"group-1","px-16":"group-3","px-17":"group-3","px-18":"group-4","px-19":"group-4","px-20":"group-4","px-21":"group-4","px-22":"group-2","px-23":"group-3","px-24":"group-3","px-25":"group-3","px-26":"group-2","px-27":"group-4","px-28":"group-4","px-29":"group-3","px-30":"group-3","t-apis":"group-4","t-architecture":"group-4","t-cards":"group-4","t-clearing":"group-3","t-compliance":"group-3","t-crossborder":"group-2","t-emerging":"group-5","t-foundations":"group-1","t-messaging":"group-2","t-mock-1":"multi","t-mock-2":"multi","t-mock-3":"multi","t-operations":"group-3","t-professional":"group-5","t-rails":"group-1"};
-  var PA_TEST_GROUP_META = {"group-1":{"name":"Group 1: Payments Foundations","lessons":186,"chapters":21,"tests":14,"sale":699,"list":999},"group-2":{"name":"Group 2: Messages and Cross-Border Payments","lessons":220,"chapters":22,"tests":18,"sale":699,"list":999},"group-3":{"name":"Group 3: Clearing, Settlement and Exceptions","lessons":208,"chapters":24,"tests":20,"sale":699,"list":999},"group-4":{"name":"Group 4: Cards, Architecture and Engineering","lessons":155,"chapters":19,"tests":17,"sale":699,"list":999},"group-5":{"name":"Group 5: The BA at Work and Emerging Payments","lessons":105,"chapters":13,"tests":33,"sale":699,"list":999}};
+  var PA_TEST_GROUP_META = {"group-1":{"name":"Group 1: Payments Foundations","lessons":186,"modules":21,"tests":14,"sale":699,"list":999},"group-2":{"name":"Group 2: Messages and Cross-Border Payments","lessons":220,"modules":22,"tests":18,"sale":699,"list":999},"group-3":{"name":"Group 3: Clearing, Settlement and Exceptions","lessons":208,"modules":24,"tests":20,"sale":699,"list":999},"group-4":{"name":"Group 4: Cards, Architecture and Engineering","lessons":155,"modules":19,"tests":17,"sale":699,"list":999},"group-5":{"name":"Group 5: The BA at Work and Emerging Payments","lessons":105,"modules":13,"tests":33,"sale":699,"list":999}};
   function paTestGateState(){
     if(typeof window !== 'undefined' && typeof window.paGateState === 'function'){
       try { return window.paGateState(); } catch(e){}
@@ -964,7 +964,7 @@
     }
     panel.appendChild(p1);
     var p2 = document.createElement('p');
-    p2.appendChild(document.createTextNode('Want the whole library? The Integrated Course unlocks all 103 chapters and 918 lessons, and every test. '));
+    p2.appendChild(document.createTextNode('Want the whole library? The Integrated Course unlocks all 103 modules and 918 lessons, and every test. '));
     var integLink = document.createElement('a');
     integLink.href = '/payment?bundle=integrated';
     integLink.textContent = 'See the Integrated Course';

@@ -46,7 +46,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-01",
           "domain": "rails",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A bank is joining a SEPA scheme and its legal team asks what the rulebook actually governs. Which statement best describes the role of a SEPA scheme rulebook?",
           "hint": "Think about what makes a scheme work the same way at every bank. A rulebook is not just a format guide.",
           "options": [
@@ -67,7 +67,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-02",
           "domain": "rails",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "Two SEPA banks disagree about who bears a loss after a recall. Where should the operations team look first to settle the dispute?",
           "hint": "When banks join a scheme they accept one shared set of rules. Ask which document both banks have already agreed to.",
           "options": [
@@ -88,7 +88,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-03",
           "domain": "clearing",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A SEPA payment is cleared through a clearing mechanism but settles in central bank money. Why does the scheme separate clearing from settlement in its design?",
           "hint": "Clearing is about exchanging instructions, settlement is about moving the money. Think about why doing the first in bulk makes the second cheaper.",
           "options": [
@@ -109,7 +109,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-04",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A corporate customer asks why its SEPA credit transfer to another euro area country costs the same as a domestic one. What is the best explanation?",
           "hint": "SEPA was built to make a euro payment to another country work like a domestic one. Think about what was harmonised.",
           "options": [
@@ -130,7 +130,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-05",
           "domain": "compliance",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A new SEPA participant fails to meet a rulebook obligation and another bank suffers a loss. What does scheme adherence normally imply for the failing bank?",
           "hint": "Joining a scheme means accepting its rules as binding. Think about what accountability that creates.",
           "options": [
@@ -151,7 +151,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-06",
           "domain": "rails",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A bank's SEPA implementation team is debating whether the SCT and SDD schemes can share one processing engine. What is the strongest argument that they need distinct rule handling?",
           "hint": "One is a push, the other is a pull. Think about what the pull model needs that the push model does not.",
           "options": [
@@ -172,7 +172,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-07",
           "domain": "operations",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A SEPA rulebook change cycle introduces a new version of the implementation guidelines. What should a participating bank do first?",
           "hint": "A new version has a fixed effective date. Think about what a bank must check before that date arrives.",
           "options": [
@@ -193,7 +193,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-08",
           "domain": "rails",
-          "chapter": "ch11",
+          "module": "ch11",
           "question": "A payment from a SEPA country to a non-SEPA country is routed outside the SEPA schemes. Why can the bank not simply apply SEPA rulebook timelines to that payment?",
           "hint": "Scheme rules only bind the banks that signed up to them. Think about whether the destination bank is a participant.",
           "options": [
@@ -214,7 +214,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-09",
           "domain": "clearing",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A bank is choosing between two clearing mechanisms for its SEPA volumes. Which factor is most important for scheme compliance?",
           "hint": "Cost and brand are commercial. Think about what the bank must be able to do through the mechanism to meet its scheme duties.",
           "options": [
@@ -235,7 +235,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-01-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is writing requirements for a SEPA scheme change. Which requirement is most precise for developers and testers?",
           "hint": "Developers and testers need something they can build and check. Think about what makes a requirement testable.",
           "options": [
@@ -267,7 +267,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-01",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A customer sends an SCT payment late on a Friday. The payer bank accepts it but the beneficiary bank credits the account on Monday. What most likely explains the timing?",
           "hint": "Scheme timelines run on business days, not calendar days. Think about which days the scheme counts.",
           "options": [
@@ -288,7 +288,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-02",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "An SCT payment is rejected by the beneficiary bank because the account number is invalid. Who must be told, and what happens to the funds?",
           "hint": "A reject means the money never reaches the account. Think about how the payer bank finds out.",
           "options": [
@@ -309,7 +309,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-03",
           "domain": "operations",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A corporate sends the same SCT file twice by mistake. The payer bank's system processes both files. What is the correct expert assessment?",
           "hint": "The originating bank is where duplicate controls belong. Think about what happens once a duplicate has already been credited.",
           "options": [
@@ -330,7 +330,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-04",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "An SCT payment carries an incorrect beneficiary name but a correct IBAN. Under the scheme's general approach, which element normally drives routing and crediting?",
           "hint": "One element is the account identifier the scheme uses to route and credit. Think about which one the system actually reads.",
           "options": [
@@ -351,7 +351,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-05",
           "domain": "operations",
-          "chapter": "ch41",
+          "module": "ch41",
           "question": "A payer claims an SCT payment never arrived. The payer bank's trace shows it was sent and accepted by the beneficiary bank. What is the right next step?",
           "hint": "Acceptance by the beneficiary bank does not prove the customer account was credited. Think about what check confirms the credit status.",
           "options": [
@@ -372,7 +372,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-06",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A bank is designing its SCT cutoff handling. Why do cutoff times matter so much for SCT execution?",
           "hint": "A cutoff decides which day an instruction counts as received. Think about how that affects the value date.",
           "options": [
@@ -393,7 +393,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-07",
           "domain": "compliance",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "An SCT payment is stopped for sanctions screening and the screening result is a genuine match. What should the bank do?",
           "hint": "Legal duties beat scheme timelines. Think about which obligation wins when the two clash.",
           "options": [
@@ -414,7 +414,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-08",
           "domain": "rails",
-          "chapter": "ch93",
+          "module": "ch93",
           "question": "A fintech wants to offer SCT payments but is not a bank. What is the normal route for it to participate in the scheme?",
           "hint": "A non-bank cannot join alone. Think about the route through a participant bank or an eligible payment institution.",
           "options": [
@@ -435,7 +435,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-09",
           "domain": "operations",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "An SCT return arrives after the beneficiary account was closed. What does the return signify?",
           "hint": "A return happens after processing, a reject before. Think about what the closed account means for a payment already sent.",
           "options": [
@@ -456,7 +456,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-02-10",
           "domain": "rails",
-          "chapter": "ch61",
+          "module": "ch61",
           "question": "A bank's SCT recall request is refused by the beneficiary bank. What is the most accurate statement about the payer bank's position?",
           "hint": "A recall is a request, not a right to debit someone else's customer. Think about whose consent is needed.",
           "options": [
@@ -488,7 +488,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-01",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A company wants to collect recurring payments by SDD Core. What must it hold before the first collection?",
           "hint": "SDD is a pull payment. Think about what authorisation the creditor must hold before it can pull funds.",
           "options": [
@@ -509,7 +509,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-02",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A debtor disputes an SDD Core collection, saying the amount was higher than expected. What refund right does the Core scheme generally give the debtor?",
           "hint": "Core gives the debtor a strong refund right for authorised collections. Think about how much justification the debtor needs.",
           "options": [
@@ -530,7 +530,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-03",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "How does the SDD B2B scheme differ most importantly from SDD Core for the debtor?",
           "hint": "B2B is for businesses and the debtor gives something up. Think about which refund right disappears and what the debtor bank must check first.",
           "options": [
@@ -551,7 +551,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-04",
           "domain": "operations",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A creditor changes its bank but keeps collecting from the same debtors. What must happen to the mandates?",
           "hint": "The mandate belongs to the creditor and debtor relationship. Think about what travels with the creditor identifier.",
           "options": [
@@ -572,7 +572,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-05",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A debtor bank receives an SDD collection with a mandate reference that does not match any mandate it holds. What should it do?",
           "hint": "No matching mandate means no basis to debit. Think about what the debtor bank must do with an unsupported collection.",
           "options": [
@@ -593,7 +593,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-06",
           "domain": "operations",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A creditor sends SDD collections without pre-notifying debtors of the amount and date. What risk does this create?",
           "hint": "Debtors must know the amount and date before the debit. Think about what happens when that duty is skipped.",
           "options": [
@@ -614,7 +614,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-07",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "An SDD collection is returned with reason code for insufficient funds. The creditor wants to retry. What is the correct approach?",
           "hint": "A retry is allowed but it must respect the mandate and the debtor. Think about what the creditor must do before collecting again.",
           "options": [
@@ -635,7 +635,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-08",
           "domain": "compliance",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A debtor claims an SDD collection was never authorised. The creditor produces a mandate, but the debtor says the signature is forged. What is the right handling?",
           "hint": "A forgery claim turns this into an unauthorised transaction question. Think about what evidence matters and which rules then apply.",
           "options": [
@@ -656,7 +656,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-09",
           "domain": "operations",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A creditor's SDD file contains a first collection and a recurring collection with the same mandate reference. Why does the scheme distinguish sequence types?",
           "hint": "First, recurring, final and one-off are not just labels. Think about what the debtor bank needs to know to validate the collection.",
           "options": [
@@ -677,7 +677,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-03-10",
           "domain": "rails",
-          "chapter": "ch62",
+          "module": "ch62",
           "question": "A business debtor signed up for SDD B2B but its bank debited an amount above the agreed maximum. What protection does B2B give the debtor here?",
           "hint": "In B2B the debtor bank is supposed to check the collection against the mandate before debiting. Think about where the protection sits.",
           "options": [
@@ -709,7 +709,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-01",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "A bank's treasurer asks why T2 settlement is described as settlement in central bank money. What does that mean in practice?",
           "hint": "Think about where the settlement accounts sit. Finality in central bank money means the funds move across the central bank's own books.",
           "options": [
@@ -730,7 +730,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-02",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "T2 processes payments on a real-time gross settlement basis. What is the key consequence for a bank's liquidity?",
           "hint": "Gross settlement means each payment settles on its own, in full. Think about what that demands from the bank's balance at the moment of settlement.",
           "options": [
@@ -751,7 +751,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-03",
           "domain": "operations",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "A T2 payment is queued because the sending bank lacks funds at that moment. What happens next in a well-run operation?",
           "hint": "A queue is not a dead end. Think about what can happen while the payment waits and who must watch it.",
           "options": [
@@ -772,7 +772,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-04",
           "domain": "architecture",
-          "chapter": "ch57",
+          "module": "ch57",
           "question": "A bank is implementing T2 addressing and must choose how to identify parties. Why does correct addressing matter so much in T2?",
           "hint": "In an RTGS system the payment must reach exactly the right participant. Think about which identifiers do the routing.",
           "options": [
@@ -793,7 +793,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-05",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "A bank holds both a main cash account and dedicated cash accounts in TARGET services. Why would it separate liquidity across accounts?",
           "hint": "Different TARGET services have different liquidity needs. Think about why mixing them in one pot is risky.",
           "options": [
@@ -814,7 +814,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-06",
           "domain": "operations",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "Near the T2 end-of-day cutoff, a bank still has queued payments and a low balance. What is the most urgent action?",
           "hint": "The cutoff is a hard stop. Think about what the bank must do before it arrives.",
           "options": [
@@ -835,7 +835,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-07",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "A payment settles in T2 and the sending bank later discovers an error in the amount. What does settlement finality imply?",
           "hint": "Final means final. Think about whether one bank can undo a settled payment on its own.",
           "options": [
@@ -856,7 +856,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-08",
           "domain": "architecture",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "A bank is connecting to T2 through a new interface. Why is ISO 20022 message compliance critical for this connection?",
           "hint": "T2 speaks ISO 20022. Think about what happens to a message that does not follow the format.",
           "options": [
@@ -877,7 +877,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-09",
           "domain": "operations",
-          "chapter": "ch57",
+          "module": "ch57",
           "question": "A bank's T2 reference data for a counterparty BIC is outdated. What is the most likely operational impact?",
           "hint": "Routing depends on reference data being right. Think about what goes wrong when it is stale.",
           "options": [
@@ -898,7 +898,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-04-10",
           "domain": "rails",
-          "chapter": "ch56",
+          "module": "ch56",
           "question": "T2, T2S and TIPS are all TARGET services. What best distinguishes TIPS from T2 in purpose?",
           "hint": "One runs around the clock for instant payments, the other is the large-value RTGS. Think about which does which.",
           "options": [
@@ -930,7 +930,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-01",
           "domain": "rails",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A customer sends an instant payment at 2am on a Sunday through TIPS. Why can it settle immediately?",
           "hint": "Instant means the system never sleeps. Think about whether TIPS keeps banking hours.",
           "options": [
@@ -951,7 +951,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-02",
           "domain": "rails",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "An instant payment via TIPS times out with no confirmation. The payer bank does not know if the beneficiary was credited. What is the correct handling?",
           "hint": "A timeout leaves the outcome uncertain. Think about what must be established before the bank resends or refunds.",
           "options": [
@@ -972,7 +972,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-03",
           "domain": "operations",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A bank's TIPS dedicated cash account runs low on a Saturday night. Why is this more urgent than a low balance on a weekday morning?",
           "hint": "TIPS runs when T2 does not. Think about how hard it is to move liquidity outside T2 hours.",
           "options": [
@@ -993,7 +993,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-04",
           "domain": "rails",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A TIPS payment is rejected by the beneficiary bank within seconds. What does the payer bank owe its customer?",
           "hint": "The customer needs to know quickly. Think about what the payer bank owes the customer when a payment fails.",
           "options": [
@@ -1014,7 +1014,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-05",
           "domain": "architecture",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A bank is designing its instant payment platform. Why must its fraud and sanctions checks run in milliseconds rather than batch?",
           "hint": "An instant payment settles in seconds. Think about how long the checks have before the scheme times out.",
           "options": [
@@ -1035,7 +1035,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-06",
           "domain": "rails",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A beneficiary bank receives a TIPS payment but its core banking system is down. What should happen to the payment?",
           "hint": "If the beneficiary bank cannot credit the account, the payment cannot complete. Think about what the scheme does then.",
           "options": [
@@ -1056,7 +1056,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-07",
           "domain": "operations",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A bank wants to offer instant payments to corporates with high-value transactions. What must it check first?",
           "hint": "Limits apply to instant payments. Think about what must be checked before promising high-value instant transfers.",
           "options": [
@@ -1077,7 +1077,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-08",
           "domain": "rails",
-          "chapter": "ch74",
+          "module": "ch74",
           "question": "How does TIPS differ from a deferred net settlement instant scheme in terms of settlement risk?",
           "hint": "Immediate settlement in central bank money leaves nothing hanging between cycles. Think about where the risk would build up otherwise.",
           "options": [
@@ -1098,7 +1098,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-09",
           "domain": "operations",
-          "chapter": "ch59",
+          "module": "ch59",
           "question": "A bank's TIPS liquidity transfer from its main account fails. What is the immediate operational risk?",
           "hint": "The dedicated account is the fuel for instant payments. Think about what happens when it cannot be topped up.",
           "options": [
@@ -1119,7 +1119,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-05-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is documenting TIPS timeout handling. Which requirement best captures the expert approach?",
           "hint": "On timeout the payment state is uncertain, not failed. Think about the three things the system must do before anyone resends.",
           "options": [
@@ -1151,7 +1151,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-01",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A bank receives a pacs.008 in a newer ISO 20022 version than its system supports. What is the safest handling?",
           "hint": "A newer version can change what a field means. Think about the safe way to handle a version the system does not understand.",
           "options": [
@@ -1172,7 +1172,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-02",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A scheme allows supplementary data in an ISO 20022 message. What is supplementary data designed for?",
           "hint": "It is for information that has no standard home in the message. Think about who agrees what goes in there.",
           "options": [
@@ -1193,7 +1193,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-03",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "Two banks agree to use a newer pacs.008 version bilaterally, but the clearing system supports only the older version. What must happen?",
           "hint": "The clearing system sets the version it accepts. Think about which version must be used on that route.",
           "options": [
@@ -1214,7 +1214,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-04",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A developer proposes putting unstructured free text into a structured ISO 20022 element to save effort. Why is this a poor design?",
           "hint": "Structured elements exist so machines can read them. Think about what is lost when free text goes in.",
           "options": [
@@ -1235,7 +1235,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-05",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "An ISO 20022 usage guideline marks an element as mandatory for a scheme, although the base message marks it optional. What must the sender do?",
           "hint": "The usage guideline is the scheme's rule for that message. Think about which one the sender must follow.",
           "options": [
@@ -1256,7 +1256,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-06",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A bank is migrating from MT to MX messages. Why is field-level mapping documentation critical?",
           "hint": "Fields do not always map one to one. Think about what must be written down so nothing is lost or changed silently.",
           "options": [
@@ -1277,7 +1277,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-07",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A message fails schema validation because an element contains an invalid code. What is the correct response?",
           "hint": "A message that fails validation cannot be trusted. Think about the clean way to send it back.",
           "options": [
@@ -1298,7 +1298,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-08",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A corporate sends a pain.001 with an unsupported character set in the remittance information. What is the most likely consequence?",
           "hint": "Characters outside the allowed set can break downstream. Think about where the check must happen.",
           "options": [
@@ -1319,7 +1319,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-09",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "Why do ISO 20022 messages separate the business application header from the message payload?",
           "hint": "Routing and identity are separate from the business content. Think about why the infrastructure should not need to read the payload.",
           "options": [
@@ -1340,7 +1340,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-06-10",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A scheme publishes a new version of its usage guidelines with a future effective date. What should a bank's change plan include?",
           "hint": "A future date means a change plan, not a scramble. Think about the steps between now and cutover.",
           "options": [
@@ -1372,7 +1372,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-01",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A cross-border payment carries the beneficiary address as unstructured free text. Why do modern usage guidelines prefer structured addresses?",
           "hint": "Free text cannot be checked by a machine. Think about what structured fields let a system do that free text cannot.",
           "options": [
@@ -1393,7 +1393,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-02",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "A sanctions screening engine flags a payment because the beneficiary town name matches a sanctioned location. The structured country code shows a different, unsanctioned country. What should the analyst do?",
           "hint": "A town name alone is not enough. Think about which fields together give the full picture.",
           "options": [
@@ -1414,7 +1414,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-03",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A bank's customer master holds party names in mixed formats with abbreviations. Why does this create payment risk?",
           "hint": "Screening and matching depend on names being consistent. Think about what breaks when the same party is spelled many ways.",
           "options": [
@@ -1435,7 +1435,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-04",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "An ISO 20022 message offers both a structured and a hybrid address option. What is the key rule for using the hybrid option?",
           "hint": "Hybrid is allowed but only in defined combinations. Think about whose rules decide which combinations are safe.",
           "options": [
@@ -1456,7 +1456,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-05",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A payment identifies the debtor agent by BIC and the creditor agent by a national clearing code. Why might a chain need both identifier types?",
           "hint": "Different systems know different identifiers. Think about what each system in the chain needs to route the payment.",
           "options": [
@@ -1477,7 +1477,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-06",
           "domain": "compliance",
-          "chapter": "ch95",
+          "module": "ch95",
           "question": "A payment carries a legal entity identifier (LEI) for the corporate payer. What value does the LEI add beyond the company name?",
           "hint": "Company names repeat and vary. Think about what a unique legal entity code adds.",
           "options": [
@@ -1498,7 +1498,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-07",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A bank truncates a long beneficiary name to fit a legacy field limit. What risk does truncation create?",
           "hint": "Cutting a name short changes what it says. Think about what screening and the beneficiary bank do with a partial name.",
           "options": [
@@ -1519,7 +1519,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-08",
           "domain": "operations",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A corporate customer changes its registered address. The bank updates the core system but not the payment template store. What is the likely consequence?",
           "hint": "Templates are a second copy of the data. Think about which copy the payment actually uses.",
           "options": [
@@ -1540,7 +1540,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-09",
           "domain": "messaging",
-          "chapter": "ch67",
+          "module": "ch67",
           "question": "A usage guideline requires the town name and country code as a minimum for structured addresses. Why set a minimum rather than requiring every element?",
           "hint": "A minimum is a compromise. Think about which two elements matter most for screening and routing.",
           "options": [
@@ -1561,7 +1561,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-07-10",
           "domain": "messaging",
-          "chapter": "ch38",
+          "module": "ch38",
           "question": "A BA is specifying party identification for a new payment product. Which design is most robust?",
           "hint": "One identifier is rarely enough. Think about the combination that gives validation, screening and matching the most to work with.",
           "options": [
@@ -1593,7 +1593,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-01",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "What is the primary purpose of the CBPR+ usage guidelines for cross-border payments?",
           "hint": "CBPR+ is about how to use ISO 20022 for cross-border payments. Think about what consistent use gives every bank in the chain.",
           "options": [
@@ -1614,7 +1614,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-02",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A bank sends a CBPR+ payment that omits a mandatory element. What is the expected result?",
           "hint": "Mandatory means the message cannot be processed without it. Think about what validation does.",
           "options": [
@@ -1635,7 +1635,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-03",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A payment chain includes an intermediary bank. Why must the original instruction preserve the full payment information through each hop?",
           "hint": "Every bank in the chain must screen and process the payment. Think about what happens if a hop drops information.",
           "options": [
@@ -1656,7 +1656,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-04",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A developer asks which message carries the customer credit transfer instruction in CBPR+. Which is correct?",
           "hint": "Customer credit transfers have their own pacs message. Think about which one moves money between financial institutions for a customer.",
           "options": [
@@ -1677,7 +1677,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-05",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A bank is testing CBPR+ messages with a counterparty. Why is bilateral testing important even after both banks pass network validation?",
           "hint": "Passing network validation proves the format, not the interpretation. Think about what two banks must agree on in real flows.",
           "options": [
@@ -1698,7 +1698,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-06",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A CBPR+ payment uses an incorrect charge bearer code. What is the practical consequence?",
           "hint": "The charge bearer code decides who pays the charges. Think about what goes wrong when it does not match the payer's intent.",
           "options": [
@@ -1719,7 +1719,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-07",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A bank receives a pacs.002 with a rejected status for a payment it sent. What should its system do?",
           "hint": "A rejected status is a state change with consequences. Think about what the system must update and who must be told.",
           "options": [
@@ -1740,7 +1740,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-08",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "Why do CBPR+ guidelines restrict the use of certain free-text fields that were common in MT messages?",
           "hint": "Free text was common in MT but it cannot be validated or screened automatically. Think about what structured data makes possible.",
           "options": [
@@ -1761,7 +1761,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-09",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A bank's CBPR+ implementation truncates remittance information when converting from a legacy format. What should the BA insist on?",
           "hint": "Data loss in conversion must be a conscious decision. Think about what the BA must define and who must be warned.",
           "options": [
@@ -1782,7 +1782,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-08-10",
           "domain": "messaging",
-          "chapter": "ch8",
+          "module": "ch8",
           "question": "A new joiner asks why CBPR+ migration took years across the industry. What is the best expert answer?",
           "hint": "Every bank in the chain must change together. Think about why a single bank cannot migrate on its own.",
           "options": [
@@ -1814,7 +1814,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-01",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A payment fails validation before any funds move. Is this a reject or a return, and why does the distinction matter?",
           "hint": "The key is whether funds moved. Think about what a reject means for the money.",
           "options": [
@@ -1835,7 +1835,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-02",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A beneficiary bank credits an account, then discovers the account was closed before the credit. What flow applies?",
           "hint": "The funds were already processed. Think about which flow sends money back.",
           "options": [
@@ -1856,7 +1856,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-03",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A return arrives with a reason code the payer bank's system does not recognise. What should the system do?",
           "hint": "An unknown code is not a reason to lose the return. Think about what must be recorded and who must look at it.",
           "options": [
@@ -1877,7 +1877,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-04",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "Why must a return carry the original payment references, such as the original instruction identification?",
           "hint": "The payer bank must match the return to the payment it sent. Think about which identifiers make that match possible.",
           "options": [
@@ -1898,7 +1898,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-05",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A payment is rejected for an invalid account format. The payer corrects the format and resends. What reference discipline should apply?",
           "hint": "The corrected payment is a new instruction. Think about what reference it needs and how the old rejection stays linked.",
           "options": [
@@ -1919,7 +1919,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-06",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "An intermediary bank rejects a payment for a compliance concern. What must it consider before simply passing the payment onward?",
           "hint": "Each bank has its own screening duty. Think about whether one bank's acceptance binds the next.",
           "options": [
@@ -1940,7 +1940,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-07",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A return is received but the original payment was already reconciled and the customer was told it succeeded. What is the correct handling?",
           "hint": "The customer was given wrong news. Think about what must be corrected and how quickly.",
           "options": [
@@ -1961,7 +1961,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-08",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "What is the role of the reason code in a reject or return message?",
           "hint": "A reason code is how banks explain a failure to each other. Think about what the receiving bank does with it.",
           "options": [
@@ -1982,7 +1982,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-09",
           "domain": "operations",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A bank's reject rate suddenly doubles after a system change. What is the most likely cause to investigate first?",
           "hint": "A sudden change in rejects points at something that just changed. Think about what in the release could affect validation.",
           "options": [
@@ -2003,7 +2003,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-09-10",
           "domain": "messaging",
-          "chapter": "ch58",
+          "module": "ch58",
           "question": "A payment is returned after the payer bank has already released the payer's funds hold. What accounting care is needed?",
           "hint": "The money must land in the right place once. Think about the accounting care needed to avoid a double credit.",
           "options": [
@@ -2035,7 +2035,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-01",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A corporate uploads a pain.001 file with 500 payments. One payment has an invalid account number. What is the best file-level handling?",
           "hint": "One bad payment should not sink the whole file. Think about what happens to the valid ones and how the failure is reported.",
           "options": [
@@ -2056,7 +2056,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-02",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "What does a pain.002 message report?",
           "hint": "It is a status report on a payment initiation. Think about what levels it can report at.",
           "options": [
@@ -2077,7 +2077,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-03",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 carries a payment that must be processed as a cover payment. What distinguishes cover handling from serial handling?",
           "hint": "In one method the instruction and the money travel together, in the other they take different routes. Think about which one splits them.",
           "options": [
@@ -2098,7 +2098,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-04",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A pain.001 file uses duplicate instruction identifications across two batches. What should the bank's validation do?",
           "hint": "Duplicate IDs mean the same instruction twice. Think about what validation must catch to stop a double payment.",
           "options": [
@@ -2119,7 +2119,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-05",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 includes structured remittance information with an invoice reference. Why does the beneficiary value this?",
           "hint": "The beneficiary wants to match the money to an invoice without typing. Think about what structured data lets their system do.",
           "options": [
@@ -2140,7 +2140,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-06",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A corporate's pain.001 requests an execution date that has already passed. What should the bank do?",
           "hint": "A date in the past cannot be honoured as requested. Think about the clean response.",
           "options": [
@@ -2161,7 +2161,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-07",
           "domain": "messaging",
-          "chapter": "ch7",
+          "module": "ch7",
           "question": "A pacs.008 payment is sent with an intermediary agent specified. What is the intermediary agent's role?",
           "hint": "The intermediary is a link in the chain. Think about what it does to move the payment toward the next bank.",
           "options": [
@@ -2182,7 +2182,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-08",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A bank offers both pain.001 upload and an API for payment initiation. Why must both channels apply the same validation rules?",
           "hint": "Two channels, one instruction. Think about what happens if the rules differ by channel.",
           "options": [
@@ -2203,7 +2203,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-09",
           "domain": "messaging",
-          "chapter": "ch39",
+          "module": "ch39",
           "question": "A pacs.002 reports a payment as pending. The corporate asks whether the payment has settled. What is the correct answer?",
           "hint": "Pending is not a final state. Think about what pending actually means.",
           "options": [
@@ -2224,7 +2224,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-10-10",
           "domain": "messaging",
-          "chapter": "ch60",
+          "module": "ch60",
           "question": "A BA is writing acceptance criteria for pain.002 generation. Which criterion is most testable?",
           "hint": "A testable criterion names exactly what must appear and when. Think about the fields a rejected instruction must carry.",
           "options": [
@@ -2256,7 +2256,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-01",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank ends every day with a healthy balance but repeatedly fails morning payments. What does this pattern indicate?",
           "hint": "The total is fine but the timing is wrong. Think about when the money arrives versus when it is needed.",
           "options": [
@@ -2277,7 +2277,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-02",
           "domain": "operations",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A treasurer wants an early warning of intraday liquidity stress. Which indicator is most useful?",
           "hint": "You need to see the future, not just the present balance. Think about what a projected view shows.",
           "options": [
@@ -2298,7 +2298,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-03",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank delays releasing low-priority payments when liquidity is tight. What is this technique called in spirit, and why is it used?",
           "hint": "Holding back the less urgent frees funds for the urgent. Think about what this technique is called and why it helps.",
           "options": [
@@ -2319,7 +2319,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-04",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A bank's intraday liquidity report shows heavy reliance on incoming payments to fund outgoing ones. What risk does this create?",
           "hint": "If the money you are waiting for does not arrive, your own payments stall. Think about the name for this dependency.",
           "options": [
@@ -2340,7 +2340,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-05",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "Why do regulators expect banks to monitor intraday liquidity, not only end-of-day liquidity?",
           "hint": "A bank can look healthy at close and still fail during the day. Think about what an intraday failure can disrupt.",
           "options": [
@@ -2361,7 +2361,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-06",
           "domain": "operations",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank sets an intraday liquidity buffer. What should determine the size of the buffer?",
           "hint": "The buffer must fit the bank's actual flows. Think about what drives how big it needs to be.",
           "options": [
@@ -2382,7 +2382,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-07",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A large time-critical payment is due at a specific time. What should the bank do in advance?",
           "hint": "A deadline payment needs the money set aside in advance. Think about what the bank must confirm before the time arrives.",
           "options": [
@@ -2403,7 +2403,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-08",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A bank operates in several currencies. Why is intraday liquidity management harder across currencies?",
           "hint": "Money in one currency cannot pay a bill in another. Think about what each currency needs on its own.",
           "options": [
@@ -2424,7 +2424,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-09",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank's payment queue grows sharply after a counterparty's system outage. What is the correct interpretation?",
           "hint": "The outage stopped money coming in. Think about how that affects the bank's own outgoing payments.",
           "options": [
@@ -2445,7 +2445,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-11-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying an intraday liquidity dashboard. Which requirement adds the most operational value?",
           "hint": "Operators need to see the live position and what is coming. Think about the views that let them act before a breach.",
           "options": [
@@ -2477,7 +2477,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-01",
           "domain": "rails",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "In an RTGS system, several banks each wait for incoming funds from another bank before their own payments can settle. What is this situation called?",
           "hint": "Each bank waits for another, and nobody can move. Think about the name for a circle that blocks settlement even when the system has enough money.",
           "options": [
@@ -2498,7 +2498,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-02",
           "domain": "rails",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "How does a gridlock resolution mechanism typically work?",
           "hint": "The fix finds payments that cancel each other out. Think about how settling them together unlocks the queue.",
           "options": [
@@ -2519,7 +2519,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-03",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A bank's payment is stuck behind a large queued payment to a different counterparty. What queue management feature could help?",
           "hint": "A queue is not always strictly first in first out. Think about the feature that lets a payment jump ahead when funds allow.",
           "options": [
@@ -2540,7 +2540,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-04",
           "domain": "rails",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "A bank repeatedly queues payments because it releases them in a large batch each morning. What change would most improve its liquidity efficiency?",
           "hint": "Releasing everything at once creates a morning spike. Think about how spreading the releases helps inflows fund outflows.",
           "options": [
@@ -2561,7 +2561,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-05",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A payment system offers bilateral and multilateral offsetting. What is the difference?",
           "hint": "One matches two banks, the other matches many. Think about the scope of each.",
           "options": [
@@ -2582,7 +2582,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-06",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank sets payment priorities in the RTGS queue. Why must priority use be governed, not left to individual operators?",
           "hint": "If every operator marks everything urgent, priority means nothing. Think about why the use of priority must be controlled.",
           "options": [
@@ -2603,7 +2603,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-07",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "During a stress event, a bank's queue grows and its funding options narrow. What is the most appropriate escalation?",
           "hint": "This is not a wait-and-see situation. Think about who must be told and what information they need.",
           "options": [
@@ -2624,7 +2624,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-08",
           "domain": "rails",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "Why do RTGS systems run optimisation cycles at intervals rather than continuously?",
           "hint": "Each cycle needs a frozen picture of the queue. Think about why running it non-stop would not work.",
           "options": [
@@ -2645,7 +2645,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-09",
           "domain": "operations",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank measures its queue performance. Which metric best shows whether its liquidity management is improving?",
           "hint": "Good liquidity management shows up in how long payments wait. Think about the numbers that prove improvement.",
           "options": [
@@ -2666,7 +2666,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-12-10",
           "domain": "rails",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A small bank argues that gridlock cannot affect it because its volumes are low. What is the flaw in this argument?",
           "hint": "Gridlock is about dependencies, not volume. Think about how a single large payment can trap a small bank.",
           "options": [
@@ -2698,7 +2698,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-01",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank needs intraday liquidity from the central bank. What does the central bank normally require in return?",
           "hint": "Central bank credit is not unsecured. Think about what the central bank takes to protect itself.",
           "options": [
@@ -2719,7 +2719,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-02",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A bank's eligible collateral pool shrinks because securities mature. What operational risk follows?",
           "hint": "Less collateral means less credit capacity. Think about what that does to the bank's ability to settle payments.",
           "options": [
@@ -2740,7 +2740,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-03",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "What is a haircut in the context of collateral for central bank credit?",
           "hint": "It is a discount on the collateral's value. Think about why a lender would value collateral below its market price.",
           "options": [
@@ -2761,7 +2761,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-04",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A bank holds collateral in one location but needs intraday credit in another currency system. Why might it not be usable?",
           "hint": "Collateral is not automatically usable everywhere. Think about eligibility, location and how long it takes to move.",
           "options": [
@@ -2782,7 +2782,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-05",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank repays its intraday credit late, after the central bank's repayment deadline. What is the likely consequence?",
           "hint": "Intraday means repaid the same day. Think about what happens when the deadline passes.",
           "options": [
@@ -2803,7 +2803,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-06",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A treasurer is planning liquidity for a day with unusually large settlement obligations. What is the most prudent preparation?",
           "hint": "A big day needs preparation, not improvisation. Think about the steps treasury takes before the day begins.",
           "options": [
@@ -2824,7 +2824,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-07",
           "domain": "rails",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "How does prefunding differ from intraday credit as a liquidity source?",
           "hint": "One uses the bank's own money held in advance, the other is borrowed during the day. Think about which is which.",
           "options": [
@@ -2845,7 +2845,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-08",
           "domain": "operations",
-          "chapter": "ch76",
+          "module": "ch76",
           "question": "A bank's collateral management system fails to update after a securities settlement. What is the immediate risk?",
           "hint": "If the system shows the wrong collateral, the bank's decisions are wrong. Think about the two ways it can mislead.",
           "options": [
@@ -2866,7 +2866,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-09",
           "domain": "rails",
-          "chapter": "ch19",
+          "module": "ch19",
           "question": "A bank is considering using less liquid assets as collateral to preserve its high-quality assets. What trade-off must it weigh?",
           "hint": "Lower quality collateral is worth less as security. Think about how haircuts and eligibility change the usable credit.",
           "options": [
@@ -2887,7 +2887,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-13-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is documenting a contingency funding plan for payments. Which element is most important?",
           "hint": "A plan that nobody can act on is useless. Think about what makes it executable: triggers, actions, owners and escalation.",
           "options": [
@@ -2919,7 +2919,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-01",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "A third-party provider wants to initiate payments from a customer's bank account under PSD2. What must the customer do first?",
           "hint": "The customer must agree first, and the agreement must be backed by proper authentication. Think about the two things required.",
           "options": [
@@ -2940,7 +2940,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-02",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "What is strong customer authentication (SCA) in the PSD2 sense?",
           "hint": "Strong means more than one factor, and the factors must be independent. Think about the three kinds of factor.",
           "options": [
@@ -2961,7 +2961,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-03",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "A bank refuses to let a licensed third-party provider access a customer's account data, citing security concerns. What does PSD2 generally require?",
           "hint": "PSD2 opens access to authorised providers. Think about when a bank must allow it.",
           "options": [
@@ -2982,7 +2982,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-04",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "A payment is made without SCA where SCA was required, and the payer later disputes it as unauthorised. What is the general liability consequence for the payer's bank?",
           "hint": "Skipping a required check has a cost. Think about who bears the loss when the bank did not authenticate properly.",
           "options": [
@@ -3003,7 +3003,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-05",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "PSD3 and the Payment Services Regulation aim to build on PSD2. Which direction of change best characterises this evolution?",
           "hint": "PSD3 builds on PSD2 rather than reversing it. Think about the themes: fraud, access, liability and harmonisation.",
           "options": [
@@ -3024,7 +3024,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-06",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "A customer uses a payment initiation service and the payment goes wrong. Who is primarily responsible to the customer for the payment execution?",
           "hint": "The customer's bank holds the account. Think about who remains responsible for correct execution.",
           "options": [
@@ -3045,7 +3045,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-07",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "An e-commerce merchant wants an SCA exemption for low-value transactions. What must it understand about exemptions?",
           "hint": "Exemptions have conditions and limits. Think about whether the bank must grant one just because the merchant asks.",
           "options": [
@@ -3066,7 +3066,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-08",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A bank's open banking API returns errors that reveal internal system details. Why is this a problem?",
           "hint": "Error messages can leak useful information to attackers. Think about what good API practice requires.",
           "options": [
@@ -3087,7 +3087,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-09",
           "domain": "compliance",
-          "chapter": "ch86",
+          "module": "ch86",
           "question": "A bank detects a pattern of fraud through a specific third-party provider. What should it do?",
           "hint": "The bank must act but cannot simply cut off lawful access. Think about the proportionate, regulatory route.",
           "options": [
@@ -3108,7 +3108,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-14-10",
           "domain": "compliance",
-          "chapter": "ch65",
+          "module": "ch65",
           "question": "A customer revokes consent for an account information service. What must the provider do?",
           "hint": "Revoking consent ends the access. Think about what the provider must stop and what happens to the data.",
           "options": [
@@ -3140,7 +3140,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-01",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A resident Indian wants to send funds abroad for education. Under FEMA, what is the fundamental requirement for the transaction?",
           "hint": "Cross-border payments from India have a framework and a channel. Think about what the transaction needs and through whom it must go.",
           "options": [
@@ -3161,7 +3161,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-02",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "Why do authorised dealers collect purpose codes for cross-border payments from India?",
           "hint": "Purpose codes classify the payment. Think about what they let the bank and the regulator do.",
           "options": [
@@ -3182,7 +3182,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-03",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A customer asks the bank to split a large outward remittance into smaller amounts to avoid documentation. What should the bank do?",
           "hint": "Splitting to dodge a requirement has a name and it is not allowed. Think about what the bank must do.",
           "options": [
@@ -3203,7 +3203,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-04",
           "domain": "compliance",
-          "chapter": "ch86",
+          "module": "ch86",
           "question": "A cross-border payment from India is for a purpose that requires prior approval. The customer asks the bank to send it anyway. What is the correct response?",
           "hint": "Approval first, payment second. Think about whether the bank can send it anyway.",
           "options": [
@@ -3224,7 +3224,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-05",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "An Indian exporter receives payment from abroad. Why must the bank monitor the realisation of export proceeds?",
           "hint": "Export proceeds must come back within a time limit. Think about whose job it is to watch that.",
           "options": [
@@ -3245,7 +3245,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-06",
           "domain": "compliance",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A payment involves both Indian FEMA requirements and the destination country's exchange controls. What must the bank consider?",
           "hint": "Two countries, two sets of rules. Think about whether meeting one is enough.",
           "options": [
@@ -3266,7 +3266,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-07",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A customer provides documents for an outward remittance that appear inconsistent with the stated purpose. What should the bank do?",
           "hint": "Inconsistent documents are a red flag. Think about the steps before the bank proceeds.",
           "options": [
@@ -3287,7 +3287,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-08",
           "domain": "compliance",
-          "chapter": "ch86",
+          "module": "ch86",
           "question": "Why must authorised dealers retain records of foreign exchange transactions?",
           "hint": "Records prove the bank did its job. Think about who might ask to see them and why.",
           "options": [
@@ -3308,7 +3308,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-09",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A fintech wants to offer cross-border remittances from India. What is the key regulatory point it must address?",
           "hint": "Remittances need a licence and a framework. Think about the route a fintech must take.",
           "options": [
@@ -3329,7 +3329,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-15-10",
           "domain": "compliance",
-          "chapter": "ch33",
+          "module": "ch33",
           "question": "A BA is specifying FEMA purpose code validation. Which design is most effective?",
           "hint": "A code is only useful if it is checked. Think about the design that ties the code to the transaction and its documents.",
           "options": [
@@ -3361,7 +3361,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-01",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank processes payment messages containing names, addresses and account numbers. Why is this personal data under GDPR?",
           "hint": "Names, addresses and account numbers point to a person. Think about what makes data personal.",
           "options": [
@@ -3382,7 +3382,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-02",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A customer asks for all their payment data to be deleted immediately. The bank is subject to AML record retention duties. How should the bank respond?",
           "hint": "Two duties clash here. Think about which one wins for the data the law requires the bank to keep.",
           "options": [
@@ -3403,7 +3403,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-03",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A payment processor in a third country will process EU payment data. What must the bank ensure before the transfer?",
           "hint": "Moving personal data outside the EU needs a legal basis. Think about the safeguards that must be in place first.",
           "options": [
@@ -3424,7 +3424,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-04",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank wants to use payment transaction data for a new marketing analytics product. What GDPR principle is most directly engaged?",
           "hint": "Data collected for one purpose cannot be reused for another. Think about which principle that is.",
           "options": [
@@ -3445,7 +3445,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-05",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A data breach exposes payment messages containing customer details. What is the bank's immediate priority under GDPR?",
           "hint": "A breach has a clock on it. Think about the order: contain, assess, notify.",
           "options": [
@@ -3466,7 +3466,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-06",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank's fraud team wants to keep payment data indefinitely for future analysis. What principle limits this?",
           "hint": "Keeping data forever is not allowed. Think about the principle that limits how long data may be held.",
           "options": [
@@ -3487,7 +3487,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-07",
           "domain": "architecture",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A payment hub logs full payment messages including personal data for debugging. What should the design do?",
           "hint": "Logs are a common leak of personal data. Think about what should be reduced, masked and controlled.",
           "options": [
@@ -3508,7 +3508,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-08",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A customer exercises their right of access and asks for their payment data. What must the bank provide?",
           "hint": "The customer is entitled to a copy and to information about processing. Think about what the bank must provide and by when.",
           "options": [
@@ -3529,7 +3529,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-09",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank engages a cloud provider to host payment data. What GDPR role does the provider normally take?",
           "hint": "The provider processes data on the bank's instructions. Think about what role that makes it.",
           "options": [
@@ -3550,7 +3550,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-16-10",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A payment product collects more customer data than needed, just in case it proves useful later. What principle does this breach?",
           "hint": "Collecting extra data for a possible future use is not allowed. Think about the principle that limits collection to what is necessary.",
           "options": [
@@ -3582,7 +3582,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-01",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank's payment hub fails for four hours. Under operational resilience expectations, what matters most in the response?",
           "hint": "The priority is the important business service. Think about what must be restored and within what limit.",
           "options": [
@@ -3603,7 +3603,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-02",
           "domain": "operations",
-          "chapter": "ch87",
+          "module": "ch87",
           "question": "What is an impact tolerance in operational resilience terms?",
           "hint": "It is a limit on how much disruption is acceptable. Think about how it is expressed.",
           "options": [
@@ -3624,7 +3624,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-03",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank outsources its payment processing to a third-party provider. Who remains accountable for resilience under regulatory expectations?",
           "hint": "Outsourcing the work does not outsource the responsibility. Think about who remains accountable.",
           "options": [
@@ -3645,7 +3645,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-04",
           "domain": "operations",
-          "chapter": "ch87",
+          "module": "ch87",
           "question": "A bank tests its disaster recovery plan once a year with a tabletop exercise only. What is the weakness?",
           "hint": "Talking through a recovery is not the same as doing it. Think about what a tabletop cannot prove.",
           "options": [
@@ -3666,7 +3666,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-05",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "Under DORA-style expectations, what must a financial entity do about ICT third-party risk?",
           "hint": "Third parties are a concentration risk. Think about the register, the contracts and the exit plan.",
           "options": [
@@ -3687,7 +3687,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-06",
           "domain": "operations",
-          "chapter": "ch87",
+          "module": "ch87",
           "question": "A payment service depends on a single data centre. What is the core resilience concern?",
           "hint": "One site means one failure can stop everything. Think about the name for that weakness.",
           "options": [
@@ -3708,7 +3708,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-07",
           "domain": "operations",
-          "chapter": "ch87",
+          "module": "ch87",
           "question": "During an incident, a bank's status page says all systems are normal while payments are failing. What has gone wrong?",
           "hint": "The monitoring or the escalation failed. Think about where the gap is between reality and what was reported.",
           "options": [
@@ -3729,7 +3729,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-08",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A bank must report a major ICT incident to its regulator. What determines whether an incident is reportable?",
           "hint": "Not every incident must be reported. Think about the criteria that decide.",
           "options": [
@@ -3750,7 +3750,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-09",
           "domain": "operations",
-          "chapter": "ch87",
+          "module": "ch87",
           "question": "A bank's resilience programme focuses only on technology recovery. What is missing?",
           "hint": "Resilience is wider than technology. Think about the people, processes and third parties that also matter.",
           "options": [
@@ -3771,7 +3771,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-17-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is writing a resilience requirement for a payment service. Which requirement is most precise?",
           "hint": "A precise requirement names the recovery limit, the scenarios and how it is proven. Think about what makes it testable.",
           "options": [
@@ -3803,7 +3803,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-01",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment hub models each payment as a state machine. Why is this design valuable?",
           "hint": "A state machine makes the allowed paths explicit. Think about what it prevents and what it makes auditable.",
           "options": [
@@ -3824,7 +3824,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-02",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment is in state SETTLED. A late status message arrives suggesting it should be REJECTED. What should the state machine do?",
           "hint": "Settled is a terminal state. Think about what the state machine must do with a transition that cannot happen.",
           "options": [
@@ -3845,7 +3845,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-03",
           "domain": "architecture",
-          "chapter": "ch48",
+          "module": "ch48",
           "question": "A hub processes payments from many channels. Why should channel adapters be separated from core payment processing?",
           "hint": "Channels change often, core rules should not. Think about what separation gives you.",
           "options": [
@@ -3866,7 +3866,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-04",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment fails validation in the hub. Where should the failure be recorded?",
           "hint": "A failure must be visible and auditable. Think about where it belongs so operations can act on it.",
           "options": [
@@ -3887,7 +3887,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-05",
           "domain": "architecture",
-          "chapter": "ch79",
+          "module": "ch79",
           "question": "A hub must handle a downstream system outage without losing payments. Which design best achieves this?",
           "hint": "The payments must survive the outage. Think about the pattern: persist, queue, retry.",
           "options": [
@@ -3908,7 +3908,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-06",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "Two updates for the same payment arrive concurrently: a settlement confirmation and a cancellation request. What must the hub ensure?",
           "hint": "Two updates racing can corrupt the state. Think about what guarantees a single consistent outcome.",
           "options": [
@@ -3929,7 +3929,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-07",
           "domain": "architecture",
-          "chapter": "ch48",
+          "module": "ch48",
           "question": "A bank is consolidating several payment silos into one hub. What is the biggest risk of a big-bang migration?",
           "hint": "One cutover means one failure hits everything. Think about what is lost when there is no fallback.",
           "options": [
@@ -3950,7 +3950,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-08",
           "domain": "architecture",
-          "chapter": "ch79",
+          "module": "ch79",
           "question": "A hub's observability design includes metrics, logs and traces. Why are all three needed?",
           "hint": "Each answers a different question. Think about what trends, events and single-payment journeys each give you.",
           "options": [
@@ -3971,7 +3971,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-09",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment stays in PENDING for hours with no update. What should the hub do?",
           "hint": "A payment that does not move is a signal. Think about how the hub should notice and what it should do.",
           "options": [
@@ -3992,7 +3992,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-18-10",
           "domain": "architecture",
-          "chapter": "ch48",
+          "module": "ch48",
           "question": "A hub must support a new payment rail. What is the cleanest way to add it?",
           "hint": "A new rail should plug in, not rebuild the hub. Think about the adapter and what core logic it reuses.",
           "options": [
@@ -4024,7 +4024,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-01",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A client retries a payment API call because the first response was lost. The API is idempotent. What should happen?",
           "hint": "Idempotent means the same request has the same effect once. Think about what the retry should return.",
           "options": [
@@ -4045,7 +4045,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-02",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A client sends the same idempotency key with different payment details. What should the API do?",
           "hint": "A key must always mean the same request. Think about what a mismatch signals.",
           "options": [
@@ -4066,7 +4066,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-03",
           "domain": "operations",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A batch file is uploaded twice by mistake. What control should catch this before payments are duplicated?",
           "hint": "The file itself needs a duplicate check before its payments are read. Think about what identifies a file as already seen.",
           "options": [
@@ -4087,7 +4087,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-04",
           "domain": "architecture",
-          "chapter": "ch79",
+          "module": "ch79",
           "question": "A payment service processes the same message twice because of a redelivery from the message queue. What design prevents double posting?",
           "hint": "Redelivery is normal in messaging. Think about how the consumer knows it has already handled this message.",
           "options": [
@@ -4108,7 +4108,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-05",
           "domain": "operations",
-          "chapter": "ch44",
+          "module": "ch44",
           "question": "A duplicate payment is discovered after both copies settled. What is the correct recovery path?",
           "hint": "Both copies have settled, so recovery is a process. Think about the steps: investigate, contact, inform, fix.",
           "options": [
@@ -4129,7 +4129,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-06",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "How long should idempotency keys be retained?",
           "hint": "Keys must live long enough to catch late retries. Think about what window they must cover.",
           "options": [
@@ -4150,7 +4150,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-07",
           "domain": "operations",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "Two payments have the same amount, beneficiary and value date but different references and different underlying invoices. Are they duplicates?",
           "hint": "Amount alone does not make a duplicate. Think about what else must match.",
           "options": [
@@ -4171,7 +4171,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-08",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment API returns a timeout with no result. The client retries with the same idempotency key while the original is still processing. What should the API return?",
           "hint": "The original has not finished, so the retry cannot just run again. Think about what the client should be told.",
           "options": [
@@ -4192,7 +4192,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-09",
           "domain": "operations",
-          "chapter": "ch44",
+          "module": "ch44",
           "question": "A bank's duplicate detection flags a payment for manual review. The reviewer is under time pressure. What is the safe action?",
           "hint": "Pressure is not a reason to release blindly. Think about the evidence that must be checked first.",
           "options": [
@@ -4213,7 +4213,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-19-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying duplicate controls for a new channel. Which requirement is most complete?",
           "hint": "Complete means every level covered, with review, logging and reporting. Think about the layers a good requirement names.",
           "options": [
@@ -4245,7 +4245,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-01",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment service calls a downstream system that is slow to respond. Why is a timeout essential on the call?",
           "hint": "Without a timeout the caller waits forever. Think about what piles up while it waits.",
           "options": [
@@ -4266,7 +4266,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-02",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A downstream system is failing. A circuit breaker opens. What does this achieve?",
           "hint": "The breaker stops the bleeding. Think about what it does to the failing system and to the callers.",
           "options": [
@@ -4287,7 +4287,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-03",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A service retries a failed call immediately in a tight loop. What is the danger?",
           "hint": "Retrying fast makes a bad situation worse. Think about what the extra load does to a struggling system.",
           "options": [
@@ -4308,7 +4308,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-04",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "Why should retries use exponential backoff with jitter?",
           "hint": "Backoff spreads retries out, jitter stops them landing together. Think about why both matter.",
           "options": [
@@ -4329,7 +4329,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-05",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment service uses bulkheads to isolate dependencies. What does this mean?",
           "hint": "Bulkheads divide the ship so one leak does not sink it. Think about what is partitioned and why.",
           "options": [
@@ -4350,7 +4350,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-06",
           "domain": "architecture",
-          "chapter": "ch46",
+          "module": "ch46",
           "question": "A real-time payment service degrades gracefully when a non-critical feature fails. What does graceful degradation mean here?",
           "hint": "The core keeps working while the extra is switched off. Think about what continues and what is paused.",
           "options": [
@@ -4371,7 +4371,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-07",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A service fails over to a standby site. What must be true about the data for failover to be safe?",
           "hint": "Failover is only safe if the standby has the right data. Think about what must be true about the copy.",
           "options": [
@@ -4392,7 +4392,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-08",
           "domain": "architecture",
-          "chapter": "ch79",
+          "module": "ch79",
           "question": "A team runs chaos engineering exercises on its payment platform. What is the purpose?",
           "hint": "It is about proving resilience before a real incident. Think about where and how the failures are injected.",
           "options": [
@@ -4413,7 +4413,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-09",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment service is deployed as a single instance with no redundancy. What is the resilience assessment?",
           "hint": "One instance means one failure stops everything. Think about the name for that weakness.",
           "options": [
@@ -4434,7 +4434,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-20-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is writing failure requirements for a payment API. Which set is most complete?",
           "hint": "Complete means every failure behaviour is named and testable. Think about the list a good requirement covers.",
           "options": [
@@ -4466,7 +4466,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-01",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment initiation API uses POST to create a payment. Why is POST the right method rather than GET?",
           "hint": "Creating a payment has a side effect. Think about which HTTP method is safe and which is not.",
           "options": [
@@ -4487,7 +4487,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-02",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API returns 200 OK for a payment that was rejected by validation. What is wrong?",
           "hint": "The status code should tell the truth. Think about what a validation failure should return.",
           "options": [
@@ -4508,7 +4508,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-03",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API needs versioning. Which approach best protects existing clients when a breaking change is needed?",
           "hint": "Old clients must keep working. Think about how a new version is introduced and the old one retired.",
           "options": [
@@ -4529,7 +4529,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-04",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API accepts requests without authentication in a test environment that mirrors production data. What is the risk?",
           "hint": "Production-like data deserves production-like protection. Think about what unauthenticated access exposes.",
           "options": [
@@ -4550,7 +4550,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-05",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A client polls a payment status endpoint every second for hours. What should the API design offer instead?",
           "hint": "Polling wastes effort. Think about the push alternative that tells the client when something changes.",
           "options": [
@@ -4571,7 +4571,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-06",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A webhook delivers a payment status update, but the receiving system is down. What must the webhook design handle?",
           "hint": "A webhook must survive the receiver being down. Think about retries, storage and reconciliation.",
           "options": [
@@ -4592,7 +4592,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-07",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API error response includes only the text Error. What is missing?",
           "hint": "A bare word helps nobody. Think about what a useful error response must contain.",
           "options": [
@@ -4613,7 +4613,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-08",
           "domain": "apis",
-          "chapter": "ch26",
+          "module": "ch26",
           "question": "An API uses OAuth 2.0 with short-lived access tokens. Why are short lifetimes preferred for payment APIs?",
           "hint": "A stolen token is only dangerous while it works. Think about why short lifetimes limit the damage.",
           "options": [
@@ -4634,7 +4634,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-09",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A payment API must support a corporate client sending thousands of payments. What design best serves this need?",
           "hint": "Bulk needs async processing and per-item status. Think about the design that handles volume safely.",
           "options": [
@@ -4655,7 +4655,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-21-10",
           "domain": "apis",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A BA is reviewing an API specification for payment initiation. Which element is most critical for safe integration?",
           "hint": "Safe integration needs the whole contract. Think about what a complete specification must define.",
           "options": [
@@ -4687,7 +4687,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-01",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A cross-border payment passes through three banks and the beneficiary claims non-receipt. Where should the investigation start?",
           "hint": "Trace it hop by hop. Think about the order: start at the payer bank and confirm each leg.",
           "options": [
@@ -4708,7 +4708,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-02",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "An investigation case involves several banks and takes weeks. What case management practice keeps it on track?",
           "hint": "A long case needs one record that holds everything. Think about what a single case file must contain.",
           "options": [
@@ -4729,7 +4729,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-03",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A bank in the chain does not respond to an investigation query. What should the investigating bank do?",
           "hint": "Silence is not an answer. Think about escalation, deadlines and keeping the customer informed.",
           "options": [
@@ -4750,7 +4750,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-04",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "Two investigation cases are opened for the same payment by different channels. What is the correct handling?",
           "hint": "Two cases mean two answers. Think about what linking them achieves.",
           "options": [
@@ -4771,7 +4771,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-05",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "An investigation reveals the payment was credited to the wrong account due to an intermediary's error. Who should bear the cost of recovery?",
           "hint": "The error caused the loss. Think about who normally bears the recovery responsibility.",
           "options": [
@@ -4792,7 +4792,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-06",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "A customer is told an investigation will take five days, but it takes fifteen with no updates. What has failed?",
           "hint": "The timeline slipped and nobody said so. Think about what failed.",
           "options": [
@@ -4813,7 +4813,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-07",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "An investigation query uses the wrong payment reference. What is the likely result?",
           "hint": "A wrong reference matches nothing. Think about the delay that follows.",
           "options": [
@@ -4834,7 +4834,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-08",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "A bank measures investigation performance. Which metric best reflects customer experience?",
           "hint": "Customers care about being kept informed and about resolution. Think about the times that matter to them.",
           "options": [
@@ -4855,7 +4855,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-09",
           "domain": "operations",
-          "chapter": "ch75",
+          "module": "ch75",
           "question": "A payment investigation involves a suspected fraud. What additional handling is required?",
           "hint": "Fraud changes the handling. Think about evidence, escalation and reporting.",
           "options": [
@@ -4876,7 +4876,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-22-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying case management for payment investigations. Which requirement is most valuable?",
           "hint": "A good case system links everything and enforces the clock. Think about what it must hold and do.",
           "options": [
@@ -4908,7 +4908,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-01",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A nostro account statement shows a debit the bank's ledger does not expect. What is this called and what is the first step?",
           "hint": "A statement entry with no matching ledger entry is a break. Think about the first step: match it.",
           "options": [
@@ -4929,7 +4929,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-02",
           "domain": "operations",
-          "chapter": "ch71",
+          "module": "ch71",
           "question": "A nostro break is caused by a value date difference: the statement shows a payment one day earlier than the ledger. What is the correct treatment?",
           "hint": "The money is right but the date is off by a day. Think about whether this is a real loss or a timing difference.",
           "options": [
@@ -4950,7 +4950,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-03",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A nostro account has an ageing break that has been open for 90 days. What does this indicate?",
           "hint": "A break open for 90 days means something failed. Think about what ageing breaks signal.",
           "options": [
@@ -4971,7 +4971,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-04",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "Why is daily nostro reconciliation important, rather than monthly?",
           "hint": "Evidence goes stale fast. Think about what daily matching catches that monthly misses.",
           "options": [
@@ -4992,7 +4992,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-05",
           "domain": "operations",
-          "chapter": "ch71",
+          "module": "ch71",
           "question": "A nostro break is caused by an unadvised charge deducted by the correspondent bank. How should it be resolved?",
           "hint": "A charge nobody agreed to needs a query. Think about what it must be checked against.",
           "options": [
@@ -5013,7 +5013,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-06",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A reconciliation system auto-matches 95 percent of nostro entries. What should happen to the remaining 5 percent?",
           "hint": "The unmatched few are the ones that matter. Think about how they must be handled and prioritised.",
           "options": [
@@ -5034,7 +5034,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-07",
           "domain": "operations",
-          "chapter": "ch90",
+          "module": "ch90",
           "question": "A bank's ledger and nostro statement agree in total but individual entries differ. What does this suggest?",
           "hint": "Totals can hide errors that cancel out. Think about why entry-level matching is essential.",
           "options": [
@@ -5055,7 +5055,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-08",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A suspense account holds unreconciled payment items. What is the correct discipline for suspense accounts?",
           "hint": "Suspense is a waiting room, not a home. Think about the rules for clearing it.",
           "options": [
@@ -5076,7 +5076,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-09",
           "domain": "operations",
-          "chapter": "ch40",
+          "module": "ch40",
           "question": "A nostro statement arrives late, delaying reconciliation. What is the operational risk?",
           "hint": "Late statements mean late detection. Think about the risks while reconciliation waits.",
           "options": [
@@ -5097,7 +5097,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-23-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying auto-matching rules for nostro reconciliation. Which rule design is safest?",
           "hint": "Matching needs more than one field and a way back. Think about the combination and the safety net.",
           "options": [
@@ -5129,7 +5129,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-01",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A payment request times out. The system cannot tell whether the downstream system processed it. What state should the payment be given?",
           "hint": "The outcome is unknown, so the state must say so. Think about what must be blocked until it is known.",
           "options": [
@@ -5150,7 +5150,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-02",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A system automatically reverses a payment after a timeout. What is the danger if the original payment had in fact settled?",
           "hint": "Reversing a settled payment takes money that is not yours to take. Think about the danger.",
           "options": [
@@ -5171,7 +5171,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-03",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A payment is debited from the payer but the credit to the beneficiary is uncertain. What must the bank avoid telling the customer?",
           "hint": "The bank does not know the outcome. Think about what it must not claim.",
           "options": [
@@ -5192,7 +5192,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-04",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "What is a compensating transaction in payment processing?",
           "hint": "Some payments cannot be undone. Think about what a compensating transaction does instead.",
           "options": [
@@ -5213,7 +5213,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-05",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A reversal request arrives for a payment that was already returned. What should the system do?",
           "hint": "The payment is already returned. Think about what the system must detect and do with the duplicate request.",
           "options": [
@@ -5234,7 +5234,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-06",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A distributed payment flow has no single transaction spanning all systems. How is consistency achieved?",
           "hint": "Without one transaction, consistency comes from patterns. Think about sagas, idempotency and reconciliation.",
           "options": [
@@ -5255,7 +5255,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-07",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A timeout occurs during a card authorisation. The cardholder was not charged, but the merchant believes the sale completed. What resolves the dispute?",
           "hint": "The records settle the dispute. Think about which two records show what really happened.",
           "options": [
@@ -5276,7 +5276,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-08",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "Why should timeout values differ between a user-facing payment request and a back-office batch job?",
           "hint": "A user waits seconds, a batch job can wait longer. Think about why one value cannot serve both.",
           "options": [
@@ -5297,7 +5297,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-09",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "An uncertain payment is resolved as settled after investigation. What must happen to the customer communication?",
           "hint": "The customer was left waiting. Think about what must now be told and released.",
           "options": [
@@ -5318,7 +5318,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-24-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying timeout handling for a payment integration. Which requirement is most robust?",
           "hint": "Robust means every step is defined. Think about the chain: mark, block, check, escalate, log.",
           "options": [
@@ -5350,7 +5350,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-01",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A deferred net settlement system nets payments and settles the net amount at the end of the cycle. What is the main risk if a participant defaults before settlement?",
           "hint": "Netting means the net amount is what settles. Think about what the others face if one participant cannot pay its net position.",
           "options": [
@@ -5371,7 +5371,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-02",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "What is delivery versus payment (DvP) in settlement design?",
           "hint": "DvP ties the two legs together. Think about what it protects each side from.",
           "options": [
@@ -5392,7 +5392,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-03",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement system fails partway through a settlement cycle. What design feature best protects participants?",
           "hint": "A cycle must either complete or roll back cleanly. Think about the design that guarantees that.",
           "options": [
@@ -5413,7 +5413,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-04",
           "domain": "clearing",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "A central counterparty (CCP) stands between buyers and sellers. What risk does it primarily manage?",
           "hint": "A CCP stands in the middle of every trade. Think about the risk it takes on and how it protects itself.",
           "options": [
@@ -5434,7 +5434,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-05",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A payment settles in commercial bank money rather than central bank money. What additional risk does the receiver bear?",
           "hint": "The settlement asset matters. Think about the extra risk when the money sits at a commercial bank.",
           "options": [
@@ -5455,7 +5455,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-06",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement fails because the delivering participant lacks the securities. What is this called and what happens next?",
           "hint": "A failed delivery has a name and a process. Think about what it is called and what follows.",
           "options": [
@@ -5476,7 +5476,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-07",
           "domain": "clearing",
-          "chapter": "ch88",
+          "module": "ch88",
           "question": "Why do settlement systems impose cutoffs and deadlines?",
           "hint": "Cutoffs create a timetable. Think about what they let participants plan and the system complete.",
           "options": [
@@ -5497,7 +5497,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-08",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A bank's settlement account is funded late, causing its payments to fail. What is the root control failure?",
           "hint": "The funds were not there in time. Think about which control failed.",
           "options": [
@@ -5518,7 +5518,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-09",
           "domain": "clearing",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement design uses prefunding for all participants. What trade-off does this create?",
           "hint": "Prefunding removes settlement risk but ties up money. Think about the two sides of the trade.",
           "options": [
@@ -5539,7 +5539,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-25-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is documenting settlement failure handling. Which requirement best serves operations?",
           "hint": "Operations need to know what failed and what to do. Think about the steps a good requirement names.",
           "options": [
@@ -5571,7 +5571,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-01",
           "domain": "crossborder",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A bank has no branch in the destination country. How does correspondent banking let it pay beneficiaries there?",
           "hint": "The bank uses another bank's presence. Think about the account it holds and who pays the beneficiary.",
           "options": [
@@ -5592,7 +5592,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-02",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "What is the difference between a nostro and a vostro account?",
           "hint": "They are two views of the same account. Think about whose perspective each name reflects.",
           "options": [
@@ -5613,7 +5613,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-03",
           "domain": "crossborder",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A correspondent bank terminates a respondent bank's account due to de-risking. What is the respondent bank's immediate problem?",
           "hint": "Losing a correspondent means losing a corridor. Think about what the respondent must rebuild.",
           "options": [
@@ -5634,7 +5634,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-04",
           "domain": "compliance",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "Why do correspondent banks conduct due diligence on respondent banks?",
           "hint": "The correspondent's account can move the respondent's customers' money. Think about the risks that creates.",
           "options": [
@@ -5655,7 +5655,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-05",
           "domain": "crossborder",
-          "chapter": "ch14",
+          "module": "ch14",
           "question": "A payment uses the serial method through two correspondents. What happens to the payment instruction at each hop?",
           "hint": "In the serial method the instruction travels hop by hop. Think about what each bank does with it.",
           "options": [
@@ -5676,7 +5676,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-06",
           "domain": "crossborder",
-          "chapter": "ch14",
+          "module": "ch14",
           "question": "Why might a bank prefer the cover method over the serial method for a payment?",
           "hint": "Cover sends the instruction straight to the beneficiary bank. Think about what that gains in speed and data.",
           "options": [
@@ -5697,7 +5697,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-07",
           "domain": "operations",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "A nostro account balance falls below the agreed minimum. What should the bank do?",
           "hint": "A minimum exists for a reason. Think about the immediate fix and the longer review.",
           "options": [
@@ -5718,7 +5718,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-08",
           "domain": "crossborder",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A correspondent charges fees that the respondent disputes. What evidence should the respondent gather first?",
           "hint": "Disputes need evidence. Think about the documents that prove what was agreed and charged.",
           "options": [
@@ -5739,7 +5739,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-09",
           "domain": "crossborder",
-          "chapter": "ch94",
+          "module": "ch94",
           "question": "A respondent bank's payments are repeatedly delayed by its correspondent's screening. What is the most constructive response?",
           "hint": "Delays have a cause that can be fixed. Think about the constructive way to work with the correspondent.",
           "options": [
@@ -5760,7 +5760,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-26-10",
           "domain": "crossborder",
-          "chapter": "ch13",
+          "module": "ch13",
           "question": "A bank is selecting a new correspondent for a key corridor. Which factor is most important?",
           "hint": "A corridor needs reach, service and compliance. Think about the full set of factors for that corridor.",
           "options": [
@@ -5792,7 +5792,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-01",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "An EMV chip card is inserted at a terminal. What does the chip do that a magnetic stripe cannot?",
           "hint": "The chip proves the card is genuine for this transaction. Think about what it generates that a stripe cannot.",
           "options": [
@@ -5813,7 +5813,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-02",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A card transaction is declined offline by the chip. What does this mean?",
           "hint": "Offline means no call to the issuer. Think about who decided and on what basis.",
           "options": [
@@ -5834,7 +5834,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-03",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A merchant stores card numbers in plain text in its database. What is the core problem?",
           "hint": "Plain text is the worst way to store card numbers. Think about the standard it breaches and the exposure.",
           "options": [
@@ -5855,7 +5855,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-04",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "How does network tokenisation differ from simply encrypting a card number?",
           "hint": "One replaces the number, the other hides it. Think about which is useless if stolen.",
           "options": [
@@ -5876,7 +5876,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-05",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A customer's card is replaced after loss. Their tokenised wallet payments keep working. Why?",
           "hint": "The token is tied to the account, not the card number. Think about what updates when the card changes.",
           "options": [
@@ -5897,7 +5897,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-06",
           "domain": "cards",
-          "chapter": "ch31",
+          "module": "ch31",
           "question": "A contactless transaction exceeds the cardholder verification limit. What normally happens?",
           "hint": "Above the limit the cardholder must prove it is them. Think about what is required or what happens.",
           "options": [
@@ -5918,7 +5918,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-07",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "An issuer receives an EMV cryptogram it cannot validate. What should it do?",
           "hint": "A cryptogram that cannot be validated proves nothing. Think about the safe response.",
           "options": [
@@ -5939,7 +5939,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-08",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A merchant's terminal supports both chip and magnetic stripe fallback. Why do schemes discourage routine fallback?",
           "hint": "Fallback skips the chip's protection. Think about the risk it reintroduces and who bears it.",
           "options": [
@@ -5960,7 +5960,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-09",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A token is restricted to a single merchant. What happens if it is stolen and used at a different merchant?",
           "hint": "A domain-restricted token only works where it belongs. Think about what happens elsewhere.",
           "options": [
@@ -5981,7 +5981,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-27-10",
           "domain": "cards",
-          "chapter": "ch63",
+          "module": "ch63",
           "question": "A BA is specifying EMV terminal behaviour. Which requirement is most precise?",
           "hint": "A precise requirement names the order, the fallback and the logging. Think about what must be specified.",
           "options": [
@@ -6013,7 +6013,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-01",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A customer pays online and is asked to authenticate in their banking app. What is 3D Secure achieving here?",
           "hint": "3D Secure connects the cardholder to the issuer during the purchase. Think about what it proves.",
           "options": [
@@ -6034,7 +6034,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-02",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A transaction goes through 3D Secure with a frictionless flow and no challenge. What does this mean?",
           "hint": "Frictionless does not mean unchecked. Think about what the issuer did with the transaction data.",
           "options": [
@@ -6055,7 +6055,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-03",
           "domain": "cards",
-          "chapter": "ch34",
+          "module": "ch34",
           "question": "A subscription merchant charges a card monthly without the customer being present. Which 3D Secure flow supports this?",
           "hint": "The customer is not there, so a different flow authenticates the charge. Think about which one is built for merchant-initiated transactions.",
           "options": [
@@ -6076,7 +6076,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-04",
           "domain": "cards",
-          "chapter": "ch34",
+          "module": "ch34",
           "question": "A merchant stores a card for future purchases. What must happen at the time of storage?",
           "hint": "Storing a card needs the cardholder's agreement at the time. Think about what must be established then.",
           "options": [
@@ -6097,7 +6097,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-05",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "An issuer's 3D Secure challenge fails because the cardholder's phone is offline. What is the correct outcome?",
           "hint": "The challenge cannot complete without the phone. Think about the outcome for the transaction.",
           "options": [
@@ -6118,7 +6118,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-06",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A merchant sees high 3D Secure abandonment. What is the most likely cause to investigate first?",
           "hint": "Customers give up when the challenge is painful. Think about the experience problems that drive abandonment.",
           "options": [
@@ -6139,7 +6139,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-07",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "How does 3D Secure 2 differ most importantly from the original 3D Secure?",
           "hint": "Version 2 adds data and risk-based decisions. Think about what it improves over the original.",
           "options": [
@@ -6160,7 +6160,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-08",
           "domain": "cards",
-          "chapter": "ch34",
+          "module": "ch34",
           "question": "A recurring payment amount changes from the originally agreed amount. What should the merchant do?",
           "hint": "The customer agreed to one amount. Think about what the merchant must do when it changes.",
           "options": [
@@ -6181,7 +6181,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-09",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "An authentication succeeds but the subsequent authorisation is declined. What does this tell the merchant?",
           "hint": "Authentication and authorisation are two different checks. Think about what each one decides.",
           "options": [
@@ -6202,7 +6202,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-28-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying 3D Secure handling for a checkout. Which requirement best balances security and conversion?",
           "hint": "A good requirement covers all outcomes and the customer experience. Think about the flows and the messaging.",
           "options": [
@@ -6234,7 +6234,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-01",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A cardholder disputes a transaction they do not recognise. What is the chargeback process designed to do?",
           "hint": "A chargeback lets the issuer reverse a disputed transaction. Think about who it protects and how.",
           "options": [
@@ -6255,7 +6255,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-02",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A merchant receives a chargeback for a delivery the customer signed for. What should the merchant do?",
           "hint": "The merchant has proof. Think about what it must do with that evidence and by when.",
           "options": [
@@ -6276,7 +6276,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-03",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "Why do chargeback reason codes matter?",
           "hint": "Each reason code defines a different dispute. Think about what the code tells each party.",
           "options": [
@@ -6297,7 +6297,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-04",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A merchant's chargeback ratio rises sharply. What is the strategic risk?",
           "hint": "High ratios attract scheme attention. Think about the consequences if they stay high.",
           "options": [
@@ -6318,7 +6318,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-05",
           "domain": "cards",
-          "chapter": "ch22",
+          "module": "ch22",
           "question": "A transaction was authenticated with 3D Secure and the cardholder later claims fraud. How does authentication affect the dispute?",
           "hint": "Authentication changes who bears the fraud loss. Think about the liability shift.",
           "options": [
@@ -6339,7 +6339,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-06",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A customer says goods never arrived, but the merchant has no tracking evidence. What is the merchant's position?",
           "hint": "Without delivery evidence the merchant cannot prove receipt. Think about how weak that position is.",
           "options": [
@@ -6360,7 +6360,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-07",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A chargeback is raised after the scheme time limit for that reason code. What should happen?",
           "hint": "Scheme rules have deadlines. Think about what happens to a claim raised too late.",
           "options": [
@@ -6381,7 +6381,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-08",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "A merchant wants to reduce friendly fraud, where customers dispute legitimate purchases. What is the most effective approach?",
           "hint": "Customers charge back when they cannot resolve it directly. Think about what makes them choose the easy route instead.",
           "options": [
@@ -6402,7 +6402,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-09",
           "domain": "cards",
-          "chapter": "ch78",
+          "module": "ch78",
           "question": "An issuer and acquirer disagree after representment. What is the next stage in the scheme dispute process?",
           "hint": "Representment is not the end. Think about the next stages and who decides.",
           "options": [
@@ -6423,7 +6423,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-29-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is specifying dispute case handling for an acquirer. Which requirement is most valuable?",
           "hint": "A good dispute system tracks deadlines and evidence by code. Think about what it must hold and enforce.",
           "options": [
@@ -6455,7 +6455,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-01",
           "domain": "architecture",
-          "chapter": "ch68",
+          "module": "ch68",
           "question": "A payment platform must choose between immediate consistency and higher availability during a network partition. What is the fundamental trade-off?",
           "hint": "A network partition forces a choice. Think about the two things that cannot both be had.",
           "options": [
@@ -6476,7 +6476,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-02",
           "domain": "compliance",
-          "chapter": "ch86",
+          "module": "ch86",
           "question": "A sanctions list update arrives mid-day. Payments already in flight were screened against the old list. What should the bank do?",
           "hint": "Payments screened against the old list may now match. Think about what must be checked.",
           "options": [
@@ -6497,7 +6497,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-03",
           "domain": "operations",
-          "chapter": "ch72",
+          "module": "ch72",
           "question": "A multi-leg payment fails on the final leg after earlier legs settled. What is the hardest part of resolving it?",
           "hint": "Earlier legs are already final. Think about why unwinding them is the hard part.",
           "options": [
@@ -6518,7 +6518,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-04",
           "domain": "architecture",
-          "chapter": "ch80",
+          "module": "ch80",
           "question": "A bank must expose payment APIs to third parties while protecting customer data. What design principle best balances openness and security?",
           "hint": "Openness and security need a balance. Think about the principle that gives each caller only what it needs.",
           "options": [
@@ -6539,7 +6539,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-05",
           "domain": "compliance",
-          "chapter": "ch81",
+          "module": "ch81",
           "question": "A regulator asks for payment data that includes another customer's personal data. What must the bank consider?",
           "hint": "Disclosure must have a lawful basis and be minimal. Think about what must be weighed before sharing.",
           "options": [
@@ -6560,7 +6560,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-06",
           "domain": "operations",
-          "chapter": "ch77",
+          "module": "ch77",
           "question": "A settlement system must choose between gross and net settlement for a new product. What is the key decision factor?",
           "hint": "Gross and net trade risk against liquidity. Think about the factors that decide for a given product.",
           "options": [
@@ -6581,7 +6581,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-07",
           "domain": "architecture",
-          "chapter": "ch46",
+          "module": "ch46",
           "question": "A real-time payment system faces a choice: add a fraud check that adds latency, or skip it for speed. What is the expert approach?",
           "hint": "Speed and safety both matter. Think about how to fit the check inside the time budget.",
           "options": [
@@ -6602,7 +6602,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-08",
           "domain": "compliance",
-          "chapter": "ch86",
+          "module": "ch86",
           "question": "A payment is lawful in the sending country but appears to breach the receiving country's rules. What should the bank do?",
           "hint": "Both countries' rules matter. Think about the safe action while the position is unclear.",
           "options": [
@@ -6623,7 +6623,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-09",
           "domain": "operations",
-          "chapter": "ch73",
+          "module": "ch73",
           "question": "An investigation reveals a systemic error affecting hundreds of payments. What is the right response?",
           "hint": "A systemic error needs a systemic response. Think about the order: stop, find, fix, inform.",
           "options": [
@@ -6644,7 +6644,7 @@ window.PA_TEST_SERIES_EXPERT = {
         {
           "id": "px-30-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A senior BA must recommend build versus buy for a payment hub. What is the most important input to the decision?",
           "hint": "The decision needs a structured comparison. Think about the factors that must be weighed against strategy.",
           "options": [

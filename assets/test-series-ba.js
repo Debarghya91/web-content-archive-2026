@@ -46,7 +46,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder says the new system must be fast and user friendly. What should the BA do first?",
           "options": [
             "Ask what fast and user friendly mean in measurable terms",
@@ -66,7 +66,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A business user asks for a new report. What is the best first question for the BA?",
           "options": [
             "What colour should the report header be?",
@@ -86,7 +86,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which of these is a well-written functional requirement?",
           "options": [
             "Users should be happy with the system",
@@ -106,7 +106,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A requirement says the system must support all users. Why is this a problem?",
           "options": [
             "It uses the word must instead of should",
@@ -126,7 +126,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Two stakeholders give conflicting requirements for the same screen. What should the BA do first?",
           "options": [
             "Bring both stakeholders together to agree on one outcome",
@@ -146,7 +146,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does it mean for a requirement to be testable?",
           "options": [
             "A tester has read it",
@@ -166,7 +166,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder keeps adding new wishes during every meeting. What is the BA's best response?",
           "options": [
             "Tell the stakeholder to raise wishes only by email",
@@ -186,7 +186,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which requirement characteristic means it can be traced to a business need?",
           "options": [
             "Feasible",
@@ -206,7 +206,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A developer says a requirement is impossible to build as written. What should the BA do?",
           "options": [
             "Work with the developer and stakeholder to find an achievable alternative",
@@ -226,7 +226,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-01-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should requirements be reviewed by both business and technical reviewers?",
           "options": [
             "To increase the number of meetings",
@@ -257,7 +257,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA needs to understand how claims handlers really process claims today. Which technique is most direct?",
           "options": [
             "Reading the policy manual only",
@@ -277,7 +277,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "When is a questionnaire the best elicitation technique?",
           "options": [
             "When the BA needs to see a task performed",
@@ -297,7 +297,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder gives short, guarded answers in an interview. What should the BA do?",
           "options": [
             "End the interview early",
@@ -317,7 +317,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the main benefit of prototyping during elicitation?",
           "options": [
             "It lets stakeholders react to something concrete early",
@@ -337,7 +337,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA is eliciting requirements from a group with very different views. Which technique helps build shared agreement?",
           "options": [
             "Reading existing documents",
@@ -357,7 +357,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What should a BA do immediately after an elicitation interview?",
           "options": [
             "Delete notes that contradict other stakeholders",
@@ -377,7 +377,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder says, 'Just build what the old system does.' What is the risk if the BA accepts this?",
           "options": [
             "The project will finish too early",
@@ -397,7 +397,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which question is most likely to uncover an unstated assumption?",
           "options": [
             "What happens when this step fails?",
@@ -417,7 +417,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA inherits a project with no documented requirements. What is the best first step?",
           "options": [
             "Copy requirements from a similar past project",
@@ -437,7 +437,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-02-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should a BA avoid leading questions during elicitation?",
           "options": [
             "They are always closed questions",
@@ -468,7 +468,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A requirement document is 200 pages long and nobody reads it. What is the most likely problem?",
           "options": [
             "It lacks a cover page",
@@ -488,7 +488,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What belongs in a requirements document version history?",
           "options": [
             "The full text of every requirement",
@@ -508,7 +508,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA writes: 'The system shall process payments quickly.' Why would a reviewer reject this?",
           "options": [
             "Quickly is not measurable or testable",
@@ -528,7 +528,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which practice best keeps requirements consistent across a long document?",
           "options": [
             "Letting each author invent their own terms",
@@ -548,7 +548,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder approves requirements verbally in a corridor chat. What should the BA do?",
           "options": [
             "Ask the stakeholder to approve again in six months",
@@ -568,7 +568,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the purpose of a glossary in a requirements document?",
           "options": [
             "To list every person on the project",
@@ -588,7 +588,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A requirement has been changed after sign-off. What must the BA update?",
           "options": [
             "The requirement, its version history, and any linked design and test items",
@@ -608,7 +608,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which statement about requirement IDs is correct?",
           "options": [
             "IDs are optional decoration",
@@ -628,7 +628,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA finds two requirements that contradict each other. What should happen before sign-off?",
           "options": [
             "Delete both requirements",
@@ -648,7 +648,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-03-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the best structure for a requirements section that different teams will read?",
           "options": [
             "Short numbered requirements grouped by feature, with a summary up front",
@@ -679,7 +679,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which user story follows the standard 'As a... I want... so that...' format?",
           "options": [
             "The system must support password resets",
@@ -699,7 +699,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A story says: 'As a user, I want a dashboard.' What is missing?",
           "options": [
             "A specific user type and the benefit or purpose",
@@ -719,7 +719,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What do acceptance criteria define?",
           "options": [
             "How the code will be written",
@@ -739,7 +739,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which acceptance criterion is best written?",
           "options": [
             "Users must be satisfied with login",
@@ -759,7 +759,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A story is too large to complete in one sprint. What should the team do?",
           "options": [
             "Start it and carry it over indefinitely",
@@ -779,7 +779,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does INVEST say a good user story should be?",
           "options": [
             "Independent, Negotiable, Valuable, Estimable, Small, Testable",
@@ -799,7 +799,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A developer asks what should happen when a user enters an invalid email address. Where should that answer live?",
           "options": [
             "Only in the developer's head",
@@ -819,7 +819,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who owns the acceptance criteria for a story?",
           "options": [
             "Nobody, they write themselves",
@@ -839,7 +839,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A story has no acceptance criteria at sprint planning. What should happen?",
           "options": [
             "Start building and define criteria later",
@@ -859,7 +859,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-04-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which story is written from the right perspective?",
           "options": [
             "As a server, I want more memory",
@@ -890,7 +890,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does a power and interest grid help a BA decide?",
           "options": [
             "How to engage each stakeholder based on their influence and concern",
@@ -910,7 +910,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A high-power, low-interest stakeholder is identified. What is the right engagement approach?",
           "options": [
             "Ignore them until go-live",
@@ -930,7 +930,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A key stakeholder has not responded to three emails about a decision. What should the BA do?",
           "options": [
             "Send the same email a fourth time",
@@ -950,7 +950,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should stakeholder analysis be revisited during a project?",
           "options": [
             "Because stakeholders enjoy being analysed",
@@ -970,7 +970,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder openly opposes the project in a meeting. What is the BA's best first move?",
           "options": [
             "Listen to their concern, acknowledge it, and explore the reason behind it",
@@ -990,7 +990,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who is a stakeholder?",
           "options": [
             "Only the project sponsor",
@@ -1010,7 +1010,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA discovers an affected team was never consulted. What should happen?",
           "options": [
             "Blame the project manager and move on",
@@ -1030,7 +1030,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the main purpose of a stakeholder communication plan?",
           "options": [
             "To reduce all communication to email",
@@ -1050,7 +1050,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Two stakeholder groups want opposite outcomes from the same feature. What should the BA focus on first?",
           "options": [
             "The underlying business goals each group is trying to achieve",
@@ -1070,7 +1070,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-05-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A sponsor asks the BA to keep a major scope change quiet from the delivery team. What should the BA do?",
           "options": [
             "Agree and hide the change",
@@ -1101,7 +1101,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the main purpose of a sprint review?",
           "options": [
             "To approve the project budget",
@@ -1121,7 +1121,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "During a sprint, the product owner wants to add an urgent story. What should happen?",
           "options": [
             "Extend the sprint by a week",
@@ -1141,7 +1141,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What happens in a sprint retrospective?",
           "options": [
             "The product owner reprioritises the backlog",
@@ -1161,7 +1161,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A daily stand-up is running for 45 minutes with detailed problem solving. What should change?",
           "options": [
             "Keep the stand-up short and move detailed discussion to a follow-up",
@@ -1181,7 +1181,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who is accountable for maximising the value of the product?",
           "options": [
             "The Scrum Master",
@@ -1201,7 +1201,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a sprint backlog?",
           "options": [
             "A record of past sprint failures",
@@ -1221,7 +1221,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A team keeps carrying unfinished stories over every sprint. What is the most likely root cause?",
           "options": [
             "Sprints are too short by design",
@@ -1241,7 +1241,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In Scrum, what is the sprint goal used for?",
           "options": [
             "To give the sprint a single coherent objective the team works toward",
@@ -1261,7 +1261,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA is asked to write all requirements up front for a six-month Agile project. What is the best response?",
           "options": [
             "Write requirements only after the build is finished",
@@ -1281,7 +1281,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-06-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does velocity measure?",
           "options": [
             "The speed of the production system",
@@ -1312,7 +1312,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA maps the current process before designing the future one. Why is the current-state map valuable?",
           "options": [
             "It replaces stakeholder interviews",
@@ -1332,7 +1332,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In a process map, what does a diamond shape represent?",
           "options": [
             "A document output",
@@ -1352,7 +1352,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A process has eight handoffs between teams and frequent delays. What should the BA examine first?",
           "options": [
             "Each handoff for waiting time, rework, and unclear ownership",
@@ -1372,7 +1372,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a bottleneck in a process?",
           "options": [
             "A step that everyone enjoys",
@@ -1392,7 +1392,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA is mapping a process and finds two teams doing the same check. What is this an example of?",
           "options": [
             "Process automation",
@@ -1412,7 +1412,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "When mapping a process, what should the BA capture at each step?",
           "options": [
             "Only the system used",
@@ -1432,7 +1432,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A future-state process removes three manual checks. What must the BA verify before recommending this?",
           "options": [
             "That the control purpose of each check is still met another way",
@@ -1452,7 +1452,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the difference between value-added and non-value-added steps?",
           "options": [
             "Value-added steps use expensive systems",
@@ -1472,7 +1472,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A process map is validated with the people who do the work. Why is this step essential?",
           "options": [
             "It assigns blame for delays",
@@ -1492,7 +1492,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-07-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which measure best shows whether a process improvement worked?",
           "options": [
             "Before-and-after comparison of cycle time, error rate, or cost",
@@ -1523,7 +1523,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA wants all rows from a customers table where the country is India. Which SQL clause is used?",
           "options": [
             "SELECT * FROM customers ORDER BY country",
@@ -1543,7 +1543,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does COUNT(*) return in SQL?",
           "options": [
             "The number of rows matching the query",
@@ -1563,7 +1563,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A report shows total sales of 10 million, but the BA suspects duplicate rows. What should the BA check first?",
           "options": [
             "The report font size",
@@ -1583,7 +1583,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does a JOIN do in SQL?",
           "options": [
             "Creates a new database",
@@ -1603,7 +1603,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA finds null values in a mandatory field. What does this indicate?",
           "options": [
             "Nulls are always acceptable",
@@ -1623,7 +1623,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which SQL statement sorts results from highest to lowest sales value?",
           "options": [
             "ORDER BY sales DESC",
@@ -1643,7 +1643,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA compares two data sources and finds the same customer with different addresses. What is the first step?",
           "options": [
             "Pick one address at random",
@@ -1663,7 +1663,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a primary key?",
           "options": [
             "A password for the database",
@@ -1683,7 +1683,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA is asked for average order value by region. Which SQL pattern is needed?",
           "options": [
             "SELECT AVG(order_value) FROM orders",
@@ -1703,7 +1703,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-08-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should a BA profile data before writing migration requirements?",
           "options": [
             "Profiling is never needed",
@@ -1734,7 +1734,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-01",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is the main purpose of user acceptance testing?",
           "options": [
             "To confirm the system meets business needs before go-live",
@@ -1754,7 +1754,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-02",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Who should execute UAT test cases?",
           "options": [
             "Only the developers who built the system",
@@ -1774,7 +1774,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-03",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT tester finds a defect. What is the most important thing to record?",
           "options": [
             "The tester's lunch break time",
@@ -1794,7 +1794,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-04",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is an entry criterion for UAT?",
           "options": [
             "A reason to cancel UAT",
@@ -1814,7 +1814,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-05",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "UAT is about to start but test data is incomplete. What should the BA do?",
           "options": [
             "Flag the entry criterion gap and arrange data before testing begins",
@@ -1834,7 +1834,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-06",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What should a UAT test case be based on?",
           "options": [
             "The developer's favourite features",
@@ -1854,7 +1854,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-07",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A defect is found in UAT that blocks all testing. How should it be classified?",
           "options": [
             "Not a defect",
@@ -1874,7 +1874,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-08",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What does UAT sign-off mean?",
           "options": [
             "All defects ever found are fixed",
@@ -1894,7 +1894,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-09",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A business user says UAT is a waste of time because system testing passed. What is the best reply?",
           "options": [
             "Explain that system testing checks the build, while UAT checks fitness for real business use",
@@ -1914,7 +1914,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-09-10",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is regression testing in the context of a UAT cycle?",
           "options": [
             "Testing without any test cases",
@@ -1945,7 +1945,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a requirements traceability matrix?",
           "options": [
             "A budget spreadsheet",
@@ -1965,7 +1965,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A requirement has no linked test case. What does this mean?",
           "options": [
             "The requirement has been deleted",
@@ -1985,7 +1985,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A test case exists with no linked requirement. What should the BA check?",
           "options": [
             "The tester's spelling",
@@ -2005,7 +2005,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder asks to change one requirement late in the project. How does traceability help?",
           "options": [
             "It shows every design, code, and test item affected by the change",
@@ -2025,7 +2025,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does forward traceability mean?",
           "options": [
             "Tracing requirements back to their source",
@@ -2045,7 +2045,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why is backward traceability important?",
           "options": [
             "It speeds up coding",
@@ -2065,7 +2065,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A project has 100 requirements and 60 have linked tests. What is the test coverage?",
           "options": [
             "40 percent",
@@ -2085,7 +2085,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "When should traceability links be created?",
           "options": [
             "As artefacts are created, throughout the lifecycle",
@@ -2105,7 +2105,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A design document references requirement REQ-042, but REQ-042 does not exist. What is this?",
           "options": [
             "A sign the design is complete",
@@ -2125,7 +2125,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-10-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which artefact best proves that all in-scope requirements were tested?",
           "options": [
             "A project status report",
@@ -2156,7 +2156,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-01",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "In MoSCoW prioritisation, what does the W stand for?",
           "options": [
             "Waiting",
@@ -2176,7 +2176,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-02",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "A stakeholder labels every requirement as Must have. What should the BA do?",
           "options": [
             "Label them all Could have instead",
@@ -2196,7 +2196,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-03",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "Two features have equal business value, but one unblocks three other features. Which should come first?",
           "options": [
             "The one that unblocks the others",
@@ -2216,7 +2216,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-04",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "What is the Kano model's basic category?",
           "options": [
             "Features that cost the most",
@@ -2236,7 +2236,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-05",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "A feature is high value but high risk. How should it be prioritised?",
           "options": [
             "Do it without any analysis",
@@ -2256,7 +2256,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-06",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "What is weighted shortest job first (WSJF) based on?",
           "options": [
             "Team preference divided by effort",
@@ -2276,7 +2276,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-07",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "A regulatory requirement and a nice-to-have feature compete for the same sprint. Which wins?",
           "options": [
             "The regulatory requirement, because non-compliance carries penalties and risk",
@@ -2296,7 +2296,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-08",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "Why should prioritisation be revisited regularly?",
           "options": [
             "Because priorities never change",
@@ -2316,7 +2316,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-09",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "A product owner prioritises by gut feel alone. What should the BA suggest?",
           "options": [
             "Let the loudest stakeholder decide",
@@ -2336,7 +2336,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-11-10",
           "domain": "professional",
-          "chapter": "ch45",
+          "module": "ch45",
           "question": "What is the main risk of prioritising only by development cost?",
           "options": [
             "High-value features may be deferred even when they justify their cost",
@@ -2367,7 +2367,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What should a BA send before a requirements workshop?",
           "options": [
             "Only the room booking",
@@ -2387,7 +2387,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "One participant dominates a workshop while others stay silent. What should the facilitator do?",
           "options": [
             "Invite quieter participants in directly and manage airtime",
@@ -2407,7 +2407,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A workshop runs out of time with key decisions unmade. What should the BA do?",
           "options": [
             "Invent the decisions afterwards",
@@ -2427,7 +2427,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should workshop outputs be captured visibly during the session?",
           "options": [
             "To use up flipchart paper",
@@ -2447,7 +2447,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the best way to open an elicitation interview?",
           "options": [
             "Read a long disclaimer for ten minutes",
@@ -2467,7 +2467,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "An interviewee keeps going off topic. What should the BA do?",
           "options": [
             "Acknowledge the point, park it visibly, and steer back to the agenda",
@@ -2487,7 +2487,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a parking lot in a workshop?",
           "options": [
             "A place to leave cars",
@@ -2507,7 +2507,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "After a workshop, what must the BA circulate promptly?",
           "options": [
             "A list of everyone who spoke",
@@ -2527,7 +2527,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A workshop includes both senior managers and front-line users. What facilitation risk must the BA manage?",
           "options": [
             "The room being too large",
@@ -2547,7 +2547,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-12-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which interview question is open-ended?",
           "options": [
             "Do you approve this design?",
@@ -2578,7 +2578,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the primary focus of a Business Requirements Document?",
           "options": [
             "The business problem, goals, and what the business needs",
@@ -2598,7 +2598,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "How does a Functional Requirements Document differ from a BRD?",
           "options": [
             "It is shorter",
@@ -2618,7 +2618,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In a use case, what is an actor?",
           "options": [
             "A test environment",
@@ -2638,7 +2638,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does the main success scenario of a use case describe?",
           "options": [
             "The system failure modes",
@@ -2658,7 +2658,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What are extensions in a use case?",
           "options": [
             "Alternative and exception flows that branch from the main scenario",
@@ -2678,7 +2678,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a precondition in a use case?",
           "options": [
             "A type of test data",
@@ -2698,7 +2698,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BRD and an FRD contradict each other on one rule. What should the BA do?",
           "options": [
             "Delete the BRD",
@@ -2718,7 +2718,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "When is a use case diagram most useful?",
           "options": [
             "To show database tables",
@@ -2738,7 +2738,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A use case step says 'The system processes the request.' Why is this weak?",
           "options": [
             "It hides what processing means: rules, validations, and outcomes",
@@ -2758,7 +2758,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-13-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who should sign off a BRD?",
           "options": [
             "Only the developers",
@@ -2789,7 +2789,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder asks for a change after requirements sign-off. What is the first step?",
           "options": [
             "Build it immediately",
@@ -2809,7 +2809,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is scope creep?",
           "options": [
             "A type of risk register",
@@ -2829,7 +2829,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who typically approves a significant change request?",
           "options": [
             "The newest team member",
@@ -2849,7 +2849,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What should an impact assessment for a change request cover?",
           "options": [
             "Scope, cost, schedule, risk, and affected artefacts",
@@ -2869,7 +2869,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A change is approved. What must the BA update?",
           "options": [
             "Nothing, approval is enough",
@@ -2889,7 +2889,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A developer implements a small change without telling anyone. What is the risk?",
           "options": [
             "The project will finish early",
@@ -2909,7 +2909,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a change log used for?",
           "options": [
             "To list team birthdays",
@@ -2929,7 +2929,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A change request is rejected. What should happen?",
           "options": [
             "Record the rejection and reason, and inform the requester",
@@ -2949,7 +2949,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the difference between a change request and a defect?",
           "options": [
             "A change request is always urgent",
@@ -2969,7 +2969,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-14-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "An emergency fix is needed in production. How should change control handle it?",
           "options": [
             "Wait for the next monthly board meeting",
@@ -3000,7 +3000,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is story point estimation based on?",
           "options": [
             "The calendar date",
@@ -3020,7 +3020,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In planning poker, why do team members reveal estimates simultaneously?",
           "options": [
             "To make the game more fun",
@@ -3040,7 +3040,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A team estimates a story at 21 points, far larger than anything they have done. What should they consider?",
           "options": [
             "Splitting the story into smaller, better-understood pieces",
@@ -3060,7 +3060,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the cone of uncertainty?",
           "options": [
             "A meeting room shape",
@@ -3080,7 +3080,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A manager asks a BA for a single exact delivery date nine months out. What is the honest response?",
           "options": [
             "Guess a date and never revisit it",
@@ -3100,7 +3100,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does three-point estimation use?",
           "options": [
             "Three developers' guesses only",
@@ -3120,7 +3120,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why should estimates be given by the people doing the work?",
           "options": [
             "Because the doers understand the work, its risks, and its unknowns best",
@@ -3140,7 +3140,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A team consistently delivers half its estimated velocity. What should happen?",
           "options": [
             "Double the estimates",
@@ -3160,7 +3160,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is analogous estimation?",
           "options": [
             "Estimating by copying another team's numbers",
@@ -3180,7 +3180,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-15-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "An estimate and a commitment are different. What makes a commitment?",
           "options": [
             "A promise to deliver by a date, made with understood scope, risk, and capacity",
@@ -3211,7 +3211,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does the Definition of Done describe?",
           "options": [
             "The project end date",
@@ -3231,7 +3231,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A developer says a story is done, but it has not been tested. Under a good Definition of Done, is it done?",
           "options": [
             "No, testing is part of done",
@@ -3251,7 +3251,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does the Definition of Ready describe?",
           "options": [
             "When a project is finished",
@@ -3271,7 +3271,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A story meets the Definition of Ready but has no acceptance criteria. Is it ready?",
           "options": [
             "Yes, if the team is experienced",
@@ -3291,7 +3291,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who owns the Definition of Done?",
           "options": [
             "The customer alone",
@@ -3311,7 +3311,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A team keeps discovering undone work after claiming stories are done. What should they do?",
           "options": [
             "Review and strengthen the Definition of Done, and apply it consistently",
@@ -3331,7 +3331,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Which item belongs in a Definition of Done?",
           "options": [
             "Story written on a card",
@@ -3351,7 +3351,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A story is done except for documentation. The Definition of Done includes documentation. What is the story's status?",
           "options": [
             "Done, documentation can wait forever",
@@ -3371,7 +3371,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "How does a Definition of Ready help sprint planning?",
           "options": [
             "It makes planning longer",
@@ -3391,7 +3391,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-16-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Should the Definition of Done change over time?",
           "options": [
             "Only once a year",
@@ -3422,7 +3422,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the purpose of backlog refinement?",
           "options": [
             "To clarify, split, estimate, and order upcoming items so they are ready for planning",
@@ -3442,7 +3442,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "How far ahead should refinement typically look?",
           "options": [
             "Only the current sprint",
@@ -3462,7 +3462,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "During refinement, the team discovers a story depends on another team. What should happen?",
           "options": [
             "Build the story without the dependency",
@@ -3482,7 +3482,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A backlog item has been refined three times and is still unclear. What should the BA do?",
           "options": [
             "Force it into the next sprint",
@@ -3502,7 +3502,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Who should attend backlog refinement?",
           "options": [
             "The product owner and the delivery team, with the BA facilitating analysis",
@@ -3522,7 +3522,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is a spike in Agile?",
           "options": [
             "A sharp increase in bugs",
@@ -3542,7 +3542,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A refined story grows from 3 points to 13 points after discussion. What does this tell the team?",
           "options": [
             "The story should be abandoned",
@@ -3562,7 +3562,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What should happen to backlog items that are no longer needed?",
           "options": [
             "Hide them at the bottom",
@@ -3582,7 +3582,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Refinement sessions keep turning into detailed design meetings. What should change?",
           "options": [
             "Keep refinement focused on what and why, and move detailed design to the sprint or a separate session",
@@ -3602,7 +3602,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-17-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the relationship between refinement and sprint planning?",
           "options": [
             "They are the same meeting",
@@ -3633,7 +3633,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Which of these is a non-functional requirement?",
           "options": [
             "The system must let users transfer funds",
@@ -3653,7 +3653,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder says the system must be secure. What should the BA do?",
           "options": [
             "Leave security to developers without requirements",
@@ -3673,7 +3673,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What does availability of 99.9 percent mean?",
           "options": [
             "The system never fails",
@@ -3693,7 +3693,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Which NFR category covers how quickly new users can learn the system?",
           "options": [
             "Usability",
@@ -3713,7 +3713,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A system must handle ten times its current transaction volume next year. Which NFR is this?",
           "options": [
             "Usability",
@@ -3733,7 +3733,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Why are NFRs often discovered late, and what is the cost?",
           "options": [
             "Late NFRs improve the design",
@@ -3753,7 +3753,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Which NFR statement is testable?",
           "options": [
             "The system must be good quality",
@@ -3773,7 +3773,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the difference between a constraint and an NFR?",
           "options": [
             "A constraint is a fixed limitation, such as must use the existing database, while an NFR is a quality target",
@@ -3793,7 +3793,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Accessibility requirements belong to which category?",
           "options": [
             "Capacity",
@@ -3813,7 +3813,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-18-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA is writing NFRs for a payments system. Which area must not be missed?",
           "options": [
             "The colour of the login page",
@@ -3844,7 +3844,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In RACI, what does the A stand for?",
           "options": [
             "Analyst",
@@ -3864,7 +3864,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the difference between Responsible and Accountable?",
           "options": [
             "Responsible is senior to Accountable",
@@ -3884,7 +3884,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A RACI chart shows three people Accountable for one activity. What is the problem?",
           "options": [
             "Accountability is diffused, so nobody truly owns the outcome",
@@ -3904,7 +3904,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In RACI, who is Consulted?",
           "options": [
             "People informed after the fact",
@@ -3924,7 +3924,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "An activity has no Responsible person assigned. What will happen?",
           "options": [
             "The activity is unnecessary",
@@ -3944,7 +3944,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "When should a RACI chart be created?",
           "options": [
             "Only during an audit",
@@ -3964,7 +3964,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A stakeholder is marked Informed for UAT sign-off but expects to approve it. What is the issue?",
           "options": [
             "A mismatch between the chart and the stakeholder's expectation of authority",
@@ -3984,7 +3984,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does RACI help prevent?",
           "options": [
             "All project risks",
@@ -4004,7 +4004,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA is assigned Responsible for writing requirements and Accountable for approving them. Why is this questionable?",
           "options": [
             "BAs should never write requirements",
@@ -4024,7 +4024,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-19-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "How detailed should RACI activities be?",
           "options": [
             "At the level of key activities and decisions, not every tiny task",
@@ -4055,7 +4055,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-01",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does each lane in a swimlane diagram represent?",
           "options": [
             "A project phase",
@@ -4075,7 +4075,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-02",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "Why are swimlane diagrams useful for process analysis?",
           "options": [
             "They expose handoffs, ownership gaps, and cross-team delays",
@@ -4095,7 +4095,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-03",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "In a flowchart, what does a rectangle represent?",
           "options": [
             "A decision",
@@ -4115,7 +4115,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-04",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A flow crosses lane boundaries six times for a simple request. What should the BA suspect?",
           "options": [
             "Six crossings is always ideal",
@@ -4135,7 +4135,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-05",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What should a BA do when a diagram step has no clear owner?",
           "options": [
             "Delete the step",
@@ -4155,7 +4155,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-06",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A diagram shows a decision with only one outgoing path. What is wrong?",
           "options": [
             "A decision must show all outcomes, including the alternative path",
@@ -4175,7 +4175,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-07",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What is the best level of detail for a swimlane diagram used in a stakeholder workshop?",
           "options": [
             "Every keystroke",
@@ -4195,7 +4195,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-08",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A process diagram and the written procedure disagree. What should the BA do?",
           "options": [
             "Ignore the difference",
@@ -4215,7 +4215,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-09",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "What does an arrow in a flow diagram show?",
           "options": [
             "Decoration",
@@ -4235,7 +4235,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-20-10",
           "domain": "professional",
-          "chapter": "ch28",
+          "module": "ch28",
           "question": "A BA adds timings to each step of a swimlane diagram. What analysis does this enable?",
           "options": [
             "Budget approval",
@@ -4266,7 +4266,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is gap analysis?",
           "options": [
             "Comparing the current state with the desired future state to identify what must change",
@@ -4286,7 +4286,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A gap analysis finds the current system already meets a future need. What should happen?",
           "options": [
             "Rebuild it anyway",
@@ -4306,7 +4306,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Which dimensions should a gap analysis typically cover?",
           "options": [
             "Only the office location",
@@ -4326,7 +4326,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A future-state design requires skills the team does not have. What gap is this?",
           "options": [
             "A budget gap only",
@@ -4346,7 +4346,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What should each identified gap lead to?",
           "options": [
             "A defined action to close it, with an owner",
@@ -4366,7 +4366,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA performs gap analysis before understanding the current state properly. What is the risk?",
           "options": [
             "No risk",
@@ -4386,7 +4386,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "How should gaps be prioritised?",
           "options": [
             "Randomly",
@@ -4406,7 +4406,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A gap analysis is presented as a single red, amber, green heatmap. What is its main value?",
           "options": [
             "It replaces the detailed analysis",
@@ -4426,7 +4426,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the difference between a gap and a risk?",
           "options": [
             "A gap is a known shortfall against a desired state; a risk is an uncertain future event",
@@ -4446,7 +4446,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-21-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "After gap-closing actions are taken, what should the BA do?",
           "options": [
             "Assume the gaps are closed",
@@ -4477,7 +4477,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the goal of root cause analysis?",
           "options": [
             "To find someone to blame",
@@ -4497,7 +4497,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "In the Five Whys technique, what does each why do?",
           "options": [
             "Delay the fix",
@@ -4517,7 +4517,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A fishbone diagram is used to do what?",
           "options": [
             "Draw organisational charts",
@@ -4537,7 +4537,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A team fixes a symptom and the problem returns a week later. What does this show?",
           "options": [
             "The root cause was not addressed",
@@ -4557,7 +4557,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the first step in a structured root cause analysis?",
           "options": [
             "Jump to a solution",
@@ -4577,7 +4577,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A root cause analysis concludes the cause was human error. What should the team ask next?",
           "options": [
             "How to hide the error",
@@ -4597,7 +4597,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Why should root cause analysis be evidence-based rather than opinion-based?",
           "options": [
             "Evidence takes longer",
@@ -4617,7 +4617,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A problem has three contributing causes. What should the corrective action address?",
           "options": [
             "All contributing causes that are within control, prioritised by impact",
@@ -4637,7 +4637,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What should happen after a corrective action is implemented?",
           "options": [
             "Delete the evidence",
@@ -4657,7 +4657,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-22-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA uses root cause analysis on a recurring data quality issue. Which evidence is most useful?",
           "options": [
             "The colour of the dashboard",
@@ -4688,7 +4688,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A Jira ticket has no description, no acceptance criteria, and no assignee. What is the problem?",
           "options": [
             "Jira tickets never need descriptions",
@@ -4708,7 +4708,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the best practice for Jira ticket status updates?",
           "options": [
             "Update all tickets at month end",
@@ -4728,7 +4728,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A ticket has been In Progress for three weeks with no comments. What should the BA do?",
           "options": [
             "Ask the assignee for a status update and record blockers or progress",
@@ -4748,7 +4748,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Why should related Jira tickets be linked?",
           "options": [
             "To make the ticket count higher",
@@ -4768,7 +4768,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA stores requirements only in chat messages. What is the risk?",
           "options": [
             "Chat messages are legally binding",
@@ -4788,7 +4788,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What makes a good Jira ticket title?",
           "options": [
             "A title in code only",
@@ -4808,7 +4808,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A team uses labels inconsistently in Jira. What is the consequence?",
           "options": [
             "Filtering and reporting by label becomes unreliable",
@@ -4828,7 +4828,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What should a BA do before closing a ticket as Done?",
           "options": [
             "Close it as soon as code is written",
@@ -4848,7 +4848,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Why should comments on a ticket record decisions, not just status?",
           "options": [
             "Comments should be empty",
@@ -4868,7 +4868,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-23-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A board has 200 tickets in the backlog with no ordering. What should happen?",
           "options": [
             "Order the backlog by value and priority with the product owner, and remove dead items",
@@ -4899,7 +4899,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A requirement says the report must be generated on demand and automatically every morning. A stakeholder calls this contradictory. What should the BA clarify?",
           "options": [
             "That one of them must be deleted",
@@ -4919,7 +4919,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Two departments define 'customer' differently in their requirements. What is the BA's priority?",
           "options": [
             "Agree a shared definition, or explicitly define both with distinct terms",
@@ -4939,7 +4939,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder insists on a solution: 'Build a chatbot.' What should the BA explore first?",
           "options": [
             "Which chatbot vendor to use",
@@ -4959,7 +4959,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A requirement uses the word 'etc.' at the end of a list. Why is this a defect?",
           "options": [
             "It is grammatically wrong",
@@ -4979,7 +4979,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A senior stakeholder and a front-line user disagree about a workflow. The user does the work daily. How should the BA weigh the inputs?",
           "options": [
             "Always follow the user",
@@ -4999,7 +4999,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A requirement is ambiguous and the BA cannot reach the stakeholder. What is the best action?",
           "options": [
             "Record the assumption explicitly, flag it as a risk, and seek confirmation urgently",
@@ -5019,7 +5019,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder says: 'The system should handle exceptions gracefully.' What must the BA pin down?",
           "options": [
             "The font of error messages",
@@ -5039,7 +5039,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Two requirements overlap by 80 percent. What should the BA do?",
           "options": [
             "Duplicate the overlap in both",
@@ -5059,7 +5059,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA finds a requirement that cannot be satisfied together with another requirement. What is this called?",
           "options": [
             "A feature",
@@ -5079,7 +5079,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-24-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder approves requirements they clearly have not read. What should the BA do?",
           "options": [
             "Rewrite the requirements in secret",
@@ -5110,7 +5110,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A powerful stakeholder demands a feature that would harm another team's workflow. What is the BA's best approach?",
           "options": [
             "Surface the impact with evidence, and facilitate a decision that weighs both needs",
@@ -5130,7 +5130,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "In negotiation, what is the value of understanding the other party's interests rather than just their position?",
           "options": [
             "No value",
@@ -5150,7 +5150,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A negotiation reaches deadlock over a single feature. What technique can break it?",
           "options": [
             "Decide by coin toss",
@@ -5170,7 +5170,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder agrees in a meeting but reverses the decision by email the next day. What should the BA do?",
           "options": [
             "Ignore the email",
@@ -5190,7 +5190,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is a BATNA in negotiation?",
           "options": [
             "The best alternative if no agreement is reached",
@@ -5210,7 +5210,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA must deliver bad news: a promised feature cannot be delivered on time. What is the best approach?",
           "options": [
             "Hide it until the deadline passes",
@@ -5230,7 +5230,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder group feels unheard and disengages from the project. What is the best recovery step?",
           "options": [
             "Replace them with another group",
@@ -5250,7 +5250,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "When presenting a recommendation to senior stakeholders, what matters most?",
           "options": [
             "Fancy animations",
@@ -5270,7 +5270,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder asks the BA to misrepresent progress to a steering committee. What should the BA do?",
           "options": [
             "Decline, and present an honest picture with a recovery plan",
@@ -5290,7 +5290,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-25-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Two sponsors give the BA contradictory instructions. What should the BA do?",
           "options": [
             "Follow the one who spoke last",
@@ -5321,7 +5321,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A team delivers every sprint but stakeholders say the product is not improving. What is the likely cause?",
           "options": [
             "The team is too fast",
@@ -5341,7 +5341,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A product owner is unavailable for most of the sprint. What is the impact on the BA?",
           "options": [
             "The sprint should be cancelled immediately",
@@ -5361,7 +5361,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Technical debt is slowing every sprint. What should the BA advocate?",
           "options": [
             "Stop all feature work forever",
@@ -5381,7 +5381,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A sprint goal becomes irrelevant mid-sprint due to a market change. What should the team do?",
           "options": [
             "Discuss with the product owner whether to adapt the goal or cancel the sprint",
@@ -5401,7 +5401,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Two teams depend on each other's unfinished work. What coordination practice helps most?",
           "options": [
             "Each team works in isolation",
@@ -5421,7 +5421,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A release contains a feature nobody asked for. What failed?",
           "options": [
             "The office network",
@@ -5441,7 +5441,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Stakeholders complain that demos show unfinished work. What should the BA clarify?",
           "options": [
             "That demos must show only polished products",
@@ -5461,7 +5461,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A team measures success only by story points delivered. What is the risk?",
           "options": [
             "The team optimises points over outcomes, inflating estimates and ignoring value",
@@ -5481,7 +5481,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA supports three teams sharing one product backlog. What is the key discipline?",
           "options": [
             "No backlog at all",
@@ -5501,7 +5501,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-26-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A retrospective produces ten improvement actions but none get done. What should change?",
           "options": [
             "Stop holding retrospectives",
@@ -5532,7 +5532,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A process improvement saves time but increases errors. How should the BA judge it?",
           "options": [
             "Ignore the errors",
@@ -5552,7 +5552,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Staff revert to the old process weeks after a new one launches. What was most likely missed?",
           "options": [
             "A bigger launch party",
@@ -5572,7 +5572,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA proposes automating a broken process. What is the risk?",
           "options": [
             "Automating a broken process makes the brokenness faster and harder to fix",
@@ -5592,7 +5592,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is the difference between process improvement and process reengineering?",
           "options": [
             "There is no difference",
@@ -5612,7 +5612,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A process has long waiting times between steps but each step is fast. Where should improvement focus?",
           "options": [
             "Removing all measurement",
@@ -5632,7 +5632,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA measures a process only by average handling time. What is missed?",
           "options": [
             "The average is always wrong",
@@ -5652,7 +5652,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A new process works in the pilot team but fails when rolled out widely. What should the BA examine?",
           "options": [
             "Differences between pilot and rollout contexts: volume, skills, systems, and local variation",
@@ -5672,7 +5672,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is a control point in a process?",
           "options": [
             "A place where the process stops forever",
@@ -5692,7 +5692,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA removes a control point to speed up a process. What must be true for this to be safe?",
           "options": [
             "The control was boring",
@@ -5712,7 +5712,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-27-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "How should a BA prove a process change delivered its promised benefit?",
           "options": [
             "By comparing agreed baseline measures with post-change measures over a fair period",
@@ -5743,7 +5743,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-01",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "Two reports show different revenue figures for the same month. What is the BA's first step?",
           "options": [
             "Delete one report",
@@ -5763,7 +5763,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-02",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A dashboard shows a sudden spike in failed transactions. What should the BA check before alarming stakeholders?",
           "options": [
             "Whether the spike is real: data load timing, definition changes, or a known incident",
@@ -5783,7 +5783,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-03",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A stakeholder wants a report with fifty columns. What should the BA do?",
           "options": [
             "Build it exactly as asked",
@@ -5803,7 +5803,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-04",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What is a data dictionary?",
           "options": [
             "A list of report titles",
@@ -5823,7 +5823,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-05",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A migration maps old status codes to new ones, but two old codes map to one new code. What is the risk?",
           "options": [
             "The migration runs faster",
@@ -5843,7 +5843,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-06",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA writes a requirement for a field to be mandatory. What else must be specified?",
           "options": [
             "Validation rules, error handling, and what happens to existing records without the field",
@@ -5863,7 +5863,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-07",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "What does data lineage show?",
           "options": [
             "The age of the database",
@@ -5883,7 +5883,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-08",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A report is correct but stakeholders do not use it. What is the most likely cause?",
           "options": [
             "The data is too fresh",
@@ -5903,7 +5903,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-09",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "When specifying a calculated field, what must the BA define?",
           "options": [
             "Only the field name",
@@ -5923,7 +5923,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-28-10",
           "domain": "professional",
-          "chapter": "ch84",
+          "module": "ch84",
           "question": "A BA finds personal data in a test environment copied from production. What should happen?",
           "options": [
             "Share it with the team",
@@ -5954,7 +5954,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-01",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "UAT finds a defect in a feature the business rarely uses, two days before go-live. What should drive the decision?",
           "options": [
             "Risk assessment: impact, workaround, and the risk of a late fix versus deferral",
@@ -5974,7 +5974,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-02",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A UAT tester reports a defect that is actually the specified behaviour. What should happen?",
           "options": [
             "Fix the system to match the tester's expectation",
@@ -5994,7 +5994,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-03",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is a UAT exit criterion?",
           "options": [
             "The UAT tester's lunch time",
@@ -6014,7 +6014,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-04",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "Go-live is approved with three known medium defects. What must exist for each?",
           "options": [
             "A promise to fix them someday",
@@ -6034,7 +6034,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-05",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A release breaks a previously working feature. What does this indicate?",
           "options": [
             "A regression: insufficient regression testing before release",
@@ -6054,7 +6054,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-06",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is a rollback plan?",
           "options": [
             "A plan to roll out more features",
@@ -6074,7 +6074,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-07",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "UAT testers are pulled away to their day jobs mid-cycle. What should the BA do?",
           "options": [
             "Cancel UAT",
@@ -6094,7 +6094,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-08",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What should a release note communicate to users?",
           "options": [
             "The developers' names only",
@@ -6114,7 +6114,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-09",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "A defect is marked fixed but fails retest. What should happen?",
           "options": [
             "Reopen it with evidence from the failed retest and return it to development",
@@ -6134,7 +6134,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-29-10",
           "domain": "professional",
-          "chapter": "ch42",
+          "module": "ch42",
           "question": "What is hypercare after go-live?",
           "options": [
             "A holiday for the team",
@@ -6165,7 +6165,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-01",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A sponsor says: 'We need a new system in three months, requirements to follow.' What should the BA do first?",
           "options": [
             "Start building immediately",
@@ -6185,7 +6185,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-02",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A project has no traceability, vague requirements, and stakeholders who disagree. What should the BA tackle first?",
           "options": [
             "Hire more BAs",
@@ -6205,7 +6205,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-03",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A BA joins a failing project mid-flight. What is the most valuable first action?",
           "options": [
             "Blame the previous BA",
@@ -6225,7 +6225,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-04",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A business case promises savings that depend on headcount reduction. What should the BA verify?",
           "options": [
             "Whether the savings are realistic, how they will be realised, and what happens if they are not",
@@ -6245,7 +6245,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-05",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A solution is built exactly to specification but users reject it. What went wrong?",
           "options": [
             "The users are wrong",
@@ -6265,7 +6265,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-06",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A BA must choose between documenting everything and delivering analysis just in time. What guides the choice?",
           "options": [
             "Always document everything",
@@ -6285,7 +6285,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-07",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A change programme affects five departments with different readiness levels. What should the BA recommend?",
           "options": [
             "Roll out to the least ready first",
@@ -6305,7 +6305,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-08",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A BA's analysis shows the proposed solution will not deliver the promised benefit. What should the BA do?",
           "options": [
             "Present the evidence honestly to the sponsor with alternative options",
@@ -6325,7 +6325,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-09",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "What is the BA's most important deliverable on any project?",
           "options": [
             "The longest meeting",
@@ -6345,7 +6345,7 @@ window.PA_TEST_SERIES_BA = {
         {
           "id": "ba-30-10",
           "domain": "professional",
-          "chapter": "ch29",
+          "module": "ch29",
           "question": "A project ends successfully. What should the BA do to capture learning?",
           "options": [
             "Delete all project files",

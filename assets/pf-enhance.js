@@ -180,7 +180,7 @@ function pfRevealDetail(el){
 })();
 
 /* ===== Collapsible side panels and sticky narration bar (17 Nov 2026) ===== */
-/* Task A: the "In this chapter" rail and, on desktop, the left drawer
+/* Task A: the "In this module" rail and, on desktop, the left drawer
    collapse fully and the rest of the page reflows into the freed
    width. The collapsed state persists in localStorage across page
    navigation. Task B: a sticky bar at the top of every page with
@@ -263,7 +263,7 @@ function paUiInitPanels(){
     hide.type = 'button';
     hide.className = 'pa-ui-rail-collapse';
     hide.textContent = 'Hide';
-    hide.setAttribute('aria-label', 'Hide the chapter panel');
+    hide.setAttribute('aria-label', 'Hide the module panel');
     hide.addEventListener('click', function(){
       paUiLsSet(RAIL_KEY, '1');
       document.body.classList.add('pa-ui-rail-hidden');
@@ -281,8 +281,8 @@ function paUiInitPanels(){
     show.type = 'button';
     show.className = 'pa-ui-rail-restore';
     show.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M8 4v12" stroke-linecap="round"/></svg>';
-    show.setAttribute('aria-label', 'Show the chapter panel');
-    show.title = 'Show chapter panel';
+    show.setAttribute('aria-label', 'Show the module panel');
+    show.title = 'Show module panel';
     show.addEventListener('click', function(){
       paUiLsSet(RAIL_KEY, '0');
       document.body.classList.remove('pa-ui-rail-hidden');

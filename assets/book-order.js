@@ -71,7 +71,7 @@
     /* Load-failure fallback: sequential numbers from numeric order. */
     var ordered = Object.keys(chapters).sort(function (a, b) { return chapterNum(a) - chapterNum(b); });
     var fbChapters = ordered.map(function (cid, i) { return chapterEntry(cid, i + 1); });
-    return { parts: [{ part: 1, title: 'All chapters', chapters: fbChapters }], heldOut: [],
+    return { parts: [{ part: 1, title: 'All modules', chapters: fbChapters }], heldOut: [],
              fallback: true, totalChapters: fbChapters.length,
              totalLessons: fbChapters.reduce(function (n, c) { return n + c.lessons.length; }, 0) };
   }

@@ -357,7 +357,7 @@
       'Anything you finish in this browser is also saved locally, and the two are combined here.</p>';
     h += '<div class="hp-dash">';
     h += statCard(merged.lessonsDoneCount + ' / ' + merged.lessonsTotal, 'Lessons completed', 'book', bar(merged.lessonsDoneCount, merged.lessonsTotal));
-    h += statCard(merged.chapterDoneCount + ' / ' + merged.chapterTotal, 'Chapters completed', 'check', bar(merged.chapterDoneCount, merged.chapterTotal));
+    h += statCard(merged.chapterDoneCount + ' / ' + merged.chapterTotal, 'Modules completed', 'check', bar(merged.chapterDoneCount, merged.chapterTotal));
     var certCount = merged.certificates.length;
     h += statCard(certCount + ' certificate' + (certCount === 1 ? '' : 's'), 'Certificates earned', 'star',
       '<p style="color:#5B6B85;font-size:14px;margin:6px 0 0">' +
