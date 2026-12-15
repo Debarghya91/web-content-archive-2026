@@ -1338,6 +1338,7 @@ function studioApplyBeat(sampleId, beatIdx){
         el.classList.add('beat-off');
       }
     });
+    try{var _cv=vis.closest?vis.closest('.studio-canvas'):null;var _act=vis.querySelector('tr.beat-current,tr.field-active');if(_cv&&_act){_cv.scrollTop=Math.max(0,_act.offsetTop-70);}}catch(e){}
     vis.querySelectorAll('[data-stage]').forEach(function(el){
       var key = el.getAttribute('data-stage');
       el.classList.remove('done', 'now');

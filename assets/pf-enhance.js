@@ -212,6 +212,8 @@ function paUiStyles(){
     'body.pa-ui-drawer-hidden .pa-ui-drawer-restore{display:inline-flex;}',
     '.pa-ui-rail-restore{left:372px;}',
     'body.pa-ui-drawer-hidden .pa-ui-rail-restore{left:12px;}',
+    'body.pa-ui-drawer-hidden .lesson-shell,body.pa-ui-rail-hidden .lesson-shell{margin-left:56px;}',
+    'body.pa-ui-drawer-hidden main,body.pa-ui-rail-hidden main{padding-left:56px;box-sizing:border-box;}',
     '}',
     '.pa-ui-drawer-restore{display:none;position:fixed;left:12px;top:96px;z-index:140;width:40px;height:40px;box-sizing:border-box;align-items:center;justify-content:center;background:#0D1C38;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(13,28,56,.25);}',
     '.pa-ui-drawer-restore svg,.pa-ui-rail-restore svg{width:20px;height:20px;display:block;}',
