@@ -861,7 +861,23 @@ function paSignupClearError(elId){
 function paSignupShowStatus(elId, code){
   var el = document.getElementById(elId);
   if(!el) return;
-  el.textContent = PA_ERROR_MESSAGES[code] || PA_ERROR_MESSAGES.UNKNOWN_ERROR;
+  var message = PA_ERROR_MESSAGES[code] || PA_ERROR_MESSAGES.UNKNOWN_ERROR;
+  el.textContent = '';
+  if(code === 'PASSWORD_RESET_SENT'){
+    message.split(/(Spam|Promotions|Not spam)/g).forEach(function(part){
+      if(!part) return;
+      if(part === 'Spam' || part === 'Promotions' || part === 'Not spam'){
+        var strong = document.createElement('strong');
+        strong.className = 'pf-mail-folder';
+        strong.textContent = part;
+        el.appendChild(strong);
+      } else {
+        el.appendChild(document.createTextNode(part));
+      }
+    });
+  } else {
+    el.textContent = message;
+  }
   el.style.display = 'block';
 }
 function paSignupHideStatus(elId){
