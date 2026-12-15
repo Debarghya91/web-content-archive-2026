@@ -530,7 +530,7 @@
       fb.revision.forEach(function (rev) {
         var _blabel = (rev.book_number == null) ? 'Outside the main reading path' : 'Module ' + rev.book_number;
         h += '<li><strong>' + _blabel + ': ' + esc(rev.chapter_title) + '</strong> - you missed ' +
-          rev.wrong + ' of ' + rev.total + ' question(s) from this chapter.<br>' +
+          rev.wrong + ' of ' + rev.total + ' question(s) from this module.<br>' +
           'Start here: <a href="' + esc(rev.lesson_url) + '">' + esc(rev.lesson_title) + '</a> ' +
           '(<a href="' + esc(rev.chapter_url) + '">whole module</a>)';
         if (rev.practice.length) {

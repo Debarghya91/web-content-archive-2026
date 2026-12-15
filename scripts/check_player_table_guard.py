@@ -54,6 +54,13 @@ LOCKED = [
     "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
     "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
+    # --- caption contrast: cream card never white text ---
+    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption,html body .lesson-main .studio .studio-caption{background:#FFF7E0!important;color:#111827!important;border-color:#D9A400!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#111827!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption b,html body .lesson-main .studio .studio-caption b{color:#92400E!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption,html.pf-dark body .lesson-main .studio .studio-caption{background:#292524!important;color:#FEF3C7!important;border-color:#F59E0B!important}",
+    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html.pf-dark body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#FEF3C7!important}",
+    "html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}",
 ]
 
 # After the locked block starts, no later rule may touch these
@@ -62,6 +69,7 @@ FORBIDDEN_AFTER = [
     (r"\.studio-canvas[^{]*\{[^}]*\b(height|min-height|max-height|overflow)", "bounded player height/overflow"),
     (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
     (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
+    (r"studio-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
 ]
 
 
