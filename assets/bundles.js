@@ -77,10 +77,19 @@ function paHasInvestigationLabAccess(){
    buttons and no Owned state. Merge both: admin owns everything,
    Integrated owns every bundle except the separate MBA products. */
 var PA_OWNED_GATE_REQUESTED = false;
+function paSignedInStored(){
+  try{return !!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||!!sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');}catch(e){return false;}
+}
+function paOwnedCache(){
+  /* Signed-out visitors get signed-out privileges only: a stale
+     owned/admin cache from a previous sign-in must never apply. */
+  if(!paSignedInStored()) return null;
+  try{return JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');}catch(e){return null;}
+}
 function paOwnedSet(){
   var set = {};
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.owned)Object.keys(c.owned).forEach(function(id){if(c.owned[id])set[id]=true;});}catch(e){}
-  paOwned().forEach(function(id){ if(id) set[id] = true; });
+  try{var c=paOwnedCache();if(c&&c.owned)Object.keys(c.owned).forEach(function(id){if(c.owned[id])set[id]=true;});}catch(e){}
+  if(paSignedInStored()) paOwned().forEach(function(id){ if(id) set[id] = true; });
   var st = PA_GATE_RESOLVED_STATE;
   if(st && st.owned) Object.keys(st.owned).forEach(function(id){ if(st.owned[id]) set[id] = true; });
   return set;
@@ -89,7 +98,7 @@ function paBundleOwned(bid){
   if(!bid) return false;
   var st = PA_GATE_RESOLVED_STATE;
   if(st && st.isAdmin) return true;
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return true;}catch(e){}
+  try{var c=paOwnedCache();if(c&&c.isAdmin)return true;}catch(e){}
   var set = paOwnedSet();
   if(set[bid]) return true;
   if((set['all-in-one'] || set['all-in-one-upgrade']) && (bid === 'career-vault' || bid === 'all-in-one' || bid === 'all-in-one-upgrade')) return true;
@@ -109,7 +118,7 @@ function paBundleOpenUrl(bid){
 }
 function paIsBuyer(){
   var st=PA_GATE_RESOLVED_STATE; if(st&&st.isAdmin)return true;
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return true;}catch(e){}
+  try{var c=paOwnedCache();if(c&&c.isAdmin)return true;}catch(e){}
   var set=paOwnedSet(); return Object.keys(set).some(function(id){return !!set[id];});
 }
 function paHideCostsForBuyers(){
@@ -120,7 +129,7 @@ function paHideCostsForBuyers(){
   document.querySelectorAll('.pa-owned-card').forEach(function(card){card.classList.remove('pa-owned-card');});
   if(/^\/payment(\/|$|\.html$)/.test(location.pathname))return;
   var st=PA_GATE_RESOLVED_STATE; if(st&&st.isAdmin)return;
-  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(c&&c.isAdmin)return;}catch(e){}
+  try{var c=paOwnedCache();if(c&&c.isAdmin)return;}catch(e){}
   if(!paIsBuyer()){document.documentElement.classList.remove('pa-buyer');return;}
   document.documentElement.classList.add('pa-buyer');
   document.querySelectorAll('a[href*="payment?bundle="], a[data-pa-owned-bid]').forEach(function(a){

@@ -145,6 +145,29 @@ def main():
     if panel:
         fails.append(f"In this module panel still in {len(panel)} pages e.g. {panel[:3]}")
     bundles = open(os.path.join(ROOT, "assets/bundles.js"), errors="ignore").read()
+    # Sign-out lock (owner rule 15 Dec 2026): sign-out always
+    # refreshes the current page and restores signed-out privileges
+    # only. Session + entitlement caches cleared, unconditional
+    # reload, bundles never trusts owned/admin cache signed out.
+    auth = open(os.path.join(ROOT, "assets/auth.js"), errors="ignore").read()
+    for needle in ("localStorage.removeItem('pa-owned-cache-v1')",
+                   "localStorage.removeItem('pa-owned-learning paths-v1')",
+                   "localStorage.removeItem('pa-owner-preview-v1')",
+                   "sessionStorage.removeItem(skeys[n])"):
+        if needle not in auth:
+            fails.append(f"assets/auth.js: sign-out cache clear missing: {needle}")
+    fin = re.search(r"function paAuthSignOut\(\)\{(.*?)\n\}", auth, re.S)
+    if not fin or "window.location.reload();" not in fin.group(1):
+        fails.append("assets/auth.js: sign-out must reload the current page")
+    elif re.search(r"if\([^)]*\)\s*\{?\s*window\.location\.reload", fin.group(1)):
+        fails.append("assets/auth.js: sign-out reload must be unconditional, every page")
+    for needle in ("function paOwnedCache()",
+                   "if(!paSignedInStored()) return null;",
+                   "if(paSignedInStored()) paOwned().forEach"):
+        if needle not in bundles:
+            fails.append(f"assets/bundles.js: signed-out privilege lock missing: {needle}")
+    if bundles.count("localStorage.getItem('pa-owned-cache-v1')") != 1:
+        fails.append("assets/bundles.js: owned cache read outside paOwnedCache() signed-in check")
     if "Hide side panel while playing" in bundles:
         fails.append("assets/bundles.js: hide-side-panel option returned")
     if fails:

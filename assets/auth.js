@@ -435,16 +435,29 @@ function paAuthGoogle(){
    in automated browsers and on some mobile web views, so the button
    looked dead while the session survived reloads. There are no
    dialogs now: sign-out always clears the local session, even if
-   the sign-in service cannot be reached, and the dashboard and
-   sign-in pages reload onto their signed-out views. The learner's
+   the sign-in service cannot be reached, and every page reloads onto
+   its signed-out view with signed-out privileges only. The learner's
    progress in this browser stays here, and synced progress stays
    in the account; signing out changes neither. */
 function paAuthClearLocalSession(){
+  /* Signed-out privileges only (owner rule 15 Dec 2026): clear the
+     session AND every cached entitlement copy, or the refreshed
+     page still shows premium/owned/admin state from cache. */
   try {
     var keys = [];
     for(var i = 0; i < localStorage.length; i++){ keys.push(localStorage.key(i)); }
     for(var j = 0; j < keys.length; j++){
       if(keys[j] && keys[j].indexOf('sb-eofsotgclhwsdwvbbtib-') === 0){ localStorage.removeItem(keys[j]); }
+    }
+    localStorage.removeItem('pa-owned-cache-v1');
+    localStorage.removeItem('pa-owned-learning paths-v1');
+    localStorage.removeItem('pa-owner-preview-v1');
+  } catch(e){}
+  try {
+    var skeys = [];
+    for(var m = 0; m < sessionStorage.length; m++){ skeys.push(sessionStorage.key(m)); }
+    for(var n = 0; n < skeys.length; n++){
+      if(skeys[n] && skeys[n].indexOf('sb-eofsotgclhwsdwvbbtib-') === 0){ sessionStorage.removeItem(skeys[n]); }
     }
   } catch(e){}
   paAuthClearCookies(PA_AUTH_TOKEN_KEY);
@@ -455,14 +468,12 @@ function paAuthSignOut(){
   function finish(){
     paAuthClearLocalSession();
     paAuthShowSignedOut();
-    var path = window.location.pathname || '';
-    if(window.__pthGate){
-      /* A gated page needs a session, so a signed-out visit belongs
-         on the sign-in page rather than staying on content. */
-      window.location.href = '/signin';
-    } else if(/dashboard(\.html)?$/.test(path) || /signin(\.html)?$/.test(path)){
-      window.location.reload();
-    }
+    /* Owner rule 15 Dec 2026: sign-out always refreshes the current
+       page, on every page, so it re-renders with signed-out
+       privileges only (prices and Buy Now back, premium/owned/admin
+       state gone, gated lessons locked again). Updating only the
+       header left premium content and hidden prices in the DOM. */
+    window.location.reload();
   }
   paAuthLoadClient(function(client){
     if(!client){ finish(); return; }
