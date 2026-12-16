@@ -1716,7 +1716,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
    once every 3 days per user per browser; dismissing (X, Later,
    backdrop, Escape) or clicking the CTA restarts the 3-day timer.
    Never on lesson pages, checkout/payment, sign-in or Career Vault.
-   Never for users who already own Career Vault / All-in-One.
+   Never for All-in-One owners. Career Vault owners get the Rs 2,500 / $30 upgrade.
    Full-price Integrated buyers (₹2,999 / $35.99 recorded) get the
    ₹800 / $10 upgrade; other Integrated buyers get Career Vault
    ₹1,299 / $15.99; registered non-buyers get All-in-One
@@ -1750,7 +1750,8 @@ document.addEventListener('DOMContentLoaded',function(){
       });
       var cachedAllInOne=false;
       try{var oc=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');cachedAllInOne=!!(oc&&(oc.isAdmin||(oc.owned&&(oc.owned['all-in-one']||oc.owned['all-in-one-upgrade']||oc.owned['career-vault']))));}catch(e){}
-      var alreadyVault=!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin)||cachedAllInOne||paidAllInOne||rows.some(function(r){return /career-vault|all-in-one/.test(rowId(r));});
+      var hasVault=rows.some(function(r){return /career-vault/.test(rowId(r));});
+      var alreadyVault=!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin)||cachedAllInOne||paidAllInOne||rows.some(function(r){return /all-in-one/.test(rowId(r));})||(hasVault&&rows.some(function(r){return /integrated/.test(rowId(r));}));
       var hasIntegrated=rows.some(function(r){return /integrated/.test(rowId(r));});
       var fullPrice=rows.some(function(r){
         if(!/integrated/.test(rowId(r))) return false;
@@ -1771,29 +1772,37 @@ document.addEventListener('DOMContentLoaded',function(){
       var key='pthAllInOnePopupAt:'+currentUser.id;
       var last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
       if(Date.now()-last<3*864e5) return;
+      var cur='INR';
+      var paidCur=rows.map(function(r){return String(r.currency||'').toUpperCase();}).filter(Boolean)[0];
+      if(paidCur) cur=paidCur==='USD'?'USD':'INR';
+      else { try{ var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; cur=(tz==='Asia/Kolkata'||tz==='Asia/Calcutta'||/-IN\b/i.test(navigator.language||''))?'INR':'USD'; }catch(e){} }
+      var money=function(inr,usd){ return cur==='USD'?('$'+usd):('\u20B9'+inr); };
+      var cert=' Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.';
       var offer;
-      if(upgradeOk) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers and official company career-page links. Your Integrated access already includes every smaller course.',price:'₹800',was:'₹1,299',note:'Special upgrade price for full-price Integrated buyers \u00B7 $10 international',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
-      else if(hasIntegrated) offer={badge:'\u265B BEST VALUE',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault: company interview questions with clear answers and official company career-page links. Your Integrated access already includes every smaller course.',price:'₹1,299',was:'₹1,999',note:'One payment \u00B7 1 year access \u00B7 $15.99 international',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
-      else offer={badge:'\u265B BEST VALUE',title:'Get All-in-One Access',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview with company questions and clear answers. Do not buy any smaller course separately.',price:'₹3,799',was:'₹6,798',note:'One payment \u00B7 1 year access \u00B7 $45.99 international',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
+      if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,299','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
+      else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,299','15.99'),was:money('1,999','24.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
+      else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('2,500','30.00'),was:money('3,799','45.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-from-vault'};
+      else offer={badge:'CERTIFICATE INCLUDED',title:'Get All-in-One Access',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,799','45.99'),was:money('6,798','82.99'),note:'One payment \u00B7 1 year access',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
       setTimeout(function(){
         try{
           if(document.getElementById('pth-aio-popup')) return;
           if(document.querySelector('[role="dialog"]:not([hidden])')) return;
           var stamp=function(){ try{ localStorage.setItem(key,String(Date.now())); }catch(e){} };
           stamp();
+          var dm=document.createElement('style');dm.textContent='@media(prefers-color-scheme:dark){#pth-aio-popup>div{background:#1c2733!important;color:#f1f5f9!important;border-color:#334155!important}#pth-aio-popup h2{color:#ffffff!important}#pth-aio-popup p{color:#dbeafe!important}}';document.head.appendChild(dm);
           var wrap=document.createElement('div');
           wrap.id='pth-aio-popup';
           wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label',offer.title);
           wrap.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);backdrop-filter:blur(3px);font-family:Inter,system-ui,sans-serif';
-          wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:linear-gradient(160deg,#142d55,#0b1b35 65%);color:#eef3fb;border:1px solid rgba(245,197,66,.65);border-radius:22px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 4px rgba(245,197,66,.08);text-align:center">'
-            +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
-            +'<div style="display:inline-block;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">'+offer.badge+'</div>'
-            +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#ffffff!important">'+offer.title+'</h2>'
-            +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#e2e8f0!important">'+offer.body+'</p>'
-            +'<div style="margin:0 0 4px"><s style="color:#fca5a5!important;font-size:15px">'+offer.was+'</s> <span style="color:#f5c542!important;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
-            +'<p style="margin:0 0 20px;font-size:12.5px;color:#cbd5e1!important">'+offer.note+'</p>'
-            +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px;box-shadow:0 10px 26px rgba(245,197,66,.35)">'+offer.cta+'</a>'
-            +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#cbd5e1!important;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button>'
+          wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:1px solid #d9dee3;border-radius:16px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
+            +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
+            +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">'+offer.badge+'</div>'
+            +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">'+offer.title+'</h2>'
+            +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155!important">'+offer.body+'</p>'
+            +'<div style="margin:0 0 4px"><s style="color:#64748b!important;font-size:15px">'+offer.was+'</s> <span style="color:#0f2a44!important;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
+            +'<p style="margin:0 0 20px;font-size:12.5px;color:#475569!important">'+offer.note+'</p>'
+            +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:#0056d2;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">'+offer.cta+'</a>'
+            +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#0056d2!important;font-size:14px;font-weight:700;cursor:pointer;padding:6px 12px">Maybe later</button>'
             +'</div>';
           var close=function(){ stamp(); wrap.remove(); document.removeEventListener('keydown',onKey); };
           var onKey=function(e){ if(e.key==='Escape') close(); };
@@ -1827,8 +1836,8 @@ document.addEventListener('DOMContentLoaded',function(){try{
     var w=document.createElement('div');w.id='pth-free-prompt';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Free video lessons');
     w.style.cssText='position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);font-family:Inter,system-ui,sans-serif';
     w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:linear-gradient(160deg,#142d55,#0b1b35 65%);color:#eef3fb;border:1px solid rgba(245,197,66,.65);border-radius:22px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55);text-align:center">'
-    +'<button type="button" data-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#cbd5e1;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
-    +'<div style="display:inline-block;color:#0b1b35;background:linear-gradient(90deg,#f5c542,#ffe08a);font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">FREE TO START</div>'
+    +'<button type="button" data-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
+    +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">FREE TO START</div>'
     +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#ffffff!important">Watch the free video lessons</h2>'
     +'<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#e2e8f0!important">Start with free lessons on SWIFT, ISO 20022, clearing and investigations. Free sign-in unlocks the full free set.</p>'
     +'<a href="/free-lessons" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px">Watch free lessons</a>'
@@ -1853,4 +1862,47 @@ document.addEventListener('DOMContentLoaded',function(){try{
       }).catch(schedule);
     }).catch(schedule);
   });
+}catch(e){}});
+
+/* All-in-One certificate popup, signed-out visitors: after 7s,
+   dismissible, at most once in 3 days, full All-in-One amount in
+   visitor currency. Signed-in flow above handles account segments. */
+document.addEventListener('DOMContentLoaded',function(){try{
+  if(/(\/lessons?\/|lesson|payment|checkout|signin|signup|career-vault)/i.test(location.pathname))return;
+  var key='pthAllInOnePopupAt:guest',last=0;
+  try{last=+localStorage.getItem(key)||0;}catch(e){}
+  if(Date.now()-last<3*864e5)return;
+  var c=null;try{c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');}catch(e){}
+  if(c&&(c.isAdmin||(c.owned&&(c.owned['all-in-one']||c.owned['all-in-one-upgrade']||c.owned['all-in-one-from-vault']))))return;
+  setTimeout(function(){
+    paAuthLoadClient(function(client){
+      var show=function(){
+        if(document.getElementById('pth-aio-popup')||document.querySelector('[role="dialog"]:not([hidden])'))return;
+        var cur='INR';try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';cur=(tz==='Asia/Kolkata'||tz==='Asia/Calcutta'||/-IN\b/i.test(navigator.language||''))?'INR':'USD';}catch(e){}
+        var price=cur==='USD'?'$45.99':'\u20B93,799',was=cur==='USD'?'$82.99':'\u20B96,798';
+        var stamp=function(){try{localStorage.setItem(key,String(Date.now()));}catch(e){}};
+        stamp();
+        var dm=document.createElement('style');dm.textContent='@media(prefers-color-scheme:dark){#pth-aio-popup>div{background:#1c2733!important;color:#f1f5f9!important}#pth-aio-popup h2{color:#fff!important}#pth-aio-popup p{color:#dbeafe!important}}';document.head.appendChild(dm);
+        var w=document.createElement('div');w.id='pth-aio-popup';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Get All-in-One Access');
+        w.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);font-family:Inter,system-ui,sans-serif';
+        w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:1px solid #d9dee3;border-radius:16px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
+        +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
+        +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">CERTIFICATE INCLUDED</div>'
+        +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">Get All-in-One Access</h2>'
+        +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155!important">Integrated Course + Career Vault + every smaller course together. Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.</p>'
+        +'<div style="margin:0 0 4px"><s style="color:#64748b!important;font-size:15px">'+was+'</s> <span style="color:#0f2a44!important;font-size:34px;font-weight:900">'+price+'</span></div>'
+        +'<p style="margin:0 0 20px;font-size:12.5px;color:#475569!important">One payment \u00B7 1 year access</p>'
+        +'<a data-pth-cta href="/payment?bundle=all-in-one" style="display:block;background:#0056d2;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">Get All-in-One Access</a>'
+        +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#0056d2!important;font-size:14px;font-weight:700;cursor:pointer;padding:6px 12px">Maybe later</button></div>';
+        var close=function(){stamp();w.remove();document.removeEventListener('keydown',onKey);};
+        var onKey=function(e){if(e.key==='Escape')close();};
+        w.addEventListener('click',function(e){if(e.target===w)close();});
+        w.querySelectorAll('[data-pth-close]').forEach(function(b){b.addEventListener('click',close);});
+        var cta=w.querySelector('[data-pth-cta]');if(cta)cta.addEventListener('click',stamp);
+        document.addEventListener('keydown',onKey);document.body.appendChild(w);
+      };
+      if(!client){show();return;}
+      client.auth.getSession().then(function(r){var u=r.data&&r.data.session&&r.data.session.user;if(!u)show();}).catch(show);
+    });
+  },7000);
 }catch(e){}});
