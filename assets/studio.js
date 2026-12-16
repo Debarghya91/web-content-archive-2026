@@ -2287,7 +2287,7 @@ function goChapterContents(chid){
   function seekPlay(id,t){
     var st=window.PA_STUDIOS&&PA_STUDIOS[id];
     if(!st)return; /* gated / not initialised: never bypass */
-    if(typeof studioSeekVirtual==='function'&&st.total)studioSeekVirtual(id,Math.max(0,Math.min(999,t/st.total*1000)));
+    if(typeof studioSeekVirtual==='function'&&st.total)studioSeekVirtual(id,Math.max(0,Math.min(999,t/st.total*1000)));else if(st.audio){try{st.audio.currentTime=t;}catch(e){}} if(st.audio&&st.audio.paused){var pp=st.audio.play();if(pp&&pp.catch)pp.catch(function(){});}
     var a=st.audio,tries=0;
     var iv=setInterval(function(){
       tries++;if(tries>30){clearInterval(iv);return;}
