@@ -2597,7 +2597,7 @@ function goChapterContents(chid){
       var t=audio?audio.currentTime:0,c=curBeat();
       beatBtns.forEach(function(b,i){
         b.classList.toggle('pfu-active',i===c);
-        var cb=b.querySelector('input');if(cb)cb.checked=false;
+        var cb=b.querySelector('input');if(cb)cb.checked=(window.__pfWatched&&window.__pfWatched[i])||false;
       });
       var pct=total?Math.min(100,Math.round(t/total*100)):0;
       ring.style.setProperty('--pfu-p',pct+'%');
@@ -2607,7 +2607,7 @@ function goChapterContents(chid){
       rowWindow();fit();shortenCaption();
     }
     if(audio){
-      audio.addEventListener('timeupdate',sync);
+      audio.addEventListener('timeupdate',function(){window.__pfWatched=window.__pfWatched||{};beats.forEach(function(b,i){if(audio.currentTime>=b.t1-1)window.__pfWatched[i]=true;});sync();});
       audio.addEventListener('play',function(){sync();showControls();});
       audio.addEventListener('pause',function(){sync();player.classList.remove('pfu-hide-controls');});
       audio.addEventListener('seeked',sync);
