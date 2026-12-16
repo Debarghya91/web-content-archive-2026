@@ -311,6 +311,22 @@ def main():
         for needle in ("16/9","playerbar","overlap","aspect"):
             if needle not in rg:
                 fails.append(f"check_player_render.cjs missing {needle}")
+    # FREE COPY LOCK (16 Dec 2026): only v18 free lessons free.
+    # No "Lesson 1 included/free", no first-lesson-free copy anywhere.
+    _banned = ("Lesson 1 included", "Lesson 1 free",
+               "first lesson of every module is free",
+               "first lesson free")
+    for _dp, _dn, _fn in os.walk(ROOT):
+        _dn[:] = [d for d in _dn if d not in (".git", "audio-voice", "pyodide")]
+        for _f in _fn:
+            if not _f.endswith((".html", ".js")): continue
+            if _f in ("situations-data.js", "learner-data.js"): continue
+            _t = open(os.path.join(_dp, _f), errors="ignore").read()
+            for _b in _banned:
+                if _b.lower() in _t.lower() and "check_player_table_guard" not in _f:
+                    # bundles.js historical gating comment is not user copy
+                    if _f == "bundles.js" and _b.startswith("first lesson"): continue
+                    fails.append(f"FREE COPY LOCK: '{_b}' in {os.path.relpath(os.path.join(_dp,_f), ROOT)}")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
