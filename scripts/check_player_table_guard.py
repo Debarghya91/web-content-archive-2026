@@ -241,6 +241,17 @@ def main():
         fails.append("_headers: pf-theme.css must revalidate, stale CSS hid contrast fixes")
     if not os.path.exists(os.path.join(ROOT, "scripts/check_mobile_readability.cjs")):
         fails.append("scripts/check_mobile_readability.cjs missing: rendered mobile audit required")
+    # SAMPLE CERTIFICATE LOCK (16 Dec 2026): sample certificate
+    # with diagonal SAMPLE, master-tests prominent + homepage compact.
+    master = open(os.path.join(ROOT, "master-tests.html"), errors="ignore").read()
+    for needle in ("SAMPLE CERTIFICATE LOCK", "assets/sample-certificate.png",
+                   "Sample Payments Training Hub Certificate of Achievement"):
+        if needle not in master or needle not in home:
+            fails.append(f"sample certificate lock missing: {needle[:60]}")
+    if "accredited qualification" in master:
+        fails.append("master-tests.html: accredited qualification question must stay removed")
+    if not os.path.exists(os.path.join(ROOT, "assets/sample-certificate.png")):
+        fails.append("assets/sample-certificate.png missing")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
