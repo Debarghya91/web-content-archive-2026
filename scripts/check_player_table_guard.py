@@ -194,6 +194,15 @@ def main():
             fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
     if home.count(">Buy</a>") != 20:
         fails.append(f"index.html: 20 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
+    # Learner corner contrast lock (16 Dec 2026): Resume/Path/
+    # Progress labels dark navy on light box, never white-on-light.
+    drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
+    for needle in ("LEARNER CORNER CONTRAST LOCK",
+                   "#pfDrawer .pf-learner-corner a span{color:#0B1B35!important",
+                   "#pfDrawer .pf-learner-corner .pf-learner-count{font-size:11px;font-weight:600;color:#334155!important}",
+                   "html.pf-dark #pfDrawer .pf-learner-corner a,html.pf-dark #pfDrawer .pf-learner-corner a span{color:#EEF3FB!important}"):
+        if needle not in drawer:
+            fails.append(f"assets/pf-drawer.js: learner corner contrast lock missing: {needle[:80]}")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
