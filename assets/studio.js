@@ -2531,7 +2531,7 @@ function goChapterContents(chid){
       var cap=document.getElementById('studio-caption-'+id);
       var reserve=cw<640?0:92;
       var availH=Math.max(80,ch-reserve);
-      var scale=Math.min(cw/vw,availH/vh); /* FINAL20261217I stable fit */
+      var scale=cw/vw; /* FINAL20261217N fill width */
       var x=(cw-vw*scale)/2,y;
       y=vis.querySelector('table')?0:Math.max(0,(availH-vh*scale)/2); /* FINAL20261217H stable fit */
       var _tr='translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')';if(vis.__pfTr!==_tr){vis.__pfTr=_tr;vis.style.transform=_tr;} /* FINAL20261217I */
