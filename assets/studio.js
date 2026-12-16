@@ -2607,7 +2607,7 @@ function goChapterContents(chid){
       rowWindow();fit();shortenCaption();
     }
     if(audio){
-      audio.addEventListener('timeupdate',function(){window.__pfWatched=window.__pfWatched||{};beats.forEach(function(b,i){if(audio.currentTime>=b.t1-1)window.__pfWatched[i]=true;});sync();});
+      audio.addEventListener('timeupdate',function(){window.__pfWatched=window.__pfWatched||{};beats.forEach(function(b,i){var lt=audio.__pfLastT||0;if(audio.currentTime>=b.t1-1&&audio.currentTime-lt<2&&lt>=b.t)window.__pfWatched[i]=true;});audio.__pfLastT=audio.currentTime;sync();});
       audio.addEventListener('play',function(){sync();showControls();});
       audio.addEventListener('pause',function(){sync();player.classList.remove('pfu-hide-controls');});
       audio.addEventListener('seeked',sync);
@@ -2632,3 +2632,27 @@ function goChapterContents(chid){
 
 
 (function(){function tick(){document.querySelectorAll('.player.pf-pseudo-fullscreen').forEach(function(p){if(p.querySelector('.pfu-close-fs'))return;var b=document.createElement('button');b.className='pfu-close-fs';b.textContent='\u00d7 Close';b.style.cssText='position:absolute;right:14px;top:14px;z-index:999;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:10px 14px;font-size:16px';b.onclick=function(ev){ev.stopPropagation();p.classList.remove('pf-pseudo-fullscreen');document.body.style.overflow='';b.remove();window.dispatchEvent(new Event('resize'));};p.appendChild(b);});}setInterval(tick,1000);tick();})();
+
+/* PLAYER FINAL20261217 */
+(function(){
+ function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+ function clean(){
+  document.querySelectorAll('.pf-float-audio,[class*="float-audio"],.studio-play-overlay,.studio-play-circle').forEach(function(n){n.remove()});
+  document.querySelectorAll('body > div,body > button').forEach(function(n){var t=(n.textContent||'').trim();if(/^(Playing|Paused)\b/.test(t)&&t.length<180&&!n.closest('.player'))n.remove()});
+  if(window.PA_STUDIOS)Object.keys(PA_STUDIOS).forEach(function(id){var st=PA_STUDIOS[id];if(st&&!st.__pfFinalCap){st.captions=false;st.__pfFinalCap=1}});
+  document.querySelectorAll('.studio-caption').forEach(function(c){if(!c.dataset.pfUserCap){c.dataset.captions='off';c.style.display='none'}});
+  document.querySelectorAll('[id^="studio-captions-"]').forEach(function(b){if(!b.dataset.pfUserCap)b.textContent='Captions: Off'});
+  try{var s=JSON.stringify(localStorage).toLowerCase();if(/premium|all-in-one|allinone|owner/.test(s))document.body.classList.add('pf-premium')}catch(e){}
+  document.querySelectorAll('audio').forEach(function(a){
+   if(a.dataset.pfFinal)return;a.dataset.pfFinal='1';var last=a.currentTime||0;
+   a.addEventListener('timeupdate',function(){var now=a.currentTime;if(now-last>2||now<last-2){/* seek: no tick */}last=now});
+   a.addEventListener('loadedmetadata',function(){var d=fmt(a.duration);document.querySelectorAll('.ctrl-time,[id^="pf-audio-time-"]').forEach(function(n){n.textContent=fmt(a.currentTime)+' / '+d});document.querySelectorAll('.lesson-meta-line').forEach(function(n){n.textContent=n.textContent.replace(/Narration\s+\d+:\d+/,'Narration '+d)})});
+  });
+ }
+ var oldToggle=window.studioToggleCaptions;
+ if(oldToggle&&!oldToggle.__pfFinal){window.studioToggleCaptions=function(id){var c=document.getElementById('studio-caption-'+id);if(c)c.dataset.pfUserCap='1';var b=document.getElementById('studio-captions-'+id);if(b)b.dataset.pfUserCap='1';oldToggle(id);if(c){c.dataset.captions=c.style.display==='none'?'off':'on'}};window.studioToggleCaptions.__pfFinal=1}
+ clean();setInterval(clean,1500);
+})();
+
+(function(){function clean(){document.querySelectorAll('.pfu-side-close').forEach(function(n){n.remove()})}clean();setInterval(clean,1500);
+document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-layout:not(.pfu-sidebar-closed)').forEach(function(l){var s=l.querySelector('.pfu-sidebar');if(s&&!s.contains(ev.target)&&!ev.target.closest('[aria-label="Course content"]'))l.classList.add('pfu-sidebar-closed')})},true);})();
