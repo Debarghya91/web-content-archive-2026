@@ -2622,7 +2622,7 @@ function goChapterContents(chid){
       var pct=total?Math.min(100,Math.round(t/total*100)):0;
       ring.style.setProperty('--pfu-p',pct+'%');
       var ri=ring.querySelector('i');if(ri)ri.textContent=pct+'%';
-      if(slider)slider.style.setProperty('--pfu-seek',(total?t/total*100:0)+'%');
+      if(slider){slider.style.setProperty('--pfu-seek',(total?t/total*100:0)+'%');if(document.activeElement!==slider)slider.value=total?Math.round(t/total*1000):0;}
       playItem.querySelector('span').textContent=(audio&&!audio.paused)?'Pause':'Play';
       rowWindow();fit();shortenCaption();
     }
