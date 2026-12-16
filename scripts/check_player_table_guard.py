@@ -170,6 +170,25 @@ def main():
         fails.append("assets/bundles.js: owned cache read outside paOwnedCache() signed-in check")
     if "Hide side panel while playing" in bundles:
         fails.append("assets/bundles.js: hide-side-panel option returned")
+    # Pricing visibility lock (owner rule 16 Dec 2026): nothing
+    # invisible in homepage pricing panels; one main Buy per panel
+    # at the bottom; individual smaller-course Buy buttons stay.
+    home = open(os.path.join(ROOT, "index.html"), errors="ignore").read()
+    for needle in ("PRICING VISIBILITY LOCK",
+                   ".pth-included-panel{background:linear-gradient(160deg,#16294a,#0f2138)!important;color:#ffffff!important;opacity:1!important;visibility:visible!important}",
+                   ".pth-included-panel .pf-small-buy a,.pth-included-panel .pf-main-buy a{background:#f5c542!important;color:#0b1b35!important;opacity:1!important;visibility:visible!important}",
+                   ".pth-included-panel .pf-small-price,.pth-included-panel .pf-price-inline{color:#ffe08a!important;opacity:1!important;visibility:visible!important}",
+                   "html.pa-buyer .pth-details-toggle,html.pa-buyer .pth-included-panels{display:none!important}",
+                   "PRICING CARDS STANDARD",
+                   "#pth-home2 .pth-card .pth-badge{align-self:flex-start!important;background:#f5c542!important;color:#0b1b35!important",
+                   "#pth-home2 .pth-grid>.pth-card{display:flex!important;flex-direction:column!important;height:100%!important"):
+        if needle not in home:
+            fails.append(f"index.html: pricing visibility lock missing: {needle[:80]}")
+    for label in ("Buy Integrated Course", "Buy Career Vault", "Buy All-in-One"):
+        if home.count(label) != 1:
+            fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
+    if home.count(">Buy</a>") != 20:
+        fails.append(f"index.html: 20 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
