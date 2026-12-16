@@ -737,7 +737,7 @@ if(document.readyState === 'loading'){
 
 /* PLAYER FINAL20261217I free videos same Udemy player */
 (function(){
- if(location.pathname.indexOf('/free-lessons')!==0)return;
+ if(location.pathname.indexOf('free-lessons')<0)return;
  function fmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
  function wrap(v){
   if(v.dataset.pfFreePlayer)return;v.dataset.pfFreePlayer='1';
@@ -781,10 +781,34 @@ if(document.readyState === 'loading'){
   var speeds=[1,1.25,1.5,2,0.75],si=0;
   bar.querySelector('[data-a="speed"]').addEventListener('click',function(){si=(si+1)%speeds.length;v.playbackRate=speeds[si];this.textContent=speeds[si]+'x';});
   bar.querySelector('[data-a="mute"]').addEventListener('click',function(){v.muted=!v.muted;this.textContent=v.muted?'Muted':'Vol';});
+  /* FINAL20261217R free fullscreen with pseudo fallback */
+  function freePseudo(){
+   wrap.classList.add('pf-free-pseudo');document.body.style.overflow='hidden';
+   if(!wrap.querySelector('.pf-free-close')){
+    var cb=document.createElement('button');cb.type='button';cb.className='pf-free-close';
+    cb.textContent='\u00d7 Close';cb.setAttribute('aria-label','Close fullscreen');
+    cb.addEventListener('click',function(ev){ev.stopPropagation();freeExit();});
+    wrap.appendChild(cb);}
+  }
+  function freeExit(){
+   if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+   wrap.classList.remove('pf-free-pseudo');document.body.style.overflow='';
+   var cb=wrap.querySelector('.pf-free-close');if(cb)cb.remove();
+  }
   bar.querySelector('[data-a="full"]').addEventListener('click',function(){
-   if(document.fullscreenElement)document.exitFullscreen();
-   else if(wrap.requestFullscreen)wrap.requestFullscreen();
-   else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();});
+   if(document.fullscreenElement||wrap.classList.contains('pf-free-pseudo')){freeExit();return;}
+   var req=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+   if(req){
+    try{var p=req.call(wrap);
+     if(p&&p.catch)p.catch(freePseudo);
+     setTimeout(function(){if(!document.fullscreenElement&&!wrap.classList.contains('pf-free-pseudo'))freePseudo();},600);
+    }catch(e){freePseudo();}
+   }else if(v.webkitEnterFullscreen&&playable()){
+    try{v.webkitEnterFullscreen();}catch(e){freePseudo();}
+   }else freePseudo();
+  });
+  document.addEventListener('keydown',function(ev){
+   if(ev.key==='Escape'&&wrap.classList.contains('pf-free-pseudo'))freeExit();});
   sync();
  }
  function init(){document.querySelectorAll('video').forEach(wrap);}
