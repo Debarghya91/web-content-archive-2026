@@ -3179,3 +3179,33 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  }
  fix();setInterval(fix,2000);
 })();
+
+/* PLAYER FINAL20261217L saved notes visible + pill readable */
+(function(){
+ function fixNotes(){
+  document.querySelectorAll('.pfu-tabpanel').forEach(function(panel){
+   var ed=panel.querySelector('[id^="studio-note-editor-"]');
+   var tabs=panel.previousElementSibling;
+   var notesOn=tabs&&[...tabs.querySelectorAll('button')].some(function(b){return b.textContent.trim()==='Notes'&&b.classList.contains('pfu-tab-on');});
+   if(!notesOn)return;
+   if(!ed){ed=document.querySelector('[id^="studio-note-editor-"]');if(ed)panel.appendChild(ed);}
+   if(!ed)return;
+   ed.style.setProperty('display','block','important');
+   var ta=ed.querySelector('textarea');if(!ta)return;
+   var key=ta.id.replace('studio-note-text-','');
+   var saved='';try{saved=localStorage.getItem('pa-note-'+key)||localStorage.getItem('pa-note-'+key.replace(/^studio-/,''))||'';}catch(e){}
+   if(saved&&!ta.value)ta.value=saved;
+   var box=panel.querySelector('.pf-saved-note');
+   if(saved){if(!box){box=document.createElement('div');box.className='pf-saved-note';panel.insertBefore(box,ed);}
+    if(box.textContent!==saved)box.textContent=saved;box.style.display='block';}
+   else if(box)box.style.display='none';
+  });
+ }
+ document.addEventListener('click',function(){setTimeout(fixNotes,80);setTimeout(fixNotes,350);},true);
+ fixNotes();setInterval(fixNotes,1500);
+ var origSave=window.pfSaveNote;
+ if(origSave&&!origSave.__pfL){window.pfSaveNote=function(id){origSave(id);
+  var ed=document.getElementById('studio-note-editor-'+id);
+  if(ed)ed.style.setProperty('display','block','important');setTimeout(fixNotes,80);};
+  window.pfSaveNote.__pfL=1;}
+})();
