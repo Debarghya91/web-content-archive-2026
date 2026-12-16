@@ -45,9 +45,36 @@ const PAGES=(process.argv[2]?process.argv[2].split(','):['/lessons/ch6s3.html','
      filled.afterAspect=+(pr2.width/pr2.height).toFixed(3);
      return filled;
    });
+   // seek scrub: click 50% then drag 80%; position+time must move (SEEK LOCK v7)
+   const seek=await page.evaluate(async()=>{
+     try{localStorage.setItem('pthFreePromptSeenV1','1')}catch(e){}
+     document.querySelectorAll('#pth-free-prompt,#pa-buy-prompt-overlay').forEach(e=>e.remove());
+     if(window.PA_GATE_EARLY_LOCKED)PA_GATE_EARLY_LOCKED={};
+     if(typeof studioStartPending==='function')studioStartPending();
+     const id=Object.keys(window.PA_STUDIO_DATA||{})[0];
+     if(id&&typeof studioInit==='function')studioInit(id);
+     await new Promise(r=>setTimeout(r,600));
+     const slider=document.querySelector('input[type=range][id^=studio-slider]');
+     const audio=document.querySelector('audio');
+     if(!slider||!audio)return{error:'seek elements missing'};
+     slider.scrollIntoView({block:'center'});
+     const rect=slider.getBoundingClientRect();
+     const fire=(type,x)=>{slider.dispatchEvent(new PointerEvent(type,{bubbles:true,clientX:x,clientY:rect.top+rect.height/2,pointerId:1}));};
+     // set value as a real scrub does, then input event
+     slider.value='500'; slider.dispatchEvent(new Event('input',{bubbles:true}));
+     await new Promise(r=>setTimeout(r,3500));
+     const mid={val:+slider.value,ct:+audio.currentTime.toFixed(1),time:(document.querySelector('.ctrl-time')||{}).textContent};
+     slider.value='800'; slider.dispatchEvent(new Event('input',{bubbles:true}));
+     slider.dispatchEvent(new Event('change',{bubbles:true}));
+     await new Promise(r=>setTimeout(r,2500));
+     const end={val:+slider.value,ct:+audio.currentTime.toFixed(1),time:(document.querySelector('.ctrl-time')||{}).textContent,blob:String(audio.currentSrc||'').startsWith('blob:')};
+     return{mid,end};
+   });
+   r.seek=seek;
+   const seekOk=!seek.error&&seek.mid.ct>60&&seek.end.ct>120&&seek.end.val>700;
    r.fullscreen=fs;
    const fsOk=!fs.error&&(fs.native||fs.pseudo)&&fs.w>=fs.vw-1&&fs.h>=fs.vh-1&&fs.exited&&Math.abs(fs.afterAspect-16/9)<0.03;
-   const ok=!r.error&&Math.abs(r.aspect-16/9)<0.03&&r.outside===0&&!r.stepVisible&&r.overlap===0&&r.innerScroll===0&&fsOk;
+   const ok=!r.error&&Math.abs(r.aspect-16/9)<0.03&&r.outside===0&&!r.stepVisible&&r.overlap===0&&r.innerScroll===0&&fsOk&&seekOk;
    console.log(scheme,p,ok?'PASS':'FAIL',JSON.stringify(r)); if(!ok)fail++;
    await page.close();
   }

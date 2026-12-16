@@ -238,7 +238,7 @@ function studioInit(sampleId){
     var scrubEnd = function(){
       st.sliderScrubbing = false;
       try { slider.blur(); } catch(e){}
-      studioRefresh(sampleId);
+      if(st.pendingSeek !== null && isFinite(st.pendingSeek)) studioRefresh(sampleId, st.pendingSeek); else studioRefresh(sampleId);
     };
     slider.addEventListener('pointerdown', scrubStart);
     slider.addEventListener('mousedown', scrubStart);
@@ -599,7 +599,7 @@ function studioBlobFileKey(url){
    blob swaps in at once, an in-flight fetch owns the swap, and a
    newer call supersedes an older fetch through the blobSeq token. */
 function studioStartBlobFetch(sampleId, url){
-  return; /* Blob fetch/swap disabled 9 Dec 2026: source swap replayed audio. Progressive playback only. */
+  /* PLAYER SEEK LOCK v7 (16 Dec 2026): fetch+cache whole file in background; swap ONLY on seek/pause, never mid-playback (that replayed audio). Hosts ignore Range, so blob is the only seekable source. */
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || !url) return;
   if(typeof fetch !== 'function') return;
@@ -607,7 +607,7 @@ function studioStartBlobFetch(sampleId, url){
   var file = studioBlobFileKey(url);
   if(!file) return;
   if(st.blobFile === file && st.blobUrl){
-    studioSwapToBlob(sampleId, st.blobUrl);
+    if(st.seekSwapWanted || !st.audio || st.audio.paused || st.audio.ended) studioSwapToBlob(sampleId, st.blobUrl);
     return;
   }
   if(st.blobFetching === file) return;
@@ -634,7 +634,7 @@ function studioStartBlobFetch(sampleId, url){
     if(!blobUrl) return;
     st.blobUrl = blobUrl;
     st.blobFile = file;
-    studioSwapToBlob(sampleId, blobUrl);
+    if(st.seekSwapWanted || !st.audio || st.audio.paused || st.audio.ended) studioSwapToBlob(sampleId, blobUrl);
   };
   function fetchOne(u, thenMirror){
     var p = null;
@@ -672,7 +672,7 @@ function studioStartBlobFetch(sampleId, url){
    fires first, and a newer scene load or a superseding fetch aborts
    it through the loadSeq/blobUrl guards. */
 function studioSwapToBlob(sampleId, blobUrl){
-  return; /* Disabled: never swap audio source. */
+  /* PLAYER SEEK LOCK v7: swap only when paused/ended or a seek demands it. */
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || !blobUrl) return;
   /* Never swap over a shown failure: the error box and Retry own a
@@ -684,7 +684,7 @@ function studioSwapToBlob(sampleId, blobUrl){
   /* Never swap source mid-playback: reloading the element can replay
      already-heard audio. Defer until pause/ended; progressive playback
      continues meanwhile. */
-  if(!a.paused && !a.ended){
+  if(!a.paused && !a.ended && !st.seekSwapWanted){
     if(st.deferredBlobUrl !== blobUrl){
       st.deferredBlobUrl = blobUrl;
       var deferSwap = function(){
@@ -704,7 +704,8 @@ function studioSwapToBlob(sampleId, blobUrl){
   var wasMuted = false;
   var rate = 1;
   try { pos = a.currentTime || 0; } catch(e){}
-  try { wasPlaying = !a.paused; } catch(e){}
+  try { wasPlaying = (typeof st.seekSwapWantPlaying === 'boolean') ? st.seekSwapWantPlaying : !a.paused; } catch(e){}
+  st.seekSwapWanted = false; st.seekSwapWantPlaying = null;
   try { wasMuted = !!a.muted; } catch(e){}
   try { rate = a.playbackRate || 1; } catch(e){}
   var restored = false;
@@ -1082,7 +1083,7 @@ function studioRefresh(sampleId, tOverride){
   if(!st || !st.audio) return;
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
-  var t = (typeof tOverride === 'number') ? tOverride : st.audio.currentTime;
+  var t = (typeof tOverride === 'number') ? tOverride : ((st.pendingSeek !== null && isFinite(st.pendingSeek) && Math.abs(st.audio.currentTime - st.pendingSeek) > 1.5) ? st.pendingSeek : st.audio.currentTime); /* SEEK LOCK v7: display holds seek target, never snaps to 0 */
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -1091,6 +1092,7 @@ function studioRefresh(sampleId, tOverride){
   });
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
   studioAlignApply(sampleId, t);
+  pfSyncCard(sampleId, t);
   studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
   var slider = document.getElementById('studio-slider-' + sampleId);
@@ -1260,13 +1262,27 @@ function studioAutoMapFields(vis, scene, beatIdx, danglingText){
    is the one mentioned in the sentence being spoken now (sentence
    timing proportional to transcript length, same estimate as
    captions and beats). Arbitrary beat highlights no longer win. */
+
+/* Sentence split without regex lookbehind: older iOS Safari rejects
+   the ENTIRE script file on a lookbehind, killing play/pause/seek
+   (16 Dec 2026 owner report: player non-touchable). Never re-add. */
+function pfSplitSentences(tr){
+  var raw = String(tr || '').split(/([.!?])\s+(?=[A-Z])/), out = [];
+  for(var i = 0; i < raw.length; i += 2){
+    var txt = (raw[i] || '') + (raw[i + 1] || '');
+    if(txt.trim()) out.push(txt.trim());
+  }
+  return out;
+}
 function studioAlignSentences(scene){
   var tr = String(scene.transcript || '');
-  var out = [], re = /[^.!?]+[.!?]+|\S[^.!?]*$/g, m;
-  while((m = re.exec(tr)) !== null){
-    if(m[0].trim()) out.push({text: m[0].toLowerCase(), start: m.index});
-    if(m.index + m[0].length >= tr.length) break;
-  }
+  var parts = pfSplitSentences(tr);
+  var out = [], pos = 0;
+  parts.forEach(function(part){
+    var txt = part.trim(); if(!txt) return;
+    var idx = tr.indexOf(txt, pos); if(idx < 0) idx = pos;
+    out.push({text: txt.toLowerCase(), start: idx}); pos = idx + txt.length;
+  });
   var dur = scene.duration_sec || 0, total = Math.max(1, tr.length);
   out.forEach(function(s){ s.t0 = dur * s.start / total; });
   return out;
@@ -1341,10 +1357,54 @@ function studioAlignApply(sampleId, t){
     });
     if(current){
       var cv = vis.closest ? vis.closest('.studio-canvas') : null;
-      if(cv) cv.scrollTop = Math.max(0, current.offsetTop - 70);
+      /* v3: never scroll inside player */
     }
   } catch(e){ if(window.console) console.error('studio align failed', sampleId, e); }
 }
+
+/* PLAYER NO-SCROLL SYNC LOCK v3: show sentence being spoken. */
+function pfSyncCard(sampleId, t){
+  var st = PA_STUDIOS[sampleId]; if(!st) return;
+  var scene = st.data.scenes[st.scene]; if(!scene) return;
+  var vis = document.getElementById('studio-vis-' + sampleId + '-' + st.scene);
+  if(!vis) return;
+  var canvas = vis.closest ? vis.closest('.studio-canvas') : null;
+  if(!canvas) return;
+  var card = canvas.querySelector('.pf-sync-card');
+  if(!card){
+    card = document.createElement('div'); card.className = 'pf-sync-card';
+    card.innerHTML = '<p class="pf-sync-title"></p><p class="pf-sync-text"></p><ul class="pf-sync-points"></ul>';
+    canvas.appendChild(card);
+  }
+  if(!st.align || st.align.scene !== st.scene) studioAlignInit(st, scene, vis);
+  var sents = (st.align && st.align.sents) || [];
+  var si = 0; sents.forEach(function(s, i){ if(t >= s.t0) si = i; });
+  var tr = String(scene.transcript || '');
+  var raw = pfSplitSentences(tr);
+  
+  var beat = (scene.beats || [])[st.beat < 0 ? 0 : st.beat] || {};
+  var title = card.querySelector('.pf-sync-title'), text = card.querySelector('.pf-sync-text');
+  var newTitle = scene.title || beat.title || '';
+  var newText = raw[si] || beat.note || '';
+  if(title.textContent !== newTitle) title.textContent = newTitle;
+  if(text.textContent !== newText) text.textContent = newText;
+  /* v6 true 16:9 slide: cumulative pointers, past+current stay added */
+  var pts = card.querySelector('.pf-sync-points');
+  if(pts){
+    var beats = scene.beats || [], cur = st.beat < 0 ? 0 : st.beat;
+    var key = st.scene + '|' + cur;
+    if(pts.dataset.key !== key){
+      pts.dataset.key = key; pts.innerHTML = '';
+      beats.slice(0, cur + 1).slice(-6).forEach(function(b, i, arr){
+        var li = document.createElement('li');
+        li.textContent = b.title || '';
+        if(i === arr.length - 1) li.className = 'pf-point-current';
+        pts.appendChild(li);
+      });
+    }
+  }
+}
+
 function studioApplyBeat(sampleId, beatIdx){
   var st = PA_STUDIOS[sampleId];
   var scene = st.data.scenes[st.scene];
@@ -1437,7 +1497,7 @@ function studioApplyBeat(sampleId, beatIdx){
         el.classList.add('beat-off');
       }
     });
-    try{var _cv=vis.closest?vis.closest('.studio-canvas'):null;var _act=vis.querySelector('tr.beat-current,tr.field-active');if(_cv&&_act){_cv.scrollTop=Math.max(0,_act.offsetTop-70);}}catch(e){}
+    /* v3: never scroll inside player */
     vis.querySelectorAll('[data-stage]').forEach(function(el){
       var key = el.getAttribute('data-stage');
       el.classList.remove('done', 'now');
@@ -1829,8 +1889,30 @@ function studioSeekAudio(sampleId, t){
   st.pendingSeek = t;
   var start = function(){
     if(st.pendingSeek !== t) return;
-    if(studioSeekBuffered(a, t)){ studioSeekApply(sampleId, t); return; }
-    studioSeekGate(sampleId, t);
+    /* PLAYER SEEK LOCK v7: hosts ignore Range; progressive source resets
+       seeks to 0. Swap to cached blob (seekable locally) at the target,
+       or fetch it now and swap on arrival. Display holds target meanwhile. */
+    var onBlob = false;
+    try { onBlob = !!(st.blobUrl && a.src === st.blobUrl); } catch(e){}
+    if(onBlob){ studioSeekApply(sampleId, t); return; }
+    st.seekSwapWanted = true;
+    st.seekSwapWantPlaying = !a.paused;
+    studioShowLoading(sampleId, true);
+    studioRefresh(sampleId, t);
+    var url = st.primaryAudioUrl || a.currentSrc || a.src;
+    if(st.blobUrl){ studioSwapToBlob(sampleId, st.blobUrl); return; }
+    studioStartBlobFetch(sampleId, url);
+    /* If fetch fails/times out, gate fallback applies seek anyway. */
+    var waited = 0;
+    var poll = function(){
+      if(st.pendingSeek !== t) return;
+      try { if(st.blobUrl && a.src === st.blobUrl){ studioShowLoading(sampleId, false); return; } } catch(e){}
+      waited += 400;
+      if(waited < 20000 && (st.blobFetching || st.blobUrl)){ setTimeout(poll, 400); return; }
+      st.seekSwapWanted = false; studioShowLoading(sampleId, false);
+      if(studioSeekBuffered(a, t)) studioSeekApply(sampleId, t); else studioSeekGate(sampleId, t);
+    };
+    setTimeout(poll, 400);
   };
   if(a.readyState >= 1){ start(); return; }
   var onceMeta = function(){
@@ -1870,17 +1952,72 @@ function studioSkip(sampleId, secs){
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t);
 }
-/* Fullscreen the whole player (canvas plus control bar). */
+/* PLAYER FULLSCREEN LOCK v4 (16 Dec 2026): fullscreen the whole
+   player (canvas plus control bar) and truly fill the screen.
+   iPhone Safari has no <div> fullscreen, so fall back to a fixed
+   pseudo-fullscreen stage; native fullscreen elsewhere, with the
+   CSS lock removing the 16:9 cap while fullscreen. */
+function pfPlayerPseudoFullscreen(player, on){
+  if(!player) return;
+  player.classList.toggle('pf-pseudo-fullscreen', !!on);
+  document.documentElement.classList.toggle('pf-player-fullscreen', !!on);
+}
+function pfPlayerLockLandscape(){
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      var p = screen.orientation.lock('landscape');
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
 function studioFullscreen(sampleId){
   var root = document.getElementById('studio-' + sampleId);
   var player = root ? root.querySelector('.player') : null;
   if(!player) return;
-  if(document.fullscreenElement){
-    document.exitFullscreen();
-  } else if(player.requestFullscreen){
-    player.requestFullscreen();
+  if(player.classList.contains('pf-pseudo-fullscreen')){
+    pfPlayerPseudoFullscreen(player, false); return;
   }
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit) exit.call(document);
+    return;
+  }
+  var req = player.requestFullscreen || player.webkitRequestFullscreen ||
+            player.msRequestFullscreen;
+  if(!req){ pfPlayerPseudoFullscreen(player, true); return; }
+  try{
+    var p = req.call(player);
+    if(p && p.then){
+      p.then(pfPlayerLockLandscape).catch(function(){
+        pfPlayerPseudoFullscreen(player, true);
+      });
+    } else {
+      pfPlayerLockLandscape();
+      /* Some browsers expose the API but never enter (iOS): if no
+         fullscreen element shortly after, use the fallback stage. */
+      setTimeout(function(){
+        if(!document.fullscreenElement &&
+           !document.webkitFullscreenElement &&
+           !player.classList.contains('pf-pseudo-fullscreen')){
+          pfPlayerPseudoFullscreen(player, true);
+        }
+      }, 600);
+    }
+  }catch(e){ pfPlayerPseudoFullscreen(player, true); }
 }
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Escape') return;
+  var p = document.querySelector('.player.pf-pseudo-fullscreen');
+  if(p) pfPlayerPseudoFullscreen(p, false);
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function(name){
+  document.addEventListener(name, function(){
+    var on = !!(document.fullscreenElement ||
+                document.webkitFullscreenElement);
+    document.documentElement.classList.toggle('pf-player-fullscreen', on);
+    if(on) pfPlayerLockLandscape();
+  });
+});
 /* Settings popover (volume, captions, replay). One open at a time; a click
    anywhere else closes it. */
 function studioToggleSettings(sampleId, ev){
@@ -2259,3 +2396,126 @@ function goChapterContents(chid){
   catch(e){ if(window.console) console.error('studio init failed', item[0], e); }
 });
 
+
+/* PLAYER UDEMY LOCK v10 (16 Dec 2026): Udemy/Coursera player shell.
+   Top title + three-dot menu (right) opening a semi-transparent
+   course-content overlay; slide rendered immediately so the stage is
+   never blank; every button wired to the existing studio controls.
+   Same behaviour mobile and desktop. */
+(function(){
+  function fmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+  function beatsFor(root,id){
+    var out=[],st=window.PA_STUDIOS&&PA_STUDIOS[id];
+    if(st&&st.data&&st.data.scenes&&st.data.scenes.length===1){
+      (st.data.scenes[0].beats||[]).forEach(function(b){out.push({t:(b.t0!=null?b.t0:b.start)||0,title:b.title||b.note||'Lesson point'});});
+      if(out.length)return out;
+    }
+    (document.getElementById('pf-beats-'+id)||document).querySelectorAll('.pf-beat[data-pf-seek]').forEach(function(li){
+      var t=li.querySelector('.pf-beat-title');
+      out.push({t:parseFloat(li.getAttribute('data-pf-seek'))||0,title:t?t.textContent.trim():'Lesson point'});
+    });
+    return out;
+  }
+  function seek(id,t){
+    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
+    if(st&&st.total&&typeof studioSeekVirtual==='function'){
+      studioSeekVirtual(id,Math.max(0,Math.min(999,t/st.total*1000)));return;
+    }
+    var a=document.getElementById('studio-audio-'+id);
+    if(a){try{a.currentTime=t;}catch(e){}}
+  }
+  function playToggle(id){
+    if(window.PA_STUDIOS&&PA_STUDIOS[id]&&typeof studioTogglePlay==='function'){studioTogglePlay(id);return;}
+    var a=document.getElementById('studio-audio-'+id);if(!a)return;
+    if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}else a.pause();
+  }
+  function ensureSlide(root,canvas,id){
+    var card=canvas.querySelector('.pf-sync-card');
+    if(!card){
+      card=document.createElement('div');card.className='pf-sync-card';
+      card.innerHTML='<p class="pf-sync-title"></p><p class="pf-sync-text"></p><ul class="pf-sync-points"></ul>';
+      canvas.appendChild(card);
+    }
+    var a=document.getElementById('studio-audio-'+id);
+    if(window.PA_STUDIOS&&PA_STUDIOS[id]&&typeof pfSyncCard==='function'){
+      try{pfSyncCard(id,a?a.currentTime||0:0);}catch(e){}
+    }
+    var title=card.querySelector('.pf-sync-title'),text=card.querySelector('.pf-sync-text');
+    if(title&&!title.textContent.trim()){
+      var h=document.querySelector('.lesson-main h1');
+      title.textContent=h?h.textContent.trim():'Lesson';
+    }
+    if(text&&!text.textContent.trim()){
+      var cap=document.getElementById('studio-caption-'+id);
+      var bs=beatsFor(root,id);
+      text.textContent=cap?cap.textContent.trim():(bs.length?bs[0].title:'Tap play to start the lesson.');
+    }
+    return card;
+  }
+  function build(root){
+    var id=(root.id||'').replace(/^studio-/,'');if(!id)return;
+    var player=root.querySelector('.player'),canvas=root.querySelector('.studio-canvas');
+    if(!player||!canvas)return;
+    ensureSlide(root,canvas,id);
+    if(canvas.querySelector('.pf-udemy-top'))return;
+    var h=document.querySelector('.lesson-main h1');
+    var top=document.createElement('div');top.className='pf-udemy-top';
+    var ttl=document.createElement('span');ttl.className='pf-udemy-title';
+    ttl.textContent=h?h.textContent.trim():'Lesson';top.appendChild(ttl);
+    var dots=document.createElement('button');dots.type='button';dots.className='pf-udemy-dots';
+    dots.setAttribute('aria-label','Lesson menu');dots.setAttribute('aria-expanded','false');
+    dots.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
+    top.appendChild(dots);canvas.appendChild(top);
+    var menu=document.createElement('aside');menu.className='pf-udemy-menu';
+    menu.setAttribute('aria-label','Course content');
+    var head=document.createElement('div');head.className='pf-udemy-menu-head';
+    head.innerHTML='<b>Course content</b>';
+    var close=document.createElement('button');close.type='button';close.className='pf-udemy-close';
+    close.setAttribute('aria-label','Close menu');close.textContent='\u00d7';head.appendChild(close);
+    menu.appendChild(head);
+    var list=document.createElement('div');
+    beatsFor(root,id).forEach(function(b,i){
+      var btn=document.createElement('button');btn.type='button';btn.className='pf-udemy-beat';
+      btn.dataset.t=b.t;
+      var tm=document.createElement('span');tm.className='pf-udemy-beat-time';tm.textContent=fmt(b.t);
+      var tx=document.createElement('span');tx.textContent=(i+1)+'. '+b.title;
+      btn.appendChild(tm);btn.appendChild(tx);
+      btn.addEventListener('click',function(){seek(id,b.t);playToggleIfPaused(id);setOpen(false);});
+      list.appendChild(btn);
+    });
+    menu.appendChild(list);
+    var actions=document.createElement('div');actions.className='pf-udemy-actions';
+    function act(label,fn){var b=document.createElement('button');b.type='button';b.className='pf-udemy-action';b.textContent=label;b.addEventListener('click',function(){fn(b);});actions.appendChild(b);return b;}
+    var playBtn=act('Play / Pause',function(){playToggle(id);});
+    act('Restart',function(){seek(id,0);playToggleIfPaused(id);setOpen(false);});
+    act('Transcript',function(){setOpen(false);if(typeof studioOpenTranscript==='function')studioOpenTranscript(id);});
+    act('Captions',function(){if(typeof studioToggleCaptions==='function')studioToggleCaptions(id);});
+    act('Speed',function(b){if(typeof studioCycleSpeed==='function')studioCycleSpeed(id);
+      var st=window.PA_STUDIOS&&PA_STUDIOS[id];b.textContent='Speed '+(st?st.audio.playbackRate:1)+'x';});
+    act('Fullscreen',function(){setOpen(false);if(typeof studioFullscreen==='function')studioFullscreen(id);});
+    menu.appendChild(actions);canvas.appendChild(menu);
+    function playToggleIfPaused(x){var a=document.getElementById('studio-audio-'+x);if(a&&a.paused)playToggle(x);}
+    function setOpen(on){menu.classList.toggle('pf-open',!!on);dots.setAttribute('aria-expanded',on?'true':'false');}
+    dots.addEventListener('click',function(ev){ev.stopPropagation();setOpen(!menu.classList.contains('pf-open'));});
+    close.addEventListener('click',function(ev){ev.stopPropagation();setOpen(false);});
+    menu.addEventListener('click',function(ev){ev.stopPropagation();});
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape')setOpen(false);});
+    var audio=document.getElementById('studio-audio-'+id);
+    if(audio){
+      var sync=function(){
+        ensureSlide(root,canvas,id);
+        var bs=menu.querySelectorAll('.pf-udemy-beat'),cur=-1;
+        bs.forEach(function(b,i){if(audio.currentTime>=parseFloat(b.dataset.t||0))cur=i;});
+        bs.forEach(function(b,i){b.classList.toggle('pf-active',i===cur);});
+        playBtn.textContent=audio.paused?'Play':'Pause';
+      };
+      audio.addEventListener('timeupdate',sync);
+      audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
+      sync();
+    }
+  }
+  function initAll(){document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAll);else initAll();
+  [400,1200,3000].forEach(function(ms){setTimeout(initAll,ms);});
+  setInterval(initAll,4000);
+})();

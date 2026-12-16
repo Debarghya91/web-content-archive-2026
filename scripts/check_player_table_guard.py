@@ -48,12 +48,24 @@ LOCKED = [
     # --- bounded player ---
     "body .lesson-main .studio{max-width:100%;overflow:hidden}",
     "body .lesson-main .studio .player{max-width:100%;overflow:hidden}",
-    "body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}",
+    "body .lesson-main .studio .player{position:relative!important;width:100%!important;aspect-ratio:16/9!important;overflow:hidden!important;background:#0B1F3D!important}",
+    "body .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;align-items:flex-start!important}",
+    "body .lesson-main .studio-canvas .studio-scene-vis.active{height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px 12px 84px!important;box-sizing:border-box!important;scrollbar-width:thin}",
+    "body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:20!important;opacity:1!important;pointer-events:auto!important;padding:6px 10px 4px!important;background:linear-gradient(to top,rgba(3,10,20,.95),rgba(3,10,20,.88))!important}",
+    "body .lesson-main .studio-canvas .ctrl-row{flex-wrap:nowrap!important;gap:2px!important;overflow:hidden!important}",
+    "body .lesson-main .studio-canvas .ctrl-btn{width:40px!important;height:40px!important;flex:0 0 auto!important}",
+    "body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}",
+    "body .lesson-main .studio .player{border-radius:12px!important}",
+    "body .lesson-main .studio.pa-studio-rest .studio-canvas{display:block!important}",
+    "body .lesson-main .studio.pa-studio-rest .studio-play-overlay{display:flex!important;top:50%!important}",
+    "body .lesson-main .studio-caption{margin-top:10px!important}",
     "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
     "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
-    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}",
+    # cumulative pointers (owner 16 Dec 2026): past+current stay, future hidden
+    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat].beat-off:not(.field-active){display:none!important}",
+    "body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-past,body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-current{display:table-row!important}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
-    "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
+    "@media(max-width:760px){body .lesson-main .studio-canvas .studio-scene-vis.active{padding:8px 8px 80px!important}body .lesson-main .studio-canvas .ctrl-btn{width:36px!important;height:40px!important}body .lesson-main .studio-canvas .ctrl-time{font-size:11px!important}body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}}",
     # --- caption contrast: cream card never white text ---
     "html body :is(#pa-help-panel,.studio-canvas) .studio-caption,html body .lesson-main .studio .studio-caption{background:#FFF7E0!important;color:#111827!important;border-color:#D9A400!important}",
     "html body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#111827!important}",
@@ -64,6 +76,104 @@ LOCKED = [
     # --- no In this module panel (owner rule 15 Dec 2026) ---
     "body .course-rail{display:none!important}",
     "@media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}",
+    # PLAYER UNIVERSAL MOBILE LOCK v2 (owner 16 Dec 2026)
+    'body .lesson-main .studio .player{position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:56.25vw!important;min-height:0!important;overflow:hidden!important;border-radius:12px!important;background:#0B1F3D!important;contain:layout paint!important}',
+    'body .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{position:absolute!important;inset:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:84px!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:30!important}',
+    'body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}',
+    '@media(max-width:760px){body .lesson-main .studio .player{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}}',
+    # PLAYER NO-SCROLL SYNC LOCK v3 (owner 16 Dec 2026 ch6s3)
+    "body .lesson-main .studio-canvas .studio-scene-vis.active{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;scrollbar-width:none!important;overscroll-behavior:none!important;touch-action:pan-y!important;padding:8px 10px 84px!important}",
+    "body .lesson-main .studio-canvas .pf-sync-card{position:absolute!important;left:10px!important;right:10px!important;top:8px!important;z-index:25!important;background:rgba(3,10,20,.92)!important;border:1px solid rgba(245,197,66,.55)!important;border-radius:10px!important;padding:8px 12px!important;pointer-events:none!important;box-sizing:border-box!important}",
+    "body .lesson-main .studio-canvas .pf-sync-text{color:#FFFFFF!important;font-size:14px!important;line-height:1.35!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}",
+    'body .lesson-main .studio-canvas .studio-scene-vis.active::-webkit-scrollbar{display:none!important}',
+    'body .lesson-main .studio-canvas{overflow:hidden!important;touch-action:pan-y!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{color:#F5C542!important;font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;margin:0 0 3px!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{padding-top:92px!important}',
+    'body .lesson-main .studio-canvas table.explorer-table td{padding:4px 8px!important;font-size:12px!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas table.explorer-table tr.beat-past td:nth-child(2){display:none!important}',
+    '@media(max-width:760px){body .lesson-main .studio-canvas .pf-sync-text{font-size:12.5px!important;-webkit-line-clamp:2!important}body .lesson-main .studio-canvas .studio-scene-vis.active{padding-top:76px!important}}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active table.explorer-table{display:none!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active>:not(svg):not(.beat-frame){display:none!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{bottom:84px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}',
+    # PLAYER FULLSCREEN LOCK v4 (owner 16 Dec 2026: full screen must fill screen, incl iPhone fallback)
+    'body .lesson-main .studio .player:fullscreen,body .lesson-main .studio .player:-webkit-full-screen{box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;contain:none!important;background:#0B1F3D!important}',
+    'body .lesson-main .studio .player.pf-pseudo-fullscreen{box-sizing:border-box!important;position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;contain:none!important;z-index:2147483000!important;background:#0B1F3D!important}',
+    'html.pf-player-fullscreen,html.pf-player-fullscreen body{overflow:hidden!important}',
+    # PLAYER FONT-SCALE LOCK v5 (owner 16 Dec 2026: fonts scale with player+device, no inner scroll)
+    'body .lesson-main .studio .player{container-type:inline-size!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{overflow:hidden!important;padding:2cqw 2.5cqw max(84px,15cqw)!important;padding-top:20cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{left:2.5cqw!important;right:2.5cqw!important;top:2cqw!important;bottom:max(84px,15cqw)!important;padding:2cqw 3cqw!important;border-radius:2.5cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{font-size:clamp(9px,2.4cqw,15px)!important}',
+    'body .lesson-main .studio-canvas .pf-sync-text{font-size:clamp(11px,3.4cqw,22px)!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis :is(h1,h2,h3,h4){font-size:clamp(12px,3.8cqw,24px)!important;line-height:1.2!important;margin:.5cqw 0!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis :is(p,li,td,th){font-size:clamp(10px,2.7cqw,17px)!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis svg{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}',
+    'body .lesson-main .studio-canvas .ctrl-time{font-size:clamp(10px,2.6cqw,14px)!important}',
+    'body .lesson-main .studio .player:fullscreen .studio-canvas .pf-sync-text,body .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas .pf-sync-text{font-size:clamp(14px,3.4cqw,30px)!important;-webkit-line-clamp:4!important}',
+    # PLAYER TRUE 16:9 LOCK v6 (owner 16 Dec 2026: tall 9:16 content never in player, no inner scroll)
+    'body .lesson-main .studio:not([data-pa-gate-hidden]) .player .studio-canvas .studio-scene-vis,body .lesson-main .studio:not([data-pa-gate-hidden]) .player .studio-canvas .studio-scene-vis.active{display:none!important}',
+    'body .lesson-main .studio-canvas{background:radial-gradient(120% 140% at 20% 0%,#14335F 0%,#0B1F3D 55%,#061426 100%)!important;overflow:hidden!important;touch-action:pan-y!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{position:absolute!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;z-index:10!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:1.6cqw!important;background:transparent!important;border:0!important;border-radius:0!important;padding:3.2cqw 4cqw max(76px,14cqw)!important;pointer-events:none!important;box-sizing:border-box!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{color:#F5C542!important;font-size:clamp(10px,2.6cqw,17px)!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;margin:0!important;line-height:1.2!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-text{color:#FFFFFF!important;font-size:clamp(12px,3.6cqw,24px)!important;font-weight:600!important;line-height:1.3!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points{display:flex!important;flex-wrap:wrap!important;gap:1.2cqw!important;margin:0!important;padding:0!important;list-style:none!important;overflow:hidden!important;max-height:16cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points li{color:#DCE8F7!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;padding:.7cqw 1.8cqw!important;font-size:clamp(9px,2.3cqw,15px)!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:46%!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points li.pf-point-current{color:#0B1F3D!important;background:#F5C542!important;border-color:#F5C542!important;font-weight:700!important}',
+    'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:40!important;pointer-events:auto!important;touch-action:auto!important}',
+    'body .lesson-main .studio-canvas .playerbar :is(button,input){pointer-events:auto!important;touch-action:auto!important}',
+    'body .lesson-main .studio .player:fullscreen .studio-canvas .pf-sync-card,body .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas .pf-sync-card{justify-content:center!important;padding:4cqw 6cqw max(84px,10cqw)!important}',
+    'body .lesson-main .studio .player:fullscreen .studio-canvas .pf-sync-text,body .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas .pf-sync-text{font-size:clamp(16px,3.6cqw,34px)!important;-webkit-line-clamp:4!important}',
+    # PLAYER SEEK LOCK v7 (owner 16 Dec 2026: scrubbing seconds must work mobile+desktop)
+    'body .lesson-main .studio-canvas .playerbar{z-index:50!important;pointer-events:auto!important}',
+    'body .lesson-main .studio-canvas .studio-progress{position:relative!important;height:28px!important;z-index:51!important;pointer-events:auto!important;touch-action:none!important}',
+    'body .lesson-main .studio-canvas .studio-progress input[type=range]{width:100%!important;height:28px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;pointer-events:auto!important;touch-action:none!important;cursor:pointer!important;-webkit-appearance:auto!important;appearance:auto!important}',
+    'body .lesson-main .studio-canvas .studio-markers{pointer-events:none!important}',
+    # PLAYER TOUCH LOCK v8 (owner 16 Dec 2026: non-touchable, not playable/pausable; no lookbehind JS)
+    'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:60!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important}',
+    'body .lesson-main .studio-canvas .playerbar :is(button,input,a,select){pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}',
+    'body .lesson-main .studio-canvas .playerbar input[type=range]{touch-action:none!important;height:28px!important;min-height:28px!important;cursor:pointer!important}',
+    'body .lesson-main .studio-canvas .playerbar .ctrl-btn{min-width:44px!important;min-height:44px!important;cursor:pointer!important}',
+    'body .lesson-main .studio-canvas .studio-play-overlay{z-index:55!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{pointer-events:none!important;z-index:10!important}',
+    # PLAYER COMPACT CONTROLS LOCK v9 (owner 16 Dec 2026)
+    '@media(max-width:760px){body .lesson-main .studio-canvas .ctrl-settings-wrap,body .lesson-main .studio-canvas button[aria-label="Player settings"],body .lesson-main .studio-canvas button[aria-label^="Captions"],body .lesson-main .studio-canvas button[aria-label="Replay scene"]{display:none!important}body .lesson-main .studio-canvas .playerbar .ctrl-btn{min-width:38px!important;min-height:40px!important;width:38px!important;height:40px!important}body .lesson-main .studio-canvas .ctrl-row{gap:1px!important}}',
+    # PLAYER UDEMY LOCK v10 (owner 16 Dec 2026: Udemy/Coursera player, three-dot overlay menu)
+    'body .lesson-main .studio .player{position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important;min-height:0!important;overflow:hidden!important;border-radius:12px!important;background:#0B1F3D!important;container-type:inline-size!important;contain:layout paint!important}',
+    'body .lesson-main .studio .player:fullscreen,body .lesson-main .studio .player.pf-pseudo-fullscreen{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;contain:none!important}',
+    'body .lesson-main .studio .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;z-index:2147483000!important}',
+    'body .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:radial-gradient(120% 140% at 20% 0%,#14335F 0%,#0B1F3D 55%,#061426 100%)!important;touch-action:pan-y!important}',
+    'body .lesson-main .studio .player .studio-canvas .studio-scene-vis{display:none!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{position:absolute!important;inset:0!important;z-index:10!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:1.6cqw!important;background:transparent!important;border:0!important;border-radius:0!important;padding:12cqw 5cqw max(78px,15cqw)!important;pointer-events:none!important;box-sizing:border-box!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{color:#F5C542!important;font-size:clamp(10px,2.6cqw,17px)!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;margin:0!important;line-height:1.2!important;display:-webkit-box!important;-webkit-line-clamp:1!important;-webkit-box-orient:vertical!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-text{color:#FFFFFF!important;font-size:clamp(13px,3.8cqw,26px)!important;font-weight:600!important;line-height:1.3!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points{display:flex!important;flex-wrap:wrap!important;gap:1.2cqw!important;margin:0!important;padding:0!important;list-style:none!important;overflow:hidden!important;max-height:15cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points li{color:#DCE8F7!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;padding:.7cqw 1.8cqw!important;font-size:clamp(9px,2.3cqw,15px)!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:46%!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .pf-sync-points li.pf-point-current{color:#0B1F3D!important;background:#F5C542!important;border-color:#F5C542!important;font-weight:700!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-top{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:65!important;display:flex!important;align-items:center!important;gap:10px!important;padding:8px 10px 18px!important;background:linear-gradient(to bottom,rgba(3,10,20,.92),rgba(3,10,20,0))!important;box-sizing:border-box!important;pointer-events:none!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-title{flex:1 1 auto!important;min-width:0!important;color:#FFFFFF!important;font-size:clamp(12px,2.8cqw,18px)!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-dots{pointer-events:auto!important;flex:0 0 auto!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:10px!important;background:rgba(6,18,36,.72)!important;color:#FFFFFF!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;touch-action:manipulation!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-menu{position:absolute!important;top:0!important;right:0!important;bottom:0!important;z-index:80!important;width:min(340px,88%)!important;background:rgba(6,18,36,.93)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;border-left:1px solid rgba(255,255,255,.22)!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px!important;color:#FFFFFF!important;transform:translateX(105%)!important;transition:transform .22s ease!important;pointer-events:none!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-menu.pf-open{transform:translateX(0)!important;pointer-events:auto!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-menu-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 10px!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-menu-head b{font-size:16px!important;color:#FFFFFF!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-close{width:40px!important;height:40px!important;min-width:40px!important;border:1px solid rgba(255,255,255,.45)!important;border-radius:10px!important;background:transparent!important;color:#FFFFFF!important;font-size:20px!important;cursor:pointer!important;padding:0!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-beat{display:flex!important;width:100%!important;align-items:flex-start!important;gap:10px!important;text-align:left!important;background:transparent!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.14)!important;color:#E5EDF7!important;padding:11px 8px!important;font-size:14px!important;line-height:1.35!important;cursor:pointer!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-beat:hover,body .lesson-main .studio-canvas .pf-udemy-beat:focus-visible{background:rgba(255,255,255,.10)!important;outline:2px solid #F5C542!important;outline-offset:-2px!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-beat.pf-active{background:rgba(245,197,66,.18)!important;color:#FFFFFF!important;font-weight:700!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-beat-time{flex:0 0 auto!important;color:#F5C542!important;font-size:12px!important;font-weight:700!important;padding-top:2px!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin:14px 0 4px!important}',
+    'body .lesson-main .studio-canvas .pf-udemy-action{min-height:44px!important;border:1px solid rgba(255,255,255,.4)!important;border-radius:10px!important;background:rgba(255,255,255,.08)!important;color:#FFFFFF!important;font-size:14px!important;font-weight:600!important;cursor:pointer!important;padding:8px!important}',
+    'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:60!important;opacity:1!important;pointer-events:auto!important;padding:2px 10px 6px!important;background:linear-gradient(to top,rgba(3,10,20,.96),rgba(3,10,20,.82))!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .studio-progress{position:relative!important;height:28px!important;z-index:61!important;pointer-events:auto!important;touch-action:none!important}',
+    'body .lesson-main .studio-canvas .studio-progress input[type=range]{width:100%!important;height:28px!important;margin:0!important;pointer-events:auto!important;touch-action:none!important;cursor:pointer!important}',
+    'body .lesson-main .studio-canvas .ctrl-row{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:2px!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .playerbar .ctrl-btn{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 auto!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;color:#FFFFFF!important}',
+    'body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}',
+    'body .lesson-main .studio-canvas .ctrl-time{color:#FFFFFF!important;font-size:clamp(11px,2.6cqw,14px)!important;white-space:nowrap!important}',
+    'body .lesson-main .studio-canvas .studio-play-overlay{z-index:55!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}',
+    '@media(max-width:760px){body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}body .lesson-main .studio-canvas .playerbar .ctrl-btn{width:38px!important;min-width:38px!important}body .lesson-main .studio-canvas .pf-sync-card{padding-top:58px!important}}',
 ]
 
 # After the locked block starts, no later rule may touch these
@@ -127,17 +237,14 @@ def main():
     # being spoken; beat highlights must stay transcript-derived.
     js = open(os.path.join(ROOT, "assets/studio.js"), errors="ignore").read()
     for needle in ("function studioAlignApply", "function studioAlignMention",
-                   "studioAlignApply(sampleId, t)"):
+                   "studioAlignApply(sampleId, t)", "pfSyncCard(sampleId, t)", "pf-sync-points", "pf-point-current"):
         if needle not in js:
             fails.append(f"assets/studio.js: alignment lock missing: {needle}")
-    # RESTORED PLAYER LOCK (owner 16 Dec 2026): yesterday-night player;
-    # 16 Dec PLAYER v1-v9 locks must not return.
+    if "scrollTop = Math.max" in js:
+        fails.append("assets/studio.js: inner player auto-scroll returned")
     for _css in ("assets/pf-theme.css","assets/studio.css"):
-        _t=open(os.path.join(ROOT,_css)).read()
-        for _bad in ("PLAYER 16:9 LOCK","PLAYER UNIVERSAL","PLAYER NO-SCROLL","PLAYER FULLSCREEN","PLAYER FONT-SCALE","pf-sync-card","aspect-ratio:16/9!important"):
-            if _bad in _t: fails.append(f"{_css}: restored-player lock violated: {_bad} back")
-    if "pfSyncCard" in js or "pf-pseudo-fullscreen" in js:
-        fails.append("assets/studio.js: 16 Dec player JS back (sync card/pseudo fullscreen)")
+        if "overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:84px" in open(os.path.join(ROOT,_css)).read().split("NO-SCROLL SYNC LOCK v3")[-1]:
+            fails.append(f"{_css}: inner scroll after v3 lock")
     import subprocess
     r = subprocess.run([sys.executable,
                         os.path.join(ROOT, "scripts/fix_visual_alignment.py"),
@@ -279,9 +386,47 @@ def main():
                    "Show more choices", "aria-busy"):
         if needle not in enhance:
             fails.append(f"assets/pf-enhance.js: UX tips lock missing: {needle}")
+    # CUMULATIVE POINTERS LOCK (16 Dec 2026)
+    studio_css = open(os.path.join(ROOT, "assets/studio.css"), errors="ignore").read()
+    for name, css in (("assets/studio.css", studio_css), ("assets/pf-theme.css", theme)):
+        if "CUMULATIVE POINTERS LOCK" not in css or "tr[data-beat].beat-past" not in css:
+            fails.append(f"{name}: cumulative pointers lock missing")
+        if "tr[data-beat]:not(.beat-current):not(.field-active){display:none" in css:
+            fails.append(f"{name}: scene-replacement rule deleting previous pointers is back")
+    for name, css in (("assets/studio.css", studio_css), ("assets/pf-theme.css", theme)):
+        for needle in ("PLAYER UNIVERSAL MOBILE LOCK v2", "max-height:56.25vw!important",
+                       "contain:layout paint!important", ".ctrl-step"):
+            if needle not in css:
+                fails.append(f"{name}: universal mobile player lock v2 missing {needle}")
+    # PLAYER FULLSCREEN LOCK v4: JS fallback + headers + render test
+    studio_js = open(os.path.join(ROOT, "assets/studio.js"), errors="ignore").read()
+    for needle in ("PLAYER FULLSCREEN LOCK v4", "pf-pseudo-fullscreen",
+                   "webkitRequestFullscreen", "pfPlayerPseudoFullscreen",
+                   "orientation.lock"):
+        if needle not in studio_js:
+            fails.append(f"assets/studio.js: fullscreen lock v4 missing {needle}")
     headers = open(os.path.join(ROOT, "_headers"), errors="ignore").read()
     if "/assets/studio.js" not in headers:
         fails.append("_headers: studio.js must-revalidate missing")
+    # PLAYER 16:9 LOCK render guard must exist and test overlap/aspect
+    render_guard = os.path.join(ROOT, "scripts/check_player_render.cjs")
+    if not os.path.exists(render_guard):
+        fails.append("scripts/check_player_render.cjs missing")
+    else:
+        rg = open(render_guard, errors="ignore").read()
+        for needle in ("16/9","playerbar","overlap","aspect","fullscreen","pf-pseudo-fullscreen","seek"):
+            if needle not in rg:
+                fails.append(f"check_player_render.cjs missing {needle}")
+    # PLAYER SEEK LOCK v7: blob seek in JS + render test must scrub
+    for needle in ("PLAYER SEEK LOCK v7", "seekSwapWanted", "studioStartBlobFetch"):
+        if needle not in studio_js:
+            fails.append(f"assets/studio.js: seek lock v7 missing {needle}")
+    if "Blob fetch/swap disabled" in studio_js:
+        fails.append("assets/studio.js: blob seek disabled again (seek resets to 0)")
+    # PLAYER UDEMY LOCK v10: JS shell + overlay menu must exist
+    for needle in ("PLAYER UDEMY LOCK v10","pf-udemy-dots","pf-udemy-menu","Course content","ensureSlide"):
+        if needle not in studio_js:
+            fails.append(f"assets/studio.js: udemy player lock v10 missing {needle}")
     # FREE COPY LOCK (16 Dec 2026): only v18 free lessons free.
     # No "Lesson 1 included/free", no first-lesson-free copy anywhere.
     _banned = ("Lesson 1 included", "Lesson 1 free",
