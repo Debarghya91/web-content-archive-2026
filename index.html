@@ -23,7 +23,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Payments Training Hub", "url": "https://www.paymentstraininghub.com", "sameAs": ["https://www.linkedin.com/company/payments-training-hub"]}, {"@type": "WebSite", "name": "Payments Training Hub", "url": "https://www.paymentstraininghub.com", "description": "Payments Training Hub: MBA-level payments training for MBA students, college students and MBA aspirants, across 103 modules covering ISO 20022, SWIFT, SEPA, cross-border payments, cards and settlement.", "inLanguage": "en"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Payments Training Hub", "description": "MBA-level payments training for MBA students, college students and MBA aspirants, with end-to-end solutions, across 103 modules and 15 domains, covering ISO 20022, SWIFT, SEPA, cross-border payments, cards, clearing and settlement, with simulators, labs and tests.", "provider": {"@type": "Organization", "name": "Payments Training Hub", "url": "https://www.paymentstraininghub.com", "sameAs": ["https://www.linkedin.com/company/payments-training-hub"]}, "inLanguage": "en", "isAccessibleForFree": true, "educationalLevel": "Beginner to advanced", "audience": {"@type": "EducationalAudience", "educationalRole": ["MBA student", "college student", "MBA aspirant", "business analyst"]}, "about": ["Payments", "ISO 20022", "SWIFT", "SEPA", "Cross-border payments", "Cards", "Clearing and settlement", "MBA case studies", "Capstone projects"]}</script>
 <link rel="preconnect" href="https://eofsotgclhwsdwvbbtib.supabase.co" crossorigin>
-<link rel="stylesheet" href="assets/pf-theme.css?v=20261215nomodulepanel">
+<link rel="stylesheet" href="assets/pf-theme.css?v=20261216aceternity">
 <style>
 
 .situations-hero{background:#0B1B30;border:1px solid #1E3A5F;border-radius:12px;padding:24px 28px;color:#E2E8F0}
@@ -697,5 +697,27 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 </script>
 <nav aria-label="Payments training topics" style="padding:18px;text-align:center"><a href="/business-analyst-payments-training">Payments Business Analyst Training</a> · <a href="/banking-business-analyst-training">Banking Business Analyst Training</a> · <a href="/career-vault">Career Vault Company Interviews</a> · <a href="/courses">Free Payments Lessons</a></nav>
+<script>
+/* Aceternity homepage: spotlight tracking + infinite quote cards.
+   Progressive only; reduced-motion and no-JS keep the static grid. */
+(function(){
+  document.querySelectorAll('body.pf-home .pth-card').forEach(function(card){
+    card.addEventListener('pointermove',function(e){
+      var r=card.getBoundingClientRect(); if(!r.width||!r.height) return;
+      card.style.setProperty('--pf-mx',((e.clientX-r.left)/r.width*100)+'%');
+      card.style.setProperty('--pf-my',((e.clientY-r.top)/r.height*100)+'%');
+    },{passive:true});
+  });
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var q=document.querySelector('body.pf-home .pth-quotes');
+  if(!q||q.children.length<2) return;
+  var wrap=document.createElement('div'); wrap.className='pf-infinite-wrap';
+  q.parentNode.insertBefore(wrap,q); wrap.appendChild(q);
+  Array.prototype.slice.call(q.children).forEach(function(node){
+    var clone=node.cloneNode(true); clone.setAttribute('aria-hidden','true'); q.appendChild(clone);
+  });
+  q.classList.add('pf-infinite');
+})();
+</script>
 </body>
 </html>

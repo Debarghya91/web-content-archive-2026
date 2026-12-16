@@ -3126,6 +3126,46 @@ body.pf-home .pf-hero-landing{background:radial-gradient(600px 300px at 85% -10%
 body.pf-home .pf-stripe-card{transition:transform .25s ease,box-shadow .25s ease}
 body.pf-home .pf-stripe-card:hover,body.pf-home .pf-stripe-card:focus-within{transform:translateY(-3px);box-shadow:0 14px 34px rgba(11,23,42,.18)}
 @media(prefers-reduced-motion:reduce){body.pf-home .pf-stripe-card{transition:none}body.pf-home .pf-stripe-card:hover{transform:none}}
+/* Aceternity batch 2, homepage only (16 Dec 2026): bento grid,
+   moving border, infinite cards, timeline, spotlight pricing.
+   Progressive enhancement: no layout/content change on mobile
+   except the timeline rail; reduced-motion keeps static cards. */
+@property --pf-border-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes pf-moving-border{to{--pf-border-angle:360deg}}
+@keyframes pf-infinite-cards{to{transform:translateX(calc(-50% - 7px))}}
+/* Spotlight pricing: glow follows pointer (JS sets --pf-mx/--pf-my),
+   static centre glow on hover/focus without JS. */
+body.pf-home .pth-card{isolation:isolate}
+body.pf-home .pth-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(320px circle at var(--pf-mx,50%) var(--pf-my,50%),rgba(245,197,66,.16),transparent 65%);opacity:0;transition:opacity .25s ease;pointer-events:none;z-index:0}
+body.pf-home .pth-card:hover::after,body.pf-home .pth-card:focus-within::after{opacity:1}
+/* Moving border on the All-in-One (best value) pricing card. */
+body.pf-home .pth-best::before{content:"";position:absolute;inset:-2px;border-radius:22px;padding:2px;box-sizing:border-box;background:conic-gradient(from var(--pf-border-angle),transparent 0 68%,#ffe08a 82%,#22d3ee 90%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:pf-moving-border 5s linear infinite}
+/* Infinite learner-quote cards (JS clones once, aria-hidden). */
+body.pf-home .pf-infinite-wrap{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+body.pf-home .pth-quotes.pf-infinite{display:flex;width:max-content;max-width:none;animation:pf-infinite-cards 38s linear infinite}
+body.pf-home .pth-quotes.pf-infinite blockquote{flex:0 0 min(340px,82vw)}
+body.pf-home .pf-infinite-wrap:hover .pf-infinite,body.pf-home .pf-infinite-wrap:focus-within .pf-infinite{animation-play-state:paused}
+@media(min-width:901px){
+/* Bento grid: Learn by doing, wide-narrow / narrow-wide. */
+body.pf-home .pf-doing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.pf-home .pf-doing-card:nth-child(1),body.pf-home .pf-doing-card:nth-child(4){grid-column:span 2}
+/* Timeline: New to Business Analysis 3 steps. */
+body.pf-home .new-ba-grid{position:relative;margin-top:36px}
+body.pf-home .new-ba-grid::before{content:"";position:absolute;left:16.66%;right:16.66%;top:-19px;height:2px;background:linear-gradient(90deg,#d6a94d,#22d3ee);border-radius:2px}
+body.pf-home .new-ba-card{position:relative}
+body.pf-home .new-ba-card::before{content:"";position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#d6a94d;border:3px solid #fff;box-shadow:0 2px 8px rgba(11,23,42,.25);box-sizing:border-box;z-index:1}
+}
+@media(max-width:900px){
+/* Timeline rail, vertical on small screens. */
+body.pf-home .new-ba-grid{position:relative;padding-left:28px}
+body.pf-home .new-ba-grid::before{content:"";position:absolute;left:8px;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,#d6a94d,#22d3ee);border-radius:2px}
+body.pf-home .new-ba-card{position:relative}
+body.pf-home .new-ba-card::before{content:"";position:absolute;top:24px;left:-27px;width:14px;height:14px;border-radius:50%;background:#d6a94d;border:3px solid #fff;box-shadow:0 2px 8px rgba(11,23,42,.25);box-sizing:border-box;z-index:1}
+}
+@media(prefers-reduced-motion:reduce){
+body.pf-home .pth-best::before,body.pf-home .pth-quotes.pf-infinite{animation:none}
+body.pf-home .pth-card::after{transition:none}
+}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}
