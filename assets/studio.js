@@ -3163,3 +3163,19 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  },true);
  document.addEventListener('fullscreenchange',function(){setTimeout(syncAll,120);setTimeout(syncAll,450);});
 })();
+
+/* PLAYER FINAL20261217J no blink guard write only change */
+(function(){
+ var seen=new WeakMap();
+ function fix(){
+  document.querySelectorAll('.player video,.studio-scene-vis').forEach(function(n){
+   var key=n.style.opacity+'|'+n.style.visibility;
+   if(seen.get(n)!==key){seen.set(n,key);
+    if(n.style.opacity&&n.style.opacity!=='1')n.style.setProperty('opacity','1','important');
+    if(n.style.visibility&&n.style.visibility!=='visible')n.style.setProperty('visibility','visible','important');}
+  });
+  document.querySelectorAll('.player.pfu-hide-controls').forEach(function(p){
+   var a=p.querySelector('audio');if(!a||a.paused)p.classList.remove('pfu-hide-controls');});
+ }
+ fix();setInterval(fix,2000);
+})();
