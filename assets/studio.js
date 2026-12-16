@@ -1091,7 +1091,6 @@ function studioRefresh(sampleId, tOverride){
   });
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
   studioAlignApply(sampleId, t);
-  pfSyncCard(sampleId, t);
   studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
   var slider = document.getElementById('studio-slider-' + sampleId);
@@ -1263,13 +1262,11 @@ function studioAutoMapFields(vis, scene, beatIdx, danglingText){
    captions and beats). Arbitrary beat highlights no longer win. */
 function studioAlignSentences(scene){
   var tr = String(scene.transcript || '');
-  var parts = tr.split(/(?<=[.!?])\s+(?=[A-Z])/);
-  var out = [], pos = 0;
-  parts.forEach(function(part){
-    var txt = part.trim(); if(!txt) return;
-    var idx = tr.indexOf(txt, pos); if(idx < 0) idx = pos;
-    out.push({text: txt.toLowerCase(), start: idx}); pos = idx + txt.length;
-  });
+  var out = [], re = /[^.!?]+[.!?]+|\S[^.!?]*$/g, m;
+  while((m = re.exec(tr)) !== null){
+    if(m[0].trim()) out.push({text: m[0].toLowerCase(), start: m.index});
+    if(m.index + m[0].length >= tr.length) break;
+  }
   var dur = scene.duration_sec || 0, total = Math.max(1, tr.length);
   out.forEach(function(s){ s.t0 = dur * s.start / total; });
   return out;
@@ -1344,39 +1341,10 @@ function studioAlignApply(sampleId, t){
     });
     if(current){
       var cv = vis.closest ? vis.closest('.studio-canvas') : null;
-      /* v3: never scroll inside player */
+      if(cv) cv.scrollTop = Math.max(0, current.offsetTop - 70);
     }
   } catch(e){ if(window.console) console.error('studio align failed', sampleId, e); }
 }
-
-/* PLAYER NO-SCROLL SYNC LOCK v3: show sentence being spoken. */
-function pfSyncCard(sampleId, t){
-  var st = PA_STUDIOS[sampleId]; if(!st) return;
-  var scene = st.data.scenes[st.scene]; if(!scene) return;
-  var vis = document.getElementById('studio-vis-' + sampleId + '-' + st.scene);
-  if(!vis) return;
-  var canvas = vis.closest ? vis.closest('.studio-canvas') : null;
-  if(!canvas) return;
-  var card = canvas.querySelector('.pf-sync-card');
-  if(!card){
-    card = document.createElement('div'); card.className = 'pf-sync-card';
-    card.innerHTML = '<p class="pf-sync-title"></p><p class="pf-sync-text"></p>';
-    canvas.appendChild(card);
-  }
-  if(!st.align || st.align.scene !== st.scene) studioAlignInit(st, scene, vis);
-  var sents = (st.align && st.align.sents) || [];
-  var si = 0; sents.forEach(function(s, i){ if(t >= s.t0) si = i; });
-  var tr = String(scene.transcript || '');
-  var raw = tr.split(/(?<=[.!?])\s+(?=[A-Z])/).map(function(s){return s.trim();}).filter(Boolean), m;
-  
-  var beat = (scene.beats || [])[st.beat < 0 ? 0 : st.beat] || {};
-  var title = card.querySelector('.pf-sync-title'), text = card.querySelector('.pf-sync-text');
-  var newTitle = scene.title || beat.title || '';
-  var newText = raw[si] || beat.note || '';
-  if(title.textContent !== newTitle) title.textContent = newTitle;
-  if(text.textContent !== newText) text.textContent = newText;
-}
-
 function studioApplyBeat(sampleId, beatIdx){
   var st = PA_STUDIOS[sampleId];
   var scene = st.data.scenes[st.scene];
@@ -1469,7 +1437,7 @@ function studioApplyBeat(sampleId, beatIdx){
         el.classList.add('beat-off');
       }
     });
-    /* v3: never scroll inside player */
+    try{var _cv=vis.closest?vis.closest('.studio-canvas'):null;var _act=vis.querySelector('tr.beat-current,tr.field-active');if(_cv&&_act){_cv.scrollTop=Math.max(0,_act.offsetTop-70);}}catch(e){}
     vis.querySelectorAll('[data-stage]').forEach(function(el){
       var key = el.getAttribute('data-stage');
       el.classList.remove('done', 'now');
@@ -1902,72 +1870,17 @@ function studioSkip(sampleId, secs){
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t);
 }
-/* PLAYER FULLSCREEN LOCK v4 (16 Dec 2026): fullscreen the whole
-   player (canvas plus control bar) and truly fill the screen.
-   iPhone Safari has no <div> fullscreen, so fall back to a fixed
-   pseudo-fullscreen stage; native fullscreen elsewhere, with the
-   CSS lock removing the 16:9 cap while fullscreen. */
-function pfPlayerPseudoFullscreen(player, on){
-  if(!player) return;
-  player.classList.toggle('pf-pseudo-fullscreen', !!on);
-  document.documentElement.classList.toggle('pf-player-fullscreen', !!on);
-}
-function pfPlayerLockLandscape(){
-  try{
-    if(screen.orientation && screen.orientation.lock){
-      var p = screen.orientation.lock('landscape');
-      if(p && p.catch) p.catch(function(){});
-    }
-  }catch(e){}
-}
+/* Fullscreen the whole player (canvas plus control bar). */
 function studioFullscreen(sampleId){
   var root = document.getElementById('studio-' + sampleId);
   var player = root ? root.querySelector('.player') : null;
   if(!player) return;
-  if(player.classList.contains('pf-pseudo-fullscreen')){
-    pfPlayerPseudoFullscreen(player, false); return;
+  if(document.fullscreenElement){
+    document.exitFullscreen();
+  } else if(player.requestFullscreen){
+    player.requestFullscreen();
   }
-  if(document.fullscreenElement || document.webkitFullscreenElement){
-    var exit = document.exitFullscreen || document.webkitExitFullscreen;
-    if(exit) exit.call(document);
-    return;
-  }
-  var req = player.requestFullscreen || player.webkitRequestFullscreen ||
-            player.msRequestFullscreen;
-  if(!req){ pfPlayerPseudoFullscreen(player, true); return; }
-  try{
-    var p = req.call(player);
-    if(p && p.then){
-      p.then(pfPlayerLockLandscape).catch(function(){
-        pfPlayerPseudoFullscreen(player, true);
-      });
-    } else {
-      pfPlayerLockLandscape();
-      /* Some browsers expose the API but never enter (iOS): if no
-         fullscreen element shortly after, use the fallback stage. */
-      setTimeout(function(){
-        if(!document.fullscreenElement &&
-           !document.webkitFullscreenElement &&
-           !player.classList.contains('pf-pseudo-fullscreen')){
-          pfPlayerPseudoFullscreen(player, true);
-        }
-      }, 600);
-    }
-  }catch(e){ pfPlayerPseudoFullscreen(player, true); }
 }
-document.addEventListener('keydown', function(ev){
-  if(ev.key !== 'Escape') return;
-  var p = document.querySelector('.player.pf-pseudo-fullscreen');
-  if(p) pfPlayerPseudoFullscreen(p, false);
-});
-['fullscreenchange', 'webkitfullscreenchange'].forEach(function(name){
-  document.addEventListener(name, function(){
-    var on = !!(document.fullscreenElement ||
-                document.webkitFullscreenElement);
-    document.documentElement.classList.toggle('pf-player-fullscreen', on);
-    if(on) pfPlayerLockLandscape();
-  });
-});
 /* Settings popover (volume, captions, replay). One open at a time; a click
    anywhere else closes it. */
 function studioToggleSettings(sampleId, ev){
