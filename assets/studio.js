@@ -1091,6 +1091,7 @@ function studioRefresh(sampleId, tOverride){
   });
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
   studioAlignApply(sampleId, t);
+  pfSyncCard(sampleId, t);
   studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
   var slider = document.getElementById('studio-slider-' + sampleId);
@@ -1262,11 +1263,13 @@ function studioAutoMapFields(vis, scene, beatIdx, danglingText){
    captions and beats). Arbitrary beat highlights no longer win. */
 function studioAlignSentences(scene){
   var tr = String(scene.transcript || '');
-  var out = [], re = /[^.!?]+[.!?]+|\S[^.!?]*$/g, m;
-  while((m = re.exec(tr)) !== null){
-    if(m[0].trim()) out.push({text: m[0].toLowerCase(), start: m.index});
-    if(m.index + m[0].length >= tr.length) break;
-  }
+  var parts = tr.split(/(?<=[.!?])\s+(?=[A-Z])/);
+  var out = [], pos = 0;
+  parts.forEach(function(part){
+    var txt = part.trim(); if(!txt) return;
+    var idx = tr.indexOf(txt, pos); if(idx < 0) idx = pos;
+    out.push({text: txt.toLowerCase(), start: idx}); pos = idx + txt.length;
+  });
   var dur = scene.duration_sec || 0, total = Math.max(1, tr.length);
   out.forEach(function(s){ s.t0 = dur * s.start / total; });
   return out;
@@ -1341,10 +1344,39 @@ function studioAlignApply(sampleId, t){
     });
     if(current){
       var cv = vis.closest ? vis.closest('.studio-canvas') : null;
-      if(cv) cv.scrollTop = Math.max(0, current.offsetTop - 70);
+      /* v3: never scroll inside player */
     }
   } catch(e){ if(window.console) console.error('studio align failed', sampleId, e); }
 }
+
+/* PLAYER NO-SCROLL SYNC LOCK v3: show sentence being spoken. */
+function pfSyncCard(sampleId, t){
+  var st = PA_STUDIOS[sampleId]; if(!st) return;
+  var scene = st.data.scenes[st.scene]; if(!scene) return;
+  var vis = document.getElementById('studio-vis-' + sampleId + '-' + st.scene);
+  if(!vis) return;
+  var canvas = vis.closest ? vis.closest('.studio-canvas') : null;
+  if(!canvas) return;
+  var card = canvas.querySelector('.pf-sync-card');
+  if(!card){
+    card = document.createElement('div'); card.className = 'pf-sync-card';
+    card.innerHTML = '<p class="pf-sync-title"></p><p class="pf-sync-text"></p>';
+    canvas.appendChild(card);
+  }
+  if(!st.align || st.align.scene !== st.scene) studioAlignInit(st, scene, vis);
+  var sents = (st.align && st.align.sents) || [];
+  var si = 0; sents.forEach(function(s, i){ if(t >= s.t0) si = i; });
+  var tr = String(scene.transcript || '');
+  var raw = tr.split(/(?<=[.!?])\s+(?=[A-Z])/).map(function(s){return s.trim();}).filter(Boolean), m;
+  
+  var beat = (scene.beats || [])[st.beat < 0 ? 0 : st.beat] || {};
+  var title = card.querySelector('.pf-sync-title'), text = card.querySelector('.pf-sync-text');
+  var newTitle = scene.title || beat.title || '';
+  var newText = raw[si] || beat.note || '';
+  if(title.textContent !== newTitle) title.textContent = newTitle;
+  if(text.textContent !== newText) text.textContent = newText;
+}
+
 function studioApplyBeat(sampleId, beatIdx){
   var st = PA_STUDIOS[sampleId];
   var scene = st.data.scenes[st.scene];
@@ -1437,7 +1469,7 @@ function studioApplyBeat(sampleId, beatIdx){
         el.classList.add('beat-off');
       }
     });
-    try{var _cv=vis.closest?vis.closest('.studio-canvas'):null;var _act=vis.querySelector('tr.beat-current,tr.field-active');if(_cv&&_act){_cv.scrollTop=Math.max(0,_act.offsetTop-70);}}catch(e){}
+    /* v3: never scroll inside player */
     vis.querySelectorAll('[data-stage]').forEach(function(el){
       var key = el.getAttribute('data-stage');
       el.classList.remove('done', 'now');
