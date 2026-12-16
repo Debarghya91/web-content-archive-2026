@@ -3235,3 +3235,25 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  clean();setInterval(clean,1500);setInterval(transcript,1000);
  new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
+
+/* FINAL20261217Q fullscreen fill: scene height = canvas height / scale */
+(function(){
+ function fix(){
+  var fs=document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen');
+  document.body.classList.toggle('pf-fs-open',!!fs);
+  document.querySelectorAll('.studio-scene-vis').forEach(function(vis){
+   var player=vis.closest?vis.closest('.player'):null;
+   var inFs=player&&(player.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===player);
+   if(!inFs){if(vis.dataset.pfFsH){delete vis.dataset.pfFsH;vis.style.removeProperty('height');}return;}
+   var canvas=vis.closest('.studio-canvas');if(!canvas)return;
+   var cw=canvas.clientWidth,ch=canvas.clientHeight;if(!cw||!ch)return;
+   var scale=cw/980,h=Math.round(Math.max(200,ch-76)/scale)+'px';
+   if(vis.dataset.pfFsH!==h){vis.dataset.pfFsH=h;vis.style.setProperty('height',h,'important');}
+   var tb=vis.querySelector('table');
+   if(tb&&tb.dataset.pfFsH!==h){tb.dataset.pfFsH=h;tb.style.setProperty('height','100%','important');}
+  });
+ }
+ fix();setInterval(fix,400);
+ document.addEventListener('fullscreenchange',function(){setTimeout(fix,60);setTimeout(fix,350);});
+ window.addEventListener('resize',function(){setTimeout(fix,60);});
+})();
