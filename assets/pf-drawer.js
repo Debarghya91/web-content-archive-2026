@@ -251,6 +251,63 @@ function initSwipe(){
   }, {passive:true});
 }
 
+
+/* ---------- Learner corner: resume, path, progress (16 Dec 2026) ----------
+   Compact icon links pinned in the corner of the side panel, replacing
+   the homepage Resume learning / Continue your path / Your Progress
+   sections. Shown to signed-in learners and anyone with stored
+   progress. Standard inline SVG icons, currentColor, with labels. */
+function initLearnerCorner(){
+  if(!drawer || $('.pf-learner-corner', drawer)) return;
+  var done=0;
+  try{
+    var stored=JSON.parse(lsGet('payments-academy-progress-v1')||'null');
+    if(stored&&stored.lessons) Object.keys(stored.lessons).forEach(function(id){ if(stored.lessons[id]) done++; });
+  }catch(e){}
+  var signedIn=false;
+  try{
+    if(document.documentElement.classList.contains('pth-signed-in')) signedIn=true;
+    for(var i=0;i<window.localStorage.length;i++){
+      var k=window.localStorage.key(i);
+      if(/^sb-.*-auth-token$/.test(k)&&/access_token/.test(window.localStorage.getItem(k)||'')){ signedIn=true; break; }
+    }
+  }catch(e){}
+  if(!signedIn && !done) return;
+  var path=''; try{ path=window.location.pathname||''; }catch(e){}
+  var parts=path.split('/').filter(function(x){ return x!==''; });
+  if(parts.length && parts[parts.length-1].indexOf('.')!==-1) parts.pop();
+  var prefix=''; for(var j=0;j<parts.length;j++) prefix+='../';
+  var ic=function(body){ return '<svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+body+'</svg>'; };
+  var items=[
+    {href:prefix+'dashboard', label:'Resume', title:'Resume learning',
+     icon:ic('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/>')},
+    {href:prefix+'courses#guided-paths', label:'Path', title:'Continue your path',
+     icon:ic('<circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.2 17.6C13 15 11 9.6 15.8 6.6" stroke-dasharray="3 3"/>')},
+    {href:prefix+'dashboard', label:'Progress', title:'Your progress'+(done?': '+done+' lessons complete':''),
+     icon:ic('<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V9M16 16v-6"/><path d="m7 10 4-3 3 2 4-4"/>')}
+  ];
+  var style=document.createElement('style');
+  style.textContent='.pf-learner-corner{display:flex;gap:8px;margin:0 16px 12px;padding:10px;background:#F5F7FA;border:1px solid #E8EDF5;border-radius:16px;flex:0 0 auto}'
+    +'.pf-learner-corner a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;color:#173F8C;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2}'
+    +'.pf-learner-corner a:hover,.pf-learner-corner a:focus-visible{background:rgba(23,63,140,.10);outline:2px solid #173F8C;outline-offset:1px}'
+    +'.pf-learner-corner .pf-learner-count{font-size:11px;font-weight:600;color:#47576E}'
+    +'html.pf-dark .pf-learner-corner{background:#12233F;border-color:#24365A}'
+    +'html.pf-dark .pf-learner-corner a{color:#F5C542}'
+    +'html.pf-dark .pf-learner-corner .pf-learner-count{color:#C7D2E4}';
+  document.head.appendChild(style);
+  var box=document.createElement('nav');
+  box.className='pf-learner-corner';
+  box.setAttribute('aria-label','Resume, learning path and progress');
+  items.forEach(function(it,idx){
+    var a=document.createElement('a');
+    a.href=it.href; a.title=it.title; a.setAttribute('aria-label',it.title);
+    a.innerHTML=it.icon+'<span>'+it.label+'</span>'+(idx===2&&done?'<span class="pf-learner-count">'+done+' done</span>':'');
+    box.appendChild(a);
+  });
+  var anchor=$('.pf-drawer-keep',drawer)||$('.pf-drawer-foot',drawer);
+  if(anchor) drawer.insertBefore(box,anchor); else drawer.appendChild(box);
+}
+
 /* ---------- wire up ---------- */
 function init(){
   drawer = $('#pfDrawer');
@@ -270,6 +327,7 @@ function init(){
   }
   markActive();
   repointPurchasesRow();
+  initLearnerCorner();
   initAppearance();
   if(!drawer) return;
   $all('[data-pf-drawer-open]').forEach(function(btn){
