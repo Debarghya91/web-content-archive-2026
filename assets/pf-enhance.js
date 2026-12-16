@@ -734,3 +734,46 @@ if(document.readyState === 'loading'){
     return true;}
   if(!hide()){var n=0,t=setInterval(function(){if(hide()||++n>40)clearInterval(t);},500);}
 })();
+
+/* UX TIPS (16 Dec 2026): pulse confirm, icon crossfade, stage focus,
+   Hicks grouping, Doherty instant feedback. */
+(function(){
+ var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function primary(el){return el.closest&&el.closest('button,a.btn,a[class*=buy i],a[class*=cta i],input[type=submit],.pf-primary');}
+ document.addEventListener('click',function(e){
+   var el=primary(e.target); if(!el) return;
+   if(!reduced){el.classList.remove('pf-pulse');void el.offsetWidth;el.classList.add('pf-pulse');
+     setTimeout(function(){el.classList.remove('pf-pulse')},1200);}
+   /* Doherty: instant busy feedback on submit/buy within 400ms */
+   if(/buy|submit|sign in|checkout|enrol/i.test(el.textContent||'')&&!el.dataset.pfBusy){
+     el.dataset.pfBusy='1';el.classList.add('pf-busy');el.setAttribute('aria-busy','true');
+     setTimeout(function(){el.classList.remove('pf-busy');el.removeAttribute('aria-busy');delete el.dataset.pfBusy;},900);}
+ },true);
+ /* Icon crossfade+blur when toggle state changes */
+ document.addEventListener('click',function(e){
+   var t=e.target.closest&&e.target.closest('[aria-expanded],[aria-pressed],summary');
+   if(!t||reduced) return; t.classList.add('pf-icon-swap');
+   setTimeout(function(){t.classList.remove('pf-icon-swap')},200);
+ },true);
+ /* Stage focus: dim page while a dialog/popup is open */
+ function syncDialog(){
+   var open=document.querySelector('dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]:not([hidden])');
+   document.body.classList.toggle('pf-dialog-open',!!open);
+ }
+ if('MutationObserver' in window){new MutationObserver(syncDialog).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open','hidden','class','style']});}
+ document.addEventListener('DOMContentLoaded',syncDialog);
+ /* Hicks: collapse long chip/filter choice lists behind Show more */
+ function groupChoices(){
+   document.querySelectorAll('[class*=chips i],[class*=filters i],[class*=tags i]').forEach(function(box){
+     if(box.dataset.pfGrouped) return;
+     var items=[].filter.call(box.children,function(c){return c.tagName==='A'||c.tagName==='BUTTON';});
+     if(items.length<=6) return; box.dataset.pfGrouped='1';
+     items.slice(6).forEach(function(c){c.style.display='none';});
+     var b=document.createElement('button');b.type='button';b.className='pf-show-more';
+     b.textContent='Show more choices ('+(items.length-6)+' more)';
+     b.addEventListener('click',function(){items.forEach(function(c){c.style.display='';});b.remove();});
+     box.appendChild(b);
+   });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',groupChoices);else groupChoices();
+})();
