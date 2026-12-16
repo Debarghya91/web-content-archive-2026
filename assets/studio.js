@@ -3257,3 +3257,48 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  document.addEventListener('fullscreenchange',function(){setTimeout(fix,60);setTimeout(fix,350);});
  window.addEventListener('resize',function(){setTimeout(fix,60);});
 })();
+
+/* FINAL20261217S transcript soft highlight word said */
+(function(){
+ function splitWords(block){
+  if(block.dataset.pfWords)return;
+  var walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT,null,false),nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  if(!nodes.length)return;
+  block.dataset.pfWords='1';
+  nodes.forEach(function(node){
+   var parts=node.nodeValue.split(/(\s+)/);
+   if(parts.length<2)return;
+   var frag=document.createDocumentFragment();
+   parts.forEach(function(part){
+    if(!part)return;
+    if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(part));}
+    else{var sp=document.createElement('span');sp.className='pf-word';sp.textContent=part;frag.appendChild(sp);}
+   });
+   node.parentNode.replaceChild(frag,node);
+  });
+ }
+ function tick(){
+  var panel=document.querySelector('.pfu-tabpanel');
+  var audio=document.querySelector('audio');
+  if(!panel||!audio||!audio.duration||!isFinite(audio.duration))return;
+  if(panel.offsetParent===null&&getComputedStyle(panel).display==='none')return;
+  var blocks=[].slice.call(panel.querySelectorAll('p,li,[data-t],[data-start]'))
+    .filter(function(e){return (e.textContent||'').trim().length>20;});
+  if(!blocks.length)return;
+  var total=audio.duration,ct=audio.currentTime||0;
+  var frac=Math.max(0,Math.min(0.9999,ct/total));
+  var idx=Math.min(blocks.length-1,Math.floor(frac*blocks.length));
+  var blockFrac=frac*blocks.length-idx;
+  blocks.forEach(function(b,i){
+   if(i!==idx){var old=b.querySelector('.pf-word-said');if(old)old.classList.remove('pf-word-said');}
+  });
+  var cur=blocks[idx];splitWords(cur);
+  var words=cur.querySelectorAll('.pf-word');if(!words.length)return;
+  var wi=Math.min(words.length-1,Math.floor(blockFrac*words.length));
+  words.forEach(function(w,i){w.classList.toggle('pf-word-said',i===wi);});
+ }
+ setInterval(tick,250);
+ document.addEventListener('timeupdate',tick,true);
+ document.addEventListener('seeked',function(){setTimeout(tick,30);},true);
+})();
