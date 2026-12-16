@@ -2903,3 +2903,18 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  document.addEventListener('seeked',function(){setTimeout(guard,30)},true);
  try{new MutationObserver(function(){killPill()}).observe(document.body,{childList:true,subtree:false});}catch(e){}
 })();
+
+/* PLAYER FINAL20261217F guard */
+(function(){
+ document.querySelectorAll('.bf-paydot,.bf-dot-travel,.bf-pulse').forEach(function(n){n.remove()});
+ /* Asset query inconsistency: if this lesson loaded old-query assets, reload once cache-busted */
+ try{
+  var s=document.querySelector('script[src*="studio.js"]');
+  var v=s?(s.getAttribute('src').split('v=')[1]||''):'';
+  if(v&&v.indexOf('20261217')!==0&&!sessionStorage.getItem('pfv-f')){
+   sessionStorage.setItem('pfv-f','1');
+   var u=new URL(location.href);u.searchParams.set('pfv','20261217f');location.replace(u.toString());
+  }
+ }catch(e){}
+ setInterval(function(){document.querySelectorAll('.bf-paydot,.bf-dot-travel,.bf-pulse').forEach(function(n){n.remove()})},900);
+})();
