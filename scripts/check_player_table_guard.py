@@ -51,7 +51,9 @@ LOCKED = [
     "body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}",
     "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
     "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
-    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}",
+    # cumulative pointers (owner 16 Dec 2026): past+current stay, future hidden
+    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat].beat-off:not(.field-active){display:none!important}",
+    "body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-past,body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-current{display:table-row!important}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
     "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
     # --- caption contrast: cream card never white text ---
@@ -260,6 +262,24 @@ def main():
                    "Maybe later", "3*864e5", "pthAllInOnePopupAt:"):
         if needle not in auth:
             fails.append(f"assets/auth.js: AIO certificate popup lock missing: {needle}")
+    # UX TIPS LOCK (16 Dec 2026)
+    enhance = open(os.path.join(ROOT, "assets/pf-enhance.js"), errors="ignore").read()
+    for needle in ("UX TIPS LOCK", "pf-pulse", "pf-expand", "pf-icon-swap",
+                   "pf-dialog-open", "min-height:44px", "pf-skeleton",
+                   "prefers-reduced-motion"):
+        if needle not in theme:
+            fails.append(f"assets/pf-theme.css: UX tips lock missing: {needle}")
+    for needle in ("UX TIPS", "pf-pulse", "pf-icon-swap", "pf-dialog-open",
+                   "Show more choices", "aria-busy"):
+        if needle not in enhance:
+            fails.append(f"assets/pf-enhance.js: UX tips lock missing: {needle}")
+    # CUMULATIVE POINTERS LOCK (16 Dec 2026)
+    studio_css = open(os.path.join(ROOT, "assets/studio.css"), errors="ignore").read()
+    for name, css in (("assets/studio.css", studio_css), ("assets/pf-theme.css", theme)):
+        if "CUMULATIVE POINTERS LOCK" not in css or "tr[data-beat].beat-past" not in css:
+            fails.append(f"{name}: cumulative pointers lock missing")
+        if "tr[data-beat]:not(.beat-current):not(.field-active){display:none" in css:
+            fails.append(f"{name}: scene-replacement rule deleting previous pointers is back")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
