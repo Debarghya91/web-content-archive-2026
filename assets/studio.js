@@ -2617,7 +2617,7 @@ function goChapterContents(chid){
       var t=audio?audio.currentTime:0,c=curBeat();
       beatBtns.forEach(function(b,i){
         b.classList.toggle('pfu-active',i===c);
-        var cb=b.querySelector('input');if(cb)cb.checked=i<c;
+        var cb=b.querySelector('input');if(cb)cb.checked=false;
       });
       var pct=total?Math.min(100,Math.round(t/total*100)):0;
       ring.style.setProperty('--pfu-p',pct+'%');
@@ -2633,9 +2633,7 @@ function goChapterContents(chid){
       audio.addEventListener('seeked',sync);
       audio.addEventListener('loadedmetadata',function(){rescaleBeats(id);beats=beatsOf(id);sync();});
     }
-    if(slider)slider.addEventListener('input',function(){
-      slider.style.setProperty('--pfu-seek',(parseFloat(slider.value)/10)+'%');
-    });
+    if(slider){var doSeek=function(ev){ev.stopPropagation();var v=parseFloat(slider.value);slider.style.setProperty('--pfu-seek',(v/10)+'%');if(total)seekPlay(id,total*v/1000);};slider.addEventListener('input',doSeek);slider.addEventListener('change',doSeek);slider.addEventListener('click',doSeek);}
     sync();fit();
     if(!location.hash){window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0);},350);}
     setInterval(function(){shortenCaption();canvas.querySelectorAll('.pf-sync-card,.pf-udemy-top,.pf-udemy-menu').forEach(function(n){n.remove();});document.body.classList.remove('pf-player-pilot10');},4000);
