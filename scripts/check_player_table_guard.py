@@ -48,14 +48,24 @@ LOCKED = [
     # --- bounded player ---
     "body .lesson-main .studio{max-width:100%;overflow:hidden}",
     "body .lesson-main .studio .player{max-width:100%;overflow:hidden}",
-    "body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}",
+    "body .lesson-main .studio .player{position:relative!important;width:100%!important;aspect-ratio:16/9!important;overflow:hidden!important;background:#0B1F3D!important}",
+    "body .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:16/9!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:0!important;box-sizing:border-box!important;align-items:flex-start!important}",
+    "body .lesson-main .studio-canvas .studio-scene-vis.active{height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px 12px 84px!important;box-sizing:border-box!important;scrollbar-width:thin}",
+    "body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:20!important;opacity:1!important;pointer-events:auto!important;padding:6px 10px 4px!important;background:linear-gradient(to top,rgba(3,10,20,.95),rgba(3,10,20,.88))!important}",
+    "body .lesson-main .studio-canvas .ctrl-row{flex-wrap:nowrap!important;gap:2px!important;overflow:hidden!important}",
+    "body .lesson-main .studio-canvas .ctrl-btn{width:40px!important;height:40px!important;flex:0 0 auto!important}",
+    "body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}",
+    "body .lesson-main .studio .player{border-radius:12px!important}",
+    "body .lesson-main .studio.pa-studio-rest .studio-canvas{display:block!important}",
+    "body .lesson-main .studio.pa-studio-rest .studio-play-overlay{display:flex!important;top:50%!important}",
+    "body .lesson-main .studio-caption{margin-top:10px!important}",
     "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
     "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
     # cumulative pointers (owner 16 Dec 2026): past+current stay, future hidden
     "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat].beat-off:not(.field-active){display:none!important}",
     "body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-past,body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-current{display:table-row!important}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
-    "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
+    "@media(max-width:760px){body .lesson-main .studio-canvas .studio-scene-vis.active{padding:8px 8px 80px!important}body .lesson-main .studio-canvas .ctrl-btn{width:36px!important;height:40px!important}body .lesson-main .studio-canvas .ctrl-time{font-size:11px!important}body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}}",
     # --- caption contrast: cream card never white text ---
     "html body :is(#pa-help-panel,.studio-canvas) .studio-caption,html body .lesson-main .studio .studio-caption{background:#FFF7E0!important;color:#111827!important;border-color:#D9A400!important}",
     "html body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#111827!important}",
@@ -280,6 +290,15 @@ def main():
             fails.append(f"{name}: cumulative pointers lock missing")
         if "tr[data-beat]:not(.beat-current):not(.field-active){display:none" in css:
             fails.append(f"{name}: scene-replacement rule deleting previous pointers is back")
+    # PLAYER 16:9 LOCK render guard must exist and test overlap/aspect
+    render_guard = os.path.join(ROOT, "scripts/check_player_render.cjs")
+    if not os.path.exists(render_guard):
+        fails.append("scripts/check_player_render.cjs missing")
+    else:
+        rg = open(render_guard, errors="ignore").read()
+        for needle in ("16/9","playerbar","overlap","aspect"):
+            if needle not in rg:
+                fails.append(f"check_player_render.cjs missing {needle}")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
