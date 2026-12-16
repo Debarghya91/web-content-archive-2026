@@ -2353,7 +2353,6 @@ function goChapterContents(chid){
     if(!isFinite(dur)||!dur||!scene.duration_sec)return;
     var ratio=dur/scene.duration_sec;
     if(Math.abs(ratio-1)<0.05){st.__pfuRescaled=true;return;}
-    (scene.beats||[]).forEach(function(b){if(b.t0!=null)b.t0*=ratio;if(b.t1!=null)b.t1*=ratio;});
     scene.beats.forEach(function(b){if(!b.pfuBeatRescaled){b.t0=(b.t0||0)*ratio;b.t1=(b.t1||dur)*ratio;b.pfuBeatRescaled=1;}});scene.duration_sec=dur;st.total=dur;st.starts=[0];st.__pfuRescaled=true;
     if(typeof studioRefresh==='function')studioRefresh(id,st.audio.currentTime||0);
   }
@@ -2656,3 +2655,82 @@ function goChapterContents(chid){
 
 (function(){function clean(){document.querySelectorAll('.pfu-side-close').forEach(function(n){n.remove()})}clean();setInterval(clean,1500);
 document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-layout:not(.pfu-sidebar-closed)').forEach(function(l){var s=l.querySelector('.pfu-sidebar');if(s&&!s.contains(ev.target)&&!ev.target.closest('[aria-label="Course content"]'))l.classList.add('pfu-sidebar-closed')})},true);})();
+
+/* PLAYER FINAL20261217B */
+(function(){
+ function idOf(root){return (root.id||'').replace(/^studio-/,'')}
+ function panelFor(tabs){
+  var p=tabs.nextElementSibling;
+  if(!p||!p.classList.contains('pfu-tabpanel')){p=document.createElement('div');p.className='pfu-tabpanel';p.style.setProperty('display','block','important');tabs.insertAdjacentElement('afterend',p);}
+  return p;
+ }
+ function showTab(tabs,name){
+  var y=window.scrollY,panel=panelFor(tabs),studio=tabs.closest('.studio'),id=studio?idOf(studio):'';
+  tabs.querySelectorAll('button').forEach(function(b){b.classList.toggle('pfu-tab-on',b.textContent.trim()===name);b.setAttribute('aria-selected',b.textContent.trim()===name?'true':'false')});
+  var stash=studio&&studio.querySelector('.pfu-tab-stash');
+  if(!stash&&studio){stash=document.createElement('div');stash.className='pfu-tab-stash';stash.style.display='none';studio.appendChild(stash);}
+  [...panel.children].forEach(function(n){if(n.classList.contains('pfu-panel-close'))n.remove();else if(stash)stash.appendChild(n);});
+  panel.innerHTML='';
+  if(name!=='Overview'){var x=document.createElement('button');x.type='button';x.className='pfu-panel-close';x.textContent='Close';x.addEventListener('click',function(ev){ev.preventDefault();showTab(tabs,'Overview')});panel.appendChild(x);}
+  var node=null;
+  if(name==='Overview')node=studio&&studio.querySelector('.pfu-overview');
+  else if(name==='Transcript'){node=document.getElementById('studio-transcript-details-'+id);if(node)node.open=true;}
+  else if(name==='Notes'){node=document.getElementById('studio-note-editor-'+id);if(node){node.style.display='block';var ta=document.getElementById('studio-note-text-'+id);if(ta){try{ta.value=localStorage.getItem('pa-note-'+id)||ta.value}catch(e){}}}}
+  else if(name==='Resources')node=document.getElementById('pf-sources-'+id.replace(/^studio-/,''))||document.querySelector('[id^="pf-sources-"]');
+  if(node)panel.appendChild(node);else{var d=document.createElement('p');d.textContent=name+' is not available for this lesson.';panel.appendChild(d);}
+  if(name==='Notes'){var t2=document.getElementById('studio-note-text-'+id);if(t2)try{t2.focus({preventScroll:true})}catch(e){}}
+  requestAnimationFrame(function(){window.scrollTo(0,y)});
+ }
+ function setupTabs(){
+  document.querySelectorAll('.pfu-tabs').forEach(function(tabs){
+   if(tabs.dataset.pfFinalB)return;tabs.dataset.pfFinalB='1';
+   var panel=panelFor(tabs),studio=tabs.closest('.studio');
+   var ov=studio&&studio.querySelector('.pfu-overview');if(ov)panel.appendChild(ov);
+   var tr=studio&&studio.querySelector('[id^="studio-transcript-details-"]');if(tr)tr.open=false;
+   tabs.addEventListener('click',function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    showTab(tabs,b.textContent.trim());
+   },true);
+  });
+ }
+ function clean(){
+  document.querySelectorAll('.pf-player-card,.pf-float-audio,[class*="float-audio"],[id^="pf-audio-status-"],.pfu-side-close,.studio-play-overlay,.studio-play-circle').forEach(function(n){n.remove()});
+  document.querySelectorAll('body > div,body > button,body > a').forEach(function(n){var t=(n.textContent||'').trim();var s=getComputedStyle(n);if((s.position==='fixed'||s.position==='sticky')&&/^(Playing|Paused)\b/.test(t)&&t.length<200)n.remove()});
+  var tops=document.querySelectorAll('.pfu-topbar');tops.forEach(function(n,i){if(i>0)n.remove()});
+  try{[localStorage,sessionStorage].forEach(function(store){Object.keys(store).forEach(function(k){if(/caption/i.test(k))store.removeItem(k)})})}catch(e){}
+  if(window.PA_STUDIOS)Object.keys(PA_STUDIOS).forEach(function(id){var st=PA_STUDIOS[id],cap=document.getElementById('studio-caption-'+id),btn=document.getElementById('studio-captions-'+id);
+   if(cap&&!cap.dataset.pfUserCapB){st.captions=false;cap.dataset.captions='off';cap.style.display='none';if(btn)btn.textContent='Captions: Off'}});
+  try{var s=(JSON.stringify(localStorage)+JSON.stringify(sessionStorage)).toLowerCase();if(/premium|all-in-one|allinone|owner|integrated/.test(s)||document.querySelector('[data-premium="true"],.pa-premium-banner'))document.body.classList.add('pf-premium')}catch(e){}
+  setupTabs();
+  document.querySelectorAll('.studio-scene-vis td').forEach(function(td){td.style.setProperty('background','#FFF8E6','important');td.style.setProperty('color','#0B1B30','important');td.style.setProperty('opacity','1','important')});
+  document.querySelectorAll('.pfu-prev,.pfu-next').forEach(function(btn){
+   if(btn.dataset.pfFinalBArrow)return;btn.dataset.pfFinalBArrow='1';
+   var isNext=btn.classList.contains('pfu-next');
+   btn.setAttribute('aria-label',isNext?'Next lesson':'Previous lesson');btn.title=isNext?'Next lesson':'Previous lesson';
+   btn.addEventListener('click',function(ev){
+    ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+    var id=null;
+    document.querySelectorAll('button[onclick]').forEach(function(b){var oc=b.getAttribute('onclick')||'';var m=oc.match(/goLesson(?:Auto)?\('([^']+)'\)/);if(!m)return;
+     if(isNext&&(b.classList.contains('go-next')||/Next lesson/.test(b.textContent)))id=m[1];
+     if(!isNext&&/Previous lesson/.test(b.textContent))id=m[1];});
+    if(id){var ext=/\.html$/.test(location.pathname)?'.html':'';location.href=id+ext;}
+   },true);
+  });
+ }
+ var prevToggle=window.studioToggleCaptions;
+ if(prevToggle&&!prevToggle.__pfFinalB){window.studioToggleCaptions=function(id){var c=document.getElementById('studio-caption-'+id);if(c)c.dataset.pfUserCapB='1';prevToggle(id);var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(c&&st){c.dataset.captions=st.captions?'on':'off';c.style.display=st.captions?'block':'none'}};window.studioToggleCaptions.__pfFinalB=1}
+ window.studioOpenTranscript=function(id){var tabs=document.querySelector('.pfu-tabs');if(tabs)showTab(tabs,'Transcript')};
+ window.pfOpenTranscript=window.studioOpenTranscript;
+ window.pfToggleNote=function(id){var tabs=document.querySelector('.pfu-tabs');if(tabs)showTab(tabs,'Notes')};
+ document.addEventListener('pointerdown',function(ev){
+  document.querySelectorAll('.pfu-layout:not(.pfu-sidebar-closed)').forEach(function(l){var s=l.querySelector('.pfu-sidebar');
+   if(s&&!s.contains(ev.target)&&!ev.target.closest('[aria-label="Course content"],.pfu-dots,.pfu-menu'))l.classList.add('pfu-sidebar-closed')});
+ },true);
+ document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#pf-sources-"],a.pfu-side-res');if(a){ev.preventDefault();var tabs=document.querySelector('.pfu-tabs');if(tabs)showTab(tabs,'Resources')}},true);
+ document.querySelectorAll('audio').forEach(function(a){a.addEventListener('seeked',function(){
+  if(window.PA_STUDIOS)Object.keys(PA_STUDIOS).forEach(function(id){var st=PA_STUDIOS[id];if(st.audio===a){st.beat=-1;if(st.align)st.align.key='';if(typeof studioRefresh==='function')studioRefresh(id,a.currentTime)}});
+ })});
+ clean();setInterval(clean,1200);
+ if(window.MutationObserver)new MutationObserver(function(){clean()}).observe(document.body,{childList:true,subtree:false});
+})();
