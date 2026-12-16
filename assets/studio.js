@@ -2640,7 +2640,7 @@ function goChapterContents(chid){
     });
     sync();fit();
     if(!location.hash){window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0);},350);}
-    setInterval(function(){shortenCaption();canvas.querySelectorAll('.pf-sync-card,.pf-udemy-top,.pf-udemy-menu').forEach(function(n){n.remove();});document.body.classList.remove('pf-player-pilot10');},1500);
+    setInterval(function(){shortenCaption();canvas.querySelectorAll('.pf-sync-card,.pf-udemy-top,.pf-udemy-menu').forEach(function(n){n.remove();});document.body.classList.remove('pf-player-pilot10');},4000);
     [300,1000,2500].forEach(function(ms){setTimeout(function(){sync();fit();},ms);});
   }
   function initAll(){
@@ -2652,4 +2652,4 @@ function goChapterContents(chid){
 })();
 
 /* PLAYER UDEMY V16: caption close button, overlay hidden while playing */
-(function(){function tick(){document.querySelectorAll('.studio-caption').forEach(function(cap){if(cap.dataset.pfuClose)return;cap.dataset.pfuClose='1';cap.style.pointerEvents='auto';var b=document.createElement('button');b.textContent='\u00d7';b.setAttribute('aria-label','Close captions');b.style.cssText='position:absolute;right:4px;top:2px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:2px 8px';b.onclick=function(){cap.style.display='none';cap.dataset.captions='off';var id=cap.id.replace('studio-caption-','');var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(st)st.captions=false;};cap.appendChild(b);});document.querySelectorAll('audio').forEach(function(a){var p=a.closest('.player');if(p)p.classList.toggle('pfu-playing',!a.paused&&!a.ended);});}setInterval(tick,800);tick();})();
+(function(){function tick(){document.querySelectorAll('.studio-caption').forEach(function(cap){if(cap.dataset.pfuClose)return;cap.dataset.pfuClose='1';cap.style.pointerEvents='auto';var b=document.createElement('button');b.textContent='\u00d7';b.setAttribute('aria-label','Close captions');b.style.cssText='position:absolute;right:4px;top:2px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:2px 8px';b.onclick=function(){cap.style.display='none';cap.dataset.captions='off';var id=cap.id.replace('studio-caption-','');var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(st)st.captions=false;};cap.appendChild(b);});document.querySelectorAll('audio').forEach(function(a){var p=a.closest('.player');if(p)p.classList.toggle('pfu-playing',!a.paused&&!a.ended);});}setInterval(tick,2000);tick();})();
