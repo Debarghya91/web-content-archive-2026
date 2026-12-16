@@ -2587,9 +2587,7 @@ function goChapterContents(chid){
     /* Mobile: first play opens fullscreen landscape (Udemy app behaviour) */
     var overlay=canvas.querySelector('.studio-play-overlay');
     if(overlay)overlay.addEventListener('click',function(){
-      if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches&&audio&&audio.paused){
-        enterFullscreen(player);
-      }
+      /* fullscreen only from fullscreen button, not overlay click */
     },true);
 
 
