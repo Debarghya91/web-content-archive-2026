@@ -2307,7 +2307,7 @@ function goChapterContents(chid){
         setTimeout(function(){if(!document.fullscreenElement)pseudo();},600);
       }catch(e){pseudo();}
     }else pseudo();
-    try{if(screen.orientation&&screen.orientation.lock)screen.orientation.unlock&&screen.orientation.unlock().catch(function(){});}catch(e){}
+    try{if(screen.orientation&&screen.orientation.lock){var lp=screen.orientation.lock('landscape');if(lp&&lp.catch)lp.catch(function(){});}}catch(e){} setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock){var lp2=screen.orientation.lock('landscape');if(lp2&&lp2.catch)lp2.catch(function(){});}}catch(e){}},700);
   }
   function exitFullscreen(player){
     if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
@@ -3283,7 +3283,8 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   var audio=document.querySelector('audio');
   if(!panel||!audio||!audio.duration||!isFinite(audio.duration))return;
   if(panel.offsetParent===null&&getComputedStyle(panel).display==='none')return;
-  var blocks=[].slice.call(panel.querySelectorAll('p,li,[data-t],[data-start]'))
+  var det=panel.querySelector('[id^="studio-transcript-details-"]');if(!det||!det.open)return;
+  var blocks=[].slice.call(det.querySelectorAll('p,li,[data-t],[data-start]'))
     .filter(function(e){return (e.textContent||'').trim().length>20;});
   if(!blocks.length)return;
   var total=audio.duration,ct=audio.currentTime||0;
@@ -3322,7 +3323,7 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   var frac=Math.max(0,Math.min(0.9999,(audio.currentTime||0)/audio.duration));
   var idx=Math.min(blocks.length-1,Math.floor(frac*blocks.length));
   var cur=blocks[idx];
-  blocks.forEach(function(b,i){b.classList.toggle('pf-transcript-current',i===idx);});
+  blocks.forEach(function(b){b.classList.remove('pf-transcript-current');});
   var pr=panel.getBoundingClientRect(),cr=cur.getBoundingClientRect();
   cur.__pfScrolled=idx;
   if(cr.top<pr.top+8||cr.bottom>pr.bottom-8){
@@ -3333,4 +3334,21 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  setInterval(tick,500);
  document.addEventListener('timeupdate',tick,true);
  document.addEventListener('seeked',function(){setTimeout(tick,30);},true);
+})();
+
+/* FINAL20261217W top logo crown, sticky height, landscape lock, transcript cleanup */
+(function(){
+ function logo(){document.querySelectorAll('.pfu-brand').forEach(function(b){
+  b.querySelectorAll('.pfu-premium-pill').forEach(function(p){p.remove();});
+  if(!b.querySelector('.pf-logo-mark')){b.innerHTML='<span class="pf-logo-mark" aria-label="Payments Training Hub"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8l5 4 8-7 8 7 5-4-2 10H9L7 8z" fill="#F5C542"/><path d="M8 21c4-2 8-2 12 1 4-3 8-3 12-1v5c-4-2-8-2-12 1-4-3-8-3-12-1v-5z" fill="#fff"/></svg></span>';}
+ });}
+ function height(){var p=document.querySelector('.pfu-maincol .studio .player');if(p&&!p.classList.contains('pf-pseudo-fullscreen')&&document.fullscreenElement!==p)document.documentElement.style.setProperty('--pf-player-h',p.getBoundingClientRect().height+'px');}
+ function clean(){logo();height();
+  document.querySelectorAll('.pf-transcript-current').forEach(function(e){e.classList.remove('pf-transcript-current');});
+  document.querySelectorAll('.pf-word-said').forEach(function(e){if(!e.closest('[id^="studio-transcript-details-"]'))e.classList.remove('pf-word-said');});
+ }
+ function lock(){try{if(screen.orientation&&screen.orientation.lock){var p=screen.orientation.lock('landscape');if(p&&p.catch)p.catch(function(){});}}catch(e){}}
+ document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement)setTimeout(lock,30);setTimeout(clean,80);});
+ window.addEventListener('resize',height);window.addEventListener('orientationchange',function(){setTimeout(clean,80);});
+ clean();setInterval(clean,700);
 })();

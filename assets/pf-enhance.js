@@ -801,7 +801,7 @@ if(document.readyState === 'loading'){
    if(req){
     try{var p=req.call(wrap);
      if(p&&p.catch)p.catch(freePseudo);
-     setTimeout(function(){if(!document.fullscreenElement&&!wrap.classList.contains('pf-free-pseudo'))freePseudo();},600);
+     setTimeout(function(){if(!document.fullscreenElement&&!wrap.classList.contains('pf-free-pseudo'))freePseudo();try{if(screen.orientation&&screen.orientation.lock){var lp=screen.orientation.lock('landscape');if(lp&&lp.catch)lp.catch(function(){});}}catch(e){}},600);
     }catch(e){freePseudo();}
    }else if(v.webkitEnterFullscreen&&playable()){
     try{v.webkitEnterFullscreen();}catch(e){freePseudo();}
@@ -833,7 +833,7 @@ if(document.readyState === 'loading'){
   if(!blocks.length)return;
   var total=audio.duration||0,ct=audio.currentTime||0;if(!total)return;
   var idx=Math.min(blocks.length-1,Math.floor(ct/total*blocks.length));
-  blocks.forEach(function(b,i){b.classList.toggle('pf-transcript-current',i===idx);});
+  blocks.forEach(function(b){b.classList.remove('pf-transcript-current');});
   var cur=blocks[idx];
   if(cur&&panel.offsetParent!==null&&cur.__pfScrolled!==idx){cur.__pfScrolled=idx;
    panel.scrollTo({top:Math.max(0,cur.offsetTop-panel.offsetTop-40),behavior:'smooth'});}
@@ -841,3 +841,4 @@ if(document.readyState === 'loading'){
  clean();setInterval(clean,1500);setInterval(transcript,1000);
  new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
+/* FINAL20261217W free landscape fullscreen */
