@@ -76,6 +76,13 @@ LOCKED = [
     # --- no In this module panel (owner rule 15 Dec 2026) ---
     "body .course-rail{display:none!important}",
     "@media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}",
+    # PLAYER UNIVERSAL MOBILE LOCK v2 (owner 16 Dec 2026)
+    'body .lesson-main .studio .player{position:relative!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:56.25vw!important;min-height:0!important;overflow:hidden!important;border-radius:12px!important;background:#0B1F3D!important;contain:layout paint!important}',
+    'body .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow:hidden!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{position:absolute!important;inset:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:84px!important;box-sizing:border-box!important}',
+    'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:30!important}',
+    'body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}',
+    '@media(max-width:760px){body .lesson-main .studio .player{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}}',
 ]
 
 # After the locked block starts, no later rule may touch these
@@ -290,6 +297,11 @@ def main():
             fails.append(f"{name}: cumulative pointers lock missing")
         if "tr[data-beat]:not(.beat-current):not(.field-active){display:none" in css:
             fails.append(f"{name}: scene-replacement rule deleting previous pointers is back")
+    for name, css in (("assets/studio.css", studio_css), ("assets/pf-theme.css", theme)):
+        for needle in ("PLAYER UNIVERSAL MOBILE LOCK v2", "max-height:56.25vw!important",
+                       "contain:layout paint!important", ".ctrl-step"):
+            if needle not in css:
+                fails.append(f"{name}: universal mobile player lock v2 missing {needle}")
     # PLAYER 16:9 LOCK render guard must exist and test overlap/aspect
     render_guard = os.path.join(ROOT, "scripts/check_player_render.cjs")
     if not os.path.exists(render_guard):
