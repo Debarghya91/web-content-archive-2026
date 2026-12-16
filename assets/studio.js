@@ -2259,3 +2259,147 @@ function goChapterContents(chid){
   catch(e){ if(window.console) console.error('studio init failed', item[0], e); }
 });
 
+
+/* PLAYER UDEMY PILOT10 (16 Dec 2026): Udemy/Coursera player shell.
+   Top title + three-dot menu (right) opening a semi-transparent
+   course-content overlay; slide rendered immediately so the stage is
+   never blank; every button wired to the existing studio controls.
+   Same behaviour mobile and desktop. */
+(function(){
+  function fmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+  function beatsFor(root,id){
+    var out=[],st=window.PA_STUDIOS&&PA_STUDIOS[id];
+    if(st&&st.data&&st.data.scenes&&st.data.scenes.length===1){
+      (st.data.scenes[0].beats||[]).forEach(function(b){out.push({t:(b.t0!=null?b.t0:b.start)||0,title:b.title||b.note||'Lesson point'});});
+      if(out.length)return out;
+    }
+    (document.getElementById('pf-beats-'+id)||document).querySelectorAll('.pf-beat[data-pf-seek]').forEach(function(li){
+      var t=li.querySelector('.pf-beat-title');
+      out.push({t:parseFloat(li.getAttribute('data-pf-seek'))||0,title:t?t.textContent.trim():'Lesson point'});
+    });
+    return out;
+  }
+  function seek(id,t){
+    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
+    if(st&&st.total&&typeof studioSeekVirtual==='function'){
+      studioSeekVirtual(id,Math.max(0,Math.min(999,t/st.total*1000)));return;
+    }
+    if(window.PA_GATE_EARLY_LOCKED&&PA_GATE_EARLY_LOCKED[id])return;
+    var a=document.getElementById('studio-audio-'+id);
+    if(a){try{a.currentTime=t;}catch(e){}}
+  }
+  function playToggle(id){
+    if(window.PA_STUDIOS&&PA_STUDIOS[id]&&typeof studioTogglePlay==='function'){studioTogglePlay(id);return;}
+    if(window.PA_GATE_EARLY_LOCKED&&PA_GATE_EARLY_LOCKED[id])return; /* never bypass paid gate */
+    var a=document.getElementById('studio-audio-'+id);if(!a)return;
+    if(a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}else a.pause();
+  }
+  function ensureSlide(root,canvas,id){
+    var card=canvas.querySelector('.pf-sync-card');
+    if(!card){
+      card=document.createElement('div');card.className='pf-sync-card';
+      card.innerHTML='<p class="pf-sync-title"></p><p class="pf-sync-text"></p><ul class="pf-sync-points"></ul>';
+      canvas.appendChild(card);
+    }
+    var a=document.getElementById('studio-audio-'+id);
+    if(window.PA_STUDIOS&&PA_STUDIOS[id]&&typeof pfSyncCard==='function'){
+      try{pfSyncCard(id,a?a.currentTime||0:0);}catch(e){}
+    }
+    var title=card.querySelector('.pf-sync-title'),text=card.querySelector('.pf-sync-text');
+    if(title&&!title.textContent.trim()){
+      var h=document.querySelector('.lesson-main h1');
+      title.textContent=h?h.textContent.trim():'Lesson';
+    }
+    if(text&&!text.textContent.trim()){
+      var cap=document.getElementById('studio-caption-'+id);
+      var bs=beatsFor(root,id);
+      text.textContent=cap?cap.textContent.trim():(bs.length?bs[0].title:'Tap play to start the lesson.');
+    }
+    return card;
+  }
+  function build(root){
+    var id=(root.id||'').replace(/^studio-/,'');if(!id)return;
+    var player=root.querySelector('.player'),canvas=root.querySelector('.studio-canvas');
+    if(!player||!canvas)return;
+    ensureSlide(root,canvas,id);
+    if(canvas.querySelector('.pf-udemy-top'))return;
+    var h=document.querySelector('.lesson-main h1');
+    var top=document.createElement('div');top.className='pf-udemy-top';
+    var ttl=document.createElement('span');ttl.className='pf-udemy-title';
+    ttl.textContent=h?h.textContent.trim():'Lesson';top.appendChild(ttl);
+    var dots=document.createElement('button');dots.type='button';dots.className='pf-udemy-dots';
+    dots.setAttribute('aria-label','Lesson menu');dots.setAttribute('aria-expanded','false');
+    dots.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>';
+    top.appendChild(dots);canvas.appendChild(top);
+    var menu=document.createElement('aside');menu.className='pf-udemy-menu';
+    menu.setAttribute('aria-label','Course content');
+    var head=document.createElement('div');head.className='pf-udemy-menu-head';
+    head.innerHTML='<b>Course content</b>';
+    var close=document.createElement('button');close.type='button';close.className='pf-udemy-close';
+    close.setAttribute('aria-label','Close menu');close.textContent='\u00d7';head.appendChild(close);
+    menu.appendChild(head);
+    var list=document.createElement('div');
+    beatsFor(root,id).forEach(function(b,i){
+      var btn=document.createElement('button');btn.type='button';btn.className='pf-udemy-beat';
+      btn.dataset.t=b.t;
+      var tm=document.createElement('span');tm.className='pf-udemy-beat-time';tm.textContent=fmt(b.t);
+      var tx=document.createElement('span');tx.textContent=(i+1)+'. '+b.title;
+      btn.appendChild(tm);btn.appendChild(tx);
+      btn.addEventListener('click',function(){seekAndPlay(id,b.t);setOpen(false);});
+      list.appendChild(btn);
+    });
+    menu.appendChild(list);
+    var actions=document.createElement('div');actions.className='pf-udemy-actions';
+    function act(label,fn){var b=document.createElement('button');b.type='button';b.className='pf-udemy-action';b.textContent=label;b.addEventListener('click',function(){fn(b);});actions.appendChild(b);return b;}
+    var playBtn=act('Play / Pause',function(){playToggle(id);});
+    act('Restart',function(){seekAndPlay(id,0);setOpen(false);});
+    act('Transcript',function(){setOpen(false);if(typeof studioOpenTranscript==='function')studioOpenTranscript(id);});
+    act('Captions',function(){if(typeof studioToggleCaptions==='function')studioToggleCaptions(id);});
+    act('Speed',function(b){if(typeof studioCycleSpeed==='function')studioCycleSpeed(id);
+      var st=window.PA_STUDIOS&&PA_STUDIOS[id];b.textContent='Speed '+(st?st.audio.playbackRate:1)+'x';});
+    act('Fullscreen',function(){setOpen(false);if(typeof studioFullscreen==='function')studioFullscreen(id);});
+    menu.appendChild(actions);canvas.appendChild(menu);
+    function playToggleIfPaused(x){var a=document.getElementById('studio-audio-'+x);if(a&&a.paused)playToggle(x);}
+    function seekAndPlay(x,t){
+      seek(x,t);
+      var tries=0,reseeked=false;
+      var iv=setInterval(function(){
+        tries++;
+        var a=document.getElementById('studio-audio-'+x);
+        if(!a||tries>24){clearInterval(iv);return;}
+        if(Math.abs(a.currentTime-t)<=2||a.currentTime>t+2){
+          clearInterval(iv);playToggleIfPaused(x);return;
+        }
+        var onBlob=String(a.currentSrc||'').indexOf('blob:')===0;
+        if(onBlob&&a.readyState>=1&&!reseeked){
+          reseeked=true;
+          if(typeof studioSeekAudio==='function')studioSeekAudio(x,t);
+          else{try{a.currentTime=t;}catch(e){}}
+        }
+      },500);
+    }
+    function setOpen(on){menu.classList.toggle('pf-open',!!on);dots.setAttribute('aria-expanded',on?'true':'false');}
+    dots.addEventListener('click',function(ev){ev.stopPropagation();setOpen(!menu.classList.contains('pf-open'));});
+    close.addEventListener('click',function(ev){ev.stopPropagation();setOpen(false);});
+    menu.addEventListener('click',function(ev){ev.stopPropagation();});
+    document.addEventListener('keydown',function(ev){if(ev.key==='Escape')setOpen(false);});
+    var audio=document.getElementById('studio-audio-'+id);
+    if(audio){
+      var sync=function(){
+        ensureSlide(root,canvas,id);
+        var bs=menu.querySelectorAll('.pf-udemy-beat'),cur=-1;
+        bs.forEach(function(b,i){if(audio.currentTime>=parseFloat(b.dataset.t||0))cur=i;});
+        bs.forEach(function(b,i){b.classList.toggle('pf-active',i===cur);});
+        playBtn.textContent=audio.paused?'Play':'Pause';
+      };
+      audio.addEventListener('timeupdate',sync);
+      audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
+      sync();
+    }
+  }
+  var PILOT=["ch6s3", "ch30s1", "ch99s1", "ch86s4", "ch81s6", "ch88s1", "ch5s2", "ch38s7", "ch39s7", "ch85s6"];
+  function initAll(){PILOT.forEach(function(id){var r=document.getElementById('studio-studio-'+id);if(r)build(r);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAll);else initAll();
+  [400,1200,3000].forEach(function(ms){setTimeout(initAll,ms);});
+  setInterval(initAll,4000);
+})();
