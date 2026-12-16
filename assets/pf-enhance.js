@@ -636,7 +636,7 @@ function paUiNpBind(a){
   a.addEventListener('loadedmetadata', paUiNpSync);
 }
 function paUiNpInit(){
-  if(paUiNpBar || document.getElementById('paUiNowPlaying')) return;
+  return; /* FINAL20261217X no Playing line */
   var bar = document.createElement('div');
   bar.className = 'pa-ui-now-playing';
   bar.id = 'paUiNowPlaying';
@@ -838,7 +838,7 @@ if(document.readyState === 'loading'){
   if(cur&&panel.offsetParent!==null&&cur.__pfScrolled!==idx){cur.__pfScrolled=idx;
    panel.scrollTo({top:Math.max(0,cur.offsetTop-panel.offsetTop-40),behavior:'smooth'});}
  }
- clean();setInterval(clean,1500);setInterval(transcript,1000);
+ clean();setInterval(clean,1500);/* FINAL20261217X old transcript scroller off */
  new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
 /* FINAL20261217W free landscape fullscreen */

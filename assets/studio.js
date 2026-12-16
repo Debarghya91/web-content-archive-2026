@@ -3232,7 +3232,7 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   if(cur&&panel.offsetParent!==null&&cur.__pfScrolled!==idx){cur.__pfScrolled=idx;
    panel.scrollTo({top:Math.max(0,cur.offsetTop-panel.offsetTop-40),behavior:'smooth'});}
  }
- clean();setInterval(clean,1500);setInterval(transcript,1000);
+ clean();setInterval(clean,1500);/* FINAL20261217X old transcript scroller off */
  new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
 
@@ -3299,8 +3299,8 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   var wi=Math.min(words.length-1,Math.floor(blockFrac*words.length));
   words.forEach(function(w,i){w.classList.toggle('pf-word-said',i===wi);});
  }
- setInterval(tick,250);
- document.addEventListener('timeupdate',tick,true);
+ /* FINAL20261217X old word tick off */
+ void 0;
  document.addEventListener('seeked',function(){setTimeout(tick,30);},true);
 })();
 
@@ -3331,8 +3331,8 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
    panel.scrollTop+=cr.top-pr.top-Math.max(24,pr.height*0.25);
   }
  }
- setInterval(tick,500);
- document.addEventListener('timeupdate',tick,true);
+ /* FINAL20261217X old scroll tick off */
+ void 0;
  document.addEventListener('seeked',function(){setTimeout(tick,30);},true);
 })();
 
@@ -3351,4 +3351,85 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement)setTimeout(lock,30);setTimeout(clean,80);});
  window.addEventListener('resize',height);window.addEventListener('orientationchange',function(){setTimeout(clean,80);});
  clean();setInterval(clean,700);
+})();
+
+/* FINAL20261217X exact beat-anchored transcript word sync + center scroll, no Playing line */
+(function(){
+ function killPlaying(){document.querySelectorAll('#paUiNowPlaying,.pa-ui-now-playing').forEach(function(n){n.remove();});}
+ function norm(w){return (w||'').toLowerCase().replace(/[^a-z0-9.]+/g,'');}
+ function splitWords(block){
+  if(block.dataset.pfWordsX)return;
+  var walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT,null,false),nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  block.dataset.pfWordsX='1';
+  nodes.forEach(function(node){
+   var parts=node.nodeValue.split(/(\s+)/);if(parts.length<2)return;
+   var frag=document.createDocumentFragment();
+   parts.forEach(function(part){if(!part)return;
+    if(/^\s+$/.test(part))frag.appendChild(document.createTextNode(part));
+    else{var sp=document.createElement('span');sp.className='pf-word';sp.textContent=part;frag.appendChild(sp);}});
+   node.parentNode.replaceChild(frag,node);
+  });
+ }
+ var cache=null;
+ function build(panel,det,audio){
+  var blocks=[].slice.call(det.querySelectorAll('p,li')).filter(function(e){return (e.textContent||'').trim().length>20;});
+  if(!blocks.length)return null;
+  blocks.forEach(splitWords);
+  var words=[];blocks.forEach(function(b){[].slice.call(b.querySelectorAll('.pf-word')).forEach(function(w){words.push(w);});});
+  if(!words.length)return null;
+  var normWords=words.map(function(w){return norm(w.textContent);});
+  var anchors=[{t:0,i:0}];
+  document.querySelectorAll('.pf-beat[data-t0]').forEach(function(beat){
+   var t=parseFloat(beat.getAttribute('data-t0'));if(!(t>0))return;
+   var spans=beat.querySelectorAll('span');var text='';
+   spans.forEach(function(sp){if(!sp.classList.contains('pf-beat-title')&&!sp.hasAttribute('data-pf-now-playing')&&!sp.hasAttribute('data-pf-selected')&&sp.children.length===0)text+=' '+sp.textContent;});
+   var bw=text.trim().split(/\s+/).map(norm).filter(Boolean);
+   if(bw.length<5)return;
+   var probe=bw.slice(0,Math.min(8,bw.length)),found=-1;
+   for(var i=0;i+probe.length<=normWords.length;i++){
+    var ok=true;for(var j=0;j<probe.length;j++){if(normWords[i+j]!==probe[j]){ok=false;break;}}
+    if(ok){found=i;break;}
+   }
+   if(found>0)anchors.push({t:t,i:found});
+  });
+  anchors.sort(function(a,b){return a.t-b.t;});
+  var clean=[];anchors.forEach(function(a){if(!clean.length||(a.t>clean[clean.length-1].t&&a.i>clean[clean.length-1].i))clean.push(a);});
+  return {panel:panel,det:det,audio:audio,blocks:blocks,words:words,anchors:clean,last:-1,lastTop:-1};
+ }
+ function wordAt(c,ct,dur){
+  var a=c.anchors.concat([{t:dur,i:c.words.length}]);
+  for(var k=0;k<a.length-1;k++){
+   if(ct>=a[k].t&&ct<=a[k+1].t){
+    var span=Math.max(0.001,a[k+1].t-a[k].t),f=Math.max(0,Math.min(1,(ct-a[k].t)/span));
+    return Math.max(0,Math.min(c.words.length-1,Math.floor(a[k].i+f*(a[k+1].i-a[k].i))));
+   }
+  }
+  return ct<=0?0:c.words.length-1;
+ }
+ function tick(){
+  killPlaying();
+  var panel=document.querySelector('.pfu-tabpanel'),audio=document.querySelector('audio');
+  if(!panel||!audio||!audio.duration||!isFinite(audio.duration))return;
+  var det=panel.querySelector('[id^="studio-transcript-details-"]');
+  if(!det||!det.open){cache=null;return;}
+  if(!cache||cache.det!==det||cache.audio!==audio||!det.contains(cache.words[0]))cache=build(panel,det,audio);
+  if(!cache)return;
+  var idx=wordAt(cache,audio.currentTime||0,audio.duration);
+  if(idx!==cache.last){
+   if(cache.last>=0&&cache.words[cache.last])cache.words[cache.last].classList.remove('pf-word-said');
+   document.querySelectorAll('.pf-word-said').forEach(function(w){if(w!==cache.words[idx])w.classList.remove('pf-word-said');});
+   cache.words[idx].classList.add('pf-word-said');cache.last=idx;
+  }
+  var word=cache.words[idx],pr=panel.getBoundingClientRect(),wr=word.getBoundingClientRect();
+  if(!pr.height||!wr.height)return;
+  var target=panel.scrollTop+(wr.top+wr.height/2)-(pr.top+pr.height/2);
+  target=Math.max(0,Math.min(panel.scrollHeight-panel.clientHeight,target));
+  if(Math.abs(panel.scrollTop-target)>2){panel.scrollTop=target;cache.lastTop=target;}
+ }
+ killPlaying();setInterval(tick,120);
+ document.addEventListener('timeupdate',tick,true);
+ document.addEventListener('seeked',function(){setTimeout(tick,20);},true);
+ document.addEventListener('play',function(){setTimeout(tick,20);},true);
+ new MutationObserver(killPlaying).observe(document.documentElement,{childList:true,subtree:true});
 })();
