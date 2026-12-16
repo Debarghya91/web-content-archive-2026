@@ -166,7 +166,7 @@
         '<div>' + (val > 0 ? val : "&nbsp;") + '</div>' +
         '<div style="width:28px;height:' + height.toFixed(0) + 'px;border-radius:4px;margin:4px auto;background:' +
         (i === todayIndex ? "#173F8C" : "rgba(23,63,140,0.30)") + '"></div>' +
-        '<div' + (i === todayIndex ? ' style="font-weight:700;color:#173F8C"' : "") + '>' + labels[i] + '</div></div>';
+        '<div' + (i === todayIndex ? ' style="font-weight:700"' : "") + '>' + labels[i] + '</div></div>';
     }
     return h + '</div>';
   }

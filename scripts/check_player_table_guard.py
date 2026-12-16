@@ -222,6 +222,25 @@ def main():
                    "html.pf-dark #pfDrawer .pf-learner-corner a,html.pf-dark #pfDrawer .pf-learner-corner a span{color:#EEF3FB!important}"):
         if needle not in drawer:
             fails.append(f"assets/pf-drawer.js: learner corner contrast lock missing: {needle[:80]}")
+    # Mobile readability final lock (16 Dec 2026): pf-theme.css is
+    # the LAST layer; its ID-scoped lock beats blanket navy :is()
+    # rules that made white card/panel text near-invisible. Rendered
+    # proof: scripts/check_mobile_readability.cjs (mobile, light+dark).
+    theme = open(os.path.join(ROOT, "assets/pf-theme.css"), errors="ignore").read()
+    for needle in ("MOBILE READABILITY FINAL LOCK",
+                   "html body #pth-home2 .pth-grid>.pth-card :is(h3,p,li,span,b,strong,small,div){color:#243a52!important",
+                   "html body #pth-home2 .pth-included-panel :is(p,span,b,strong,small,div,li,a){color:#243a52!important",
+                   "html body #pth-home2 .pf-cert-strip a[href]{color:#0056d2!important}",
+                   "html.pf-dark body #pth-home2 .pth-included-panel :is(p,span,b,strong,small,div,li,a){color:#dbe7f5!important}"):
+        if needle not in theme:
+            fails.append(f"assets/pf-theme.css: mobile readability lock missing: {needle[:80]}")
+    if theme.rfind("MOBILE READABILITY") < theme.rfind(".pth-home2,.pth-home2 p"):
+        fails.append("assets/pf-theme.css: readability lock must stay after blanket navy rules")
+    headers = open(os.path.join(ROOT, "_headers"), errors="ignore").read()
+    if "/assets/pf-theme.css" not in headers or "must-revalidate" not in headers:
+        fails.append("_headers: pf-theme.css must revalidate, stale CSS hid contrast fixes")
+    if not os.path.exists(os.path.join(ROOT, "scripts/check_mobile_readability.cjs")):
+        fails.append("scripts/check_mobile_readability.cjs missing: rendered mobile audit required")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:

@@ -3183,6 +3183,74 @@ html:not(.pf-dark) body.pf-home :is(.pf-stripe-card,.pf-doing-card,.new-ba-card)
 body.pf-home .pf-topbar-app{background:#F5F7FA!important}
 html.pf-dark body.pf-home .pf-topbar-app{background:#0B1220!important}
 }
+/* MOBILE READABILITY FINAL LOCK (16 Dec 2026, owner screenshot):
+   Root cause of recurring invisible text: blanket navy-section rules
+   above (:is() takes ID specificity, !important) force #eef3fb on ALL
+   descendants, including white Coursera cards/panels/cert strip nested
+   inside .pth-home2, and pf-theme.css loads after page inline styles.
+   This block is the LAST layer and beats them with html body + ID.
+   Guard: scripts/check_player_table_guard.py + rendered audit
+   scripts/check_mobile_readability.cjs must PASS before deploy. */
+html body #pth-home2 .pth-grid>.pth-card :is(h3,p,li,span,b,strong,small,div){color:#243a52!important;opacity:1!important;visibility:visible!important}
+html body #pth-home2 .pth-grid>.pth-card h3,html body #pth-home2 .pth-grid>.pth-card .pth-tagline,html body #pth-home2 .pth-grid>.pth-card .pth-price{color:#0f2a44!important}
+html body #pth-home2 .pth-grid>.pth-card .pth-cross,html body #pth-home2 .pth-grid>.pth-card .pth-usd s{color:#5f6b7a!important}
+html body #pth-home2 .pth-grid>.pth-card .pth-save{background:#e6f4ea!important;color:#137333!important}
+html body #pth-home2 .pth-grid>.pth-card .pth-badge{background:#e8f1fc!important;color:#00419e!important}
+html body #pth-home2 .pth-grid>.pth-card.pth-best .pth-badge{background:#0056d2!important;color:#ffffff!important}
+html body #pth-home2 .pth-grid>.pth-card .pth-details-toggle{color:#0056d2!important}
+html body #pth-home2 .pth-grid>.pth-card :is(.pth-btn,.pth-btn-cyan){background:#0056d2!important;color:#ffffff!important}
+html body .pth-included-panel :is(p,span,b,strong,small,div,li){color:#243a52!important;opacity:1!important;visibility:visible!important}
+html body .pth-included-panel .pf-bundle-head,html body .pth-included-panel .pf-bundle-row b,html body .pth-included-panel .pf-bundle-total b,html body .pth-included-panel .pf-small-price,html body .pth-included-panel .pf-price-inline{color:#0f2a44!important}
+html body .pth-included-label,html body .pth-included-panel .pf-small-group,html body .pth-included-panel .pf-bundle-plus{color:#0056d2!important}
+html body .pth-included-panel .pf-small-buy a{background:#ffffff!important;color:#0056d2!important;border:1px solid #0056d2!important}
+html body .pth-included-panel .pf-main-buy a{background:#0056d2!important;color:#ffffff!important}
+html body .pf-cert-strip :is(b,span,div,p){color:#243a52!important;opacity:1!important}
+html body .pf-cert-strip b{color:#0f2a44!important}
+html body .pf-cert-strip a{color:#0056d2!important}
+html body .pf-cert-strip .pf-cert-icon{color:#ffffff!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card :is(h3,p,li,span,b,strong,small,div),html.pf-dark body .pth-included-panel :is(p,span,b,strong,small,div,li){color:#dbe7f5!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card h3,html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-price,html.pf-dark body .pth-included-panel .pf-bundle-head,html.pf-dark body .pth-included-panel .pf-price-inline{color:#ffffff!important}
+html.pf-dark body .pf-cert-strip :is(b,span,div,p){color:#dbe7f5!important}
+html body .new-ba-lead,html body .new-ba-card p,html body .new-ba-step{color:#4b5a6e!important}
+html.pf-dark body .new-ba-lead,html.pf-dark body .new-ba-card p{color:#c7d2df!important}
+html body .pf-btn-primary{color:#ffffff!important}
+html body .pf-hero-free-pill{background:#d1fae5!important;color:#065f46!important}
+html body s{color:#b91c1c!important}
+html.pf-dark body s{color:#fca5a5!important}
+html body .pa-gate-badge{color:#0f2a44!important;background:#e8f1fc!important}
+html.pf-dark body .pa-gate-badge{color:#ffffff!important;background:#1e3a5f!important}
+html body .pth-home2 svg text{fill:#ffffff!important;font-size:12px!important}
+html body [class*="avatar"],html body [class*="quote"] [class*="initial"]{color:#0b1b35!important}
+/* MOBILE READABILITY LOCK v2: ID scope beats blanket :is() ID specificity */
+html body #pth-home2 .pth-included-panel :is(p,span,b,strong,small,div,li,a){color:#243a52!important;opacity:1!important;visibility:visible!important}
+html body #pth-home2 .pth-included-panel .pf-bundle-head,html body #pth-home2 .pth-included-panel .pf-bundle-row b,html body #pth-home2 .pth-included-panel .pf-bundle-total b,html body #pth-home2 .pth-included-panel .pf-small-price,html body #pth-home2 .pth-included-panel .pf-price-inline{color:#0f2a44!important}
+html body #pth-home2 .pth-included-label,html body #pth-home2 .pth-included-panel .pf-small-group{color:#0056d2!important}
+html body #pth-home2 .pth-included-panel .pf-small-buy a{background:#ffffff!important;color:#0056d2!important}
+html body #pth-home2 .pth-included-panel .pf-main-buy a{background:#0056d2!important;color:#ffffff!important}
+html body #pth-home2 .pf-cert-strip :is(b,span,div,p,a){color:#243a52!important}
+html body #pth-home2 .pf-cert-strip b{color:#0f2a44!important}
+html body #pth-home2 .pf-cert-strip a[href]{color:#0056d2!important}
+html body .new-ba .pf-btn-primary,html body a.pf-btn-primary{color:#ffffff!important}
+html body .pf-doing-card svg text{fill:#ffffff!important;font-size:12px!important}
+html.pf-dark body #pth-home2 .pth-included-panel :is(p,span,b,strong,small,div,li,a){color:#dbe7f5!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-badge{background:#243a52!important;color:#a9c8ee!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card.pth-best .pth-badge{background:#0056d2!important;color:#ffffff!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-save{background:#173d27!important;color:#8fd3a5!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-details-toggle{color:#8ab8ea!important}
+html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-cross,html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-usd s{color:#9aa8b8!important}
+html.pf-dark body .pf-hero-free-pill{background:#064e3b!important;color:#d1fae5!important}
+html body #new-to-business-analysis a.pf-btn-primary{color:#ffffff!important;background:#183f85!important}
+html body #pth-home2 .pth-included-panel .pf-cert-strip a{color:#0056d2!important}
+html body .pf-clarity[style*="background:#0b1e3f"] :is(p,b,span,li){color:#eef3fb!important}
+html body .pf-clarity[style*="background:#0b1e3f"] h3{color:#f5c542!important}
+html.pf-dark body #pth-home2 .pth-included-panel .pf-small-buy a{background:transparent!important;color:#8ab8ea!important;border-color:#8ab8ea!important}
+html body #pth-home2 .pth-quotes blockquote>span{color:#0b1b35!important}
+html body #pth-home2 .pf-cert-strip a[href]{color:#0056d2!important}
+html.pf-dark body #pth-home2 .pf-cert-strip a{color:#a9c8ee!important}
+html.pf-dark body :is(#pfDrawer,main) span.pa-gate-badge{color:#ffffff!important;background:#1e3a5f!important}
+html body :is(#pfDrawer,main) span.pa-gate-badge{color:#0f2a44!important;background:#e8f1fc!important}
+html.pf-dark body :is(#pfDrawer,main) span.pa-gate-badge{color:#ffffff!important;background:#1e3a5f!important}
+
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}
@@ -3223,3 +3291,4 @@ html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is
    from lesson HTML; this lock keeps it gone and main full width. */
 body .course-rail{display:none!important}
 @media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}
+
