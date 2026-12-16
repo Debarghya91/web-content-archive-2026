@@ -287,13 +287,19 @@ function initLearnerCorner(){
      icon:ic('<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V9M16 16v-6"/><path d="m7 10 4-3 3 2 4-4"/>')}
   ];
   var style=document.createElement('style');
-  style.textContent='.pf-learner-corner{display:flex;gap:8px;margin:0 16px 12px;padding:10px;background:#F5F7FA;border:1px solid #E8EDF5;border-radius:16px;flex:0 0 auto}'
-    +'.pf-learner-corner a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;color:#173F8C;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2}'
-    +'.pf-learner-corner a:hover,.pf-learner-corner a:focus-visible{background:rgba(23,63,140,.10);outline:2px solid #173F8C;outline-offset:1px}'
-    +'.pf-learner-corner .pf-learner-count{font-size:11px;font-weight:600;color:#47576E}'
-    +'html.pf-dark .pf-learner-corner{background:#12233F;border-color:#24365A}'
-    +'html.pf-dark .pf-learner-corner a{color:#F5C542}'
-    +'html.pf-dark .pf-learner-corner .pf-learner-count{color:#C7D2E4}';
+  /* LEARNER CORNER CONTRAST LOCK (16 Dec 2026): labels dark navy on
+     the light box, !important + #pfDrawer specificity so the global
+     drawer near-white text rule can never make them invisible. */
+  style.textContent='#pfDrawer .pf-learner-corner{display:flex;gap:8px;margin:0 16px 12px;padding:10px;background:#F5F7FA!important;border:1px solid #E8EDF5;border-radius:16px;flex:0 0 auto;color:#0B1B35!important}'
+    +'#pfDrawer .pf-learner-corner a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:12px;color:#0B1B35!important;text-decoration:none;font-size:12px;font-weight:700;line-height:1.2;opacity:1!important;visibility:visible!important}'
+    +'#pfDrawer .pf-learner-corner a span{color:#0B1B35!important;opacity:1!important;visibility:visible!important}'
+    +'#pfDrawer .pf-learner-corner a svg{color:#173F8C!important;opacity:1!important}'
+    +'#pfDrawer .pf-learner-corner a:hover,#pfDrawer .pf-learner-corner a:focus-visible{background:rgba(23,63,140,.10)!important;outline:2px solid #173F8C;outline-offset:1px}'
+    +'#pfDrawer .pf-learner-corner .pf-learner-count{font-size:11px;font-weight:600;color:#334155!important}'
+    +'html.pf-dark #pfDrawer .pf-learner-corner{background:#12233F!important;border-color:#24365A;color:#EEF3FB!important}'
+    +'html.pf-dark #pfDrawer .pf-learner-corner a,html.pf-dark #pfDrawer .pf-learner-corner a span{color:#EEF3FB!important}'
+    +'html.pf-dark #pfDrawer .pf-learner-corner a svg{color:#F5C542!important}'
+    +'html.pf-dark #pfDrawer .pf-learner-corner .pf-learner-count{color:#C7D2E4!important}';
   document.head.appendChild(style);
   var box=document.createElement('nav');
   box.className='pf-learner-corner';
