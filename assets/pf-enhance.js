@@ -791,3 +791,29 @@ if(document.readyState === 'loading'){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  setInterval(init,1500);
 })();
+
+/* FINAL20261217O no free button in courses, module compact card, transcript auto-scroll highlight */
+(function(){try{
+ function isFree(){return /free-lessons/.test(location.pathname);}
+ function clean(){
+  if(!isFree()){document.querySelectorAll('a,button').forEach(function(el){
+   if(/^\s*Watch free video lessons\s*$/i.test(el.textContent||''))el.remove();});}
+  document.querySelectorAll('p,div,span,section').forEach(function(el){
+   if(el.children.length>4)return;var t=(el.textContent||'').trim();
+   if(/^Module \d+ of \d+/.test(t)&&/See the full contents/.test(t)&&t.length<400)el.classList.add('pf-module-card');});
+ }
+ function transcript(){
+  var panel=document.querySelector('.pfu-tabpanel');if(!panel)return;
+  var audio=document.querySelector('audio');if(!audio)return;
+  var blocks=[].slice.call(panel.querySelectorAll('p,li,[data-t],[data-start]')).filter(function(e){return (e.textContent||'').trim().length>20;});
+  if(!blocks.length)return;
+  var total=audio.duration||0,ct=audio.currentTime||0;if(!total)return;
+  var idx=Math.min(blocks.length-1,Math.floor(ct/total*blocks.length));
+  blocks.forEach(function(b,i){b.classList.toggle('pf-transcript-current',i===idx);});
+  var cur=blocks[idx];
+  if(cur&&panel.offsetParent!==null&&cur.__pfScrolled!==idx){cur.__pfScrolled=idx;
+   panel.scrollTo({top:Math.max(0,cur.offsetTop-panel.offsetTop-40),behavior:'smooth'});}
+ }
+ clean();setInterval(clean,1500);setInterval(transcript,1000);
+ new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true});
+}catch(e){}})();
