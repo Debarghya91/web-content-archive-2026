@@ -133,7 +133,7 @@ function studioInit(sampleId){
   if(!audio){ studioShowError(sampleId, 'This lesson player could not start: the narration audio is missing. Try reloading the page.'); return; }
   if(audio.__studioBound) return; /* handlers registered once only */
   audio.__studioBound = sampleId;
-  var st = {data: data, audio: audio, scene: 0, beat: -1, captions: true,
+  var st = {data: data, audio: audio, scene: 0, beat: -1, captions: false,
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
