@@ -24,9 +24,30 @@ const PAGES=(process.argv[2]?process.argv[2].split(','):['/lessons/ch6s3.html','
      // overlap: bar must be inside player bottom; scene scroll viewport padded so text ends above bar
      const padB=scene?parseFloat(getComputedStyle(scene).paddingBottom):0;
      const overlap=(br.top<pr.top||br.bottom>pr.bottom+1||padB<br.height)?1:0;
-     return{aspect:+aspect.toFixed(3),player:[Math.round(pr.width),Math.round(pr.height)],barH:Math.round(br.height),outside,stepVisible,overlap,padB};
+     const innerScroll=scene?(scene.scrollHeight>scene.clientHeight+2||getComputedStyle(scene).overflowY==='auto'||getComputedStyle(scene).overflowY==='scroll')?1:0:1;
+     const syncCard=document.querySelector('.pf-sync-card')?1:0;
+     return{innerScroll,syncCard,aspect:+aspect.toFixed(3),player:[Math.round(pr.width),Math.round(pr.height)],barH:Math.round(br.height),outside,stepVisible,overlap,padB};
    });
-   const ok=!r.error&&Math.abs(r.aspect-16/9)<0.03&&r.outside===0&&!r.stepVisible&&r.overlap===0;
+   // fullscreen must truly fill the screen (native or iPhone pseudo fallback), then exit back to 16:9
+   const fs=await page.evaluate(async()=>{
+     const btn=document.querySelector('button[aria-label="Fullscreen"]');
+     if(!btn)return{error:'fullscreen button missing'};
+     btn.click();
+     await new Promise(res=>setTimeout(res,1000));
+     const player=document.querySelector('.lesson-main .player');
+     const pr=player.getBoundingClientRect();
+     const filled={w:Math.round(pr.width),h:Math.round(pr.height),vw:innerWidth,vh:innerHeight,
+       native:!!document.fullscreenElement,pseudo:player.classList.contains('pf-pseudo-fullscreen')};
+     btn.click();
+     await new Promise(res=>setTimeout(res,500));
+     const pr2=player.getBoundingClientRect();
+     filled.exited=!document.fullscreenElement&&!player.classList.contains('pf-pseudo-fullscreen');
+     filled.afterAspect=+(pr2.width/pr2.height).toFixed(3);
+     return filled;
+   });
+   r.fullscreen=fs;
+   const fsOk=!fs.error&&(fs.native||fs.pseudo)&&fs.w>=fs.vw-1&&fs.h>=fs.vh-1&&fs.exited&&Math.abs(fs.afterAspect-16/9)<0.03;
+   const ok=!r.error&&Math.abs(r.aspect-16/9)<0.03&&r.outside===0&&!r.stepVisible&&r.overlap===0&&r.innerScroll===0&&fsOk;
    console.log(scheme,p,ok?'PASS':'FAIL',JSON.stringify(r)); if(!ok)fail++;
    await page.close();
   }

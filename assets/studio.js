@@ -1902,17 +1902,72 @@ function studioSkip(sampleId, secs){
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t);
 }
-/* Fullscreen the whole player (canvas plus control bar). */
+/* PLAYER FULLSCREEN LOCK v4 (16 Dec 2026): fullscreen the whole
+   player (canvas plus control bar) and truly fill the screen.
+   iPhone Safari has no <div> fullscreen, so fall back to a fixed
+   pseudo-fullscreen stage; native fullscreen elsewhere, with the
+   CSS lock removing the 16:9 cap while fullscreen. */
+function pfPlayerPseudoFullscreen(player, on){
+  if(!player) return;
+  player.classList.toggle('pf-pseudo-fullscreen', !!on);
+  document.documentElement.classList.toggle('pf-player-fullscreen', !!on);
+}
+function pfPlayerLockLandscape(){
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      var p = screen.orientation.lock('landscape');
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
 function studioFullscreen(sampleId){
   var root = document.getElementById('studio-' + sampleId);
   var player = root ? root.querySelector('.player') : null;
   if(!player) return;
-  if(document.fullscreenElement){
-    document.exitFullscreen();
-  } else if(player.requestFullscreen){
-    player.requestFullscreen();
+  if(player.classList.contains('pf-pseudo-fullscreen')){
+    pfPlayerPseudoFullscreen(player, false); return;
   }
+  if(document.fullscreenElement || document.webkitFullscreenElement){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(exit) exit.call(document);
+    return;
+  }
+  var req = player.requestFullscreen || player.webkitRequestFullscreen ||
+            player.msRequestFullscreen;
+  if(!req){ pfPlayerPseudoFullscreen(player, true); return; }
+  try{
+    var p = req.call(player);
+    if(p && p.then){
+      p.then(pfPlayerLockLandscape).catch(function(){
+        pfPlayerPseudoFullscreen(player, true);
+      });
+    } else {
+      pfPlayerLockLandscape();
+      /* Some browsers expose the API but never enter (iOS): if no
+         fullscreen element shortly after, use the fallback stage. */
+      setTimeout(function(){
+        if(!document.fullscreenElement &&
+           !document.webkitFullscreenElement &&
+           !player.classList.contains('pf-pseudo-fullscreen')){
+          pfPlayerPseudoFullscreen(player, true);
+        }
+      }, 600);
+    }
+  }catch(e){ pfPlayerPseudoFullscreen(player, true); }
 }
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Escape') return;
+  var p = document.querySelector('.player.pf-pseudo-fullscreen');
+  if(p) pfPlayerPseudoFullscreen(p, false);
+});
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function(name){
+  document.addEventListener(name, function(){
+    var on = !!(document.fullscreenElement ||
+                document.webkitFullscreenElement);
+    document.documentElement.classList.toggle('pf-player-fullscreen', on);
+    if(on) pfPlayerLockLandscape();
+  });
+});
 /* Settings popover (volume, captions, replay). One open at a time; a click
    anywhere else closes it. */
 function studioToggleSettings(sampleId, ev){

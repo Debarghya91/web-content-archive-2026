@@ -83,6 +83,35 @@ LOCKED = [
     'body .lesson-main .studio-canvas .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:30!important}',
     'body .lesson-main .studio-canvas .ctrl-step,body .lesson-main .studio-canvas .player-stage{display:none!important}',
     '@media(max-width:760px){body .lesson-main .studio .player{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}body .lesson-main .studio-canvas .ctrl-speed,body .lesson-main .studio-canvas .ctrl-settings-wrap{display:none!important}}',
+    # PLAYER NO-SCROLL SYNC LOCK v3 (owner 16 Dec 2026 ch6s3)
+    "body .lesson-main .studio-canvas .studio-scene-vis.active{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;scrollbar-width:none!important;overscroll-behavior:none!important;touch-action:pan-y!important;padding:8px 10px 84px!important}",
+    "body .lesson-main .studio-canvas .pf-sync-card{position:absolute!important;left:10px!important;right:10px!important;top:8px!important;z-index:25!important;background:rgba(3,10,20,.92)!important;border:1px solid rgba(245,197,66,.55)!important;border-radius:10px!important;padding:8px 12px!important;pointer-events:none!important;box-sizing:border-box!important}",
+    "body .lesson-main .studio-canvas .pf-sync-text{color:#FFFFFF!important;font-size:14px!important;line-height:1.35!important;margin:0!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}",
+    'body .lesson-main .studio-canvas .studio-scene-vis.active::-webkit-scrollbar{display:none!important}',
+    'body .lesson-main .studio-canvas{overflow:hidden!important;touch-action:pan-y!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{color:#F5C542!important;font-size:11px!important;font-weight:700!important;letter-spacing:.08em!important;text-transform:uppercase!important;margin:0 0 3px!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{padding-top:92px!important}',
+    'body .lesson-main .studio-canvas table.explorer-table td{padding:4px 8px!important;font-size:12px!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas table.explorer-table tr.beat-past td:nth-child(2){display:none!important}',
+    '@media(max-width:760px){body .lesson-main .studio-canvas .pf-sync-text{font-size:12.5px!important;-webkit-line-clamp:2!important}body .lesson-main .studio-canvas .studio-scene-vis.active{padding-top:76px!important}}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active table.explorer-table{display:none!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active>:not(svg):not(.beat-frame){display:none!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{bottom:84px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}',
+    # PLAYER FULLSCREEN LOCK v4 (owner 16 Dec 2026: full screen must fill screen, incl iPhone fallback)
+    'body .lesson-main .studio .player:fullscreen,body .lesson-main .studio .player:-webkit-full-screen{box-sizing:border-box!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;contain:none!important;background:#0B1F3D!important}',
+    'body .lesson-main .studio .player.pf-pseudo-fullscreen{box-sizing:border-box!important;position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;contain:none!important;z-index:2147483000!important;background:#0B1F3D!important}',
+    'html.pf-player-fullscreen,html.pf-player-fullscreen body{overflow:hidden!important}',
+    # PLAYER FONT-SCALE LOCK v5 (owner 16 Dec 2026: fonts scale with player+device, no inner scroll)
+    'body .lesson-main .studio .player{container-type:inline-size!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis.active{overflow:hidden!important;padding:2cqw 2.5cqw max(84px,15cqw)!important;padding-top:20cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-card{left:2.5cqw!important;right:2.5cqw!important;top:2cqw!important;bottom:max(84px,15cqw)!important;padding:2cqw 3cqw!important;border-radius:2.5cqw!important}',
+    'body .lesson-main .studio-canvas .pf-sync-title{font-size:clamp(9px,2.4cqw,15px)!important}',
+    'body .lesson-main .studio-canvas .pf-sync-text{font-size:clamp(11px,3.4cqw,22px)!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis :is(h1,h2,h3,h4){font-size:clamp(12px,3.8cqw,24px)!important;line-height:1.2!important;margin:.5cqw 0!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis :is(p,li,td,th){font-size:clamp(10px,2.7cqw,17px)!important;line-height:1.3!important}',
+    'body .lesson-main .studio-canvas .studio-scene-vis svg{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}',
+    'body .lesson-main .studio-canvas .ctrl-time{font-size:clamp(10px,2.6cqw,14px)!important}',
+    'body .lesson-main .studio .player:fullscreen .studio-canvas .pf-sync-text,body .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas .pf-sync-text{font-size:clamp(14px,3.4cqw,30px)!important;-webkit-line-clamp:4!important}',
 ]
 
 # After the locked block starts, no later rule may touch these
@@ -146,9 +175,14 @@ def main():
     # being spoken; beat highlights must stay transcript-derived.
     js = open(os.path.join(ROOT, "assets/studio.js"), errors="ignore").read()
     for needle in ("function studioAlignApply", "function studioAlignMention",
-                   "studioAlignApply(sampleId, t)"):
+                   "studioAlignApply(sampleId, t)", "pfSyncCard(sampleId, t)"):
         if needle not in js:
             fails.append(f"assets/studio.js: alignment lock missing: {needle}")
+    if "scrollTop = Math.max" in js:
+        fails.append("assets/studio.js: inner player auto-scroll returned")
+    for _css in ("assets/pf-theme.css","assets/studio.css"):
+        if "overflow-y:auto!important;overflow-x:hidden!important;padding-bottom:84px" in open(os.path.join(ROOT,_css)).read().split("NO-SCROLL SYNC LOCK v3")[-1]:
+            fails.append(f"{_css}: inner scroll after v3 lock")
     import subprocess
     r = subprocess.run([sys.executable,
                         os.path.join(ROOT, "scripts/fix_visual_alignment.py"),
@@ -302,13 +336,23 @@ def main():
                        "contain:layout paint!important", ".ctrl-step"):
             if needle not in css:
                 fails.append(f"{name}: universal mobile player lock v2 missing {needle}")
+    # PLAYER FULLSCREEN LOCK v4: JS fallback + headers + render test
+    studio_js = open(os.path.join(ROOT, "assets/studio.js"), errors="ignore").read()
+    for needle in ("PLAYER FULLSCREEN LOCK v4", "pf-pseudo-fullscreen",
+                   "webkitRequestFullscreen", "pfPlayerPseudoFullscreen",
+                   "orientation.lock"):
+        if needle not in studio_js:
+            fails.append(f"assets/studio.js: fullscreen lock v4 missing {needle}")
+    headers = open(os.path.join(ROOT, "_headers"), errors="ignore").read()
+    if "/assets/studio.js" not in headers:
+        fails.append("_headers: studio.js must-revalidate missing")
     # PLAYER 16:9 LOCK render guard must exist and test overlap/aspect
     render_guard = os.path.join(ROOT, "scripts/check_player_render.cjs")
     if not os.path.exists(render_guard):
         fails.append("scripts/check_player_render.cjs missing")
     else:
         rg = open(render_guard, errors="ignore").read()
-        for needle in ("16/9","playerbar","overlap","aspect"):
+        for needle in ("16/9","playerbar","overlap","aspect","fullscreen","pf-pseudo-fullscreen"):
             if needle not in rg:
                 fails.append(f"check_player_render.cjs missing {needle}")
     # FREE COPY LOCK (16 Dec 2026): only v18 free lessons free.
