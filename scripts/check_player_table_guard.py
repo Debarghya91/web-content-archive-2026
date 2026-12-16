@@ -174,16 +174,21 @@ def main():
     # invisible in homepage pricing panels; one main Buy per panel
     # at the bottom; individual smaller-course Buy buttons stay.
     home = open(os.path.join(ROOT, "index.html"), errors="ignore").read()
-    for needle in ("PRICING VISIBILITY LOCK",
-                   ".pth-included-panel{background:linear-gradient(160deg,#16294a,#0f2138)!important;color:#ffffff!important;opacity:1!important;visibility:visible!important}",
-                   ".pth-included-panel .pf-small-buy a,.pth-included-panel .pf-main-buy a{background:#f5c542!important;color:#0b1b35!important;opacity:1!important;visibility:visible!important}",
-                   ".pth-included-panel .pf-small-price,.pth-included-panel .pf-price-inline{color:#ffe08a!important;opacity:1!important;visibility:visible!important}",
+    for needle in ("PRICING COURSERA STANDARD + VISIBILITY LOCK",
+                   "#pth-home2 .pth-grid>.pth-card{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;height:auto!important",
+                   "background:#ffffff!important;border:1px solid #d9dee3!important",
+                   "background:#0056d2!important;color:#ffffff!important",
+                   ".pth-included-panels{clear:both!important;margin:18px 0 24px!important;position:relative!important;z-index:0!important}",
+                   ".pth-included-panel{box-sizing:border-box!important;clear:both!important;margin-top:0!important;scroll-margin-top:96px!important;background:#ffffff!important;color:#1f1f1f!important",
+                   ".pth-included-panel .pf-small-buy a{background:#ffffff!important;color:#0056d2!important;border:1px solid #0056d2!important",
                    "html.pa-buyer .pth-details-toggle,html.pa-buyer .pth-included-panels{display:none!important}",
-                   "PRICING CARDS STANDARD",
-                   "#pth-home2 .pth-card .pth-badge{align-self:flex-start!important;background:#f5c542!important;color:#0b1b35!important",
-                   "#pth-home2 .pth-grid>.pth-card{display:flex!important;flex-direction:column!important;height:100%!important"):
+                   "html.pf-dark #pth-home2 .pth-grid>.pth-card,html.pf-dark .pth-included-panel{background:#1c2733!important"):
         if needle not in home:
             fails.append(f"index.html: pricing visibility lock missing: {needle[:80]}")
+    _pb = home[home.index("PRICING COURSERA STANDARD"):home.index("</style>", home.index("PRICING COURSERA STANDARD"))]
+    for _neon in ("#f5c542", "#22d3ee", "#ffe08a", "#ffd970", "#fca5a5", "height:100%"):
+        if _neon in _pb:
+            fails.append(f"index.html: neon/overlap pricing style returned: {_neon}")
     for label in ("Buy Integrated Course", "Buy Career Vault", "Buy All-in-One"):
         if home.count(label) != 1:
             fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
