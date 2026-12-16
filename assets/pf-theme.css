@@ -3251,6 +3251,44 @@ html.pf-dark body :is(#pfDrawer,main) span.pa-gate-badge{color:#ffffff!important
 html body :is(#pfDrawer,main) span.pa-gate-badge{color:#0f2a44!important;background:#e8f1fc!important}
 html.pf-dark body :is(#pfDrawer,main) span.pa-gate-badge{color:#ffffff!important;background:#1e3a5f!important}
 
+/* UX TIPS LOCK (16 Dec 2026): pulse confirm, expand-in-place, icon
+   crossfade+blur, stage-focus dim, Fitts 44px, Hicks grouping,
+   Doherty instant feedback. Reduced-motion respected. */
+/* Fitts law: primary actions at least 44px tap targets */
+button,.btn,a.btn,input[type=submit],input[type=button],summary,select{min-height:44px}
+a[class*=buy i],a[class*=cta i],button[class*=primary i],.pf-primary{min-height:44px;padding-top:10px;padding-bottom:10px;display:inline-flex;align-items:center;justify-content:center}
+nav a,header a{min-height:44px;display:inline-flex;align-items:center}
+/* Doherty threshold: instant pressed feedback (<400ms) */
+button,a.btn,input[type=submit]{transition:transform .12s ease,opacity .12s ease,box-shadow .12s ease,filter .18s ease}
+button:active,a.btn:active,input[type=submit]:active{transform:scale(.98);opacity:.88}
+.pf-skeleton{position:relative;overflow:hidden;color:transparent!important;pointer-events:none}
+.pf-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(148,163,184,.25) 40%,rgba(148,163,184,.55) 50%,rgba(148,163,184,.25) 60%);background-size:200% 100%;animation:pf-shimmer .9s linear infinite}
+@keyframes pf-shimmer{to{background-position:-200% 0}}
+.pf-busy{opacity:.75;pointer-events:none}
+/* Pulse to confirm on primary CTA click/success */
+@keyframes pf-pulse-ring{0%{box-shadow:0 0 0 0 rgba(0,86,210,.55)}100%{box-shadow:0 0 0 16px rgba(0,86,210,0)}}
+.pf-pulse{animation:pf-pulse-ring .55s ease-out 2}
+/* Expand same element: panels/accordions grow in place, no jump */
+details[open]>*:not(summary){animation:pf-expand .28s ease-out;transform-origin:top}
+[class*=panel i]:not([hidden]),[class*=accordion i] [aria-expanded=true]+*{animation:pf-expand .28s ease-out;transform-origin:top}
+@keyframes pf-expand{from{opacity:0;transform:translateY(-6px) scaleY(.98)}to{opacity:1;transform:none}}
+/* Crossfade icons with blur on toggle states */
+button svg,a svg,summary svg{transition:opacity .18s ease,filter .18s ease,transform .18s ease}
+.pf-icon-swap svg{opacity:.25;filter:blur(3px);transform:scale(.92)}
+[aria-expanded] svg,[aria-pressed] svg{transition:opacity .18s ease,filter .18s ease,transform .18s ease}
+/* Stage focus: dim background behind dialogs/popups */
+dialog::backdrop{background:rgba(2,6,23,.62);backdrop-filter:blur(3px)}
+[role=dialog],[aria-modal=true]{box-shadow:0 0 0 100vmax rgba(2,6,23,.55),0 24px 60px rgba(2,6,23,.45)}
+body.pf-dialog-open main,body.pf-dialog-open header{filter:brightness(.72);transition:filter .2s ease}
+/* Hicks law: grouped choices, clear group separation */
+fieldset,.pf-choice-group{border:1px solid rgba(100,116,139,.35);border-radius:12px;padding:12px;margin:12px 0}
+.pf-choice-group legend,.pf-choice-group>h3,.pf-choice-group>h4{margin:0 0 8px}
+.pf-show-more{min-height:44px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){
+ .pf-pulse,.pf-skeleton::after,details[open]>*:not(summary),[class*=panel i]:not([hidden]){animation:none!important}
+ button,a.btn,button svg,a svg,body.pf-dialog-open main{transition:none!important}
+ button:active,a.btn:active{transform:none}
+}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}
@@ -3275,7 +3313,9 @@ body .lesson-main .studio .player{max-width:100%;overflow:hidden}
 body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}
 body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}
 body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}
-body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}
+/* CUMULATIVE POINTERS LOCK (16 Dec 2026): pointers reveal cumulatively and stay added; past+current rows always visible, only future beat-off rows hidden. Never delete previous pointers. */
+body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat].beat-off:not(.field-active){display:none!important}
+body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-past,body .lesson-main .studio-canvas table.explorer-table tbody tr[data-beat].beat-current{display:table-row!important}
 body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}
 @media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}
 /* Caption contrast lock (15 Dec 2026 screenshot): cream caption card
