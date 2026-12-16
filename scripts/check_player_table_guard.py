@@ -194,6 +194,25 @@ def main():
             fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
     if home.count(">Buy</a>") != 20:
         fails.append(f"index.html: 20 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
+    # Certificate highlight lock (16 Dec 2026): certificates must
+    # stay prominent in Integrated/All-in-One cards and panels
+    # and in the course/test area, readable light and dark.
+    for needle in ("CERTIFICATE HIGHLIGHT LOCK",
+                   ".pf-cert-strip{display:flex!important",
+                   "background:#e8f1fc!important;border:1px solid #b9d2f2!important;border-left:4px solid #0056d2!important",
+                   "html.pf-dark .pf-cert-strip{background:#243a52!important",
+                   "Verifiable certificate included",
+                   "3 Certification Assessments",
+                   "30 questions",
+                   "60 minutes",
+                   "pass 24",
+                   "Certificates are included with this access",
+                   "No separate certificate charge",
+                   "Earn a verifiable certificate, included with Integrated and All-in-One"):
+        if needle not in home:
+            fails.append(f"index.html: certificate highlight lock missing: {needle[:80]}")
+    if home.count('class="pf-cert-strip"') != 5:
+        fails.append(f"index.html: 5 certificate strips required, found {home.count(chr(34)+'pf-cert-strip'+chr(34))}")
     # Learner corner contrast lock (16 Dec 2026): Resume/Path/
     # Progress labels dark navy on light box, never white-on-light.
     drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
