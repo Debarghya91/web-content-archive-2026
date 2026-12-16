@@ -2336,32 +2336,12 @@ function goChapterContents(chid){
     return blobCache[id];
   }
   window.studioSeekAudio=function(sampleId,t){
-    var st=window.PA_STUDIOS&&PA_STUDIOS[sampleId];
-    if(!st||!isFinite(t)){if(origSeekAudio)origSeekAudio(sampleId,t);return;}
-    var a=st.audio;
-    st.pendingSeek=t;
+    var st=window.PA_STUDIOS&&PA_STUDIOS[sampleId];if(!st||!isFinite(t))return;
+    var a=st.audio;st.pendingSeek=t;
+    try{a.currentTime=t;}catch(e){}
     if(typeof studioRefresh==='function')studioRefresh(sampleId,t);
-    var buffered=false;
-    try{for(var i=0;i<a.buffered.length;i++){if(t>=a.buffered.start(i)&&t<=a.buffered.end(i))buffered=true;}}catch(e){}
-    if(String(a.currentSrc||'').indexOf('blob:')===0){ /* buffered claim lies on no-Range hosts: direct seek resets to 0, always blob-swap first */
-      try{a.currentTime=t;}catch(e){}
-      setTimeout(function(){if(Math.abs(a.currentTime-t)<=2)st.pendingSeek=null;},600);
-      return;
-    }
-    var wantPlay=!a.paused,rate=a.playbackRate,vol=a.volume,muted=a.muted;
-    ensureBlob(sampleId).then(function(blobUrl){
-      if(String(a.currentSrc||'').indexOf('blob:')!==0){
-        a.src=blobUrl;a.playbackRate=rate;a.volume=vol;a.muted=muted;
-      }
-      var land=function(){
-        try{a.currentTime=t;}catch(e){}
-        st.pendingSeek=null;
-        if(typeof studioRefresh==='function')studioRefresh(sampleId,t);
-        if(wantPlay){var p=a.play();if(p&&p.catch)p.catch(function(){});}
-      };
-      if(a.readyState>=1)land();
-      else a.addEventListener('loadedmetadata',land,{once:true});
-    }).catch(function(){st.pendingSeek=null;if(origSeekAudio)origSeekAudio(sampleId,t);});
+    var p=a.play();if(p&&p.catch)p.catch(function(){});
+    setTimeout(function(){st.pendingSeek=null;},800);
   };
   /* Rescale beat timings to the actual narration length when the
      regenerated voice is longer/shorter than the scene metadata, so
