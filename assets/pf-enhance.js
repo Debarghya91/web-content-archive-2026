@@ -735,45 +735,59 @@ if(document.readyState === 'loading'){
   if(!hide()){var n=0,t=setInterval(function(){if(hide()||++n>40)clearInterval(t);},500);}
 })();
 
-/* UX TIPS (16 Dec 2026): pulse confirm, icon crossfade, stage focus,
-   Hicks grouping, Doherty instant feedback. */
+/* PLAYER FINAL20261217I free videos same Udemy player */
 (function(){
- var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- function primary(el){return el.closest&&el.closest('button,a.btn,a[class*=buy i],a[class*=cta i],input[type=submit],.pf-primary');}
- document.addEventListener('click',function(e){
-   var el=primary(e.target); if(!el) return;
-   if(!reduced){el.classList.remove('pf-pulse');void el.offsetWidth;el.classList.add('pf-pulse');
-     setTimeout(function(){el.classList.remove('pf-pulse')},1200);}
-   /* Doherty: instant busy feedback on submit/buy within 400ms */
-   if(/buy|submit|sign in|checkout|enrol/i.test(el.textContent||'')&&!el.dataset.pfBusy){
-     el.dataset.pfBusy='1';el.classList.add('pf-busy');el.setAttribute('aria-busy','true');
-     setTimeout(function(){el.classList.remove('pf-busy');el.removeAttribute('aria-busy');delete el.dataset.pfBusy;},900);}
- },true);
- /* Icon crossfade+blur when toggle state changes */
- document.addEventListener('click',function(e){
-   var t=e.target.closest&&e.target.closest('[aria-expanded],[aria-pressed],summary');
-   if(!t||reduced) return; t.classList.add('pf-icon-swap');
-   setTimeout(function(){t.classList.remove('pf-icon-swap')},200);
- },true);
- /* Stage focus: dim page while a dialog/popup is open */
- function syncDialog(){
-   var open=document.querySelector('dialog[open],[role=dialog]:not([hidden]),[aria-modal=true]:not([hidden])');
-   document.body.classList.toggle('pf-dialog-open',!!open);
+ if(location.pathname.indexOf('/free-lessons')!==0)return;
+ function fmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
+ function wrap(v){
+  if(v.dataset.pfFreePlayer)return;v.dataset.pfFreePlayer='1';
+  var wrap=document.createElement('div');wrap.className='pf-free-player';
+  v.parentNode.insertBefore(wrap,v);wrap.appendChild(v);
+  v.removeAttribute('controls');
+  var top=document.createElement('div');top.className='pf-free-top';
+  top.innerHTML='<b>Payments Training Hub</b><span></span>';
+  top.querySelector('span').textContent=v.getAttribute('aria-label')||'Free lesson';
+  wrap.appendChild(top);
+  var bar=document.createElement('div');bar.className='pf-free-bar';
+  bar.innerHTML='<input class="pf-free-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">'
+   +'<div class="pf-free-row"><button type="button" data-a="play" aria-label="Play or pause">&#9654;</button>'
+   +'<button type="button" data-a="back" aria-label="Back 10 seconds">-10</button>'
+   +'<button type="button" data-a="fwd" aria-label="Forward 10 seconds">+10</button>'
+   +'<span class="pf-free-time">0:00 / 0:00</span><span class="sp"></span>'
+   +'<button type="button" data-a="speed" aria-label="Playback speed">1x</button>'
+   +'<button type="button" data-a="mute" aria-label="Mute">Vol</button>'
+   +'<button type="button" data-a="full" aria-label="Fullscreen">&#9974;</button></div>';
+  wrap.appendChild(bar);
+  var seek=bar.querySelector('.pf-free-seek'),time=bar.querySelector('.pf-free-time'),
+      playBtn=bar.querySelector('[data-a="play"]');
+  function playable(){return !!v.getAttribute('src');} /* never bypass free sign-in gate */
+  function sync(){var d=v.duration||0;time.textContent=fmt(v.currentTime)+' / '+fmt(d);
+   if(d&&document.activeElement!==seek)seek.value=Math.round(v.currentTime/d*1000);
+   playBtn.innerHTML=v.paused?'&#9654;':'&#10074;&#10074;';}
+  v.addEventListener('timeupdate',sync);v.addEventListener('loadedmetadata',sync);
+  v.addEventListener('play',sync);v.addEventListener('pause',sync);
+  function toggle(){if(!playable())return;if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}
+  playBtn.addEventListener('click',toggle);v.addEventListener('click',toggle);
+  var drag=false;
+  function seekFrac(f){if(!playable()||!v.duration)return;v.currentTime=Math.max(0,Math.min(v.duration-0.25,f*v.duration));sync();}
+  seek.addEventListener('pointerdown',function(ev){drag=true;ev.stopPropagation();
+   var r=seek.getBoundingClientRect();seekFrac((ev.clientX-r.left)/r.width);});
+  seek.addEventListener('pointermove',function(ev){if(!drag)return;
+   var r=seek.getBoundingClientRect();seekFrac(Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)));});
+  ['pointerup','pointercancel'].forEach(function(t){seek.addEventListener(t,function(){drag=false;});});
+  seek.addEventListener('input',function(){seekFrac((parseFloat(seek.value)||0)/1000);});
+  bar.querySelector('[data-a="back"]').addEventListener('click',function(){if(playable())v.currentTime=Math.max(0,v.currentTime-10);});
+  bar.querySelector('[data-a="fwd"]').addEventListener('click',function(){if(playable()&&v.duration)v.currentTime=Math.min(v.duration-0.25,v.currentTime+10);});
+  var speeds=[1,1.25,1.5,2,0.75],si=0;
+  bar.querySelector('[data-a="speed"]').addEventListener('click',function(){si=(si+1)%speeds.length;v.playbackRate=speeds[si];this.textContent=speeds[si]+'x';});
+  bar.querySelector('[data-a="mute"]').addEventListener('click',function(){v.muted=!v.muted;this.textContent=v.muted?'Muted':'Vol';});
+  bar.querySelector('[data-a="full"]').addEventListener('click',function(){
+   if(document.fullscreenElement)document.exitFullscreen();
+   else if(wrap.requestFullscreen)wrap.requestFullscreen();
+   else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();});
+  sync();
  }
- if('MutationObserver' in window){new MutationObserver(syncDialog).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open','hidden','class','style']});}
- document.addEventListener('DOMContentLoaded',syncDialog);
- /* Hicks: collapse long chip/filter choice lists behind Show more */
- function groupChoices(){
-   document.querySelectorAll('[class*=chips i],[class*=filters i],[class*=tags i]').forEach(function(box){
-     if(box.dataset.pfGrouped) return;
-     var items=[].filter.call(box.children,function(c){return c.tagName==='A'||c.tagName==='BUTTON';});
-     if(items.length<=6) return; box.dataset.pfGrouped='1';
-     items.slice(6).forEach(function(c){c.style.display='none';});
-     var b=document.createElement('button');b.type='button';b.className='pf-show-more';
-     b.textContent='Show more choices ('+(items.length-6)+' more)';
-     b.addEventListener('click',function(){items.forEach(function(c){c.style.display='';});b.remove();});
-     box.appendChild(b);
-   });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',groupChoices);else groupChoices();
+ function init(){document.querySelectorAll('video').forEach(wrap);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+ setInterval(init,1500);
 })();
