@@ -252,6 +252,14 @@ def main():
         fails.append("master-tests.html: accredited qualification question must stay removed")
     if not os.path.exists(os.path.join(ROOT, "assets/sample-certificate.png")):
         fails.append("assets/sample-certificate.png missing")
+    # ALL-IN-ONE CERTIFICATE POPUP LOCK (16 Dec 2026)
+    auth = open(os.path.join(ROOT, "assets/auth.js"), errors="ignore").read()
+    for needle in ("CERTIFICATE INCLUDED", "Verifiable certificate included",
+                   "money('800','10')", "money('2,500','30.00')",
+                   "money('3,799','45.99')", "all-in-one-from-vault",
+                   "Maybe later", "3*864e5", "pthAllInOnePopupAt:"):
+        if needle not in auth:
+            fails.append(f"assets/auth.js: AIO certificate popup lock missing: {needle}")
     if fails:
         print("FAIL player/table guard:")
         for f in fails:
