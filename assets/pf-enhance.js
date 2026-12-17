@@ -3770,3 +3770,16 @@ if(document.readyState === 'loading'){
  tick();[300,900,2000,4000].forEach(function(x){setTimeout(tick,x);});
  document.addEventListener('click',function(){setTimeout(tick,120);},true);
 })();
+
+/* FINAL20261217CO lucide 22 stroke2 lesson player only inter typography lesson only */
+(function(){if(window.__pfCO)return;window.__pfCO=1;
+ if(document.querySelector('.pfu-layout,.pf-free-tabs')&&!document.querySelector('link[data-pf-inter]')){
+  var l=document.createElement('link');l.rel='stylesheet';l.dataset.pfInter='1';
+  l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';document.head.appendChild(l);}
+ function icons(){document.querySelectorAll('.player svg,.pfu-bar svg,.pf-free-bar svg,.pf-free-player svg').forEach(function(s){
+  s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('fill','none');
+  s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','2');
+  s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');});}
+ icons();[300,900,2000].forEach(function(x){setTimeout(icons,x);});
+ document.addEventListener('click',function(){setTimeout(icons,120);},true);
+})();
