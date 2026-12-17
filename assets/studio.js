@@ -3756,3 +3756,4 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  window.addEventListener('resize',measure);
  window.addEventListener('orientationchange',function(){setTimeout(measure,250);});
 })();
+/* FINAL20261217AD semi-transparent captions */

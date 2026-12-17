@@ -1125,3 +1125,4 @@ if(document.readyState === 'loading'){
  window.addEventListener('resize',measure);
  window.addEventListener('orientationchange',function(){setTimeout(measure,250);});
 })();
+/* FINAL20261217AD semi-transparent captions */
