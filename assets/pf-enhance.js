@@ -3229,3 +3229,129 @@ if(document.readyState === 'loading'){
  if(p0&&window.MutationObserver)new MutationObserver(function(){setTimeout(tick,0);})
   .observe(p0,{attributes:true,attributeFilter:['class']});
 })();
+
+/* FINAL20261217BU notes saved to account */
+(function(){if(window.__pfBU)return;window.__pfBU=1;
+ var URL_='https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/learner_notes';
+ var KEY='sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
+ var cloud=null; /* lesson_id -> note, null until loaded */
+ function session(){
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+   if(!/^sb-.*-auth-token$/.test(k))continue;
+   var v=JSON.parse(localStorage.getItem(k)||'null');if(!v)continue;
+   var s=v.currentSession||v;
+   if(s&&s.access_token&&s.user&&s.user.id)return{id:s.user.id,token:s.access_token};
+  }}catch(e){}
+  return null;
+ }
+ function req(method,path,body,prefer){
+  var u=session();if(!u)return Promise.resolve(null);
+  var h={apikey:KEY,Authorization:'Bearer '+u.token,'Content-Type':'application/json'};
+  if(prefer)h.Prefer=prefer;
+  return fetch(URL_+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined})
+   .then(function(r){if(!r.ok)return null;return r.json().catch(function(){return[];});})
+   .catch(function(){return null;});
+ }
+ function lessonId(key){return String(key||'').replace(/^studio-/,'');}
+ function upsert(id,note){
+  var u=session();if(!u||!id)return Promise.resolve(false);
+  if(!note)return del(id);
+  return req('POST','?on_conflict=user_id,lesson_id',
+   [{user_id:u.id,lesson_id:id,note:note,updated_at:new Date().toISOString()}],
+   'resolution=merge-duplicates,return=representation')
+   .then(function(r){if(r&&cloud)cloud[id]=note;return !!r;});
+ }
+ function del(id){
+  var u=session();if(!u||!id)return Promise.resolve(false);
+  return req('DELETE','?user_id=eq.'+encodeURIComponent(u.id)+
+   '&lesson_id=eq.'+encodeURIComponent(id),null,'return=representation')
+   .then(function(r){if(r&&cloud)delete cloud[id];return !!r;});
+ }
+ function localNotes(){
+  var out={};
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i),v=localStorage.getItem(k);
+   if(!v)continue;
+   if(k.indexOf('pa-note-')===0)out[lessonId(k.slice(8))]=v;
+   else if(k.indexOf('pf-free-note-')===0)out['free:'+k.slice(13)]=v;
+  }}catch(e){}
+  return out;
+ }
+ function applyToPage(){
+  if(!cloud)return;
+  document.querySelectorAll('[id^="studio-note-editor-"]').forEach(function(ed){
+   var ta=ed.querySelector('textarea');if(!ta)return;
+   var id=lessonId(ta.id.replace('studio-note-text-',''));
+   var note=cloud[id];
+   if(note==null)return;
+   if(ta.value!==note)ta.value=note;
+   try{localStorage.setItem('pa-note-studio-'+id,note);}catch(e){}
+   var view=ed.querySelector('.pf-note-saved-text');
+   if(view){view.textContent=note;view.style.display=note?'block':'none';}
+   var box=document.querySelector('.pf-saved-note');
+   if(box){box.textContent=note;box.style.display=note?'block':'none';}
+  });
+ }
+ function status(id,text){
+  var msg=document.getElementById('studio-note-saved-'+id);
+  if(msg){msg.textContent=text;msg.style.display='';}
+ }
+ function load(){
+  var u=session();if(!u)return;
+  req('GET','?user_id=eq.'+encodeURIComponent(u.id)+'&select=lesson_id,note&limit=2000')
+  .then(function(rows){
+   if(!rows)return; /* table not applied yet: stay local, retry next load */
+   cloud={};rows.forEach(function(r){cloud[r.lesson_id]=r.note;});
+   /* one-time migration: upload local notes the account does not have */
+   var local=localNotes(),jobs=[];
+   Object.keys(local).forEach(function(id){
+    if(cloud[id]==null&&local[id])jobs.push(upsert(id,local[id]));
+   });
+   Promise.all(jobs).then(function(){
+    try{localStorage.setItem('pa-notes-migrated-'+u.id,'1');}catch(e){}
+    applyToPage();
+   });
+   applyToPage();
+  });
+ }
+ /* save: wrap the existing saver, then write through to the account */
+ function wrapSave(){
+  var orig=window.pfSaveNote;
+  if(orig&&!orig.__pfBU){
+   window.pfSaveNote=function(id){
+    orig(id);
+    var ta=document.getElementById('studio-note-text-'+id);
+    var note=ta?ta.value:'';
+    if(!session()){status(id,'Note saved on this device. Sign in to save it to your account.');return;}
+    upsert(lessonId(id),note).then(function(ok){
+     status(id,ok?'Note saved to your account.':'Note saved on this device.');
+    });
+   };
+   window.pfSaveNote.__pfBU=1;
+  }
+ }
+ /* delete: lesson delete button and free-notes delete button */
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  var delBtn=t.closest?t.closest('.pf-note-delete'):null;
+  if(delBtn){
+   var ed=delBtn.closest('[id^="studio-note-editor-"]');
+   var ta=ed?ed.querySelector('textarea'):null;
+   if(ta)del(lessonId(ta.id.replace('studio-note-text-','')));
+   return;
+  }
+  var panel=t.closest?t.closest('.pf-free-panel'):null;
+  if(panel&&t.tagName==='BUTTON'){
+   var btns=panel.querySelectorAll('button');
+   var title=(document.querySelector('.pf-bj-now')||{}).textContent||'';
+   if(btns[1]===t&&title)del('free:'+title.trim());
+   else if(btns[0]===t&&title){
+    var fta=panel.querySelector('textarea');
+    if(fta)upsert('free:'+title.trim(),fta.value);
+   }
+  }
+ },true);
+ wrapSave();
+ document.addEventListener('DOMContentLoaded',function(){wrapSave();load();});
+ [800,2500].forEach(function(t){setTimeout(function(){wrapSave();if(!cloud)load();else applyToPage();},t);});
+ window.__pfBUNotes={load:load,upsert:upsert,del:del,cloud:function(){return cloud;}};
+})();
