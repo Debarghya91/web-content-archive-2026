@@ -5089,3 +5089,68 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  document.addEventListener('webkitfullscreenchange',function(){setTimeout(tick,80);});
  window.addEventListener('resize',tick);
 })();
+
+/* FINAL20261217BL free readable Udemy list no dark cards */
+(function(){if(window.__pfBL)return;window.__pfBL=1;
+ if(location.pathname.indexOf('free-lessons')<0)return;
+ function tick(){
+  var list=document.querySelector('.pf-bj-free-list');if(!list)return;
+  var el=list;
+  for(var i=0;i<6&&el&&el!==document.body;i++){
+   el.classList.add('pf-bl-light-card');
+   el.style.setProperty('background','transparent','important');
+   el.style.setProperty('background-image','none','important');
+   el.style.setProperty('box-shadow','none','important');
+   el.style.setProperty('border','0','important');
+   el=el.parentElement;
+  }
+  var now=document.querySelector('.pf-bj-now');
+  if(now){now.classList.add('pf-bl-light-card');}
+ }
+ tick();setInterval(tick,800);document.addEventListener('DOMContentLoaded',tick);
+})();
+
+/* FINAL20261217BM free pause single owner no overlapping titles */
+(function(){if(window.__pfBM)return;window.__pfBM=1;
+ if(location.pathname.indexOf('free-lessons')<0)return;
+ function sync(p){
+  var v=p.querySelector('video');if(!v)return;
+  p.querySelectorAll('[data-a="play"]').forEach(function(b){
+   b.innerHTML=v.paused?'&#9654;':'&#10074;&#10074;';
+   b.setAttribute('aria-label',v.paused?'Play':'Pause');});
+ }
+ function toggle(p){
+  var v=p.querySelector('video');if(!v||!v.getAttribute('src'))return;
+  if(v.paused){var r=v.play();if(r&&r.catch)r.catch(function(){});}
+  else v.pause();
+  setTimeout(function(){sync(p);},60);
+ }
+ window.addEventListener('click',function(e){
+  var p=e.target.closest&&e.target.closest('.pf-free-player');if(!p)return;
+  var b=e.target.closest('[data-a="play"]');
+  if(b){e.preventDefault();e.stopImmediatePropagation();toggle(p);return;}
+  if(e.target.tagName==='VIDEO'){e.preventDefault();e.stopImmediatePropagation();toggle(p);}
+ },true);
+ function tick(){
+  document.querySelectorAll('.pf-free-top,.pf-free-caption').forEach(function(e){e.remove();});
+  /* unwrap nested duplicate players: inner hidden wrap tick was pausing main */
+  document.querySelectorAll('.pf-free-player .pf-free-player').forEach(function(inner){
+   var parent=inner.parentNode;
+   while(inner.firstChild)parent.insertBefore(inner.firstChild,inner);
+   inner.remove();});
+  var first=document.querySelector('.pf-free-player');
+  if(first)first.classList.remove('pf-bf-hidden');
+  var main=document.querySelector('.pf-free-player:not(.pf-bf-hidden)');
+  if(main){
+   var card=main.closest('article,li,section');
+   if(card)card.querySelectorAll(':scope > h1,:scope > h2,:scope > h3,:scope > h4').forEach(function(h){
+    h.classList.add('pf-bm-dup-title');});
+   sync(main);
+   var v=main.querySelector('video');
+   if(v&&!v.__pfBM){v.__pfBM=1;
+    v.addEventListener('play',function(){sync(main);});
+    v.addEventListener('pause',function(){sync(main);});}
+  }
+ }
+ tick();setInterval(tick,700);document.addEventListener('DOMContentLoaded',tick);
+})();
