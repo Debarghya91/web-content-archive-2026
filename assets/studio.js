@@ -3991,7 +3991,7 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  function tick(){
   var fs=document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen');
   document.body.classList.toggle('pf-fs-open',!!fs);
-  if(fs){var bar=fs.querySelector('.playerbar');if(bar){bar.style.setProperty('display','flex','important');bar.style.setProperty('visibility','visible','important');bar.style.setProperty('opacity','1','important');}
+  if(fs){var bar=fs.querySelector('.playerbar');if(bar){bar.style.setProperty('display','none','important') /* FINAL20261217AW no fs bar */;bar.style.setProperty('visibility','visible','important');bar.style.setProperty('opacity','1','important');}
    var cl=fs.querySelector('.pf-fs-close,.pfu-close-fs');if(cl){cl.style.setProperty('display','block','important');cl.style.setProperty('z-index','2147483002','important');}}
   document.querySelectorAll('a,button,div').forEach(function(el){
    if(el.children.length===0&&/Need help/.test(el.textContent||'')){
