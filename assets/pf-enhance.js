@@ -869,24 +869,62 @@ if(document.readyState === 'loading'){
   var det=document.querySelector('.pfu-tabpanel [id^="studio-transcript-details-"]');
   document.body.classList.toggle('pf-transcript-open',!!(det&&det.open));
   if(fs&&window.innerWidth<900&&window.innerHeight>window.innerWidth&&fs.classList.contains('pf-pseudo-fullscreen')){
+   var fk=window.innerWidth+'x'+window.innerHeight;
+   if(fs.__pfFsKeyAA!==fk){fs.__pfFsKeyAA=fk;
    fs.style.setProperty('position','fixed','important');fs.style.setProperty('left','50%','important');fs.style.setProperty('top','50%','important');
    fs.style.setProperty('right','auto','important');fs.style.setProperty('bottom','auto','important');
    fs.style.setProperty('width','100dvh','important');fs.style.setProperty('height','100dvw','important');
-   fs.style.setProperty('transform','translate(-50%,-50%) rotate(90deg)','important');fs.style.setProperty('transform-origin','center center','important');
-  }
+   fs.style.setProperty('transform','translate(-50%,-50%) rotate(90deg)','important');fs.style.setProperty('transform-origin','center center','important');}
+  } /* FINAL20261217AA write only on change */
   document.querySelectorAll('.player.pf-pseudo-fullscreen .studio-scene-vis,.player:fullscreen .studio-scene-vis').forEach(function(vis){
    var player=vis.closest('.player'),canvas=vis.closest('.studio-canvas');if(!player||!canvas)return;
    var pw=player.clientWidth,ph=player.clientHeight;if(!pw||!ph)return;
    var availW=Math.max(200,pw-20),availH=Math.max(120,ph-92);
-   var vh=vis.offsetHeight||506;if(vh<200||vh>900)vh=506;
-   var scale=Math.min(availW/980,availH/vh);
+   var sk=pw+'x'+ph;
+   if(vis.__pfScaleKeyAA===sk&&vis.__pfTrZ)return;
+   vis.__pfScaleKeyAA=sk;
+   var vh=506;
+   var scale=Math.min(availW/980,availH/vh); /* FINAL20261217AA stable scale once per resize */
    var x=Math.max(0,(pw-980*scale)/2),y=Math.max(0,(availH-vh*scale)/2);
    var tr='translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')';
    if(vis.__pfTrZ!==tr){vis.__pfTrZ=tr;vis.style.setProperty('transform',tr,'important');vis.style.setProperty('transform-origin','0 0','important');}
   });
  }
- help();fit();setInterval(function(){help();fit();},120);
+ help();fit();setInterval(function(){help();fit();},900); /* FINAL20261217AA slower guard */
  window.addEventListener('resize',function(){setTimeout(fit,30);setTimeout(fit,250);});
  document.addEventListener('fullscreenchange',function(){setTimeout(fit,30);setTimeout(fit,300);});
  document.addEventListener('click',function(){setTimeout(fit,30);setTimeout(fit,300);},true);
+})();
+
+/* FINAL20261217AA help force-hide in fullscreen, write only on change */
+(function(){
+ function tick(){
+  var fs=!!document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen');
+  if(document.body.__pfFsAA!==fs){document.body.__pfFsAA=fs;document.body.classList.toggle('pf-fs-open',fs);}
+  if(!fs)return;
+  document.querySelectorAll('a,button,div').forEach(function(el){
+   if(el.children.length===0&&/Need help/.test(el.textContent||'')){
+    var pill=el.closest('a,button')||el.parentElement||el;
+    if(pill.__pfHiddenAA!==1){pill.__pfHiddenAA=1;pill.classList.add('pf-help-pill-z');pill.style.setProperty('display','none','important');}
+   }});
+ }
+ tick();setInterval(tick,700);
+ document.addEventListener('fullscreenchange',tick);
+ document.addEventListener('click',function(){setTimeout(tick,60);},true);
+})();
+
+/* FINAL20261217AA reparent fullscreen to body, no ancestor transform glitch */
+(function(){
+ var ph=null,player=null;
+ function tick(){
+  var fs=document.querySelector('.player.pf-pseudo-fullscreen');
+  if(fs&&fs.parentElement!==document.body){
+   player=fs;ph=document.createComment('pf-fs-placeholder');
+   fs.parentElement.insertBefore(ph,fs);document.body.appendChild(fs);
+  }else if(!fs&&player&&ph&&ph.parentElement){
+   ph.parentElement.insertBefore(player,ph);ph.remove();ph=null;player=null;
+  }
+ }
+ setInterval(tick,300);
+ document.addEventListener('click',function(){setTimeout(tick,40);setTimeout(tick,350);},true);
 })();
