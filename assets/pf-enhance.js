@@ -3770,3 +3770,19 @@ if(document.readyState === 'loading'){
  window.addEventListener('resize',queue);
  if(window.MutationObserver)new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-hidden','src']});
 })();
+
+/* FINAL20261217CA compact homepage buttons premium hero */
+(function(){if(window.__pfCA)return;window.__pfCA=1;
+ function txt(e){return (e&&e.textContent||'').trim().replace(/\s+/g,' ');}
+ function run(){if(!/^\/(index\.html)?$/.test(location.pathname))return;
+  document.querySelectorAll('.pa-premium-banner,section,div').forEach(function(e){
+   var t=txt(e);if(e.children.length<8&&/^Premium Member\b/.test(t)&&/Continue:/.test(t)&&t.length<260)e.classList.add('pf-ca-premium');});
+  document.querySelectorAll('a,button').forEach(function(e){var t=txt(e);
+   if(/^(Watch 8 free lessons|See courses and pricing|Courses & pricing)$/.test(t)){e.classList.add('pf-ca-btn');
+    if(t==='See courses and pricing')e.textContent='Courses & pricing';}
+   if(/^Explore All Courses\b/.test(t))e.classList.add('pf-ca-hide');
+   if(t==='Free'&&e.closest('.pth-home2,.pf-clarity-hero'))e.classList.add('pf-ca-hide');});}
+ var t;function q(){clearTimeout(t);t=setTimeout(run,80);}
+ run();document.addEventListener('DOMContentLoaded',q);[400,1200,3000].forEach(function(x){setTimeout(run,x);});
+ if(window.MutationObserver)new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true});
+})();
