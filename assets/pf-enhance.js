@@ -4752,3 +4752,55 @@ if(document.readyState === 'loading'){
  document.addEventListener('webkitfullscreenchange',sync);
  sync();setInterval(sync,300);
 })();
+
+/* FINAL20261218DG checkpoint controls no blink jump scroll aligned sides */
+(function(){if(window.__pfDG)return;window.__pfDG=1;
+ /* Blink root cause: layered intervals rewrite identical icon innerHTML.
+    No-op identical writes inside player/tabs; real changes still apply. */
+ try{
+  var desc=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(desc&&desc.set&&desc.get&&!Element.prototype.__pfDG){
+   Object.defineProperty(Element.prototype,'innerHTML',{
+    configurable:true,enumerable:desc.enumerable,get:desc.get,
+    set:function(v){
+     if(this.closest&&this.closest('.player,.pf-free-player,.pfu-tabs')&&
+        desc.get.call(this)===String(v))return;
+     desc.set.call(this,v);}});
+   Element.prototype.__pfDG=1;}
+ }catch(e){}
+ function media(p){return (p&&p.querySelector('audio,video'))||
+  document.querySelector('audio[id^="studio-audio"],audio,video');}
+ function label(b){return ((b.getAttribute('aria-label')||'')+' '+
+  (b.getAttribute('data-a')||'')+' '+(b.title||'')+' '+(b.className||'')).toLowerCase();}
+ var RATES=[0.75,1,1.25,1.5,2];
+ /* Single owner for back/forward/speed (play/fullscreen/close: DF, seek: DC).
+    Capture + stop, so older layered handlers cannot double-fire/jump. */
+ window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.player button,.pf-free-player button');
+  if(!b)return;
+  var p=b.closest('.player,.pf-free-player'),l=label(b),m=media(p);
+  var back=/back 10|rewind|data-a[^a-z]*back|skip-back|circle-chevron-left/.test(l);
+  var fwd=/forward 10|data-a[^a-z]*forward|skip-forward|circle-chevron-right/.test(l);
+  var speed=/speed|playback rate|data-a[^a-z]*speed/.test(l)||
+   /^\d+(\.\d+)?x$/.test((b.textContent||'').trim());
+  if(!back&&!fwd&&!speed)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(!m)return;
+  if(back||fwd){
+   var d=isFinite(m.duration)&&m.duration>0?m.duration:1e9;
+   m.currentTime=Math.max(0,Math.min(d,(m.currentTime||0)+(fwd?10:-10)));
+  }else{
+   var i=RATES.indexOf(m.playbackRate||1);
+   m.playbackRate=RATES[(i+1)%RATES.length];
+   b.textContent=m.playbackRate+'x';
+   b.setAttribute('aria-label','Playback speed '+m.playbackRate+'x');
+  }
+ },true);
+ /* Tab clicks must not move page/video: restore scroll once, no interval. */
+ window.addEventListener('click',function(e){
+  if(!(e.target.closest&&e.target.closest('.pfu-tabs button')))return;
+  var y=window.scrollY;
+  [0,50,150,350].forEach(function(d){setTimeout(function(){
+   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);},d);});
+ },true);
+})();
