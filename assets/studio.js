@@ -4217,7 +4217,7 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  function tick(){
   document.querySelectorAll('.playerbar button,.pf-free-bar button').forEach(function(b){
    var l=((b.getAttribute('aria-label')||'')+' '+(b.title||'')+' '+(b.dataset.a||'')).toLowerCase();
-   if(/back 10|forward 10|playback speed|restart|caption/.test(l)||/^(back|fwd|speed|cc)$/.test(b.dataset.a||''))b.remove();});
+   if(/caption/.test(l)||b.dataset.a==='cc')b.remove(); /* FINAL20261217AU keep fs controls */});
   document.querySelectorAll('.studio-caption,.pf-free-caption').forEach(function(c){c.style.setProperty('display','none','important');}); /* keep node: transcript timing source */
  }
  tick();setInterval(tick,600);
