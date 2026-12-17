@@ -4038,3 +4038,39 @@ if(document.readyState === 'loading'){
  tick();[300,900,2000,4000].forEach(function(x){setTimeout(tick,x);});
  window.addEventListener('resize',function(){setTimeout(enforce,60);});
 })();
+
+/* FINAL20261218CS compact tabs panels transcript */
+(function(){if(window.__pfCS)return;window.__pfCS=1;
+ var today='18 December 2026';
+ function fix(){document.querySelectorAll('.pfu-tabs').forEach(function(t){t.style.setProperty('gap','0','important');t.querySelectorAll('button').forEach(function(b){b.style.setProperty('margin','0','important');});});
+  document.querySelectorAll('.lesson-byline').forEach(function(e){
+   e.textContent=e.textContent.replace(/Last reviewed [^.]+/,'Last reviewed '+today);});
+  var ov=document.querySelector('.pfu-overview');
+  var learn=document.querySelector('.learn-card');
+  if(ov&&learn&&!ov.contains(learn)){
+   var clone=learn.cloneNode(true);clone.classList.add('pf-cs-learn');
+   var by=ov.querySelector('.lesson-byline');
+   if(by&&by.nextSibling)ov.insertBefore(clone,by.nextSibling);else ov.appendChild(clone);
+   learn.style.setProperty('display','none','important');
+  }
+  document.querySelectorAll('.pfu-sidebar').forEach(function(e){
+   e.style.setProperty('display','none','important');});
+  /* notes Cancel returns to overview panel state via existing toggle; ensure visible */
+  document.querySelectorAll('[id^="studio-note-editor-"] button').forEach(function(b){
+   if(b.textContent.trim()==='Cancel')b.classList.add('pf-cs-cancel');});
+ }
+ var lastScroll=0;
+ function scrollTranscript(){
+  var det=document.querySelector('[id^="studio-transcript-details-"]');
+  if(!det||getComputedStyle(det).display==='none')return;
+  var now=det.querySelector('.pf-sent-now,.transcript-current,.pf-line-now');
+  if(!now)return;
+  var r=now.getBoundingClientRect(),d=det.getBoundingClientRect();
+  if(r.top<d.top+40||r.bottom>d.bottom-40){
+   det.scrollTop+=r.top-d.top-(d.height/2)+(r.height/2);
+  }
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ setInterval(scrollTranscript,700);
+ document.addEventListener('click',function(){setTimeout(fix,80);setTimeout(scrollTranscript,250);},true);
+})();
