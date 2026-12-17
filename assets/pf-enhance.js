@@ -1323,12 +1323,12 @@ if(document.readyState === 'loading'){
    var pw=player.clientWidth,ph=player.clientHeight;
    if(!pw||!ph)return;
    var fs=player.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===player;
-   var availW=Math.max(160,pw-(fs?16:8));
-   var availH=Math.max(90,ph-(fs?92:84));
+   var availW=pw; /* FINAL20261217AK fit screen full width */
+   var availH=ph; /* FINAL20261217AK fit screen full height, controls overlay */
    var vh=506; /* FINAL20261217AJ design stage height */
    var scale=Math.min(availW/980,availH/vh);
    var x=Math.max(0,(pw-980*scale)/2);
-   var y=Math.max(0,(availH-vh*scale)/2);
+   var y=Math.max(0,(ph-vh*scale)/2); /* FINAL20261217AK centred in player */
    var tr='translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale.toFixed(4)+')';
    if(vis.style.height!=='506px')vis.style.setProperty('height','506px','important'); /* FINAL20261217AJ design height pin */
    if(vis.__pfTrAI!==tr||vis.style.transform!==tr){
