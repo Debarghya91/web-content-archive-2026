@@ -6856,3 +6856,19 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  window.addEventListener('resize',fix);
  document.addEventListener('click',function(){setTimeout(fix,120);},true);
 })();
+
+/* FINAL20261218CY written search desktop icon mobile */
+(function(){if(window.__pfCY)return;window.__pfCY=1;
+ function fix(){
+  document.querySelectorAll('.pfu-tabs .pf-cn-search-tab').forEach(function(b){
+   if(!b.querySelector('.pf-cy-search-label')){
+    var s=document.createElement('span');s.className='pf-cy-search-label';s.textContent='Search';
+    b.appendChild(s);
+   }
+   b.setAttribute('aria-label','Search');b.title='Search';
+  });
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ setInterval(fix,700);
+ window.addEventListener('resize',fix);
+})();
