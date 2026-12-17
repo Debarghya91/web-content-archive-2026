@@ -3537,3 +3537,33 @@ if(document.readyState === 'loading'){
  document.addEventListener('click',function(){setTimeout(tick,90);},true);
  document.addEventListener('fullscreenchange',function(){setTimeout(tick,60);});
 })();
+
+/* FINAL20261217BX contrast everywhere readable */
+(function(){if(window.__pfBX)return;window.__pfBX=1;
+ function rgb(s){var m=String(s||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;var p=m[1].split(',').map(Number);if(p.length>3&&p[3]===0)return null;return p.slice(0,3);}
+ function lum(c){return c.map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i];},0);}
+ function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+ function bg(e){for(var n=e;n&&n!==document.documentElement;n=n.parentElement){var s=getComputedStyle(n);var c=rgb(s.backgroundColor);if(c)return c;var g=rgb(s.backgroundImage);if(g)return g;}return[255,255,255];}
+ function fix(){
+  document.querySelectorAll('button,li,a,span,div').forEach(function(e){if(/captions on\/off/i.test(e.textContent||'')&&e.children.length<3)e.style.setProperty('display','none','important');});
+  var els=document.querySelectorAll('h1,h2,h3,h4,h5,p,li,a,span,small,td,th,label,button,strong');
+  var n=0;
+  for(var i=0;i<els.length&&n<3500;i++){var e=els[i];n++;
+   if(e.closest('.player,.studio-canvas,svg,canvas,video,.pf-ios-overlay'))continue;
+   if(!e.childNodes.length||![].some.call(e.childNodes,function(x){return x.nodeType===3&&x.textContent.trim();}))continue;
+   var r=e.getBoundingClientRect();if(!r.width||!r.height)continue;
+   var s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||Number(s.opacity)===0)continue;
+   var fg=rgb(s.color);if(!fg)continue;var b=bg(e);
+   var large=parseFloat(s.fontSize)>=24||(parseFloat(s.fontSize)>=18.66&&Number(s.fontWeight)>=700);
+   if(ratio(fg,b)>=(large?3:4.5))continue;
+   var dark=[23,32,51],light=[248,250,252];
+   e.style.setProperty('color',ratio(dark,b)>=ratio(light,b)?'#172033':'#F8FAFC','important');
+   e.setAttribute('data-pf-bx','1');
+  }
+ }
+ var t;function queue(){clearTimeout(t);t=setTimeout(fix,120);}
+ fix();document.addEventListener('DOMContentLoaded',queue);
+ [400,1200,3000].forEach(function(x){setTimeout(fix,x);});
+ window.addEventListener('resize',queue);
+ if(window.MutationObserver)new MutationObserver(queue).observe(document.documentElement,{childList:true,subtree:true});
+})();
