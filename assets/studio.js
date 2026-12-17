@@ -6675,3 +6675,23 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
  document.addEventListener('click',function(){setTimeout(fix,120);},true);
 })();
+
+/* FINAL20261218CU readability blank duplicate continuation */
+(function(){if(window.__pfCU)return;window.__pfCU=1;
+ function lum(c){var m=c.match(/\d+/g);if(!m)return 1;var v=m.slice(0,3).map(function(x){x=+x/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];}
+ function fix(){
+  document.querySelectorAll('main p,main li,main h1,main h2,main h3,.pfu-tabpanel p,.pfu-tabpanel li').forEach(function(e){
+   if(e.closest('.player'))return;
+   var bg=getComputedStyle(e).backgroundColor;
+   var p=e.parentElement;while(p&&(!bg||bg==='rgba(0, 0, 0, 0)'||bg==='transparent')){bg=getComputedStyle(p).backgroundColor;p=p.parentElement;}
+   if(bg&&lum(bg)<.25)e.style.setProperty('color','#ffffff','important');
+   else if(bg)e.style.setProperty('color','#111827','important');
+  });
+  document.querySelectorAll('.pf-card,.card').forEach(function(e){
+   if(!e.textContent.trim())e.style.setProperty('display','none','important');});
+  var heads=[...document.querySelectorAll('h1,h2,h3,b')].filter(function(e){return e.textContent.trim()==='Course content';});
+  heads.slice(1).forEach(function(e){var p=e.closest('.pfu-sidebar,aside,section,div');if(p&&!p.classList.contains('pf-cq-course-panel'))p.style.setProperty('display','none','important');});
+ }
+ fix();[400,1200,3000].forEach(function(x){setTimeout(fix,x);});
+ document.addEventListener('click',function(){setTimeout(fix,150);},true);
+})();
