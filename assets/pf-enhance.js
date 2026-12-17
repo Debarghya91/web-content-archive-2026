@@ -3665,3 +3665,22 @@ if(document.readyState === 'loading'){
  document.addEventListener('loadedmetadata',function(){setTimeout(clean,30);},true);
  window.addEventListener('resize',clean);
 })();
+
+/* FINAL20261217CJ drawer full-height help chat-icon-only */
+(function(){if(window.__pfCJ)return;window.__pfCJ=1;
+ var CHAT='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle class="pf-cj-dot" cx="8.5" cy="11.5" r="1"/><circle class="pf-cj-dot" cx="12" cy="11.5" r="1"/><circle class="pf-cj-dot" cx="15.5" cy="11.5" r="1"/></svg>';
+ function clean(){
+  document.querySelectorAll('#pf-support-float,.pf-help-pill-z,.pf-clarity-need-help').forEach(function(el){
+   if(el.closest&&el.closest('#pfDrawer'))return;
+   el.classList.add('pf-cj-chat');
+   el.setAttribute('aria-label','Need help? Open Help and Support');
+   el.title='Need help';
+   if(el.dataset.pfCj!=='1'||!el.querySelector('svg')||(el.textContent||'').trim()){
+    el.dataset.pfCj='1';el.innerHTML=CHAT;}
+  });
+ }
+ window.__pfCJClean=clean;
+ clean();[250,800,1800,3500].forEach(function(x){setTimeout(clean,x);});
+ setInterval(clean,600);
+ document.addEventListener('click',function(){setTimeout(clean,80);},true);
+})();
