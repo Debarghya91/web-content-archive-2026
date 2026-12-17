@@ -1006,3 +1006,101 @@ if(document.readyState === 'loading'){
  document.addEventListener('fullscreenchange',function(){setTimeout(ensure,60);});
  document.addEventListener('click',function(){setTimeout(ensure,60);setTimeout(ensure,400);},true);
 })();
+
+/* FINAL20261217AB D1-D7 menu speed options, captions toggle, sidebar drawer */
+(function(){
+ if(window.__pfD7AB)return;window.__pfD7AB=1;
+ function studioId(){var r=document.querySelector('.studio[id^="studio-"]');return r?r.id.replace(/^studio-/,''):'';}
+ function audio(){var id=studioId(),st=window.PA_STUDIOS&&PA_STUDIOS[id];return st?st.audio:document.querySelector('audio');}
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('.pfu-menu button');
+  if(!btn)return;
+  var label=(btn.textContent||'').trim();
+  var menu=btn.closest('.pfu-menu');
+  if(/^Playback speed/.test(label)){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   var row=menu.querySelector('.pf-ab-speed-row');
+   if(row){row.remove();return;}
+   row=document.createElement('div');row.className='pf-ab-speed-row';
+   [0.75,1,1.25,1.5,2].forEach(function(v){
+    var b=document.createElement('button');b.type='button';b.textContent=v+'x';
+    var a=audio();if(a&&Math.abs((a.playbackRate||1)-v)<0.01)b.className='pf-on';
+    b.addEventListener('click',function(ev){
+     ev.preventDefault();ev.stopPropagation();
+     var id=studioId();
+     if(typeof studioSetSpeed==='function')studioSetSpeed(id,v);
+     var aa=audio();if(aa)aa.playbackRate=v;
+     row.querySelectorAll('button').forEach(function(x){x.classList.toggle('pf-on',x===b);});
+     menu.classList.add('pfu-open');
+    });
+    row.appendChild(b);
+   });
+   btn.insertAdjacentElement('afterend',row);
+   menu.classList.add('pfu-open');
+  }else if(/^Captions/.test(label)){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   var id=studioId(),st=window.PA_STUDIOS&&PA_STUDIOS[id];
+   var cap=document.getElementById('studio-caption-'+id)||document.querySelector('.studio-caption');
+   var on=!(st&&st.captions);
+   if(st)st.captions=on;
+   if(cap){cap.dataset.pfUserCapB='1';cap.dataset.captions=on?'on':'off';
+    cap.style.setProperty('display',on?'block':'none','important');}
+   var span=btn.querySelector('span')||btn;
+   span.textContent=on?'Captions: On':'Captions: Off';
+   menu.classList.add('pfu-open');
+  }else if(/^Course content/.test(label)){
+   var layout=document.querySelector('.pfu-layout');
+   if(layout&&window.innerWidth<=900){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    layout.classList.toggle('pfu-sidebar-closed');
+    menu.classList.remove('pfu-open');
+   }
+  }
+ },true);
+ /* mobile sidebar starts closed as drawer, desktop open by default */
+ function initSide(){
+  var layout=document.querySelector('.pfu-layout');if(!layout||layout.__pfSideAB)return;
+  layout.__pfSideAB=1;
+  if(window.innerWidth<=900)layout.classList.add('pfu-sidebar-closed');
+ }
+ initSide();setInterval(initSide,1000);
+})();
+
+/* FINAL20261217AB D4 captions toggle all elements */
+(function(){
+ if(window.__pfCapAB)return;window.__pfCapAB=1;
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('.pfu-menu button');
+  if(!btn||!/^Captions/.test((btn.textContent||'').trim()))return;
+  setTimeout(function(){
+   var on=/On/.test(btn.textContent);
+   document.querySelectorAll('.studio-caption').forEach(function(cap){
+    cap.dataset.pfUserCapB='1';cap.dataset.captions=on?'on':'off';
+    cap.style.setProperty('display',on?'block':'none','important');
+   });
+  },30);
+ },true);
+})();
+
+/* FINAL20261217AB D4D5 final flags and arrow inline */
+(function(){
+ if(window.__pfCapAB4)return;window.__pfCapAB4=1;
+ function tick(){
+  document.querySelectorAll('.pfu-side-arrow').forEach(function(a){
+   a.style.setProperty('z-index','140','important');
+   a.style.setProperty('opacity','1','important');
+   a.style.setProperty('pointer-events','auto','important');
+  });
+  document.querySelectorAll('.studio-caption').forEach(function(cap){
+   if(cap.dataset.captions==='on'){
+    cap.dataset.pfUserCap='1';cap.dataset.pfUserCapB='1';
+    if(getComputedStyle(cap).display==='none')cap.style.setProperty('display','block','important');
+   }
+  });
+ }
+ tick();setInterval(tick,600);
+ document.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('.pfu-menu button');
+  if(btn&&/^Captions/.test((btn.textContent||'').trim()))setTimeout(tick,40);
+ },true);
+})();
