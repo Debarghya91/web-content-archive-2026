@@ -3963,3 +3963,78 @@ if(document.readyState === 'loading'){
  tick();[300,900,2000,4000].forEach(function(x){setTimeout(tick,x);});
  document.addEventListener('click',function(){setTimeout(tick,150);},true);
 })();
+
+/* FINAL20261217CR lucide search slide tabs single panel */
+(function(){if(window.__pfCR)return;window.__pfCR=1;
+ var SEARCH='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+ var LEFT='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+ var RIGHT='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+ var ORDER=['Overview','Course content','Transcript','Notes','Resources'];
+ var active='Overview';
+ function label(b){return (b.textContent||'').replace(/\s+/g,' ').trim()||b.getAttribute('aria-label')||'';}
+ function arrows(tabs){
+  var a=tabs.querySelectorAll('.pf-cq-tab-arrow');
+  a.forEach(function(x,i){var want=i===0?LEFT:RIGHT;if(x.innerHTML!==want)x.innerHTML=want;});
+  if(a[0])a[0].classList.toggle('pf-cr-arrow-off',tabs.scrollLeft<=2);
+  if(a[1])a[1].classList.toggle('pf-cr-arrow-off',tabs.scrollLeft+tabs.clientWidth>=tabs.scrollWidth-2);
+ }
+ function order(tabs){
+  var search=tabs.querySelector('.pf-cn-search-tab');if(!search)return;
+  if(search.innerHTML!==SEARCH)search.innerHTML=SEARCH;
+  search.setAttribute('aria-label','Search');search.title='Search';
+  var left=tabs.querySelector('.pf-cq-tab-arrow[aria-label="Scroll tabs left"]');
+  var right=tabs.querySelector('.pf-cq-tab-arrow[aria-label="Scroll tabs right"]');
+  var btns={};tabs.querySelectorAll('button').forEach(function(b){btns[label(b)]=b;});
+  var want=[left,search].concat(ORDER.map(function(n){return btns[n];})).concat([right]).filter(Boolean);
+  var now=Array.prototype.slice.call(tabs.children);
+  if(want.length!==now.length||want.some(function(n,i){return now[i]!==n;}))
+   want.forEach(function(n){tabs.appendChild(n);});
+  if(!tabs.dataset.pfCrScroll){tabs.dataset.pfCrScroll='1';
+   tabs.addEventListener('scroll',function(){arrows(tabs);},{passive:true});}
+  arrows(tabs);
+ }
+ function setPanel(el,on){
+  if(!el)return;
+  el.classList.toggle('pf-cr-panel-off',!on);
+  el.style.setProperty('display',on?'block':'none','important');
+ }
+ function enforce(){
+  document.querySelectorAll('.pfu-tabs').forEach(function(tabs){
+   order(tabs);
+   var root=tabs.parentNode||document;
+   var search=root.querySelector('.pf-cn-search');
+   var course=root.querySelector('.pf-cq-course-panel');
+   var panel=root.querySelector('.pfu-tabpanel');
+   setPanel(search,active==='Search');
+   if(search)search.dataset.open=active==='Search'?'1':'0';
+   setPanel(course,active==='Course content');
+   setPanel(panel,active!=='Search'&&active!=='Course content');
+   if(panel&&active!=='Search'&&active!=='Course content'){
+    var keep=null;
+    if(active==='Overview')keep=panel.querySelector('.pfu-overview');
+    else if(active==='Transcript')keep=panel.querySelector('[id^="studio-transcript-details-"]');
+    else if(active==='Notes')keep=panel.querySelector('[id^="studio-note-editor-"]');
+    else if(active==='Resources')keep=panel.querySelector('[id^="pf-sources-"]');
+    Array.prototype.slice.call(panel.children).forEach(function(n){
+     var on=!keep||n===keep||n.classList.contains('pfu-panel-close');
+     n.classList.toggle('pf-cr-panel-off',!on);
+     if(!on)n.style.setProperty('display','none','important');
+     else if(n!==keep)n.style.removeProperty('display');
+     else n.style.setProperty('display','block','important');
+    });
+   }
+   tabs.querySelectorAll('button').forEach(function(b){
+    var on=label(b)===active;
+    b.classList.toggle('pfu-tab-on',on);b.setAttribute('aria-selected',on?'true':'false');
+   });
+  });
+ }
+ window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.pfu-tabs button');if(!b)return;
+  var l=label(b);if(l==='Search'||ORDER.indexOf(l)>=0){active=l;
+   [0,60,180].forEach(function(x){setTimeout(enforce,x);});}
+ },true);
+ function tick(){enforce();}
+ tick();[300,900,2000,4000].forEach(function(x){setTimeout(tick,x);});
+ window.addEventListener('resize',function(){setTimeout(enforce,60);});
+})();
