@@ -2479,3 +2479,39 @@ if(document.readyState === 'loading'){
  tick();setInterval(tick,800);
  document.addEventListener('DOMContentLoaded',tick);
 })();
+
+/* FINAL20261217BK restore player above tabs no overlap */
+(function(){if(window.__pfBK)return;window.__pfBK=1;
+ function isFs(p){return p.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===p||document.webkitFullscreenElement===p;}
+ function tick(){
+  var p=document.querySelector('.player');if(!p)return;
+  var tabs=document.querySelector('.pfu-tabs');
+  if(!isFs(p)){
+   /* stranded portalled player at body end = vanished: restore above tabs */
+   if(p.parentNode===document.body||(tabs&&p.parentNode!==tabs.parentNode&&tabs.parentNode.querySelector('.player')!==p)){
+    var home=p.__pfBIHome;
+    if(home&&home.parentNode){home.parentNode.insertBefore(p,home);home.remove();p.__pfBIHome=null;}
+    else if(tabs)tabs.parentNode.insertBefore(p,tabs);
+   }else if(tabs&&p.parentNode===tabs.parentNode&&(p.compareDocumentPosition(tabs)&Node.DOCUMENT_POSITION_PRECEDING)){
+    tabs.parentNode.insertBefore(p,tabs);
+   }
+   p.classList.remove('pf-fs-land','pf-fs-centre');
+   document.documentElement.classList.remove('pf-bi-fs');
+   if(document.body.classList.contains('pf-fs-open')&&!document.querySelector('.pf-pseudo-fullscreen')){
+    document.body.classList.remove('pf-fs-open');document.body.style.overflow='';}
+   ['display','visibility','opacity','transform','left','top','width','height','position'].forEach(function(k){
+    if(p.style.getPropertyValue(k))p.style.removeProperty(k);});
+   var h=Math.round(p.getBoundingClientRect().height);
+   var cap=Math.round(Math.min(window.innerWidth*0.62+60,560));
+   if(h>40&&h<=cap)document.documentElement.style.setProperty('--pf-player-h',h+'px');
+   else if(h>cap)document.documentElement.style.setProperty('--pf-player-h',cap+'px');
+  }
+  document.querySelectorAll('a,button').forEach(function(el){
+   if(/^\s*(\?\s*)?Need help\?\s*$/.test((el.textContent||'').replace(/\s+/g,' ')))
+    el.classList.add('pf-help-pill-z');});
+ }
+ tick();setInterval(tick,500);
+ document.addEventListener('fullscreenchange',function(){setTimeout(tick,80);setTimeout(tick,400);});
+ document.addEventListener('webkitfullscreenchange',function(){setTimeout(tick,80);});
+ window.addEventListener('resize',tick);
+})();
