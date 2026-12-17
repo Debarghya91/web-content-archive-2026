@@ -3500,7 +3500,7 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   document.body.classList.toggle('pf-fs-open',!!fs);
   var det=document.querySelector('.pfu-tabpanel [id^="studio-transcript-details-"]');
   document.body.classList.toggle('pf-transcript-open',!!(det&&det.open));
-  if(fs&&window.innerWidth<900&&window.innerHeight>window.innerWidth&&fs.classList.contains('pf-pseudo-fullscreen')){
+  if(fs&&window.innerWidth<900&&window.innerHeight>window.innerWidth&&fs.classList.contains('pf-pseudo-fullscreen')&&!fs.classList.contains('pf-fs-centre')){ /* FINAL20261217AX centre no turn */
    var fk=window.innerWidth+'x'+window.innerHeight;
    if(fs.__pfFsKeyAA!==fk){fs.__pfFsKeyAA=fk;
    fs.style.setProperty('position','fixed','important');fs.style.setProperty('left','50%','important');fs.style.setProperty('top','50%','important');
@@ -4302,4 +4302,59 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   if(p&&(p.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===p))show(p);
  },true);
  document.addEventListener('fullscreenchange',tick);
+})();
+
+/* FINAL20261217AX fullscreen choice landscape centred seek help free courses durations */
+(function(){if(window.__pfAX)return;window.__pfAX=1;
+ function playerOf(b){return b.closest('.player,.pf-free-player')||document.querySelector('.player');}
+ function choice(p){
+  var c=p.querySelector('.pf-fs-choice');
+  if(!c){c=document.createElement('div');c.className='pf-fs-choice';
+   c.innerHTML='<button data-mode="land">Landscape fullscreen<small>Whole screen, turned</small></button><button data-mode="centre">Centred fullscreen<small>Middle of screen, no turn</small></button>';
+   c.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;e.stopPropagation();
+    p.classList.remove('pf-fs-land','pf-fs-centre');p.classList.add(b.dataset.mode==='land'?'pf-fs-land':'pf-fs-centre','pf-pseudo-fullscreen');
+    document.body.style.overflow='hidden';document.body.classList.add('pf-fs-open');c.classList.remove('on');
+    var m=p.querySelector('audio,video');if(m&&m.paused){/* paused overlay shows via AW sync */}});
+   p.appendChild(c);}
+  return c;
+ }
+ window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-action="fullscreen"],.ctrl-fullscreen,[aria-label="Fullscreen"],[title="Fullscreen"],[data-a="full"]');
+  if(!b)return;var p=playerOf(b);if(!p)return;
+  if(p.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===p)return; /* exit handled elsewhere */
+  e.preventDefault();e.stopImmediatePropagation();choice(p).classList.add('on');
+ },true);
+ function fmt(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
+ function tick(){
+  document.querySelectorAll('a,button').forEach(function(el){
+   if(/Need help/.test(el.textContent||'')){el.classList.add('pf-help-pill-z');
+    el.style.setProperty('font-size','11px','important');el.style.setProperty('padding','6px 9px','important');
+    el.style.setProperty('max-width','120px','important');el.style.setProperty('width','auto','important');}});
+  document.querySelectorAll('.player,.pf-free-player').forEach(function(p){
+   if(!p.classList.contains('pf-pseudo-fullscreen'))p.classList.remove('pf-fs-land','pf-fs-centre');
+   if(p.classList.contains('pf-fs-centre'))p.style.setProperty('transform','none','important');
+   if(p.classList.contains('pf-fs-land'))p.style.setProperty('transform','translate(-50%,-50%) rotate(90deg)','important');
+   var m=p.querySelector('audio,video');
+   if(m&&m.duration&&isFinite(m.duration)){
+    p.querySelectorAll('.pf-ios-dur').forEach(function(el){el.textContent=fmt(m.duration);});}
+  });
+  if(/\/courses/.test(location.pathname)){
+   var heads=[...document.querySelectorAll('h1,h2,h3')];
+   var free=heads.find(h=>/Start free/i.test(h.textContent||''));
+   if(free&&!document.querySelector('.pf-free-cards')){
+    var d=document.createElement('div');d.className='pf-free-cards';
+    d.innerHTML='<a href="/free-lessons">Watch 8 free video lessons<small>Same player, free after free sign-in</small></a>';
+    free.parentNode.insertBefore(d,free.nextSibling);}
+   if(!document.querySelector('.pf-courses-nav')&&heads.length){
+    var nav=document.createElement('nav');nav.className='pf-courses-nav';
+    nav.innerHTML='<a href="/free-lessons">Free lessons</a><a href="#integrated">Integrated</a><a href="#career-vault">Career Vault</a><a href="#all-in-one">All-in-One</a><a href="#smaller-courses">Smaller courses</a>';
+    heads[0].parentNode.insertBefore(nav,heads[0].nextSibling);
+    heads.forEach(function(h){var t=(h.textContent||'').toLowerCase();
+     if(/integrated/.test(t)&&!h.id)h.id='integrated';
+     if(/career vault/.test(t)&&!h.id)h.id='career-vault';
+     if(/all-in-one|all in one/.test(t)&&!h.id)h.id='all-in-one';
+     if(/smaller|individual course/.test(t)&&!h.id)h.id='smaller-courses';});}
+  }
+ }
+ tick();setInterval(tick,700);
 })();
