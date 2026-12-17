@@ -928,3 +928,81 @@ if(document.readyState === 'loading'){
  setInterval(tick,300);
  document.addEventListener('click',function(){setTimeout(tick,40);setTimeout(tick,350);},true);
 })();
+
+/* FINAL20261217AB fullscreen exit reliable: Close, Escape, toggle */
+(function(){
+ var savedScroll=null,wasFs=false;
+ function clearInline(p){
+  ['position','left','top','right','bottom','width','height','transform','transform-origin','z-index'].forEach(function(k){p.style.removeProperty(k);});
+  p.__pfFsKeyAA=null;
+  var vis=p.querySelector('.studio-scene-vis');
+  if(vis){vis.__pfScaleKeyAA=null;vis.__pfTrZ=null;}
+ }
+ function exitAll(){
+  var players=document.querySelectorAll('.player.pf-pseudo-fullscreen,.player:fullscreen');
+  var any=players.length||document.fullscreenElement;
+  if(document.fullscreenElement&&document.exitFullscreen){try{var r=document.exitFullscreen();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+  document.querySelectorAll('.player').forEach(function(p){
+   if(p.classList.contains('pf-pseudo-fullscreen')||p.style.transform&&/rotate\(90deg\)/.test(p.style.transform)){
+    p.__pfFsExitAB=Date.now();
+    p.classList.remove('pf-pseudo-fullscreen');
+    clearInline(p);
+   }
+  });
+  document.body.style.overflow='';
+  document.body.classList.remove('pf-fs-open');
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+  if(any&&savedScroll!==null){var y=savedScroll;savedScroll=null;setTimeout(function(){window.scrollTo(0,y);},60);}
+  setTimeout(function(){window.dispatchEvent(new Event('resize'));},80);
+  setTimeout(function(){window.dispatchEvent(new Event('resize'));},350);
+ }
+ window.__pfExitFullscreenAB=exitAll;
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  var close=t.closest&&t.closest('.pfu-close-fs,.pf-fs-close,[aria-label="Close"],[title="Close"]');
+  if(close&&document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen')){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();exitAll();return;
+  }
+  var btn=t.closest&&t.closest('[data-action="fullscreen"],.ctrl-fullscreen,[aria-label="Fullscreen"],[title="Fullscreen"]');
+  if(btn&&document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen')){
+   /* toggle while in fullscreen = exit; beat Y/core handlers that re-enter */
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();exitAll();
+  }
+ },true);
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen')){
+   e.preventDefault();e.stopPropagation();exitAll();
+  }
+ },true);
+ /* watch enter to save scroll; sweep leftover inline rotate when not fs */
+ function tick(){
+  var fs=document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen');
+  if(fs&&!wasFs){wasFs=true;savedScroll=window.scrollY||0;}
+  if(!fs&&wasFs){wasFs=false;}
+  if(!fs){
+   document.querySelectorAll('.player').forEach(function(p){
+    if(p.style.transform&&/rotate\(90deg\)/.test(p.style.transform))clearInline(p);
+   });
+   if(document.body.style.overflow==='hidden'&&!document.querySelector('.pf-pseudo-fullscreen'))document.body.style.overflow='';
+  }
+ }
+ setInterval(tick,500);
+ document.addEventListener('fullscreenchange',function(){setTimeout(tick,60);});
+})();
+
+/* FINAL20261217AB close button also in native fullscreen */
+(function(){
+ if(window.__pfCloseAB)return;window.__pfCloseAB=1;
+ function ensure(){
+  var fs=document.querySelector('.player.pf-pseudo-fullscreen,.player:fullscreen');
+  if(!fs)return;
+  if(fs.querySelector('.pfu-close-fs,.pf-fs-close'))return;
+  var b=document.createElement('button');b.className='pf-fs-close';b.type='button';
+  b.textContent='\u00d7 Close';b.setAttribute('aria-label','Close');
+  b.style.cssText='position:absolute;right:14px;top:14px;z-index:2147483001;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:10px 14px;font-size:16px;cursor:pointer';
+  fs.appendChild(b);
+ }
+ setInterval(ensure,500);
+ document.addEventListener('fullscreenchange',function(){setTimeout(ensure,60);});
+ document.addEventListener('click',function(){setTimeout(ensure,60);setTimeout(ensure,400);},true);
+})();
