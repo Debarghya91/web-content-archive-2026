@@ -3735,3 +3735,24 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   if(btn&&/^Captions/.test((btn.textContent||'').trim()))setTimeout(tick,40);
  },true);
 })();
+
+/* FINAL20261217AC safe-area: viewport-fit, notch reserve, measured sticky offsets */
+(function(){
+ if(window.__pfSafeAC)return;window.__pfSafeAC=1;
+ try{
+  var m=document.querySelector('meta[name="viewport"]');
+  if(m&&!/viewport-fit/.test(m.content))m.content=m.content+', viewport-fit=cover';
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))
+   document.documentElement.classList.add('pf-notch');
+ }catch(e){}
+ function measure(){
+  var p=document.querySelector('.pfu-maincol .studio .player,.player');
+  if(p){var h=Math.round(p.getBoundingClientRect().height);
+   if(h>0&&document.documentElement.style.getPropertyValue('--pf-player-h')!==h+'px')
+    document.documentElement.style.setProperty('--pf-player-h',h+'px');}
+ }
+ measure();setInterval(measure,800);
+ setInterval(function(){document.querySelectorAll('.studio-caption[data-captions="on"]').forEach(function(c){c.style.setProperty('display','-webkit-box','important');});},700); /* FINAL20261217AC caption clamp */
+ window.addEventListener('resize',measure);
+ window.addEventListener('orientationchange',function(){setTimeout(measure,250);});
+})();
