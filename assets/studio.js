@@ -6805,3 +6805,28 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
  setInterval(scrollTranscript,400);
 })();
+
+/* FINAL20261218CW desktop side course mobile tab player fit */
+(function(){if(window.__pfCW)return;window.__pfCW=1;
+ function fix(){
+  document.querySelectorAll('.pfu-tabs button').forEach(function(b){
+   if(b.textContent.trim()==='Course content')b.classList.add('pf-cw-course-tab');});
+  /* dotted scene background: remove pattern fills */
+  document.querySelectorAll('.studio-scene-vis pattern').forEach(function(p){
+   var id=p.id;if(!id)return;
+   document.querySelectorAll('[fill="url(#'+id+')"]').forEach(function(e){
+    e.setAttribute('fill','transparent');e.style.display='none';});
+   p.remove();});
+  /* Save note removed everywhere */
+  document.querySelectorAll('button,a').forEach(function(e){
+   if(/^\s*(Save note|Delete note)\s*$/.test(e.textContent))e.remove();});
+  document.querySelectorAll('[id^="studio-note-editor-"]').forEach(function(e){e.remove();});
+  /* desktop: sidebar open by default */
+  if(window.innerWidth>900)document.querySelectorAll('.pfu-layout').forEach(function(l){
+   l.classList.remove('pfu-sidebar-closed');
+   var sb=l.querySelector('.pfu-sidebar');if(sb){sb.style.removeProperty('display');sb.removeAttribute('hidden');}});
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ window.addEventListener('resize',fix);
+ new MutationObserver(function(){fix();}).observe(document.body,{childList:true,subtree:true});
+})();
