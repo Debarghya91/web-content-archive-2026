@@ -1379,3 +1379,4 @@ if(document.readyState === 'loading'){
  document.addEventListener('click',function(){setTimeout(tick,60);setTimeout(tick,400);},true);
  document.addEventListener('fullscreenchange',function(){setTimeout(tick,60);});
 })();
+/* FINAL20261217AN force-live AM, no-store */
