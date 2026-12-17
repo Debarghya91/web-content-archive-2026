@@ -4141,8 +4141,8 @@ if(document.readyState === 'loading'){
  function fix(){
   /* remove Notes / Resources sections and tabs */
   document.querySelectorAll('.pfu-tabs button').forEach(function(b){
-   var t=b.textContent.trim();if(t==='Notes'||t==='Resources')b.remove();});
-  document.querySelectorAll('[id^="studio-note-editor-"],[id^="pf-sources-"],.pf-tab-card').forEach(function(e){e.remove();});
+   var t=b.textContent.trim();if(t==='Notes')b.remove();});
+  document.querySelectorAll('[id^="studio-note-editor-"],.pf-tab-card').forEach(function(e){e.remove();});
   document.querySelectorAll('.pf-topbar-card button').forEach(function(b){
    if(b.textContent.trim()==='Notes')b.remove();});
   /* About / Narration / Reading time out, Status kept */
@@ -4255,4 +4255,30 @@ if(document.readyState === 'loading'){
  fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
  window.addEventListener('resize',fix);
  new MutationObserver(function(){fix();}).observe(document.body,{childList:true,subtree:true});
+})();
+
+/* FINAL20261218CX resources tab why indent desktop right panel */
+(function(){if(window.__pfCX)return;window.__pfCX=1;
+ function fix(){
+  /* Resources tab present desktop + mobile (after Transcript) */
+  document.querySelectorAll('.pfu-tabs').forEach(function(tabs){
+   var has=[].some.call(tabs.querySelectorAll('button'),function(b){return b.textContent.trim()==='Resources';});
+   if(!has){
+    var b=document.createElement('button');b.type='button';b.textContent='Resources';
+    b.className='pf-cx-resources-tab';b.setAttribute('aria-selected','false');
+    var right=tabs.querySelector('.pf-cq-tab-arrow[aria-label="Scroll tabs right"]');
+    if(right)tabs.insertBefore(b,right);else tabs.appendChild(b);
+   }
+  });
+  /* desktop right course panel: undo inline hiding */
+  if(window.innerWidth>900)document.querySelectorAll('.pfu-layout').forEach(function(l){
+   l.classList.remove('pfu-sidebar-closed');
+   var sb=l.querySelector('.pfu-sidebar');
+   if(sb){sb.style.removeProperty('display');sb.removeAttribute('hidden');
+    sb.querySelectorAll('.pfu-side-head').forEach(function(h){h.style.removeProperty('display');});}
+  });
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ window.addEventListener('resize',fix);
+ document.addEventListener('click',function(){setTimeout(fix,120);},true);
 })();
