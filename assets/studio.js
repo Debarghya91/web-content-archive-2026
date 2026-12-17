@@ -6695,3 +6695,113 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  fix();[400,1200,3000].forEach(function(x){setTimeout(fix,x);});
  document.addEventListener('click',function(){setTimeout(fix,150);},true);
 })();
+
+/* FINAL20261218CV final build */
+(function(){if(window.__pfCV)return;window.__pfCV=1;
+ function svg(p,s){return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+ var MSG=svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/>',24);
+ var SHARE=svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',18);
+ var SKIPB=svg('<path d="M19 20 9 12l10-8v16Z"/><path d="M5 19V5"/>');
+ var SKIPF=svg('<path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/>');
+ var CCL=svg('<circle cx="12" cy="12" r="10"/><path d="m14 16-4-4 4-4"/>');
+ var CCR=svg('<circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/>');
+ /* single-owner play toggle: duplicate handlers caused blink twice + start */
+ if(typeof window.studioTogglePlay==='function'&&!window.studioTogglePlay.__pfCV){
+  var orig=window.studioTogglePlay,last=0;
+  var wrapped=function(id){var n=Date.now();if(n-last<450)return;last=n;return orig(id);};
+  wrapped.__pfCV=1;window.studioTogglePlay=wrapped;
+ }
+ var PRICES={'Integrated':'\u20B92,999','Career Vault':'\u20B91,299','All-in-One':'\u20B93,799'};
+ function fix(){
+  /* remove Notes / Resources sections and tabs */
+  document.querySelectorAll('.pfu-tabs button').forEach(function(b){
+   var t=b.textContent.trim();if(t==='Notes'||t==='Resources')b.remove();});
+  document.querySelectorAll('[id^="studio-note-editor-"],[id^="pf-sources-"],.pf-tab-card').forEach(function(e){e.remove();});
+  document.querySelectorAll('.pf-topbar-card button').forEach(function(b){
+   if(b.textContent.trim()==='Notes')b.remove();});
+  /* About / Narration / Reading time out, Status kept */
+  document.querySelectorAll('.pfu-overview span,.lesson-main span,main p span').forEach(function(e){
+   var t=e.textContent.trim();
+   if(/^(About\s+\d|Narration:|Reading time:)/.test(t))e.style.setProperty('display','none','important');});
+  /* clear back button */
+  var top=document.querySelector('.pf-topbar-card');
+  if(top&&!top.querySelector('.pf-cv-back')){
+   var old=top.querySelector('.pf-topbar-btn');
+   var href=old?old.getAttribute('href'):'../courses';
+   var back=document.createElement('a');back.className='pf-cv-back';back.href=href||'../courses';
+   back.setAttribute('aria-label','Back to module');back.textContent='\u2190 Back';
+   top.insertBefore(back,top.firstChild);if(old)old.remove();
+  }
+  /* share button */
+  if(top&&!top.querySelector('.pf-cv-share')){
+   var sh=document.createElement('button');sh.type='button';sh.className='pf-cv-share';
+   sh.innerHTML=SHARE+'<span>Share</span>';sh.setAttribute('aria-label','Share this lesson');
+   sh.addEventListener('click',function(){
+    var data={title:document.title,text:'Learn this payments lesson on Payments Training Hub',url:location.href};
+    if(navigator.share)navigator.share(data).catch(function(){});
+    else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(function(){sh.querySelector('span').textContent='Link copied';});
+   });
+   top.appendChild(sh);
+  }
+  /* messages-square help */
+  var help=document.querySelector('.pf-help-pill-z,.pf-cv-help');
+  if(help){if(help.innerHTML!==MSG)help.innerHTML=MSG;help.setAttribute('aria-label','Contact us');}
+  else if(!document.querySelector('.pf-cv-help')){
+   var h=document.createElement('a');h.className='pf-cv-help';h.href='/support';
+   h.setAttribute('aria-label','Contact us');h.title='Contact us';h.innerHTML=MSG;
+   document.body.appendChild(h);
+  }
+  /* skip + circle chevrons */
+  document.querySelectorAll('.pfu-prev').forEach(function(e){if(e.innerHTML!==SKIPB)e.innerHTML=SKIPB;});
+  document.querySelectorAll('.pfu-next').forEach(function(e){if(e.innerHTML!==SKIPF)e.innerHTML=SKIPF;});
+  document.querySelectorAll('[aria-label="Back 10 seconds"]').forEach(function(e){if(e.innerHTML!==CCL)e.innerHTML=CCL;});
+  document.querySelectorAll('[aria-label="Forward 10 seconds"]').forEach(function(e){if(e.innerHTML!==CCR)e.innerHTML=CCR;});
+  /* contents page-not-found links -> courses */
+  document.querySelectorAll('a[href$="/contents"],a[href="../contents"],a[href="/contents"],a[href$="/learn"]').forEach(function(a){
+   a.setAttribute('href','/courses');});
+  /* course content actual full titles */
+  var beats=[].slice.call(document.querySelectorAll('.pf-beats .pf-beat-title'));
+  if(beats.length)document.querySelectorAll('.pf-cq-course-panel button').forEach(function(b,i){
+   var full=beats[i]&&beats[i].textContent.trim();
+   if(full&&b.textContent.indexOf(full)===-1)b.textContent=(i+1)+'. '+full;});
+  /* duplicate menu: keep first */
+  var menus=[].slice.call(document.querySelectorAll('button,a')).filter(function(e){
+   return (e.getAttribute('aria-label')||'').trim()==='Open menu';});
+  menus.slice(1).forEach(function(e){e.style.setProperty('display','none','important');});
+  /* blank prices / owner Open / current offer */
+  var owner=/Premium|Open Integrated|Open Career Vault/.test(document.body.textContent)&&
+            !/Buy Integrated Course \(\u20B9/.test(document.body.textContent);
+  document.querySelectorAll('a,button').forEach(function(e){
+   var t=e.textContent.trim();
+   var m=t.match(/^Buy (Integrated Course|Career Vault|All-in-One)\s*\(\s*\)\.?$/);
+   if(m){
+    var key=m[1]==='Integrated Course'?'Integrated':m[1];
+    e.textContent=owner?('Open '+m[1]):('Buy '+m[1]+' ('+PRICES[key]+')');
+   }else if(owner&&/^Buy (Integrated Course|Career Vault|All-in-One)/.test(t)){
+    e.textContent=t.replace(/^Buy /,'Open ').replace(/\s*\([^)]*\)\.?$/,'');
+   }
+  });
+  if(!owner&&/Buy (Integrated|Career Vault|All-in-One)/.test(document.body.textContent)&&
+     !document.querySelector('.pf-cv-offer')&&!/Current offer/i.test(document.body.textContent)){
+   var main=document.querySelector('main');
+   if(main){var o=document.createElement('div');o.className='pf-cv-offer';
+    o.innerHTML='Current offer: <b>Integrated \u20B92,999</b> (was \u20B94,999) \u00B7 Career Vault \u20B91,299 \u00B7 All-in-One \u20B93,799';
+    main.insertBefore(o,main.firstChild);}
+  }
+  /* tabs no gaps re-assert */
+  document.querySelectorAll('.pfu-tabs').forEach(function(t){
+   t.style.setProperty('gap','0','important');
+   t.querySelectorAll('button').forEach(function(b){b.style.setProperty('margin','0','important');});});
+ }
+ function scrollTranscript(){
+  var det=document.querySelector('[id^="studio-transcript-details-"]');
+  if(!det||getComputedStyle(det).display==='none')return;
+  var now=det.querySelector('.pf-sent-now,.transcript-current,.pf-line-now');
+  if(!now)return;
+  var r=now.getBoundingClientRect(),d=det.getBoundingClientRect();
+  if(r.top<d.top+30||r.bottom>d.bottom-30)
+   det.scrollTop+=r.top-d.top-(d.height/2)+(r.height/2);
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ setInterval(scrollTranscript,400);
+})();
