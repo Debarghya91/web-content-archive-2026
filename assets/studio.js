@@ -4211,3 +4211,14 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  }
  tick();setInterval(tick,500);document.addEventListener('click',function(){setTimeout(tick,60);},true);
 })();
+
+/* FINAL20261217AT clean bar only, no caption text */
+(function(){if(window.__pfAT)return;window.__pfAT=1;
+ function tick(){
+  document.querySelectorAll('.playerbar button,.pf-free-bar button').forEach(function(b){
+   var l=((b.getAttribute('aria-label')||'')+' '+(b.title||'')+' '+(b.dataset.a||'')).toLowerCase();
+   if(/back 10|forward 10|playback speed|restart|caption/.test(l)||/^(back|fwd|speed|cc)$/.test(b.dataset.a||''))b.remove();});
+  document.querySelectorAll('.studio-caption,.pf-free-caption').forEach(function(c){c.style.setProperty('display','none','important');}); /* keep node: transcript timing source */
+ }
+ tick();setInterval(tick,600);
+})();
