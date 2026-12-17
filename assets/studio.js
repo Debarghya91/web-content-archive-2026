@@ -6123,3 +6123,119 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
   [60,350,800].forEach(function(x){setTimeout(bind,x);});});
  document.addEventListener('click',function(){setTimeout(bind,90);setTimeout(bind,450);},true);
 })();
+
+/* FINAL20261217CI dedupe icons fullscreen durations no-flash */
+(function(){if(window.__pfCI)return;window.__pfCI=1;
+ var I={
+ back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 5.2A7 7 0 1 1 5 12"/><path d="M5 4.8v4h4"/><text x="12.4" y="15.4" text-anchor="middle">10</text></svg>',
+ fwd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.2A7 7 0 1 0 19 12"/><path d="M19 4.8v4h-4"/><text x="11.6" y="15.4" text-anchor="middle">10</text></svg>',
+ play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="pf-ci-fill" d="M8.5 5.5v13l10-6.5z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>',
+ vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15 9.5a3.6 3.6 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>',
+ close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+ full:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H4v4.5M15.5 4H20v4.5M8.5 20H4v-4.5M15.5 20H20v-4.5"/></svg>'};
+ var FREE_DUR=['0:59','3:35','4:33','3:48','4:04','4:05','4:08','3:36','4:15'];
+ function media(p){return p&&(p.querySelector('audio,video')||document.querySelector('audio[id^="studio-audio"]'));}
+ function fmt(t){if(!isFinite(t)||t<0)return '';t=Math.round(t);
+  return Math.floor(t/60)+':'+('0'+t%60).slice(-2);}
+ function action(b){
+  var a=b.dataset&&b.dataset.a;
+  if(a==='back'||a==='fwd'||a==='play')return a;
+  var l=((b.getAttribute('aria-label')||'')+' '+(b.title||'')).toLowerCase();
+  if(/forward 10/.test(l))return 'fwd';
+  if(/back 10|rewind 10/.test(l))return 'back';
+  if(/^(play|pause)$/.test(l.trim()))return 'play';
+  return '';}
+ function dedupe(p){
+  ['.pf-ios-centre','.pf-ios-bottom'].forEach(function(sel){
+   var box=p.querySelector(sel);if(!box)return;
+   ['back','play','fwd'].forEach(function(a){
+    var keep=null;
+    box.querySelectorAll('button').forEach(function(b){
+     if(action(b)!==a)return;
+     if(!keep){keep=b;b.dataset.a=a;}
+     else b.remove();});});});
+  /* legacy bars and stray bubbles: overlay centre+bottom are the only sets */
+  p.querySelectorAll('button').forEach(function(b){
+   var a=action(b);if(!a)return;
+   if(b.closest('.pf-ios-centre,.pf-ios-bottom'))return;
+   if(b.classList.contains('pfu-side-arrow'))return;
+   b.remove();});
+  p.querySelectorAll('.playerbar,.pf-free-bar').forEach(function(bar){
+   bar.setAttribute('aria-hidden','true');});
+ }
+ function icons(p){
+  var m=media(p);
+  p.querySelectorAll('.pf-ios-ov button').forEach(function(b){
+   var a=b.dataset&&b.dataset.a,name='';
+   if(a==='back'||a==='fwd'||a==='close')name=a;
+   else if(a==='play')name=(m&&!m.paused&&!m.ended)?'pause':'play';
+   else if(a==='vol')name=(m&&m.muted)?'mute':'vol';
+   else if(a==='cf-full'||a==='full'){name='full';
+    b.dataset.a='cf-full';b.setAttribute('aria-label','Enter fullscreen');
+    b.title='Enter fullscreen';}
+   if(name&&b.__pfCIIcon!==name){b.__pfCIIcon=name;b.innerHTML=I[name];}
+   if(a==='play')b.setAttribute('aria-label',name==='pause'?'Pause':'Play');
+  });
+ }
+ function queueDuration(){
+  var scripts=document.querySelectorAll('script:not([src])');
+  for(var i=0;i<scripts.length;i++){
+   var hit=(scripts[i].textContent||'').match(/"duration_sec"\s*:\s*([0-9.]+)/);
+   if(hit)return parseFloat(hit[1]);}
+  var m=document.querySelector('audio[id^="studio-audio"],.player audio,.player video');
+  if(m&&isFinite(m.duration)&&m.duration>0)return m.duration;
+  return 0;}
+ function metadata(){
+  var d=fmt(queueDuration());if(!d)return;
+  document.querySelectorAll('p,span,li').forEach(function(el){
+   if(el.closest('script,footer,.pf-footer,.pf-drawer,nav'))return;
+   if(el.children.length>2)return;
+   var t=el.textContent||'';
+   if(!/(About|Narration|Listening length)\s*:?\s*\d+:\d{2}/.test(t))return;
+   if(/Lesson\s+\d+\s+of\s+\d+,\s*Module/i.test(t))return; /* next-lesson line */
+   if(/Reading time/i.test(t)&&!/About|Narration|Listening length/i.test(t))return;
+   var walk=function(n){n.childNodes.forEach(function(c){
+     if(c.nodeType===3)c.textContent=c.textContent.replace(/\d+:\d{2}/g,d);
+     else if(c.nodeType===1&&!/^(B|STRONG)$/.test(c.tagName))walk(c);});};
+   walk(el);
+  });
+  document.querySelectorAll('audio').forEach(function(a){
+   var box=a.closest('p,div,section');if(!box)return;
+   box.querySelectorAll('span').forEach(function(el){
+    if(/^\s*0:00\s*\/\s*\d+:\d{2}\s*$/.test(el.textContent||''))
+     el.textContent='0:00 / '+d;});});
+ }
+ function freeList(){
+  var list=document.querySelector('.pf-bj-free-list');if(!list)return;
+  var buttons=list.querySelectorAll('button');
+  buttons.forEach(function(b,i){
+   var d=b.querySelector('.d');
+   if(d&&FREE_DUR[i]&&d.textContent!==FREE_DUR[i])d.textContent=FREE_DUR[i];});
+  var on=list.querySelector('button.on')||buttons[0];
+  var now=document.querySelector('.pf-bj-now');
+  if(on&&now){
+   var idx=[].indexOf.call(buttons,on);
+   var title=(on.querySelector('.t')||{}).textContent||'';
+   var want=(idx+1)+' of '+buttons.length+' · '+title;
+   if(title&&now.textContent!==want)now.textContent=want;}
+  document.querySelectorAll('h1,h2,h3,p,span').forEach(function(el){
+   if(el.children.length)return;
+   var t=el.textContent||'';
+   if(/8 free lessons, about 31 minutes/i.test(t))
+    el.textContent=t.replace(/8 free lessons, about 31 minutes/i,
+     '8 free lessons, 32:04 in total');});
+ }
+ function clean(){
+  document.querySelectorAll('.player,.pf-free-player').forEach(function(p){
+   dedupe(p);icons(p);});
+  metadata();freeList();
+ }
+ window.__pfCIClean=clean;
+ clean();[250,800,1800,3500].forEach(function(x){setTimeout(clean,x);});
+ setInterval(clean,600);
+ document.addEventListener('click',function(){setTimeout(clean,80);setTimeout(clean,400);},true);
+ document.addEventListener('loadedmetadata',function(){setTimeout(clean,30);},true);
+ window.addEventListener('resize',clean);
+})();
