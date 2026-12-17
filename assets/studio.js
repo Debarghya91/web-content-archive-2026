@@ -5487,3 +5487,81 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
    so.observe(v,{attributes:true,attributeFilter:['style']});});
  }
 })();
+
+/* FINAL20261217CD points1-5 single scroller free top no bubbles udemy arrows align top */
+(function(){if(window.__pfCD)return;window.__pfCD=1;
+ function setP(el,k,v){if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v,'important');}
+ function isFs(p){return p&&(p.classList.contains('pf-pseudo-fullscreen')||document.fullscreenElement===p||document.webkitFullscreenElement===p);}
+ function fit(){
+  document.querySelectorAll('.pf-courses-nav').forEach(function(e){e.remove();});
+  var p=document.querySelector('.player');if(!p)return;
+  var canvas=p.querySelector('.studio-canvas');if(!canvas)return;
+  var vw=window.innerWidth,vh=window.innerHeight,fs=isFs(p),s,tr,h;
+  if(fs){s=Math.min(vw/980,vh/506);h=vh;
+   tr='translate('+Math.round((vw-980*s)/2)+'px,'+Math.round((vh-506*s)/2)+'px) scale('+s+')';
+  }else{var w=p.getBoundingClientRect().width||vw;s=w/980;h=w*506/980;
+   tr='translate(0px, 0px) scale('+s+')';}
+  setP(canvas,'width','100%');setP(canvas,'height',h+'px');
+  setP(canvas,'overflow','hidden');setP(canvas,'margin','0');setP(canvas,'padding','0');
+  canvas.querySelectorAll('.studio-scene-vis').forEach(function(v){
+   setP(v,'position','absolute');setP(v,'left','0');setP(v,'top','0');
+   setP(v,'width','980px');setP(v,'height','506px');setP(v,'max-width','none');
+   setP(v,'transform-origin','0 0');setP(v,'transform',tr);p.__pfBQTr=v.style.transform;});
+  var hasPrev=false,hasNext=false;
+  document.querySelectorAll('button[onclick]').forEach(function(b){
+   var oc=b.getAttribute('onclick')||'';
+   if(!/goLesson(?:Auto)?\(/.test(oc))return;
+   if(b.classList.contains('go-next')||/Next lesson/.test(b.textContent))hasNext=true;
+   if(/Previous lesson/.test(b.textContent))hasPrev=true;});
+  var now=document.querySelector('.pf-bj-now');
+  var m=now&&(now.textContent||'').match(/^\s*(\d+)\s+of\s+(\d+)/);
+  if(m){var idx=parseInt(m[1],10),tot=parseInt(m[2],10);hasPrev=idx>1;hasNext=idx<tot;}
+  var prev=p.querySelector('button.pfu-prev'),next=p.querySelector('button.pfu-next');
+  if(prev)prev.classList.toggle('pf-cd-hide',!hasPrev);
+  if(next)next.classList.toggle('pf-cd-hide',!hasNext);
+  [prev,next].forEach(function(a){if(a){setP(a,'top',(h/2)+'px');setP(a,'width','28px');setP(a,'height','44px');}});
+ }
+ function freeTop(){
+  var el=document.querySelector('.pf-bj-now')||document.querySelector('.player');
+  if(!el)return;var y=el.getBoundingClientRect().top+window.scrollY-8;
+  window.scrollTo(0,Math.max(0,y));}
+ window.__pfCDFit=fit;
+ document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.pf-bj-free-list button');
+  if(b){setTimeout(freeTop,120);setTimeout(freeTop,450);setTimeout(freeTop,900);}
+  setTimeout(fit,90);setTimeout(fit,450);
+ },true);
+ fit();[400,1200,3000].forEach(function(x){setTimeout(fit,x);});
+ window.addEventListener('resize',fit);
+ window.addEventListener('orientationchange',function(){setTimeout(fit,150);});
+ document.addEventListener('fullscreenchange',function(){setTimeout(fit,90);setTimeout(fit,450);});
+ if(window.MutationObserver){
+  var busy=false;
+  new MutationObserver(function(){
+   if(busy)return;
+   if(document.querySelector('.pf-courses-nav')){busy=true;fit();busy=false;}
+  }).observe(document.documentElement,{childList:true,subtree:true});
+ }
+})();
+
+/* FINAL20261217CD2 fullscreen seamless seek controls show 2s hover click hide */
+(function(){if(window.__pfCD2)return;window.__pfCD2=1;
+ var timer=null;
+ function media(p){return p&&p.querySelector('audio,video');}
+ function show(p){if(!p)return;var ov=p.querySelector('.pf-ios-ov');if(!ov)return;
+  ov.classList.add('on');clearTimeout(timer);
+  timer=setTimeout(function(){var m=media(p);if(!m||!m.paused)ov.classList.remove('on');},2000);}
+ function bind(){document.querySelectorAll('.player').forEach(function(p){
+  if(p.__pfCD2)return;p.__pfCD2=1;
+  p.addEventListener('mousemove',function(){show(p);});
+  p.addEventListener('mouseenter',function(){show(p);});
+  p.addEventListener('click',function(e){
+   if(e.target.closest&&e.target.closest('button,a,input,select,textarea,.pfu-tabs'))return;
+   show(p);});
+  var m=media(p);if(m)m.addEventListener('pause',function(){show(p);});
+ });}
+ bind();[500,1500,3500].forEach(function(x){setTimeout(bind,x);});
+ document.addEventListener('fullscreenchange',function(){
+  setTimeout(function(){if(window.__pfCDFit)window.__pfCDFit();bind();
+   show(document.querySelector('.player'));},90);[500,900].forEach(function(x){setTimeout(function(){if(window.__pfCDFit)window.__pfCDFit();},x);});});
+})();
