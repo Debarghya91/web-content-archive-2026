@@ -2501,3 +2501,26 @@ html body.pf-udemy-v4 .player .studio-caption,.pf-free-caption{display:none!impo
 /* FINAL20261217AV fullscreen centred middle, controls bottom, no rotate */
 html body.pf-udemy-v4 .player.pf-pseudo-fullscreen,html body.pf-udemy-v4 .player:fullscreen{transform:none!important}
 html body.pf-udemy-v4 .player.pf-pseudo-fullscreen .playerbar,html body.pf-udemy-v4 .player:fullscreen .playerbar{bottom:0!important;width:100%!important}
+
+/* FINAL20261217AW iOS fullscreen overlay, no control bar, smooth fade */
+html body.pf-udemy-v4 .player{transition:opacity .28s ease!important}
+html body.pf-udemy-v4 .player.pf-pseudo-fullscreen,html body.pf-udemy-v4 .player:fullscreen{animation:pfFsIn .28s ease!important}
+@keyframes pfFsIn{from{opacity:.35}to{opacity:1}}
+html body.pf-udemy-v4 .player.pf-pseudo-fullscreen .playerbar,html body.pf-udemy-v4 .player:fullscreen .playerbar,html body.pf-udemy-v4 .player.pf-pseudo-fullscreen .studio-caption,html body.pf-udemy-v4 .player:fullscreen .studio-caption{display:none!important}
+.pf-ios-ov{position:absolute;inset:0;z-index:2147483001;opacity:0;pointer-events:none;transition:opacity .3s ease;font-family:Inter,system-ui,-apple-system,sans-serif}
+.pf-ios-ov.on{opacity:1;pointer-events:auto}
+.pf-ios-top{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.pf-ios-btn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(30,30,30,.55);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(8px)}
+.pf-ios-btn svg{width:24px;height:24px;fill:currentColor}
+.pf-ios-centre{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:44px}
+.pf-ios-centre .pf-ios-btn{width:56px;height:56px;background:rgba(30,30,30,.45)}
+.pf-ios-centre .pf-ios-play{width:72px;height:72px}
+.pf-ios-centre .pf-ios-play svg{width:38px;height:38px}
+.pf-ios-bottom{position:absolute;left:18px;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;background:rgba(30,30,30,.55);border-radius:999px;padding:10px 16px;color:#fff;backdrop-filter:blur(10px)}
+.pf-ios-bottom input[type="range"]{flex:1;min-width:60px;accent-color:#fff}
+.pf-ios-time{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-ios-speed{border:0;background:transparent;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:6px}
+.pf-ios-menu{position:absolute;right:18px;bottom:calc(78px + env(safe-area-inset-bottom,0px));background:rgba(25,25,25,.92);border-radius:14px;padding:8px;display:none;flex-direction:column;min-width:150px}
+.pf-ios-menu.on{display:flex}
+.pf-ios-menu button{border:0;background:transparent;color:#fff;text-align:left;padding:10px 12px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}
+.pf-ios-menu button:hover{background:rgba(255,255,255,.14)}
