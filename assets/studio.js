@@ -3757,3 +3757,34 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  window.addEventListener('orientationchange',function(){setTimeout(measure,250);});
 })();
 /* FINAL20261217AD semi-transparent captions */
+
+/* FINAL20261217AE rAF sync rescale + hands-on strip + line marker */
+(function(){
+ if(window.__pfAE)return;window.__pfAE=1;
+ function stripHands(){
+  document.querySelectorAll('.pf-beat,.studio-scene-vis li,.studio-scene-vis tr').forEach(function(e){
+   if(/hands[- ]on exercise/i.test(e.textContent||''))e.style.setProperty('display','none','important');});
+ }
+ stripHands();
+ var lastBeat=-1,lastLine=null;
+ function tick(){
+  requestAnimationFrame(tick);
+  var audio=document.querySelector('audio[id^="studio-audio"]');if(!audio)return;
+  var beats=[].slice.call(document.querySelectorAll('.pf-beat'));if(!beats.length)return;
+  var declared=parseFloat((document.querySelector('.pf-beats')||{}).dataset&&document.querySelector('.pf-beats').dataset.pfDuration)||0;
+  var dur=audio.duration&&isFinite(audio.duration)?audio.duration:declared;
+  var scale=(declared>0&&dur>0)?dur/declared:1;
+  var t=audio.currentTime||0,idx=0;
+  beats.forEach(function(b,i){var t0=parseFloat(b.dataset.t0)*scale,t1=parseFloat(b.dataset.t1)*scale;
+   if(t>=t0&&t<t1)idx=i;});
+  if(idx!==lastBeat){lastBeat=idx;
+   beats.forEach(function(b,i){b.classList.toggle('pf-line-now',i===idx);});
+   var blocks=[].slice.call(document.querySelectorAll('[id^="studio-transcript"] p,[id^="studio-transcript"] li,.studio-transcript p'));
+   var line=blocks[Math.min(idx,blocks.length-1)];
+   if(line&&line!==lastLine){if(lastLine)lastLine.classList.remove('pf-line-now');line.classList.add('pf-line-now');lastLine=line;}
+  }
+ }
+ requestAnimationFrame(tick);
+})();
+
+/* FINAL20261217AF */
