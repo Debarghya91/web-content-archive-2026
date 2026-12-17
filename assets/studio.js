@@ -7178,3 +7178,16 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  tableFix();setInterval(tableFix,1000);
 
 })();
+
+/* FINAL20261218DD fullscreen centre + tabs active front */
+(function(){if(window.__pfDD)return;window.__pfDD=1;
+ function sync(){
+  var fs=document.querySelector('.player.pf-pseudo-fullscreen,.pf-free-player.pf-pseudo-fullscreen')||document.fullscreenElement;
+  document.body.classList.toggle('pf-dd-fs',!!fs);
+  if(fs)fs.querySelectorAll('.studio-scene-vis svg').forEach(function(s){
+   if(s.getAttribute('preserveAspectRatio')!=='xMidYMid meet')
+    s.setAttribute('preserveAspectRatio','xMidYMid meet');});
+ }
+ sync();setInterval(sync,400);
+ document.addEventListener('fullscreenchange',sync);
+})();
