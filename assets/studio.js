@@ -6258,3 +6258,89 @@ document.addEventListener('click',function(ev){document.querySelectorAll('.pfu-l
  setInterval(clean,600);
  document.addEventListener('click',function(){setTimeout(clean,80);},true);
 })();
+
+/* FINAL20261217CN udemy search tab inter white tabs purple contrast no-blink */
+(function(){if(window.__pfCN)return;window.__pfCN=1;
+ if(!document.querySelector('link[data-pf-inter]')){var l=document.createElement('link');l.rel='stylesheet';l.dataset.pfInter='1';
+  l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';document.head.appendChild(l);}
+ var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/></svg>';
+ function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function hideOtherSearch(){
+  document.querySelectorAll('.pf-tabbar [data-tab="search"],#pfDrawer [data-drawer="search"],.pf-header-search,header form[action*="search"],header a[href$="/search"],header a[href$="search"]').forEach(function(el){el.style.setProperty('display','none','important');});
+ }
+ function transcriptParas(){return Array.prototype.slice.call(document.querySelectorAll('.studio-transcript p,.transcript-card p,p.transcript'));}
+ function doSearch(panel,q){
+  var box=panel.querySelector('.pf-cn-results');box.innerHTML='';
+  q=(q||'').trim();if(!q){panel.querySelector('h3').textContent='Start a new search';return;}
+  var hits=[];
+  transcriptParas().forEach(function(p){var t=(p.textContent||'').replace(/\s+/g,' ').trim();
+   var i=t.toLowerCase().indexOf(q.toLowerCase());if(i>=0)hits.push({p:p,t:t,i:i});});
+  document.querySelectorAll('.pfu-sidebar a,.pfu-sidebar li').forEach(function(a){var t=(a.textContent||'').replace(/\s+/g,' ').trim();
+   if(t&&t.toLowerCase().indexOf(q.toLowerCase())>=0&&hits.length<30)hits.push({a:a,t:t,i:t.toLowerCase().indexOf(q.toLowerCase())});});
+  panel.querySelector('h3').textContent=hits.length?('Results for "'+q+'" ('+hits.length+')'):'No results for "'+q+'"';
+  panel.querySelector('p').textContent=hits.length?'':'Try another word from the lesson.';
+  hits.slice(0,20).forEach(function(h){
+   var b=document.createElement('button');b.type='button';b.className='pf-cn-result';
+   var start=Math.max(0,h.i-70),snip=h.t.slice(start,h.i+q.length+110);
+   b.innerHTML=esc(snip).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>');
+   b.onclick=function(){if(h.a){h.a.click();}else if(h.p){var d=h.p.closest('details');if(d)d.open=true;
+     h.p.scrollIntoView({behavior:'smooth',block:'center'});h.p.style.background='#fff3cd';h.p.style.color='#1c1d1f';
+     setTimeout(function(){h.p.style.background='';},2500);}};
+   box.appendChild(b);});
+ }
+ function buildSearch(tabs){
+  if(tabs.dataset.pfCn)return;tabs.dataset.pfCn='1';
+  var panel=document.createElement('div');panel.className='pf-cn-search';panel.style.display='none';
+  panel.innerHTML='<div class="pf-cn-search-row"><input type="search" placeholder="Search course content" aria-label="Search course content"><button type="button" class="pf-cn-search-go" aria-label="Search">'+ICON+'</button></div><h3>Start a new search</h3><p>To find captions, lectures or resources</p><div class="pf-cn-results"></div>';
+  tabs.parentNode.insertBefore(panel,tabs.nextSibling);
+  var input=panel.querySelector('input');
+  function run(){doSearch(panel,input.value);}
+  panel.querySelector('.pf-cn-search-go').addEventListener('click',run);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();run();}});
+  input.addEventListener('input',function(){clearTimeout(panel.__t);panel.__t=setTimeout(run,350);});
+  var searchTab=document.createElement('button');searchTab.type='button';searchTab.className='pf-cn-search-tab';
+  searchTab.setAttribute('aria-label','Search');searchTab.title='Search';searchTab.innerHTML=ICON;
+  var courseTab=document.createElement('button');courseTab.type='button';courseTab.textContent='Course content';
+  courseTab.addEventListener('click',function(){panel.style.display='none';
+   var layout=document.querySelector('.pfu-layout');if(layout)layout.classList.remove('pfu-sidebar-closed');
+   var side=document.querySelector('.pfu-sidebar');if(side&&window.innerWidth<=900)side.scrollIntoView({behavior:'smooth',block:'start'});});
+  searchTab.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   var open=panel.dataset.open==='1';panel.dataset.open=open?'0':'1';panel.style.setProperty('display',open?'none':'block','important');
+   tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('pfu-tab-on');b.setAttribute('aria-selected','false');});
+   if(!open){searchTab.classList.add('pfu-tab-on');searchTab.setAttribute('aria-selected','true');input.focus();}},true);
+  tabs.insertBefore(courseTab,tabs.firstChild);tabs.insertBefore(searchTab,tabs.firstChild);
+  tabs.querySelectorAll('button:not(.pf-cn-search-tab)').forEach(function(b){
+   if(b!==courseTab)b.addEventListener('click',function(){panel.dataset.open='0';panel.style.setProperty('display','none','important');});});
+ }
+ /* contrast: dark on light or light on dark, everywhere outside player scene */
+ function lum(c){var m=c.match(/[\d.]+/g);if(!m)return null;var r=+m[0]/255,g=+m[1]/255,b=+m[2]/255;
+  function f(x){return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);}
+  return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}
+ function bgOf(el){var n=el;while(n&&n!==document.body){var bg=getComputedStyle(n).backgroundColor;
+   if(bg&&bg!=='transparent'&&!/rgba\([^)]*,\s*0\)/.test(bg))return bg;n=n.parentElement;}
+  return getComputedStyle(document.body).backgroundColor;}
+ function contrast(){
+  document.querySelectorAll('main h1,main h2,main h3,main p,main li,main a,main span,main td,main th,.pf-card h1,.pf-card h2,.pf-card p').forEach(function(el){
+   if(el.closest('.player,.pfu-bar,.pf-free-bar,svg,.pf-cn-search,.pfu-tabs,.pf-free-tabs'))return;
+   if(!(el.textContent||'').trim())return;
+   var cs=getComputedStyle(el),fg=lum(cs.color),bg=lum(bgOf(el));
+   if(fg===null||bg===null)return;
+   var ratio=(Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+   if(ratio<4.5)el.style.setProperty('color',bg<0.18?'#ffffff':'#1c1d1f','important');});
+ }
+ function tick(){hideOtherSearch();
+  document.querySelectorAll('.pfu-tabs').forEach(buildSearch);contrast();}
+ document.addEventListener('click',function(e){
+  var st=e.target.closest&&e.target.closest('.pf-cn-search-tab');
+  if(st){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+   var tabs=st.closest('.pfu-tabs'),panel=tabs&&tabs.parentNode.querySelector('.pf-cn-search');
+   if(panel){var open=panel.dataset.open==='1';panel.dataset.open=open?'0':'1';
+    panel.style.setProperty('display',open?'none':'block','important');
+    if(!open){var inp=panel.querySelector('input');if(inp)inp.focus();}}return;}
+  var ct=e.target.closest&&e.target.closest('.pfu-tabs button');
+  if(ct&&ct.textContent.trim()==='Course content'){var lay=document.querySelector('.pfu-layout');
+   if(lay)lay.classList.remove('pfu-sidebar-closed');}
+ },true);
+ tick();[300,900,2000,4000].forEach(function(x){setTimeout(tick,x);});
+ document.addEventListener('click',function(){setTimeout(tick,120);},true);
+})();
