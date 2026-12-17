@@ -3272,7 +3272,7 @@ if(document.readyState === 'loading'){
   e.preventDefault();e.stopPropagation();p.__pfCFDrag=1;p.__pfCEDrag=1;show(p);
   try{range.setPointerCapture(e.pointerId);}catch(err){}
   seekTo(p,range,e.clientX);
-  var move=function(ev){if(p.__pfCFDrag)seekTo(p,range,ev.clientX);};
+  var move=function(ev){if(p.__pfCFDrag&&(ev.buttons&1))seekTo(p,range,ev.clientX);};
   var up=function(){p.__pfCFDrag=0;p.__pfCEDrag=0;
    range.removeEventListener('pointermove',move);
    range.removeEventListener('pointerup',up);
@@ -3848,7 +3848,7 @@ if(document.readyState === 'loading'){
   applySeek(e,true);
  },true);
  document.addEventListener('pointermove',function(e){
-  if(!drag||e.target!==drag.slider)return;
+  if(!drag||!(e.buttons&1)||e.target!==drag.slider){if(!(e.buttons&1))drag=null;return;}
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();drag.moved=true;applySeek(e,true);
  },true);
  document.addEventListener('pointerup',function(e){
@@ -4516,7 +4516,7 @@ if(document.readyState === 'loading'){
   document.querySelectorAll('audio[id^="studio-audio"],.player audio,.pf-free-player audio,video')
   .forEach(function(m){
    try{if(m.preload==='none'||!m.preload)m.preload='metadata';
-    if(m.readyState===0&&m.getAttribute('src'))m.load();}catch(e){}
+    }catch(e){}
   });
  }
  var pending=null,drag=null;
@@ -4569,7 +4569,7 @@ if(document.readyState === 'loading'){
   }
  },true);
  window.addEventListener('pointermove',function(e){
-  if(!drag)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(!drag||!(e.buttons&1)){drag=null;return;}e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   applyFrac(drag,fracOf(drag,e.clientX));},true);
  ['pointerup','pointercancel'].forEach(function(t){
   window.addEventListener(t,function(e){
@@ -4585,7 +4585,6 @@ if(document.readyState === 'loading'){
   if(/back|forward|close|full/i.test(l))return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   var m=media(b.closest('.player,.pf-free-player'));if(!m)return;
-  prime();
   if(m.paused){var r=m.play();if(r&&r.catch)r.catch(function(){});}else m.pause();
  },true);
  if(document.readyState==='loading')
@@ -4672,7 +4671,7 @@ if(document.readyState === 'loading'){
      s.setAttribute('preserveAspectRatio','xMidYMid meet');});
    var closes=[...fs.querySelectorAll('button')].filter(function(b){
     return/close/i.test((b.textContent||'')+' '+(b.getAttribute('aria-label')||''));});
-   closes.slice(1).forEach(function(b){b.style.display='none';});}
+   closes.forEach(function(b){if(!b.classList.contains('pf-df-close'))b.style.setProperty('display','none','important');});}
  }
  sync();setInterval(sync,350);
  document.addEventListener('fullscreenchange',sync);
@@ -4695,7 +4694,7 @@ if(document.readyState === 'loading'){
    if(!c){c=document.createElement('button');c.type='button';
     c.className='pf-df-close';c.textContent='\u00d7 Close';
     c.setAttribute('aria-label','Close fullscreen');p.appendChild(c);}
-   c.style.removeProperty('display');
+   c.style.removeProperty('display');p.querySelectorAll(':scope > .pf-df-close').forEach(function(x,i){if(i>0)x.remove();});p.querySelectorAll('button').forEach(function(x){if(x!==c&&/close/i.test((x.getAttribute('aria-label')||'')+' '+(x.getAttribute('data-a')||'')))x.style.setProperty('display','none','important');});
    p.querySelectorAll('.studio-scene-vis svg').forEach(function(s){
     if(s.getAttribute('preserveAspectRatio')!=='xMidYMid meet')
      s.setAttribute('preserveAspectRatio','xMidYMid meet');});
@@ -4799,8 +4798,126 @@ if(document.readyState === 'loading'){
  /* Tab clicks must not move page/video: restore scroll once, no interval. */
  window.addEventListener('click',function(e){
   if(!(e.target.closest&&e.target.closest('.pfu-tabs button')))return;
-  var y=window.scrollY;
-  [0,50,150,350].forEach(function(d){setTimeout(function(){
-   if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);},d);});
+  /* DH: no scroll restore, tabs never move page/video */
  },true);
+})();
+
+/* FINAL20261218DH tab freeze no blink */
+(function(){if(window.__pfDH)return;window.__pfDH=1;
+ /* Freeze player visuals briefly on tab press so interval repaints and
+    layout shifts cannot blink the video twice. */
+ window.addEventListener('pointerdown',function(e){
+  if(!(e.target.closest&&e.target.closest('.pfu-tabs button')))return;
+  var y=window.scrollY;
+  setTimeout(function(){if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);},60);
+  document.querySelectorAll('.player,.pf-free-player').forEach(function(p){
+   p.querySelectorAll('.pf-ios-ov,.studio-scene-vis,.studio-canvas').forEach(function(el){
+    if(el.__pfDHFreeze)return;el.__pfDHFreeze=1;
+    var cs=getComputedStyle(el);
+    var keep={opacity:cs.opacity,visibility:cs.visibility,transform:cs.transform};
+    el.style.setProperty('opacity',keep.opacity,'important');
+    el.style.setProperty('visibility',keep.visibility,'important');
+    if(keep.transform&&keep.transform!=='none')
+     el.style.setProperty('transform',keep.transform,'important');
+    setTimeout(function(){
+     el.style.removeProperty('opacity');el.style.removeProperty('visibility');
+     el.style.removeProperty('transform');el.__pfDHFreeze=0;},900);
+   });});
+ },true);
+})();
+
+/* FINAL20261218DI breakage checkout prices copy access */
+(function(){if(window.__pfDI)return;window.__pfDI=1;
+ var PRODUCTS={'integrated':['Integrated Course','\u20B92,999 / $35.99',2999,4999],
+  'career-vault':['Career Vault','\u20B91,299 / $15.99',1299,1999],
+  'all-in-one':['All-in-One','\u20B93,799 / $45.99',3799,6998]};
+ var ALIAS={'vault':'career-vault','career_vault':'career-vault','allinone':'all-in-one',
+  'all_in_one':'all-in-one','flagship':'integrated'};
+ function param(){var m=/[?&]bundle=([^&#]*)/.exec(location.search||'');
+  var b=m?decodeURIComponent(m[1]):'';return ALIAS[b]||b;}
+ /* Inject missing main products into checkout data before it renders. */
+ try{var el=document.getElementById('pa-bundle-data');
+  if(el){var data=JSON.parse(el.textContent||'[]');var ids={};
+   data.forEach(function(d){ids[d.id]=d;});
+   Object.keys(PRODUCTS).forEach(function(id){var p=PRODUCTS[id];
+    if(!ids[id])data.push({id:id,name:p[0],price_inr:p[2],list_price_inr:p[3],
+     validity_label:'1 year of access',price_placeholder:false,meta:'1 year of access'});
+    else{ids[id].price_inr=p[2];ids[id].list_price_inr=p[3];}});
+   el.textContent=JSON.stringify(data);}
+  var raw=/[?&]bundle=([^&#]*)/.exec(location.search||'');
+  if(raw&&ALIAS[decodeURIComponent(raw[1])]&&history.replaceState)
+   history.replaceState(null,'',location.pathname+'?bundle='+param()+location.hash);
+ }catch(e){}
+ function signedIn(){try{for(var i=0;i<localStorage.length;i++){
+   var v=localStorage.getItem(localStorage.key(i))||'';
+   if(v.indexOf('access_token')>-1)return true;}}catch(e){}return false;}
+ var REPL=[
+  [/Sign in to see price/g,'Sign in to buy'],
+  [/Limited offer for a few hours only\.?/g,'One payment, one year of access.'],
+  [/FIRSTLAUNCH25/g,'an issued discount code'],
+  [/It never applies to any other product\.?/g,''],
+  [/never applies to any other product\.?/g,''],
+  [/The first lesson of every module is an? included preview\.?/g,
+   '8 free video lessons are available after free sign-in. All other lessons need access.'],
+  [/first lesson of every module[^.]*\./gi,
+   '8 free video lessons are available after free sign-in.'],
+  [/\u20B98,389/g,'\u20B97,890'],[/Rs\.?\s*8,389/g,'Rs. 7,890'],
+  [/\u20B96,798/g,'\u20B96,998'],[/Rs\.?\s*6,798/g,'Rs. 6,998'],
+  [/64%\s*saving/gi,'62% saving'],
+  [/about 31 minutes/g,'about 32 minutes'],
+  [/20 modules\s*\u00B7\s*167 lessons/g,'19 modules \u00B7 155 lessons'],
+  [/Last reviewed[^<]*?(?:\d{1,2}\s+\w+\s+\d{4})/g,'Last reviewed 18 December 2026'],
+  [/PGood/g,'Good'],[/SRHonestly/g,'Honestly'],
+  [/\u2728/g,'']
+ ];
+ function fixText(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=w.nextNode()){var p=n.parentElement;if(!p)continue;
+   if(p.closest('script,style,.player,.pf-free-player,.pfu-tabs,textarea,input'))continue;
+   var t=n.nodeValue,o=t;
+   REPL.forEach(function(r){t=t.replace(r[0],r[1]);});
+   if(t!==o)n.nodeValue=t;}
+ }
+ function hideJunk(){
+  document.querySelectorAll('p,li,div,span,dt,dd').forEach(function(el){
+   if(el.children.length>2)return;var t=(el.textContent||'').trim();
+   if(/^(Product Variants|Options:\s*All levels)/.test(t)||
+      /^(About|Narration|Reading time)\b/.test(t)&&t.length<120)
+    el.classList.add('pf-di-hide');});
+  document.querySelectorAll('details,summary,button,a').forEach(function(el){
+   if(/^\s*Full lesson text\s*$/.test(el.textContent||''))
+    (el.closest('details')||el).classList.add('pf-di-hide');});
+ }
+ function checkout(){
+  var bid=param(),prod=PRODUCTS[bid];
+  document.querySelectorAll('h2,h3,h4').forEach(function(h){
+   var t=(h.textContent||'').trim();
+   Object.keys(PRODUCTS).forEach(function(id){var p=PRODUCTS[id];
+    if(t===p[0]||(id==='integrated'&&t==='Integrated Course')){
+     var card=h.parentElement;
+     if(card&&card.textContent.indexOf('\u20B9')<0&&!card.querySelector('.pf-di-price')){
+      var d=document.createElement('div');d.className='pf-di-price';
+      d.textContent=p[1]+' \u00B7 1 year';h.after(d);}
+     if(card&&id===bid)card.classList.add('pf-di-selected');}});});
+  if(prod){document.querySelectorAll('p,div,span,strong,b').forEach(function(el){
+    if(el.children.length)return;var t=(el.textContent||'').trim();
+    if(t==='choose your plan below')el.textContent=prod[0]+' \u00B7 '+prod[1];
+    if(/^No course selected\./.test(t))
+     el.textContent='Selected: '+prod[0]+' \u00B7 '+prod[1]+' \u00B7 1 year of access.';});}
+  if(!bid)document.querySelectorAll('label,p,div').forEach(function(el){
+   if(el.children.length<3&&/Use my referral credit/.test(el.textContent||''))
+    el.classList.add('pf-di-hide');});
+  if(!signedIn())document.querySelectorAll('p,div,span').forEach(function(el){
+   if(!el.children.length&&/^\s*Checking payment setup\.?\s*$/.test(el.textContent||''))
+    el.textContent='Sign in to pay securely.';});
+ }
+ function access(){
+  if(signedIn()||!/\/lessons\//.test(location.pathname))return;
+  document.querySelectorAll('.pfu-panel,.pf-cr-panel').forEach(function(el){
+   if(/transcript/i.test(el.className+' '+(el.getAttribute('aria-label')||'')))
+    el.classList.add('pf-di-hide');});
+ }
+ function run(){try{fixText();hideJunk();checkout();access();}catch(e){}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+ setTimeout(run,900);setTimeout(run,2800);
 })();
