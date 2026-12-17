@@ -3234,7 +3234,7 @@ if(document.readyState === 'loading'){
 (function(){if(window.__pfBU)return;window.__pfBU=1;
  var URL_='https://eofsotgclhwsdwvbbtib.supabase.co/rest/v1/learner_notes';
  var KEY='sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
- var cloud=null; /* lesson_id -> note, null until loaded */
+ var cloud=null,loading=false; /* lesson_id -> note, null until loaded */
  function session(){
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
    if(!/^sb-.*-auth-token$/.test(k))continue;
@@ -3296,9 +3296,10 @@ if(document.readyState === 'loading'){
   if(msg){msg.textContent=text;msg.style.display='';}
  }
  function load(){
-  var u=session();if(!u)return;
+  var u=session();if(!u||loading)return;loading=true;
   req('GET','?user_id=eq.'+encodeURIComponent(u.id)+'&select=lesson_id,note&limit=2000')
   .then(function(rows){
+   loading=false;
    if(!rows)return; /* table not applied yet: stay local, retry next load */
    cloud={};rows.forEach(function(r){cloud[r.lesson_id]=r.note;});
    /* one-time migration: upload local notes the account does not have */
