@@ -4074,3 +4074,30 @@ if(document.readyState === 'loading'){
  setInterval(scrollTranscript,700);
  document.addEventListener('click',function(){setTimeout(fix,80);setTimeout(scrollTranscript,250);},true);
 })();
+
+/* FINAL20261218CT lucide icons */
+(function(){if(window.__pfCT)return;window.__pfCT=1;
+ function svg(p){return '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+ var MSG=svg('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>');
+ var SHARE=svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>');
+ var SKIPB=svg('<path d="M19 20 9 12l10-8v16Z"/><path d="M5 19V5"/>');
+ var SKIPF=svg('<path d="m5 4 10 8-10 8V4Z"/><path d="M19 5v14"/>');
+ var CCL=svg('<circle cx="12" cy="12" r="10"/><path d="m14 16-4-4 4-4"/>');
+ var CCR=svg('<circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/>');
+ function fix(){
+  document.querySelectorAll('.pf-help-pill-z,a[href="/support"],a[href$="/support"]').forEach(function(e){
+   if(e.querySelector('svg')&&e.innerHTML!==MSG)e.innerHTML=MSG;});
+  document.querySelectorAll('.pfu-prev').forEach(function(e){if(e.innerHTML!==SKIPB)e.innerHTML=SKIPB;});
+  document.querySelectorAll('.pfu-next').forEach(function(e){if(e.innerHTML!==SKIPF)e.innerHTML=SKIPF;});
+  document.querySelectorAll('[aria-label="Back 10 seconds"]').forEach(function(e){if(e.innerHTML!==CCL)e.innerHTML=CCL;});
+  document.querySelectorAll('[aria-label="Forward 10 seconds"]').forEach(function(e){if(e.innerHTML!==CCR)e.innerHTML=CCR;});
+  document.querySelectorAll('a,button').forEach(function(e){
+   var t=(e.textContent||'').trim();
+   if(/^(Share|Buy|Buy now|Purchase|Open Integrated|Open Career Vault)/i.test(t)&&!e.querySelector('.pf-ct-share-icon')){
+    e.classList.add('pf-ct-share');
+    e.insertAdjacentHTML('afterbegin','<span class="pf-ct-share-icon">'+SHARE+'</span>');
+   }});
+ }
+ fix();[300,900,2000,4000].forEach(function(x){setTimeout(fix,x);});
+ document.addEventListener('click',function(){setTimeout(fix,120);},true);
+})();
