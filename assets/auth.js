@@ -1789,7 +1789,7 @@ document.addEventListener('DOMContentLoaded',function(){
           if(document.querySelector('[role="dialog"]:not([hidden])')) return;
           var stamp=function(){ try{ localStorage.setItem(key,String(Date.now())); }catch(e){} };
           stamp();
-          var dm=document.createElement('style');dm.textContent='@media(prefers-color-scheme:dark){#pth-aio-popup>div{background:#1c2733!important;color:#f1f5f9!important;border-color:#334155!important}#pth-aio-popup h2{color:#ffffff!important}#pth-aio-popup p{color:#dbeafe!important}}';document.head.appendChild(dm);
+          
           var wrap=document.createElement('div');
           wrap.id='pth-aio-popup';
           wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label',offer.title);
