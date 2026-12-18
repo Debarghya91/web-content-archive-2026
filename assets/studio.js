@@ -2604,11 +2604,6 @@ function goChapterContents(chid){
 /* FINAL20261218DJ generic lesson player: single owner, stale FINAL layers deleted */
 (function(){
 'use strict';
-var ICON={
- note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
- doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>',
- cc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 10.5a2.5 2.5 0 1 0 0 3M17.5 10.5a2.5 2.5 0 1 0 0 3"/></svg>',
- search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.8-4.8"/></svg>'};
 
 /* NEW Lucide icons only (lucide.dev): sole icon owner for player/tabs/drawer */
 var LUCIDE={
@@ -2905,6 +2900,28 @@ function build(root){
     if(!panels.contains(card))transcript.appendChild(card);
    }
   }
+  /* NEW leftover sweep: nothing lesson-body remains outside panels,
+     so no block repeats in every tab. Save note lives in Notes only. */
+  Array.prototype.slice.call(root.children).forEach(function(el){
+   if(el===player||el===tabs||el===panels||el.tagName==='SCRIPT')return;
+   if(el.classList.contains('pf-dj-search'))return;
+   if(el.classList.contains('fw-card')&&overview){overview.appendChild(el);return;}
+   if((el.classList.contains('dive-deeper')||el.classList.contains('upnext'))&&sources){sources.appendChild(el);return;}
+   el.remove();});
+  if(main)Array.prototype.slice.call(main.children).forEach(function(el){
+   if(el.classList.contains('pf-card')&&sources)sources.appendChild(el);});
+  if(overview&&sources)overview.querySelectorAll('.lesson-feedback').forEach(function(el){sources.appendChild(el);});
+  var saveBtn=btn('pf-dj-save-note','Save note','Save note');
+  var savedMsg=document.createElement('span');savedMsg.className='pf-dj-note-saved';
+  saveBtn.addEventListener('click',function(){
+   try{localStorage.setItem(key,ta.value);}catch(e){}
+   savedMsg.textContent='Saved';setTimeout(function(){savedMsg.textContent='';},2500);});
+  note.appendChild(saveBtn);note.appendChild(savedMsg);
+  /* search only in tabs search place: remove other search entries */
+  document.querySelectorAll('#pfDrawer a,.pf-tabbar a').forEach(function(el){
+   if((el.textContent||'').trim()==='Search')el.remove();});
+  document.querySelectorAll('.pfu-sidebar a').forEach(function(el){
+   if((el.textContent||'').trim()==='Resources')el.remove();});
   function showPanel(name){
    panels.querySelectorAll('.pf-dj-panel').forEach(function(el){
     el.hidden=el.dataset.pfPanel!==name;});
@@ -3004,6 +3021,7 @@ else setTimeout(init,50);
    if((el.textContent||'').trim()==='Sign out')outs.push(el);});
   outs.slice(1).forEach(function(el){
    var row=el.closest('.pf-drawer-row')||el;row.remove();});
+  d.querySelectorAll('a,button').forEach(function(el){if((el.textContent||'').trim()==='Search')el.remove();});
   var map={'Home':'house','Learn':'book-open','Reference Library':'book-open','My Progress':'chart-no-axes-column','Progress':'chart-no-axes-column','My Purchases':'briefcase','Payment Cases':'briefcase','Help & Support':'circle-question-mark','Sign out':'log-out','Search':'search','Need help?':'message-square'};
   d.querySelectorAll('button,a').forEach(function(el){
    var t=(el.textContent||'').trim();var name=map[t];if(!name)return;
