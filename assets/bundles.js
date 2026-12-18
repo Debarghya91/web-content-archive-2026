@@ -1444,11 +1444,34 @@ if(PA_GATE_EARLY){
 }
 
 function paGateLockedPageKind(){
-  var p = window.location.pathname || '';
-  if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+(?:\.html)?$/.test(p)) return 'short';
-  if(/^\/(free-kits|free-kit-[a-z0-9-]+)(\.html)?$/.test(p)) return 'kit';
-  if(/^\/weekly-case(\.html)?$/.test(p)) return 'weekly';
+  /* Sitewide paid-page gate (18 Dec 2026): payment cases and every
+     other paid surface were visible to everyone because only lessons,
+     short units, kits and weekly-case were listed here. One map, one
+     owner. Free surfaces stay open: homepage, courses, pricing,
+     guides, landing pages, chapters index, free lessons (free
+     sign-in), diagnostic placement test, MBA test series (own gate). */
+  var p = (window.location.pathname || '').replace(/\.html$/, '');
+  if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+$/.test(p)) return 'short';
+  if(/^\/(free-kits|free-kit-[a-z0-9-]+)$/.test(p)) return 'kit';
+  if(/^\/(weekly-case|situations|situation|payment-case-studies|scenarios|exceptions)(\/|$)/.test(p)) return 'practice';
+  if(/^\/(investigation-lab|tools\/investigation-lab|tools\/reconciliation-lab|reconciliation-war-room)$/.test(p)) return 'investigation';
+  if(/^\/(capstone-case-studies|projects)(\/|$)/.test(p)) return 'capstone';
+  if(/^\/career-vault$/.test(p)) return 'vault';
+  if(/^\/(tests|master-tests|certificate|certificates)(\/|$)/.test(p)) return 'tests';
+  if(/^\/(practice|labs|labs-simulators|simulators|ba-studio|artifacts|mission-control|iso-lab|mapping-workbench|explorer|interview-prep|tools)(\/|$)/.test(p)) return 'tools';
   return null;
+}
+function paGatePageUnlocked(kind, state){
+  if(!state) return false;
+  if(state.isAdmin) return true;
+  var o = state.owned || {};
+  if(kind === 'vault') return !!(o['career-vault'] || o['all-in-one'] || o['all-in-one-upgrade'] || o['all-in-one-from-vault']);
+  if(kind === 'practice') return !!(o.practice || o.integrated || o['all-in-one']);
+  if(kind === 'investigation') return !!(o['investigation-lab'] || o.practice || o.integrated || o['all-in-one']);
+  if(kind === 'capstone') return !!(o.capstone || o.integrated || o['all-in-one']);
+  if(kind === 'short' || kind === 'kit') return !!(o.integrated || o['all-in-one']);
+  /* tests and tools: any payments purchase unlocks, MBA does not. */
+  return Object.keys(o).some(function(k){ return o[k] && k.indexOf('mba-') !== 0; });
 }
 function paGateIsShortUnit(){ return !!paGateLockedPageKind(); }
 var PA_SHORT_EARLY = paGateIsShortUnit();
@@ -1465,8 +1488,7 @@ if(PA_SHORT_EARLY){
 function paGateApplyShortUnit(state){
   if(!paGateIsShortUnit()) return;
   var kind = paGateLockedPageKind();
-  var owned = (state && state.owned) || {};
-  var unlocked = !!(state && (state.isAdmin || owned.integrated || owned['all-in-one'] || (kind === 'weekly' && owned.practice)));
+  var unlocked = paGatePageUnlocked(kind, state);
   var early = document.getElementById('pa-short-gate-early-styles');
   if(unlocked){
     if(early && early.parentNode) early.parentNode.removeChild(early);
@@ -1489,15 +1511,24 @@ function paGateApplyShortUnit(state){
   panel.setAttribute('role', 'region');
   panel.setAttribute('aria-label', 'Included in the Integrated Course');
   var h = document.createElement('h2');
-  h.textContent = kind === 'weekly' ? 'Included in Practice Experiences' : 'Included in the Integrated Course';
+  var gateCopy = {
+    practice: ['Included in Practice Experiences', 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    investigation: ['Included in the Investigation Lab', 'Investigation cases are included with the Investigation Lab, Practice Experiences and the Integrated Course. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    capstone: ['Included in Capstone Case Studies', 'These case studies are included with Capstone Case Studies and the Integrated Course. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and All-in-One. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=career-vault', 'Get Career Vault'],
+    tests: ['Included for course owners', 'Tests and certificates are included for course owners. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    tools: ['Included for course owners', 'Practice tools, labs and simulators are included for course owners. Owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course']
+  };
+  var copy = gateCopy[kind] || ['Included in the Integrated Course', 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. The free video lessons are open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'];
+  h.textContent = copy[0];
   panel.appendChild(h);
   var p = document.createElement('p');
-  p.textContent = kind === 'weekly' ? 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. The free video lessons are open after free sign-in.' : 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. The free video lessons are open after free sign-in.';
+  p.textContent = copy[1];
   panel.appendChild(p);
   var buy = document.createElement('a');
   buy.className = 'pa-gate-buy';
-  buy.href = '/payment?bundle=integrated';
-  buy.textContent = 'Get the Integrated Course';
+  buy.href = copy[2];
+  buy.textContent = copy[3];
   panel.appendChild(buy);
   var foot = document.createElement('p');
   foot.className = 'pa-gate-foot';
