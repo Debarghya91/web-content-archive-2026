@@ -57,29 +57,42 @@ function setCurrency(c,animate){
   if(!reduce&&!card.classList.contains('pa-owned-card'))r.sale.textContent=fmt(cur,r.o[cur]);});}
 }
 
-/* Homepage pricing cards: same countdown owner as pricing page. */
-function animateHome(card){
+/* Homepage pricing animation, fresh 19 Dec 2026.
+   Root cause of invisible animation: old code observed the whole tall card
+   (threshold 0.25) while the price sits at the card bottom, so the 1.4s
+   countdown finished off-screen before the price was scrolled into view.
+   Fix: observe the price element itself, run 2s, replay on re-entry. */
+function animateHome(card,delay){
  var cross=card.querySelector('.pth-cross'),price=card.querySelector('.pth-price'),save=card.querySelector('.pth-save');
  if(!cross||!price)return;
- var o=num(cross.textContent),p=num(price.textContent);if(!o||!p)return;
- function done(){price.textContent=fmt('inr',p);cross.classList.add('pf-struck');if(save)save.classList.add('pf-show');}
+ if(!price.dataset.pfO){price.dataset.pfO=num(cross.textContent);price.dataset.pfP=num(price.textContent);}
+ var o=+price.dataset.pfO,p=+price.dataset.pfP;if(!o||!p)return;
+ function done(){price.textContent=fmt('inr',p);price.classList.remove('pf-counting');
+  cross.classList.add('pf-struck');if(save)save.classList.add('pf-show');}
  if(reduce){done();return;}
  if(save)save.classList.remove('pf-show');
- price.textContent=fmt('inr',o);
- var t0=performance.now();
- function step(now){var t=Math.min(1,(now-t0)/ANIM_MS);
+ cross.classList.remove('pf-struck');
+ price.textContent=fmt('inr',o);price.classList.add('pf-counting');
+ var t0=null;
+ function step(now){if(t0===null)t0=now;var t=Math.min(1,(now-t0)/2000);
   price.textContent=fmt('inr',o+(p-o)*ease(t));
   if(t<1)requestAnimationFrame(step);else done();}
- requestAnimationFrame(step);
+ setTimeout(function(){requestAnimationFrame(step);},delay||0);
 }
 function initHome(){
- var cards=Array.from(document.querySelectorAll('.pth-card .pth-price')).map(function(e){return e.closest('.pth-card');});
- if(!cards.length)return;
- if(reduce||!('IntersectionObserver' in window)){cards.forEach(animateHome);return;}
- var io=new IntersectionObserver(function(es){es.forEach(function(e){
-  if(e.isIntersecting){io.unobserve(e.target);animateHome(e.target);}});},
-  {threshold:0.25,rootMargin:'0px 0px -5% 0px'});
- cards.forEach(function(c){io.observe(c);});
+ var prices=Array.from(document.querySelectorAll('.pth-card .pth-price'));
+ if(!prices.length)return;
+ if(reduce||!('IntersectionObserver' in window)){
+  prices.forEach(function(e){animateHome(e.closest('.pth-card'),0);});return;}
+ var io=new IntersectionObserver(function(es){
+  var n=0;
+  es.forEach(function(e){
+   var card=e.target.closest('.pth-card');
+   if(e.isIntersecting&&!e.target.dataset.pfArmed){
+    e.target.dataset.pfArmed='1';animateHome(card,n++*180);}
+   else if(!e.isIntersecting){delete e.target.dataset.pfArmed;}
+  });},{threshold:0.5});
+ prices.forEach(function(e){io.observe(e);});
 }
 function init(){initHome();
  var sec=document.querySelector('.pf-pricing-reel');if(!sec)return;
