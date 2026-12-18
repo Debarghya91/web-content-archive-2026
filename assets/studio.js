@@ -2472,6 +2472,7 @@ var LUCIDE={
  'circle-question-mark':'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
  'log-out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
  'message-square':'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
  'arrow-right':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
  'arrow-left':'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
  'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>'};
@@ -2491,7 +2492,7 @@ function repairAmounts(scope){
           .replace(/\b(pain|pacs|camt)\.\s+(\d)/gi,'$1.$2');
   if(t2!==t)n.nodeValue=t2;});}
 function build(root){
- if(root.dataset.pfDj)return;root.dataset.pfDj='1';
+ if(root.dataset.pfDj)return;
  var id=(root.id||'').replace(/^studio-/,'');
  var player=root.querySelector('.player');if(!player)return;
  /* sole player owner: lesson-body blocks never live inside player (ch72 variant) */
@@ -2510,7 +2511,7 @@ el.classList.contains('studio-loading')||
  close.addEventListener('click',function(ev){ev.stopPropagation();if(window.studioFullscreen)window.studioFullscreen(id);});
  player.appendChild(close);
  /* control order like screenshot */
- var row=player.querySelector('.ctrl-row');if(!row)return;
+ var row=player.querySelector('.ctrl-row');if(!row)return;root.dataset.pfDj='1';
  var kids=Array.prototype.slice.call(row.children);
  function pick(pred){for(var i=0;i<kids.length;i++){if(pred(kids[i]))return kids[i];}return null;}
  var playB=pick(function(k){return k.id==='studio-play-'+id;});
@@ -2531,10 +2532,24 @@ el.classList.contains('studio-loading')||
  capB.setAttribute('aria-pressed','false');
  capB.addEventListener('click',function(){var on=player.classList.toggle('pf-dj-cap-on');capB.setAttribute('aria-pressed',on?'true':'false');syncCaption();});
  player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
- var djCap=document.createElement('div');djCap.className='pf-dj-caption';djCap.setAttribute('aria-live','polite');player.appendChild(djCap);
- var trParas=[]; /* sole paragraph timing map: caption + transcript share it */
+ var djCap=document.createElement('div');djCap.className='pf-dj-caption';djCap.setAttribute('aria-live','polite');
+ var djCapText=document.createElement('span');djCapText.className='pf-dj-caption-text';djCap.appendChild(djCapText);
+ var capSize=11;try{capSize=Math.max(10,Math.min(20,parseInt(localStorage.getItem('pf-cap-size')||'11',10)||11));}catch(e){}
+ djCap.style.fontSize=capSize+'px';
+ [['minus','Decrease caption font size',-1],['plus','Increase caption font size',1]].forEach(function(cfg){
+  var fb=btn('pf-dj-cap-size',cfg[1],lucide(cfg[0]));
+  fb.addEventListener('click',function(ev){ev.stopPropagation();
+   capSize=Math.max(10,Math.min(20,capSize+cfg[2]));djCap.style.fontSize=capSize+'px';
+   try{localStorage.setItem('pf-cap-size',String(capSize));}catch(e){}});
+  djCap.appendChild(fb);});
+ player.appendChild(djCap);
+ var trParas=[],ensureTranscript=null; /* sole paragraph timing map: caption + transcript share it.
+    ensureTranscript is assigned in the tabs block and builds lazily:
+    lock-first gating can delay core studioInit (PA_STUDIOS) past this
+    build, which previously left transcript/captions permanently empty. */
  function syncCaption(){
-  if(!player.classList.contains('pf-dj-cap-on')){if(djCap.textContent)djCap.textContent='';return;}
+  if(!player.classList.contains('pf-dj-cap-on')){if(djCapText.textContent)djCapText.textContent='';return;}
+  if(!trParas.length&&ensureTranscript)ensureTranscript();
   var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
   var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
   var text='';
@@ -2551,7 +2566,7 @@ el.classList.contains('studio-loading')||
    var beat=beats[0];beats.forEach(function(b){if(v>=(b.t0||0))beat=b;});
    if(beat)text=(beat.note||beat.title||'').replace(/\s+/g,' ').trim();
   }
-  if(djCap.textContent!==text)djCap.textContent=text;
+  if(djCapText.textContent!==text)djCapText.textContent=text;
  }
  window.studioToggleCaptions=function(){capB.click();};
  if(audio)['timeupdate','seeked','seeking','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCaption);});
@@ -2854,8 +2869,8 @@ el.classList.contains('studio-loading')||
   /* Transcript sync: current paragraph highlighted and scrolled to the
      top of the panel (just below player/tabs) on every control change. */
   var trLines=[],trOpen=false,lastLine=-1,lastPara=-1;
-  (function buildTranscript(){
-   if(!transcript)return;
+  ensureTranscript=function(){
+   if(!transcript||trParas.length)return;
    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
    var beats=(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
    if(!beats.length)return;
@@ -2910,8 +2925,11 @@ el.classList.contains('studio-loading')||
       if(window.studioSeekVirtual&&total())window.studioSeekVirtual(id,Math.round(at/total()*1000));});})(cursor);
      para.appendChild(el);trLines.push(el);cursor+=dur;});
    });
-  })();
+   if(trParas.length){lastPara=-1;lastLine=-1;syncCaption();}
+  };
+  ensureTranscript();
   function syncTranscript(force){
+   if(!trLines.length&&ensureTranscript)ensureTranscript();
    if(!trLines.length)return;
    var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
    var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
@@ -2949,7 +2967,8 @@ el.classList.contains('studio-loading')||
   var origShow=showPanel;
   showPanel=function(name){origShow(name);trOpen=(name==='Transcript');
    if(trOpen){lastPara=-1;requestAnimationFrame(function(){syncTranscript(true);});
-    setTimeout(function(){syncTranscript(true);},80);}};
+    setTimeout(function(){syncTranscript(true);},80);
+    setTimeout(function(){syncTranscript(true);},350);}};
   if(audio)['timeupdate','play','pause','ratechange','ended'].forEach(function(e){
    audio.addEventListener(e,function(){syncTranscript(false);});});
   if(audio)['seeked','seeking'].forEach(function(e){
