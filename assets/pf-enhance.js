@@ -1748,27 +1748,10 @@ if(!/\/lessons\//.test(location.pathname)){
  }
  function courses(){
   if(!/^\/(courses|pricing)(\.html)?\/?$/.test(location.pathname))return;
-  if(!document.querySelector('.pf-clarity-wrap')){
-   var P=[
-    {tag:'Start free',name:'Free video lessons',desc:'8 lessons. Free after free sign-in.',price:'Free',cta:'Watch free lessons',href:'/free-lessons',ghost:1},
-    {tag:'Learn payments',name:'Integrated Course',desc:'All lessons, labs, simulator, tests and every smaller course. Career Vault not included.',was:'\u20B94,999',price:'\u20B92,999',sub:'$35.99 · 1 year access',cta:'Buy Integrated',href:'/payment?bundle=integrated'},
-    {tag:'Interview prep only',name:'Career Vault',desc:'Company interview guides and answers. No lessons.',was:'\u20B91,999',price:'\u20B91,299',sub:'$15.99 · 1 year access',cta:'Buy Career Vault',href:'/payment?bundle=career-vault'},
-    {tag:'Best value',name:'All-in-One',desc:'Integrated Course + Career Vault. Buy this only, not both separately.',was:'\u20B96,798',price:'\u20B93,799',sub:'$45.99 · 1 year access',cta:'Buy All-in-One',href:'/payment?bundle=all-in-one',best:1}];
-   var old=document.querySelector('.pf-clarity');
-   var host=document.querySelector('#all-courses')||document.querySelector('main')||document.body;
-   var w=document.createElement('section');w.className='pf-clarity-wrap'+(owned()?' pf-clarity-owned':'');
-   w.setAttribute('aria-label','Which course to buy');
-   w.innerHTML='<h3>Which one should you buy?</h3><p class="pf-clarity-sub">One payment, 1 year of access, not a monthly subscription.</p><div class="pf-clarity-grid">'+
-    P.map(function(p){return '<div class="pf-clarity-card'+(p.best?' pf-clarity-best':'')+'"><span class="pf-clarity-tag">'+p.tag+'</span><span class="pf-clarity-name">'+p.name+'</span><span class="pf-clarity-desc">'+p.desc+'</span><span class="pf-clarity-price">'+(p.was?'<s>'+p.was+'</s>':'')+p.price+(p.sub?'<small>'+p.sub+'</small>':'')+'</span><a class="pf-clarity-cta2'+(p.ghost?' pf-clarity-ghost':'')+'" href="'+p.href+'">'+(owned()&&p.was?'Open':p.cta)+'</a></div>';}).join('')+
-    '</div><details class="pf-clarity-smaller"><summary>Smaller courses: one area each (already included in Integrated and All-in-One)</summary>Do not buy any smaller course separately if you take Integrated or All-in-One. Details in the cards below.</details>';
-   if(old){old.style.display='none';old.parentNode.insertBefore(w,old);}
-   else host.insertBefore(w,host.children[2]||null);
-  }
   if(owned()){
    document.querySelectorAll('.pf-price-inline,.bundle-price').forEach(function(e){e.style.display='none';});
    document.querySelectorAll('a,button').forEach(function(e){
     if(/^\s*Buy( for .+| Now)?\s*$/.test(T(e)))e.textContent='Open';});
-   var w2=document.querySelector('.pf-clarity-wrap');if(w2)w2.classList.add('pf-clarity-owned');
   }
  }
  function lessonFree(){
