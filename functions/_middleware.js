@@ -1,15 +1,21 @@
-// Domain redirect: paymentstraininghub.in (www and apex) and the apex
-// paymentstraininghub.com -> www.paymentstraininghub.com.
+// Canonical host redirect: duplicate hosts -> www.paymentstraininghub.com.
 // Cloudflare Pages _redirects does NOT support domain-level sources, so this
-// middleware carries the redirect. Apex .com must canonicalise to www
-// because the Supabase sign-in session lives in localStorage, which is
-// per-origin: a lesson opened on the apex saw no session and prompted
-// signed-in users to sign in again. Path and query are preserved.
+// middleware carries the redirect. Covers .in hosts, apex .com, and the
+// production pages.dev duplicate (paymentforge.pages.dev), which was
+// ranking above the real domain and splitting SEO authority. Preview
+// deployment subdomains are untouched. Path and query are preserved.
+const DUPLICATE_HOSTS = new Set([
+  "www.paymentstraininghub.in",
+  "paymentstraininghub.in",
+  "paymentstraininghub.com",
+  "paymentforge.pages.dev",
+]);
 export async function onRequest(context) {
-  var url = new URL(context.request.url);
-  var host = url.hostname.toLowerCase();
-  if (host === "www.paymentstraininghub.in" || host === "paymentstraininghub.in" || host === "paymentstraininghub.com") {
+  const url = new URL(context.request.url);
+  if (DUPLICATE_HOSTS.has(url.hostname.toLowerCase())) {
     url.hostname = "www.paymentstraininghub.com";
+    url.protocol = "https:";
+    url.port = "";
     return Response.redirect(url.toString(), 301);
   }
   return context.next();
