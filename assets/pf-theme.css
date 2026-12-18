@@ -3423,9 +3423,6 @@ body.pf-udemy-v4 .pfu-speed-row{display:flex;gap:6px;flex-wrap:wrap;padding:8px}
 body.pf-udemy-v4 .pfu-speed-row button{border:1px solid #6A6B6F;background:transparent;color:#fff;border-radius:6px;padding:8px 10px;cursor:pointer;min-height:40px}
 body.pf-udemy-v4 .pfu-speed-row button.pfu-on{background:#A435F0;border-color:#A435F0}
 /* Fullscreen: fill screen, stage letterboxed landscape, never vertical */
-body.pf-udemy-v4 .player:fullscreen,body.pf-udemy-v4 .player.pf-pseudo-fullscreen{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important;background:#000!important}
-body.pf-udemy-v4 .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;z-index:2147483000!important}
-body.pf-udemy-v4 .player:fullscreen .studio-canvas,body.pf-udemy-v4 .player.pf-pseudo-fullscreen .studio-canvas{width:min(100%,177.78vh)!important;height:min(100%,56.25vw)!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
 /* Tabs + overview under player */
 .pfu-tabs{display:flex;gap:26px;padding:0 24px;background:#fff;border-bottom:1px solid #D1D7DC;overflow-x:auto}
 html.pf-dark .pfu-tabs{background:#0B1220;border-bottom-color:#1E293B}
@@ -3473,8 +3470,6 @@ html body.pf-udemy-v4 .lesson-main .studio .player .studio-caption[data-captions
  html body.pf-udemy-v4 .lesson-main .studio .player .studio-caption{font-size:13px!important;bottom:90px!important;padding:6px 10px!important}
 }
 @media(orientation:portrait){
- body.pf-udemy-v4 .player.pf-pseudo-fullscreen{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:100dvh!important;height:100dvw!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;transform:translate(-50%,-50%) rotate(90deg)!important;transform-origin:center center!important}
- body.pf-udemy-v4 .player.pf-pseudo-fullscreen .studio-canvas{width:100%!important;height:100%!important;left:0!important;top:0!important;transform:none!important}
 }
 
 
@@ -3558,7 +3553,6 @@ body.pf-udemy-v4 .pf-aio-popup,body.pf-udemy-v4 .pf-free-dialog,body.pf-udemy-v4
 
 
 body.pf-udemy-v4 .player *:focus,body.pf-udemy-v4 .player *:focus-visible{outline:none!important;box-shadow:none!important}
-body.pf-udemy-v4 .pf-pseudo-fullscreen .playerbar{max-width:100%!important;overflow:hidden!important}
 
 
 body.pf-udemy-v4 .studio-play-overlay{pointer-events:none!important}
@@ -3604,10 +3598,6 @@ body.pf-udemy-v4 .studio-scene-vis{pointer-events:none!important;border:0!import
 body.pf-udemy-v4 .studio-play-overlay{display:none!important}
 body.pf-udemy-v4 .player .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:90!important;padding:26px 10px 4px!important;background:linear-gradient(to top,rgba(0,0,0,.97) 0%,rgba(0,0,0,.94) 72%,rgba(0,0,0,.72) 100%)!important;box-sizing:border-box;opacity:1;transition:opacity .2s;border:0!important;outline:0!important;box-shadow:none!important}
 body.pf-udemy-v4 .player.pfu-hide-controls .playerbar,body.pf-udemy-v4 .player.pfu-hide-controls .pfu-side-arrow{opacity:0!important;pointer-events:none!important}
-body.pf-udemy-v4 .studio-progress{position:relative;height:18px;display:flex;align-items:center;margin:0 -10px}
-body.pf-udemy-v4 .studio-progress input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;margin:0;background:linear-gradient(to right,#A435F0 var(--pfu-seek,0%),rgba(255,255,255,.35) var(--pfu-seek,0%));cursor:pointer;border:0;outline:0}
-body.pf-udemy-v4 .studio-progress input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#A435F0;border:2px solid #fff;box-shadow:none}
-body.pf-udemy-v4 .studio-progress input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#A435F0;border:2px solid #fff}
 body.pf-udemy-v4 .ctrl-row{display:flex;align-items:center;gap:2px;min-height:44px}
 body.pf-udemy-v4 .ctrl-row .ctrl-btn{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;width:40px;height:40px;padding:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 body.pf-udemy-v4 .ctrl-row .ctrl-btn svg{width:24px;height:24px}
@@ -3627,38 +3617,51 @@ body.pf-udemy-v4 .pf-dj-search{width:min(900px,100%);margin:12px auto;box-sizing
 body.pf-udemy-v4 .pf-dj-search input{width:100%;box-sizing:border-box;padding:10px;font-size:15px;border:1px solid #6A6F73;border-radius:4px}
 body.pf-udemy-v4 .pf-dj-search button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #E8E9EB;padding:10px 4px;font-size:14px;cursor:pointer;color:#1C1D1F}
 body.pf-udemy-v4 .pf-dj-close{position:absolute;right:14px;top:14px;z-index:99;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer;display:none}
-body.pf-udemy-v4 .player:fullscreen,body.pf-udemy-v4 .player.pf-pseudo-fullscreen{width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;background:#000!important}
-body.pf-udemy-v4 .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;z-index:9999!important}
-body.pf-udemy-v4 .player:fullscreen .studio-canvas,body.pf-udemy-v4 .player.pf-pseudo-fullscreen .studio-canvas{width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)}
-body.pf-udemy-v4 .player:fullscreen .playerbar,body.pf-udemy-v4 .player.pf-pseudo-fullscreen .playerbar{left:50%!important;right:auto!important;bottom:calc((100vh - min(100vh,56.25vw))/2)!important;transform:translateX(-50%);width:min(100vw,177.78vh)!important}
-body.pf-udemy-v4 .player:fullscreen .pf-dj-close,body.pf-udemy-v4 .player.pf-pseudo-fullscreen .pf-dj-close{display:block}
-@media(max-width:900px){body.pf-udemy-v4 .pfu-layout{display:block}body.pf-udemy-v4 .pfu-sidebar{position:static;height:auto;max-height:60vh}}
-@media(max-width:640px){body.pf-udemy-v4 .ctrl-row .ctrl-btn{width:34px;height:38px;padding:4px}body.pf-udemy-v4 .ctrl-row .ctrl-btn svg{width:21px;height:21px}body.pf-udemy-v4 .ctrl-time{font-size:12px;padding:0 4px}body.pf-udemy-v4 .ctrl-row .ctrl-speed{min-width:38px;font-size:13px;padding:2px 6px}body.pf-udemy-v4 .pfu-tabs{gap:20px}}
-body.pf-udemy-v4 .player.pf-pseudo-fullscreen{left:0!important;top:0!important;right:0!important;bottom:0!important;width:100dvw!important;height:100dvh!important;transform:none!important}
-body.pf-udemy-v4 .player.pf-pseudo-fullscreen .studio-canvas{width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
-body.pf-udemy-v4 .studio-canvas,body.pf-udemy-v4 .studio-scene-vis{background:#EEF3FB!important}
+
+/* NEW modern seek + centred fullscreen (sole definitions) */
+body.pf-udemy-v4 .player .playerbar{padding:18px 0 2px!important}
+body.pf-udemy-v4 .ctrl-row{padding:0 10px;box-sizing:border-box}
+body.pf-udemy-v4 .studio-progress{position:relative;height:20px;margin:0;display:flex;align-items:center;cursor:pointer;touch-action:none}
+body.pf-udemy-v4 .studio-progress::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);background:rgba(255,255,255,.35);transition:height .15s}
+body.pf-udemy-v4 .studio-progress::after{content:"";position:absolute;left:0;top:50%;height:4px;width:var(--pfu-seek,0%);transform:translateY(-50%);background:#A435F0;transition:height .15s}
+body.pf-udemy-v4 .studio-progress:hover::before,body.pf-udemy-v4 .studio-progress:hover::after{height:6px}
+body.pf-udemy-v4 .studio-progress input[type=range]{-webkit-appearance:none;appearance:none;position:relative;z-index:2;width:100%;height:20px;margin:0;background:transparent!important;cursor:pointer;border:0;outline:0}
+body.pf-udemy-v4 .studio-progress input[type=range]::-webkit-slider-runnable-track{background:transparent;height:20px}
+body.pf-udemy-v4 .studio-progress input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.55);transition:transform .15s}
+body.pf-udemy-v4 .studio-progress:hover input[type=range]::-webkit-slider-thumb{transform:scale(1.25)}
+body.pf-udemy-v4 .studio-progress input[type=range]::-moz-range-track{background:transparent}
+body.pf-udemy-v4 .studio-progress input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.55)}
+body.pf-udemy-v4 .studio-scene-vis{position:absolute!important;left:0!important;top:0!important;width:980px!important;transform-origin:0 0!important;background:#EEF3FB!important}
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen{width:100dvw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;z-index:9999!important;transform:none!important}
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .studio-canvas,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas{position:relative!important;inset:auto!important;width:min(100dvw,177.78dvh)!important;height:min(100dvh,56.25dvw)!important;flex:0 0 auto!important;transform:none!important}
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .playerbar,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .playerbar{left:50%!important;right:auto!important;bottom:calc((100dvh - min(100dvh,56.25dvw))/2)!important;transform:translateX(-50%);width:min(100dvw,177.78dvh)!important}
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-close,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-close{display:block}
+body.pf-udemy-v4 .studio-caption{display:none!important;position:absolute!important;left:50%!important;transform:translateX(-50%);bottom:86px!important;width:min(92%,760px)!important;max-height:76px;overflow:hidden;background:rgba(0,0,0,.78)!important;color:#fff!important;font-size:15px!important;line-height:1.35!important;padding:8px 12px!important;border-radius:4px;text-align:center;z-index:55}
+body.pf-udemy-v4 .player.pf-dj-cap-on .studio-caption{display:block!important}
 body.pf-udemy-v4 .bf-dim{opacity:.88!important}
 body.pf-udemy-v4 .studio-scene-vis .beat-off{opacity:1!important}
 body.pf-udemy-v4 .studio-scene-vis .beat-off text{fill:#1E293B!important}
 body.pf-udemy-v4 .studio-scene-vis .beat-off rect{fill:#E8EEF7!important;stroke:#7C8DA6!important}
 body.pf-udemy-v4 .pfu-topbar{background:#1C1D1F!important;color:#fff!important}
 body.pf-udemy-v4 .pfu-topbar *{color:#fff!important}
-body.pf-udemy-v4 .studio-progress input[type=range]{background:linear-gradient(to right,#A435F0 var(--pfu-seek,0%),rgba(255,255,255,.45) var(--pfu-seek,0%))!important;height:5px!important}
-body.pf-udemy-v4 .studio-progress input[type=range]::-webkit-slider-thumb{background:#A435F0!important;border:2px solid #fff!important;width:13px!important;height:13px!important}
-body.pf-udemy-v4 .studio-caption{position:absolute!important;left:50%!important;transform:translateX(-50%);bottom:86px!important;width:min(92%,760px)!important;max-height:76px;overflow:hidden;background:rgba(0,0,0,.78)!important;color:#fff!important;font-size:15px!important;line-height:1.35!important;padding:8px 12px!important;border-radius:4px;text-align:center;z-index:55}
-@media(max-width:640px){body.pf-udemy-v4 .ctrl-row [aria-label="Add a note"],body.pf-udemy-v4 .ctrl-row [aria-label="Transcript"],body.pf-udemy-v4 .ctrl-settings-wrap,body.pf-udemy-v4 .ctrl-row [aria-label="Course content"]{display:none!important}body.pf-udemy-v4 .studio-caption{font-size:12px!important;bottom:80px!important;max-height:54px}}
-body.pf-udemy-v4 .player .studio-progress input[type=range]{background:linear-gradient(to right,#A435F0 var(--pfu-seek,0%),rgba(255,255,255,.45) var(--pfu-seek,0%))!important}
-body.pf-udemy-v4 .player .studio-progress input[type=range]::-webkit-slider-thumb{background:#A435F0!important;border:2px solid #fff!important}
-body.pf-udemy-v4 .ch-sec,body.pf-udemy-v4 .studio-scene-vis svg{background:#EEF3FB!important}
-body.pf-udemy-v4 .studio-caption{display:none!important}
-body.pf-udemy-v4 .player.pf-dj-cap-on .studio-caption{display:block!important}
-body.pf-udemy-v4 .player .studio-canvas{background:#EEF3FB!important}
-body.pf-udemy-v4 .lesson-main .studio .player .studio-caption{display:none!important}
-body.pf-udemy-v4 .lesson-main .studio .player.pf-dj-cap-on .studio-caption{display:block!important}
-html body.pf-udemy-v4 .lesson-main .studio .player .studio-caption{display:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .player.pf-dj-cap-on .studio-caption{display:block!important}
-html body.pf-udemy-v4 .lesson-main .studio .player .studio-canvas{background:#EEF3FB!important}
-html body.pf-udemy-v4 .lesson-main .studio .player .playerbar{padding:14px 10px 2px!important}
-body.pf-udemy-v4 .studio-progress{height:14px}
-html body.pf-udemy-v4 .lesson-main .studio .player{background:#EEF3FB!important}
-html body.pf-udemy-v4 .lesson-main .studio .player .studio-canvas>div:not(.playerbar){background:#EEF3FB!important}
+@media(max-width:900px){body.pf-udemy-v4 .pfu-layout{display:block}body.pf-udemy-v4 .pfu-sidebar{position:static;height:auto;max-height:60vh}}
+@media(max-width:640px){body.pf-udemy-v4 .ctrl-row .ctrl-btn{width:34px;height:38px;padding:4px}body.pf-udemy-v4 .ctrl-row .ctrl-btn svg{width:21px;height:21px}body.pf-udemy-v4 .ctrl-time{font-size:12px;padding:0 4px}body.pf-udemy-v4 .ctrl-row .ctrl-speed{min-width:38px;font-size:13px;padding:2px 6px}body.pf-udemy-v4 .pfu-tabs{gap:20px}body.pf-udemy-v4 .ctrl-row [aria-label="Add a note"],body.pf-udemy-v4 .ctrl-row [aria-label="Transcript"],body.pf-udemy-v4 .ctrl-settings-wrap,body.pf-udemy-v4 .ctrl-row [aria-label="Course content"]{display:none!important}body.pf-udemy-v4 .studio-caption{font-size:12px!important;bottom:80px!important;max-height:54px}}
+body.pf-udemy-v4 .pf-dj-centre{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:80;display:flex;align-items:center;gap:18px;opacity:0;pointer-events:none;transition:opacity .2s}
+body.pf-udemy-v4 .pf-dj-centre.pf-dj-show{opacity:1;pointer-events:auto}
+body.pf-udemy-v4 .pf-dj-cbtn{background:rgba(0,0,0,.62);color:#fff;border:0;border-radius:50%;width:56px;height:56px;padding:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+body.pf-udemy-v4 .pf-dj-cbtn svg{width:30px;height:30px}
+body.pf-udemy-v4 .pf-dj-centre .pf-dj-cbtn:nth-child(2){width:72px;height:72px;padding:16px;background:rgba(0,0,0,.72)}
+body.pf-udemy-v4 .pf-dj-centre .pf-dj-cbtn:nth-child(2) svg{width:40px;height:40px}
+body.pf-udemy-v4 .pf-dj-panels{width:min(900px,100%);margin:0 auto;box-sizing:border-box}
+body.pf-udemy-v4 .pf-dj-panel[hidden]{display:none!important}
+body.pf-udemy-v4 .pf-dj-panels .pfu-overview{width:100%}
+@media(max-width:640px){body.pf-udemy-v4 .pf-dj-centre{gap:12px}body.pf-udemy-v4 .pf-dj-cbtn{width:46px;height:46px;padding:10px}body.pf-udemy-v4 .pf-dj-centre .pf-dj-cbtn:nth-child(2){width:60px;height:60px;padding:13px}}
+body.pf-udemy-v4 .pf-dj-panel[data-pf-panel="Transcript"]{max-height:440px;overflow-y:auto;padding:16px 18px;box-sizing:border-box;background:#fff;color:#1C1D1F}
+body.pf-udemy-v4 .pf-dj-tr-line{cursor:pointer;border-radius:3px;padding:1px 2px;color:#1C1D1F;line-height:1.65}
+body.pf-udemy-v4 .pf-dj-tr-line.pf-dj-tr-on{background:#EDE9FE;color:#1C1D1F;font-weight:600;box-shadow:inset 3px 0 0 #A435F0}
+html body #pfDrawer.pf-drawer{height:100dvh!important;max-height:100dvh!important;width:min(92vw,420px)!important;z-index:10000!important;overflow-y:auto!important;padding-bottom:env(safe-area-inset-bottom)}
+html body #pfDrawer .pf-drawer-keep{margin:16px;padding:16px;box-sizing:border-box}
+body.pf-drawer-open .pf-help-pill-z,body.pf-drawer-open [class*="help-pill"]{display:none!important}
+html body #pfDrawer,html body #pfDrawer *{color:#F8FAFC}
+html body #pfDrawer .pf-drawer-keep,html body #pfDrawer .pf-drawer-keep *{color:#0D1C38!important}
