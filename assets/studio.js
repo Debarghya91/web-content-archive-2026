@@ -2790,6 +2790,7 @@ el.classList.contains('studio-loading')||
      sidebar original stays untouched. */
   var course=document.createElement('div');course.className='pf-dj-course';
   var side0=document.querySelector('.pfu-sidebar');
+  var coursePairs=[];
   if(side0){
    side0.querySelectorAll('.pfu-beat').forEach(function(b){
     var c=b.cloneNode(true);
@@ -2797,7 +2798,18 @@ el.classList.contains('studio-loading')||
      var t=parseFloat(b.dataset.t)||0;
      if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.max(0,Math.min(999,t/djTotal()*1000)));
      if(audio&&audio.paused){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});}});
-    course.appendChild(c);});}
+    course.appendChild(c);coursePairs.push([b,c]);});}
+  /* Tab clones mirror right pane live: completed checkboxes and the
+     current-point highlight. Core sync() only updates sidebar beats,
+     so without this the tab stayed unchecked/unhighlighted. */
+  function syncCourse(){
+   coursePairs.forEach(function(p){
+    var on=p[0].classList.contains('pfu-active');
+    if(p[1].classList.contains('pfu-active')!==on)p[1].classList.toggle('pfu-active',on);
+    var sc=p[0].querySelector('input'),cc=p[1].querySelector('input');
+    if(sc&&cc&&cc.checked!==sc.checked)cc.checked=sc.checked;});}
+  syncCourse();setInterval(syncCourse,250);
+  if(audio)['timeupdate','seeked','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCourse);});
   document.querySelectorAll('.pfu-menu button').forEach(function(b){
    if((b.textContent||'').trim()==='Course content')b.remove();});
   var ccTab=btn('','','Course content');ccTab.removeAttribute('aria-label');ccTab.removeAttribute('title');
