@@ -107,11 +107,19 @@ function init(){initHome();
  var saved='inr';try{saved=localStorage.getItem('pf-pricing-currency')||'inr';}catch(e){}
  setCurrency(saved==='usd'?'usd':'inr',false);
  if(reduce||!('IntersectionObserver' in window)){animateAll();return;}
+ /* Replay on scroll re-entry, same as homepage: observe the price itself,
+    arm on entry, disarm on exit, stagger cards. 1.4s countdown kept. */
+ var prices=cards().map(function(c){return c.querySelector('.pf-pr-price');}).filter(Boolean);
  var io=new IntersectionObserver(function(entries){
+  var n=0;
   entries.forEach(function(e){
-   if(e.isIntersecting){io.unobserve(e.target);animateCard(e.target);}});
- },{threshold:0.25,rootMargin:'0px 0px -5% 0px'});
- cards().forEach(function(card){io.observe(card);});
+   var card=e.target.closest('.pf-pricing-card');
+   if(e.isIntersecting&&!e.target.dataset.pfArmed){
+    e.target.dataset.pfArmed='1';
+    (function(c,d){setTimeout(function(){animateCard(c);},d);})(card,n++*180);}
+   else if(!e.isIntersecting){delete e.target.dataset.pfArmed;}
+  });},{threshold:0.5});
+ prices.forEach(function(e){io.observe(e);});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
