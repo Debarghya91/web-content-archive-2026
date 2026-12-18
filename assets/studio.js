@@ -1877,28 +1877,6 @@ function studioFullscreen(sampleId){
     player.requestFullscreen();
   }
 }
-/* Settings popover (volume, captions, replay). One open at a time; a click
-   anywhere else closes it. */
-function studioToggleSettings(sampleId, ev){
-  if(ev) ev.stopPropagation();
-  var p = document.getElementById('studio-settings-' + sampleId);
-  if(!p) return;
-  var open = p.style.display === 'block';
-  studioCloseAllSettings();
-  p.style.display = open ? 'none' : 'block';
-}
-function studioCloseAllSettings(){
-  var pops = document.querySelectorAll('.ctrl-popover');
-  for(var i = 0; i < pops.length; i++){ pops[i].style.display = 'none'; }
-}
-document.addEventListener('click', function(ev){
-  /* Clicks inside the popover (or its settings button wrapper) must not
-     close it; the popover itself also stops propagation, so this is a
-     second guard for any popover without the inline handler. */
-  var t = ev && ev.target;
-  if(t && t.closest && (t.closest('.ctrl-popover') || t.closest('.ctrl-settings-wrap'))) return;
-  studioCloseAllSettings();
-});
 /* Open the (collapsed) transcript from the right tool rail. */
 function pfOpenTranscript(sampleId){
   var d = document.getElementById('studio-transcript-details-' + sampleId);
@@ -2439,14 +2417,8 @@ function goChapterContents(chid){
     ['studio-caption-','studio-loading-','studio-error-'].forEach(function(p){
       var n=document.getElementById(p+id);if(n)player.appendChild(n);
     });
-    /* Prev / next point arrows (Udemy purple side buttons) */
-    function curBeat(){var t=audio?audio.currentTime:0,c=0;beats.forEach(function(b,i){if(t>=b.t)c=i;});return c;}
-    var prev=el('button','pfu-side-arrow pfu-prev','‹');prev.type='button';prev.setAttribute('aria-label','Previous point');
-    var next=el('button','pfu-side-arrow pfu-next','›');next.type='button';next.setAttribute('aria-label','Next point');
-    prev.addEventListener('click',function(ev){ev.stopPropagation();var c=Math.max(0,curBeat()-1);seekPlay(id,beats[c]?beats[c].t:0);});
-    next.addEventListener('click',function(ev){ev.stopPropagation();var c=Math.min(beats.length-1,curBeat()+1);seekPlay(id,beats[c]?beats[c].t:0);});
-    player.appendChild(prev);player.appendChild(next);
 
+    function curBeat(){var t=audio?audio.currentTime:0,c=0;beats.forEach(function(b,i){if(t>=b.t)c=i;});return c;}
     /* Control order: play, -10, speed, +10, time, transcript, spacer,
        mute/volume, settings, fullscreen, course content */
     var bar=player.querySelector('.playerbar'),row=bar?bar.querySelector('.ctrl-row'):null;
@@ -2459,28 +2431,9 @@ function goChapterContents(chid){
       var fwdB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Forward 10')===0;});
       var timeS=pick(function(k){return k.classList&&k.classList.contains('ctrl-time');});
       var speedB=pick(function(k){return k.id==='studio-speedbtn-'+id;});
-      var setW=pick(function(k){return k.classList&&k.classList.contains('ctrl-settings-wrap');});
       var fsB=pick(function(k){return k.getAttribute('aria-label')==='Fullscreen';});
       var spacer=pick(function(k){return k.classList&&k.classList.contains('playerbar-spacer');});
-      var trB=el('button','ctrl-btn','<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
-      trB.type='button';trB.setAttribute('aria-label','Transcript');trB.title='Transcript';
-      trB.addEventListener('click',function(){if(typeof studioOpenTranscript==='function')studioOpenTranscript(id);});
-      [playB,backB,speedB,fwdB,timeS,trB,spacer,muteB,setW,fsB].forEach(function(k){if(k)row.appendChild(k);});
-      /* Speed options inside settings popover */
-      var pop=document.getElementById('studio-settings-'+id);
-      if(pop&&!pop.querySelector('.pfu-speed-row')){
-        var sr=el('div','pfu-speed-row');
-        [0.75,1,1.25,1.5,2].forEach(function(v){
-          var b=el('button','',v+'x');b.type='button';
-          b.addEventListener('click',function(){
-            if(typeof studioSetSpeed==='function')studioSetSpeed(id,v);
-            sr.querySelectorAll('button').forEach(function(x){x.classList.toggle('pfu-on',x===b);});
-          });
-          if(v===1)b.classList.add('pfu-on');
-          sr.appendChild(b);
-        });
-        pop.insertBefore(sr,pop.firstChild);
-      }
+      [playB,backB,speedB,fwdB,timeS,spacer,muteB,fsB].forEach(function(k){if(k)row.appendChild(k);});
     }
 
     /* Three-dot semi-transparent overlay menu */
@@ -2494,10 +2447,8 @@ function goChapterContents(chid){
     var playItem=menuItem('Play',function(){if(typeof studioTogglePlay==='function')studioTogglePlay(id);});
     menuItem('Restart lesson',function(){seekPlay(id,0);});
     menuItem('Course content',function(){layout.classList.remove('pfu-sidebar-closed');setTimeout(fitAll,60);});
-    menuItem('Transcript',function(){if(typeof studioOpenTranscript==='function')studioOpenTranscript(id);});
     menuItem('Captions on/off',function(){if(typeof studioToggleCaptions==='function')studioToggleCaptions(id);});
     menuItem('Playback speed',function(){if(typeof studioCycleSpeed==='function')studioCycleSpeed(id);});
-    menuItem('Add a note',function(){if(typeof pfToggleNote==='function')pfToggleNote(id);});
     menuItem('Resources',function(){var s=document.getElementById('pf-sources-'+id);if(s)s.scrollIntoView({behavior:'smooth'});});
     menuItem('Fullscreen',function(){window.studioFullscreen(id);});
     document.body.appendChild(menu);
@@ -2599,7 +2550,6 @@ var LUCIDE={
  'rotate-cw':'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
  'volume-2':'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
  'volume-x':'<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
- settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.72l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
  maximize:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
  'file-text':'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
@@ -2639,7 +2589,7 @@ function build(root){
  /* sole player owner: lesson-body blocks never live inside player (ch72 variant) */
  Array.prototype.slice.call(player.children).forEach(function(el){
   if(el.classList.contains('studio-canvas')||el.classList.contains('playerbar')||
-     el.classList.contains('pfu-side-arrow')||el.classList.contains('studio-loading')||
+el.classList.contains('studio-loading')||
      el.classList.contains('studio-error')||el.tagName==='AUDIO')return;
   root.appendChild(el);});
  var barEl=player.querySelector('.playerbar');
@@ -2663,13 +2613,12 @@ function build(root){
  var fwdB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Forward 10')===0;});
  var timeS=pick(function(k){return k.classList&&k.classList.contains('ctrl-time');});
  var speedB=pick(function(k){return k.id==='studio-speedbtn-'+id;});
- var setW=pick(function(k){return k.classList&&k.classList.contains('ctrl-settings-wrap');});
+ var setW=pick(function(k){return k.classList&&k.classList.contains('ctrl-settings-wrap');});if(setW)setW.remove();
+ player.querySelectorAll('.ctrl-popover,[id^="studio-settings-"]').forEach(function(n){n.remove();});
  var fsB=pick(function(k){return k.getAttribute('aria-label')==='Fullscreen';});
  var spacer=pick(function(k){return k.classList&&k.classList.contains('playerbar-spacer');});
- var trB=pick(function(k){return k.getAttribute('aria-label')==='Transcript';});
+ var trB=pick(function(k){return k.getAttribute('aria-label')==='Transcript';});if(trB)trB.remove();
  var ccB=pick(function(k){return k.getAttribute('aria-label')==='Course content';});if(ccB)ccB.remove();
- setIcon(trB,'file-text');
- var noteB=btn('ctrl-btn','Add a note',lucide('notebook-pen'));
  var capB=btn('ctrl-btn','Captions',lucide('captions'));
  capB.setAttribute('aria-pressed','false');
  capB.addEventListener('click',function(){var on=player.classList.toggle('pf-dj-cap-on');capB.setAttribute('aria-pressed',on?'true':'false');syncCaption();});
@@ -2682,24 +2631,21 @@ function build(root){
   var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
   var beat=beats[0];beats.forEach(function(b){if(v>=(b.t0||0))beat=b;});
   if(!beat)return;
-  var txt=(beat.note||beat.title||'').trim();
-  var sents=splitSents(txt);
-  var frac=beat.t1>beat.t0?Math.max(0,Math.min(0.999,(v-beat.t0)/(beat.t1-beat.t0))):0;
-  djCap.textContent=(sents[Math.floor(frac*sents.length)]||txt).trim();
+  /* all caption lines for the current beat, never one sentence only */
+  djCap.textContent=(beat.note||beat.title||'').trim();
  }
  if(audio)['timeupdate','seeked','play','pause'].forEach(function(e){audio.addEventListener(e,syncCaption);});
  setInterval(syncCaption,400);
- [playB,backB,speedB,fwdB,timeS,noteB,spacer,muteB,trB,capB,setW,fsB].forEach(function(k){if(k)row.appendChild(k);});
+ [playB,backB,speedB,fwdB,timeS,spacer,muteB,capB,fsB].forEach(function(k){if(k)row.appendChild(k);});
  setIcon(backB,'rotate-ccw');setIcon(fwdB,'rotate-cw');setIcon(muteB,'volume-2');
- setIcon(fsB,'maximize'); if(setW){var setBtn=setW.querySelector('button');setIcon(setBtn,'settings');}
+ setIcon(fsB,'maximize');
  if(playB){var syncPlayIcon=function(){setIcon(playB,audio&&!audio.paused?'pause':'play');};
   if(audio)['play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncPlayIcon);});syncPlayIcon();}
  if(muteB&&audio)audio.addEventListener('volumechange',function(){setIcon(muteB,audio.muted||audio.volume===0?'volume-x':'volume-2');});
- player.querySelectorAll('.pfu-side-arrow').forEach(function(el){
-  setIcon(el,el.classList.contains('pfu-prev')?'chevron-left':'chevron-right');});
+ player.querySelectorAll('.pfu-side-arrow,.pfu-prev,.pfu-next').forEach(function(el){el.remove();});
  /* remove leftover duplicate/extra controls */
  Array.prototype.slice.call(row.children).forEach(function(k){
-   if([playB,backB,speedB,fwdB,timeS,noteB,spacer,muteB,trB,capB,setW,fsB].indexOf(k)<0)k.remove();});
+   if([playB,backB,speedB,fwdB,timeS,spacer,muteB,capB,fsB].indexOf(k)<0)k.remove();});
  /* note panel, local save */
  var tabs=root.querySelector('.pfu-tabs');
  var note=document.createElement('div');note.className='pf-dj-note';note.hidden=true;
@@ -2708,7 +2654,6 @@ function build(root){
  var ta=note.querySelector('textarea'),key='pf-note-'+id;
  try{ta.value=localStorage.getItem(key)||'';}catch(e){}
  ta.addEventListener('input',function(){try{localStorage.setItem(key,ta.value);}catch(e){}});
- noteB.addEventListener('click',function(){note.hidden=!note.hidden;if(!note.hidden)ta.focus();});
  /* search button + panel over beats/transcript */
  if(tabs&&!tabs.querySelector('.pf-dj-search-btn')){
   var sb=btn('pf-dj-search-btn','Search lesson',lucide('search'));
@@ -2753,11 +2698,10 @@ function build(root){
    if(!out.children.length)out.innerHTML='<p class="pf-dj-search-none">No matches in this lesson</p>';
   });
  }
- /* tap canvas toggles play, arrows show briefly on touch */
+ /* tap canvas toggles play */
  var canvas=root.querySelector('.studio-canvas');
  if(canvas)canvas.addEventListener('click',function(ev){
-  if(ev.target.closest('.playerbar,.pfu-side-arrow,.pf-dj-close'))return;
-  player.classList.add('pfu-show-arrows');setTimeout(function(){player.classList.remove('pfu-show-arrows');},2000);
+  if(ev.target.closest('.playerbar,.pf-dj-close'))return;
   if(window.studioTogglePlay)window.studioTogglePlay(id);});
  /* NEW generic seek: sole owner. Modern Udemy bar, click/drag exact,
     hover never seeks, paused state preserved, timestamp from virtual time. */
@@ -2902,11 +2846,22 @@ function build(root){
   /* NEW: every other lesson-body section moves into exactly one panel,
      so tabs truly replace content and nothing duplicates below. */
   var main=root.closest('.lesson-main');
+  /* Lesson text cards: right column section after course content only.
+     Resources keeps resources + NEXT LESSON only. */
+  var sidebar=document.querySelector('.pfu-sidebar');
+  var rightText=null;
+  if(sidebar){
+   rightText=sidebar.querySelector('.pf-dj-lesson-text');
+   if(!rightText){rightText=document.createElement('section');
+    rightText.className='pf-dj-lesson-text';
+    rightText.setAttribute('aria-label','Lesson text');
+    sidebar.appendChild(rightText);}}
   if(main&&overview){
    var extras=[];
    main.querySelectorAll('.learn-card,.transcript-card,.flow-embed,.pf-section-header,.lesson-feedback,.chips').forEach(function(el){
     if(!panels.contains(el)&&!player.contains(el))extras.push(el);});
    extras.forEach(function(el){
+    if(rightText&&rightText.contains(el))return;
     var head=(el.textContent||'').trim().slice(0,40);
     var target=overview;
     if(el.classList.contains('transcript-card'))target=transcript||overview;
@@ -2914,6 +2869,11 @@ function build(root){
     if(el.classList.contains('pf-section-header')){
      var nxt=el.nextElementSibling;
      if(/^(Sources|Next lesson)/.test(head)&&sources){sources.appendChild(el);if(nxt&&nxt.classList.contains('pf-card'))sources.appendChild(nxt);return;}
+     if(/^(Real-World Example|What you have learnt)/.test(head)&&rightText){
+      if(rightText.contains(el))return;
+      rightText.appendChild(el);
+      if(nxt&&nxt.classList.contains('pf-card'))rightText.appendChild(nxt);
+      return;}
     }
     if(target&&!target.contains(el))target.appendChild(el);
    });
@@ -2929,11 +2889,20 @@ function build(root){
    if(el===player||el===tabs||el===panels||el.tagName==='SCRIPT')return;
    if(el.classList.contains('pf-dj-search'))return;
    if(el.classList.contains('fw-card')&&overview){overview.appendChild(el);return;}
-   if((el.classList.contains('dive-deeper')||el.classList.contains('upnext'))&&sources){sources.appendChild(el);return;}
+   if(el.classList.contains('dive-deeper')&&rightText){rightText.appendChild(el);return;}
+   if(el.classList.contains('upnext')&&sources){sources.appendChild(el);return;}
    el.remove();});
-  if(main)Array.prototype.slice.call(main.children).forEach(function(el){
-   if(el.classList.contains('pf-card')&&sources)sources.appendChild(el);});
-  if(overview&&sources)overview.querySelectorAll('.lesson-feedback').forEach(function(el){sources.appendChild(el);});
+  /* Stale sweep deleted: it sent every remaining lesson pf-card to
+     Resources. Remaining lesson text goes right column; the duplicate
+     Listen pf-player-card is stale and removed. */
+  if(main)main.querySelectorAll('.pf-card').forEach(function(el){
+   if(panels.contains(el)||player.contains(el))return;
+   if(rightText&&rightText.contains(el))return;
+   if(el.classList.contains('pf-player-card')){el.remove();return;}
+   if(rightText)rightText.appendChild(el);});
+  if(rightText&&overview)overview.querySelectorAll('.lesson-feedback').forEach(function(el){
+   if(!rightText.contains(el))rightText.appendChild(el);});
+  if(sources)sources.querySelectorAll(':scope > .pf-player-card').forEach(function(el){el.remove();});
   var saveBtn=btn('pf-dj-save-note','Save note','Save note');
   var savedMsg=document.createElement('span');savedMsg.className='pf-dj-note-saved';
   saveBtn.addEventListener('click',function(){
@@ -3036,12 +3005,11 @@ function build(root){
      if(first&&first.length>txt.length)cell.textContent=first.trim();}});
    /* truncated amount in beat note itself: restore full amount named
       elsewhere in the same lesson (e.g. EUR 1. -> EUR 1.2 million) */
-   var full=(root.textContent||'').match(/\b(EUR|USD|GBP)\s+(\d+)\.(\d+)\s+million\b/);
+   var full=((main||root).textContent||'').match(/\b(EUR|USD|GBP)\s+(\d+)\.(\d+)\s+million\b/);
    if(full){
-    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+    var walker=document.createTreeWalker(main||root,NodeFilter.SHOW_TEXT);var n;
     var re=new RegExp('\\b'+full[1]+'\\s+'+full[2]+'(?:\\.(?!\\d)|(?![\\d.,]))','g');
     while((n=walker.nextNode())){
-     if(n.parentElement&&n.parentElement.tagName==='SCRIPT')continue;
      var v=n.nodeValue.replace(re,full[1]+' '+full[2]+'.'+full[3]+' million');
      if(v!==n.nodeValue)n.nodeValue=v;}}
    repairAmounts(root);
