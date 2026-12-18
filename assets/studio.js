@@ -2532,30 +2532,29 @@ el.classList.contains('studio-loading')||
  capB.addEventListener('click',function(){var on=player.classList.toggle('pf-dj-cap-on');capB.setAttribute('aria-pressed',on?'true':'false');syncCaption();});
  player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
  var djCap=document.createElement('div');djCap.className='pf-dj-caption';djCap.setAttribute('aria-live','polite');player.appendChild(djCap);
+ var trParas=[]; /* sole paragraph timing map: caption + transcript share it */
  function syncCaption(){
   if(!player.classList.contains('pf-dj-cap-on')){if(djCap.textContent)djCap.textContent='';return;}
   var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
   var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
   var text='';
-  /* one current transcript line only, same timing map as transcript
-     word highlight, synced to audio currentTime on play/pause/seek */
-  if(typeof trLines!=='undefined'&&trLines.length){
-   var lastT1=parseFloat(trLines[trLines.length-1].dataset.t1)||0;
+  /* current paragraph in full, same timing map as transcript highlight,
+     driven only by audio.currentTime: play/pause/seek/speed stay in sync */
+  if(trParas.length){
+   var lastT1=parseFloat(trParas[trParas.length-1].dataset.t1)||0;
    var vv=(st.total&&lastT1)?v*lastT1/st.total:v;
-   var idx=0;trLines.forEach(function(el,i){if(vv>=parseFloat(el.dataset.t0))idx=i;});
-   text=(trLines[idx].textContent||'').replace(/\s+/g,' ').trim();
+   var idx=0;trParas.forEach(function(el,i){if(vv>=parseFloat(el.dataset.t0))idx=i;});
+   text=(trParas[idx].textContent||'').replace(/\s+/g,' ').trim();
+   djCap.dataset.pfParaIdx=idx;
   }else{
    var beats=(st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
    var beat=beats[0];beats.forEach(function(b){if(v>=(b.t0||0))beat=b;});
-   if(beat){var sents=splitSents((beat.note||beat.title||'').trim());
-    var span=(beat.t1||beat.t0||0)-(beat.t0||0);
-    var frac=span>0?Math.max(0,Math.min(0.999,(v-(beat.t0||0))/span)):0;
-    text=(sents[Math.floor(frac*sents.length)]||'').trim();}
+   if(beat)text=(beat.note||beat.title||'').replace(/\s+/g,' ').trim();
   }
   if(djCap.textContent!==text)djCap.textContent=text;
  }
  window.studioToggleCaptions=function(){capB.click();};
- if(audio)['timeupdate','seeked','play','pause'].forEach(function(e){audio.addEventListener(e,syncCaption);});
+ if(audio)['timeupdate','seeked','seeking','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCaption);});
  if(audio)audio.addEventListener('ratechange',syncCaption);
  setInterval(syncCaption,100);
  [playB,backB,speedB,fwdB,timeS,spacer,muteB,capB,fsB].forEach(function(k){if(k)row.appendChild(k);});
@@ -2852,15 +2851,16 @@ el.classList.contains('studio-loading')||
    var name=b.textContent.trim();if(!panelMap[name])return;
    var fresh=b.cloneNode(true);b.replaceWith(fresh);
    fresh.addEventListener('click',function(){showPanel(name);});});
-  /* NEW transcript sync: sentence lines, exact highlight + centre
-     autoscroll only while Transcript open; manual scroll not fought. */
-  var trLines=[],trOpen=false,manualUntil=0,lastLine=-1;
+  /* Transcript sync: current paragraph highlighted and scrolled to the
+     top of the panel (just below player/tabs) on every control change. */
+  var trLines=[],trOpen=false,lastLine=-1,lastPara=-1;
   (function buildTranscript(){
    if(!transcript)return;
    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
    var beats=(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
    if(!beats.length)return;
    var host=transcript.querySelector('.transcript')||transcript;
+   host.classList.add('pf-dj-tr-host');
    var scene=(st.data&&st.data.scenes&&st.data.scenes[0])||{};
    var full=((scene.transcript||host.textContent||'')+'').replace(/\s+/g,' ').trim();
    host.innerHTML='';
@@ -2889,6 +2889,10 @@ el.classList.contains('studio-loading')||
     var totalChars=sents.reduce(function(a,x){return a+x.length;},0)||1;
     var cursor=b.t0||0,span=(b.t1||b.t0||0)-(b.t0||0);
     if(!(span>0))span=1; /* bad-span last beats census: 2 */
+    var para=document.createElement('p');
+    para.className='pf-dj-tr-para';
+    para.dataset.t0=cursor;para.dataset.t1=cursor+span;
+    host.appendChild(para);trParas.push(para);
     sents.forEach(function(sent){
      var dur=span*sent.length/totalChars;
      var el=document.createElement('span');
@@ -2904,12 +2908,10 @@ el.classList.contains('studio-loading')||
      el.dataset.t0=cursor;el.dataset.t1=cursor+dur;
      (function(at){el.addEventListener('click',function(){
       if(window.studioSeekVirtual&&total())window.studioSeekVirtual(id,Math.round(at/total()*1000));});})(cursor);
-     host.appendChild(el);trLines.push(el);cursor+=dur;});
+     para.appendChild(el);trLines.push(el);cursor+=dur;});
    });
-   transcript.addEventListener('scroll',function(){
-    if(!transcript.__pfDjAuto)manualUntil=Date.now()+4000;},{passive:true});
   })();
-  function syncTranscript(){
+  function syncTranscript(force){
    if(!trLines.length)return;
    var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
    var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
@@ -2922,6 +2924,14 @@ el.classList.contains('studio-loading')||
     lastLine=idx;
     transcript.dataset.pfTrIdx=idx;
    }
+   var pIdx=0;
+   trParas.forEach(function(el,i){if(v>=parseFloat(el.dataset.t0))pIdx=i;});
+   var paraChanged=pIdx!==lastPara;
+   if(paraChanged){
+    trParas.forEach(function(el,i){el.classList.toggle('pf-dj-tr-para-on',i===pIdx);});
+    lastPara=pIdx;
+    transcript.dataset.pfParaIdx=pIdx;
+   }
    var words=trLines[idx]?trLines[idx].querySelectorAll('.pf-dj-tr-word'):[];
    var wIdx=-1;words.forEach(function(w,i){if(v>=parseFloat(w.dataset.t0))wIdx=i;});
    if(wIdx!==syncTranscript._w||idx!==syncTranscript._l){
@@ -2930,20 +2940,21 @@ el.classList.contains('studio-loading')||
     syncTranscript._w=wIdx;syncTranscript._l=idx;
     transcript.dataset.pfWordIdx=wIdx;
    }
-   if(!trOpen||Date.now()<manualUntil)return;
-   var el=trLines[idx];if(!el)return;
-   var target=el.offsetTop-transcript.clientHeight/2+el.offsetHeight/2;
-   if(Math.abs(transcript.scrollTop-target)>4){
-    transcript.__pfDjAuto=true;
-    transcript.scrollTop=Math.max(0,target);
-    setTimeout(function(){transcript.__pfDjAuto=false;},80);}
+   if(!trOpen||(!paraChanged&&!force))return;
+   var para=trParas[pIdx];if(!para)return;
+   /* active paragraph at panel top, just below player/tabs */
+   var target=transcript.scrollTop+(para.getBoundingClientRect().top-transcript.getBoundingClientRect().top)-10;
+   if(Math.abs(transcript.scrollTop-target)>2)transcript.scrollTop=Math.max(0,target);
   }
   var origShow=showPanel;
   showPanel=function(name){origShow(name);trOpen=(name==='Transcript');
-   if(trOpen){lastLine=-1;manualUntil=0;setTimeout(syncTranscript,60);}};
-  if(audio)['timeupdate','seeked','seeking','play','pause','ratechange','ended'].forEach(function(e){
-   audio.addEventListener(e,syncTranscript);});
-  setInterval(syncTranscript,100);
+   if(trOpen){lastPara=-1;requestAnimationFrame(function(){syncTranscript(true);});
+    setTimeout(function(){syncTranscript(true);},80);}};
+  if(audio)['timeupdate','play','pause','ratechange','ended'].forEach(function(e){
+   audio.addEventListener(e,function(){syncTranscript(false);});});
+  if(audio)['seeked','seeking'].forEach(function(e){
+   audio.addEventListener(e,function(){syncTranscript(true);});});
+  setInterval(function(){syncTranscript(false);},100);
   /* amount repair: decimal splits + truncated scene table cells */
   repairAmounts(root);
   (function(){
@@ -3029,6 +3040,30 @@ el.classList.contains('studio-loading')||
     if(nextHref)nav.appendChild(nextBtn('pf-dj-next-side'));
     sidebar.insertBefore(nav,sidebar.firstChild);}
   })();
+  /* Module position: short small pill, Inter, dark on light */
+  document.querySelectorAll('.pf-book-position').forEach(function(el){
+   var t=(el.textContent||'').replace(/\s+/g,' ');
+   var m=t.match(/Module\s+(\d+)\s+of\s+(\d+)/),l=t.match(/Lesson\s+(\d+)\s+of\s+(\d+)/),pos=t.match(/Position\s+(\d+)\s+of\s+(\d+)/);
+   if(!m)return;
+   el.className='pf-dj-module-pill';
+   el.textContent='Module '+m[1]+'/'+m[2]+(l?' \u00b7 Lesson '+l[1]+'/'+l[2]:'')+(pos?' \u00b7 '+pos[1]+'/'+pos[2]:'');
+   el.setAttribute('aria-label',t.trim());});
+  /* PTH logo crown restored in lesson header (sole owner) */
+  document.querySelectorAll('.pfu-brand').forEach(function(b){
+   b.querySelectorAll('.pfu-premium-pill').forEach(function(x){x.remove();});
+   if(!b.querySelector('.pf-logo-mark'))b.innerHTML='<span class="pf-logo-mark" aria-label="Payments Training Hub"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8l5 4 8-7 8 7 5-4-2 10H9L7 8z" fill="#F5C542"/><path d="M8 21c4-2 8-2 12 1 4-3 8-3 12-1v5c-4-2-8-2-12 1-4-3-8-3-12-1v-5z" fill="#fff"/></svg></span>';
+   b.setAttribute('aria-label','Payments Training Hub home');b.title='Home';if(!b.getAttribute('href'))b.setAttribute('href','../');});
+  /* Lesson header: chapter number + name, then lesson title (ch1s5 style) */
+  (function(){
+   var tt=document.querySelector('.pfu-top-title');if(!tt)return;
+   var mod=null;
+   document.querySelectorAll('.lesson-main a[href*="chapters/"]').forEach(function(a){
+    var t=(a.textContent||'').replace(/\s+/g,' ').trim();
+    if(/^Module\s+\d+\s*:/.test(t)&&!mod)mod=t;});
+   var h1=document.querySelector('.lesson-main h1');
+   var title=h1?(h1.textContent||'').trim():'';
+   if(mod)tt.textContent=mod+(title?' \u00b7 '+title:'');
+   tt.title=tt.textContent;})();
   showPanel('Overview');
   window.studioOpenTranscript=function(){showPanel('Transcript');};
  }
