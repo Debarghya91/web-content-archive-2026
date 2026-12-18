@@ -9,19 +9,21 @@
 .pf-pr-toggle button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(20,33,61,.16)}
 .pf-pr-save{color:#047857;font-weight:800;font-size:13px;margin-left:6px}
 .pf-pr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;text-align:left}
-.pf-pricing-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;position:relative;transition:transform .3s,box-shadow .3s}
-.pf-pricing-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(20,33,61,.12)}
+.pf-pricing-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;position:relative;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s}
+.pf-pricing-card:hover{transform:scale(1.04);z-index:2}
 .pf-pricing-card.pf-pr-best{border:2px solid var(--blue);box-shadow:0 22px 48px rgba(29,78,216,.18);padding-top:44px;margin:-14px 0}
 .pf-pr-strip{position:absolute;top:0;left:0;right:0;background:var(--blue);color:#fff;text-align:center;font-size:12px;font-weight:800;letter-spacing:.16em;padding:8px;border-radius:18px 18px 0 0}
 .pf-pr-plan{display:inline-block;align-self:flex-start;background:#eff6ff;color:var(--blue);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .pf-pricing-card h3{font-size:22px;margin:14px 0 4px;color:var(--ink)}
-.pf-pr-price{font-size:38px;font-weight:800;color:var(--ink);margin:8px 0 2px;transition:opacity .25s}
+.pf-pr-price{font-size:38px;font-weight:800;color:var(--ink);margin:8px 0 2px;font-variant-numeric:tabular-nums}
 .pf-pricing-reel .pf-pr-price s{font-size:18px;color:#64748b!important;font-weight:600;margin-right:8px}
 .pf-pr-per{color:var(--mut);font-size:14px;margin:0 0 12px}
 .pf-pr-desc{color:var(--mut);line-height:1.55;margin:0 0 18px;min-height:72px}
-.pf-pr-cta{display:block;text-align:center;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:800;padding:14px 16px;border-radius:12px;transition:background .25s,transform .25s}
+.pf-pr-cta{display:block;text-align:center;background:var(--ink);color:#fff!important;text-decoration:none;font-weight:800;padding:14px 16px;border-radius:12px;transition:transform .15s ease,filter .2s}
 .pf-pr-best .pf-pr-cta{background:var(--blue)}
-.pf-pr-cta:hover{transform:translateY(-1px)}
+.pf-pr-cta:hover{filter:brightness(1.07)}
+.pf-pr-cta:active{transform:scale(.98)}
+.pf-pr-cta:focus-visible,.pf-pr-toggle button:focus-visible,.pf-pr-replay:focus-visible{outline:2px solid #2052cc;outline-offset:3px}
 .pf-pr-group{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#64748b;margin:24px 0 12px}
 .pf-pr-feats{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .pf-pr-feats li{display:flex;gap:10px;align-items:flex-start;color:#1e293b;line-height:1.45;font-size:15px}
@@ -40,4 +42,13 @@
 .pf-pr-reassure svg{width:19px;height:19px;stroke:#047857;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pa-owned-card .pf-pr-price,.pa-owned-card .pf-pr-per{display:none!important}
 @media(max-width:860px){.pf-pr-grid{grid-template-columns:1fr}.pf-pricing-card.pf-pr-best{margin:0}.pf-pr-desc{min-height:0}.pf-pricing-reel{padding:32px 16px 26px}}
-@media(prefers-reduced-motion:reduce){.pf-pricing-reel *{transition:none!important}}
+/* Prototype price animation: countdown, strike draw, savings pill. */
+.pf-pr-replay{display:block;margin:-16px auto 26px;font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid #bfdbfe;border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s,border-color .2s}
+.pf-pr-replay:hover{background:#eff6ff;border-color:#2052cc}
+.pf-pr-anim .pf-pr-price s{position:relative;text-decoration:none;font-variant-numeric:tabular-nums}
+.pf-pr-anim .pf-pr-price s.struck::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:left;animation:pf-pr-strike .45s ease-out forwards}
+@keyframes pf-pr-strike{to{transform:scaleX(1)}}
+.pf-pr-savings{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:8px 0 2px;min-height:30px;font-size:14px;font-weight:700;color:#047857;background:rgba(5,150,105,.1);padding:6px 12px;border-radius:999px;opacity:0;transform:translateY(4px);transition:opacity .4s ease,transform .4s ease}
+.pf-pr-savings.show{opacity:1;transform:none}
+.pa-owned-card .pf-pr-savings{display:none!important}
+@media(prefers-reduced-motion:reduce){.pf-pricing-reel *,.pf-pricing-reel *::after{transition:none!important;animation:none!important}.pf-pricing-card:hover{transform:none}}
