@@ -2785,15 +2785,19 @@ el.classList.contains('studio-loading')||
   var transcript=document.getElementById('studio-transcript-details-'+id);
   var overview=root.querySelector('.pfu-overview');
   note.hidden=false;
-  /* Course content: sole place is its tab after Overview. Beat list
-     moves out of the sidebar; sidebar head/Resources link and menu
-     entry deleted, no other tab/place carries it. */
+  /* Course content: tab after Overview on mobile and desktop, AND
+     right pane kept on desktop. Tab list is a clone with seek clicks;
+     sidebar original stays untouched. */
   var course=document.createElement('div');course.className='pf-dj-course';
   var side0=document.querySelector('.pfu-sidebar');
   if(side0){
-   side0.querySelectorAll('.pfu-beat').forEach(function(b){course.appendChild(b);});
-   side0.querySelectorAll('.pfu-side-head,.pfu-side-res').forEach(function(el){el.remove();});
-   side0.removeAttribute('aria-label');}
+   side0.querySelectorAll('.pfu-beat').forEach(function(b){
+    var c=b.cloneNode(true);
+    c.addEventListener('click',function(){
+     var t=parseFloat(b.dataset.t)||0;
+     if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.max(0,Math.min(999,t/djTotal()*1000)));
+     if(audio&&audio.paused){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});}});
+    course.appendChild(c);});}
   document.querySelectorAll('.pfu-menu button').forEach(function(b){
    if((b.textContent||'').trim()==='Course content')b.remove();});
   var ccTab=btn('','','Course content');ccTab.removeAttribute('aria-label');ccTab.removeAttribute('title');
