@@ -640,9 +640,9 @@ function paRenderCheckoutSummary(){
   var sn=document.getElementById('pth-co-sticky-name'); if(sn) sn.textContent=b.name;
   var stot=document.getElementById('pth-co-sticky-total');
   var signedIn=document.documentElement.classList.contains('pth-signed-in');
-  if(stot) stot.textContent=signedIn&&!b.price_placeholder?('₹'+Number(b.price_inr).toLocaleString('en-IN')):'';
+  if(stot) stot.textContent=!b.price_placeholder?('₹'+Number(b.price_inr).toLocaleString('en-IN')):'';
   var sm=document.getElementById('pth-co-sticky-meta');
-  if(sm) sm.textContent=signedIn?'1 year \u00b7 instant access':'Sign in to see price';
+  if(sm) sm.textContent='1 year \u00b7 instant access';
   var sb=document.getElementById('pth-co-sticky-btn');
   if(sb){ sb.textContent=signedIn?'Pay securely':'Sign in';
     sb.onclick=function(){
