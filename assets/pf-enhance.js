@@ -232,18 +232,6 @@ function paUiStyles(){
     'html.pf-dark .pa-ui-rail-collapse{color:#93C5FD;}',
     'html.pf-dark .pa-ui-rail-restore{background:#111827;border-color:#374151;color:#E5E7EB;}',
     'html.pf-dark .pa-ui-drawer-restore{background:#1F2937;border-color:#374151;color:#E5E7EB;}',
-    /* Player first (8 Dec 2026): hide the huge group hero picture on
-       lessons and, on desktop, visually order the existing player
-       card (List style) or studio (Canvas style) right after the
-       title. CSS only: no DOM moves, studio display is never forced,
-       so List still shows the compact card and Canvas the studio. */
-    '.lesson-main .pf-group-img{display:none;}',
-    '@media (min-width:961px){',
-    '.lesson-main{display:flex;flex-direction:column;}',
-    '.lesson-main>.pf-style-bar,.lesson-main>.pf-topbar-card{order:-3;}',
-    '.lesson-main>h1{order:-2;}',
-    '.lesson-main>.pf-player-card,.lesson-main>.studio{order:-1;}',
-    '}'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'pa-ui-styles';
