@@ -1352,10 +1352,79 @@ function paBuyPromptGuard(href){
   if(paBuyPromptHasSession()) return true;
   return !paBuyPromptShow(href);
 }
+/* ===== Smaller-course pricing first, once per session (19 Dec 2026) =====
+   Sole owner of smaller-course buy routing. First smaller-course buy in a
+   browser session goes clearly to Pricing with that course selected, so the
+   buyer can compare it with Integrated and All-in-One before checkout.
+   Pricing itself marks the session as seen; later smaller buys go direct.
+   Integrated and All-in-One are unchanged. Owned links become Open and are
+   never intercepted. */
+var PA_PRICING_SEEN_KEY = 'pth-pricing-seen-v1';
+var PA_SMALLER_BUNDLES = {
+  'career-vault':'Career Vault','group-1':'Group 1','group-2':'Group 2',
+  'group-3':'Group 3','group-4':'Group 4','group-5':'Group 5',
+  'studio':'BA/PO Studio','simulator':'Payment Simulator',
+  'investigation-lab':'Investigation Lab','practice':'Practice Experiences',
+  'interview':'Interview Ready'
+};
+function paPricingSeen(){
+  try{ return window.sessionStorage.getItem(PA_PRICING_SEEN_KEY) === '1'; }catch(e){ return true; }
+}
+function paMarkPricingSeen(){
+  try{ window.sessionStorage.setItem(PA_PRICING_SEEN_KEY,'1'); return true; }catch(e){ return false; }
+}
+function paIsPricingPage(){ return /(^|\/)pricing(\.html)?$/.test(window.location.pathname); }
+function paIsPaymentPage(){ return /(^|\/)payment(\.html)?$/.test(window.location.pathname); }
+function paSmallerBundleId(url){
+  var bid = url && url.searchParams ? url.searchParams.get('bundle') : '';
+  return Object.prototype.hasOwnProperty.call(PA_SMALLER_BUNDLES,bid) ? bid : '';
+}
+function paPricingFirstUrl(bid){
+  return '/pricing?selected=' + encodeURIComponent(bid) + '#selected-course';
+}
+function paOwnedForPricingFirst(bid){
+  try{ return typeof paBundleOwned === 'function' && paBundleOwned(bid); }catch(e){ return false; }
+}
+function paShowSelectedPricingCourse(){
+  if(!paIsPricingPage()) return;
+  paMarkPricingSeen();
+  var bid = '';
+  try{ bid = new URL(window.location.href).searchParams.get('selected') || ''; }catch(e){}
+  if(!Object.prototype.hasOwnProperty.call(PA_SMALLER_BUNDLES,bid)) return;
+  if(paOwnedForPricingFirst(bid)) return;
+  if(document.getElementById('pa-selected-course')) return;
+  var main = document.querySelector('main') || document.body;
+  var box = document.createElement('section');
+  box.id = 'pa-selected-course';
+  box.setAttribute('role','status');
+  box.style.cssText = 'background:#FFF7D6;color:#172337;border:2px solid #C9A326;border-radius:14px;padding:18px 20px;margin:18px auto;max-width:980px;box-shadow:0 8px 24px rgba(11,23,42,.12)';
+  var h = document.createElement('h2');
+  h.textContent = 'Before checkout: compare ' + PA_SMALLER_BUNDLES[bid] + ' with the full programme';
+  h.style.cssText = 'margin:0 0 8px;color:#172337;font-size:22px;line-height:1.3';
+  var p = document.createElement('p');
+  p.textContent = 'You selected a smaller course. Please check exactly what it includes against the Integrated Course and All-in-One on this pricing page. When you are sure, use the highlighted Buy button for ' + PA_SMALLER_BUNDLES[bid] + ' below and checkout will open next. You will not be sent back here again in this session.';
+  p.style.cssText = 'margin:0;color:#334155;font-size:15px;line-height:1.6';
+  box.appendChild(h); box.appendChild(p);
+  main.insertBefore(box,main.firstChild);
+  var links = document.querySelectorAll('a[href*="payment?bundle=' + bid + '"]');
+  links.forEach(function(a){
+    a.style.outline = '3px solid #C9A326';
+    a.style.outlineOffset = '3px';
+    a.setAttribute('aria-describedby','pa-selected-course');
+  });
+  window.setTimeout(function(){
+    if(paOwnedForPricingFirst(bid)){
+      box.remove();
+      links.forEach(function(a){ a.style.outline=''; a.style.outlineOffset=''; a.removeAttribute('aria-describedby'); });
+      return;
+    }
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  },350);
+}
 function paBuyPromptOnClick(ev){
   if(!ev || ev.defaultPrevented) return;
-  if(typeof ev.button === 'number' && ev.button !== 0) return;
-  if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  if(ev.type === 'click' && typeof ev.button === 'number' && ev.button !== 0) return;
+  if(ev.type === 'auxclick' && ev.button !== 1) return;
   var t = ev.target;
   var a = null;
   while(t && t !== document){
@@ -1365,15 +1434,45 @@ function paBuyPromptOnClick(ev){
   if(!a) return;
   var href = a.getAttribute ? a.getAttribute('href') : null;
   if(!href || (a.hasAttribute && a.hasAttribute('download'))) return;
-  if(a.getAttribute && String(a.getAttribute('target') || '').toLowerCase() === '_blank') return;
   var url;
   try{ url = new URL(href, window.location.href); }catch(e){ return; }
   if(url.origin !== window.location.origin) return;
   if(!/(^|\/)payment(\.html)?$/.test(url.pathname)) return;
-  if(/(^|\/)payment(\.html)?$/.test(window.location.pathname)) return;
+  var bid = paSmallerBundleId(url);
+  if(bid && !paIsPricingPage() && !paIsPaymentPage() && !paOwnedForPricingFirst(bid) && !paPricingSeen()){
+    if(paMarkPricingSeen()){
+      ev.preventDefault();
+      if(ev.stopPropagation) ev.stopPropagation();
+      var target = paPricingFirstUrl(bid);
+      if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1 || String(a.getAttribute('target') || '').toLowerCase() === '_blank'){
+        window.open(target,'_blank','noopener');
+      }else{
+        window.location.href = target;
+      }
+      return;
+    }
+  }
+  if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  if(a.getAttribute && String(a.getAttribute('target') || '').toLowerCase() === '_blank') return;
+  if(paIsPaymentPage()) return;
   if(!paBuyPromptGuard(href)) ev.preventDefault();
 }
-document.addEventListener('click', paBuyPromptOnClick);
+document.addEventListener('click', paBuyPromptOnClick, true);
+document.addEventListener('auxclick', paBuyPromptOnClick, true);
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', paShowSelectedPricingCourse);
+}else{
+  paShowSelectedPricingCourse();
+}
+/* Direct checkout/cart links for a smaller course also visit Pricing once. */
+(function(){
+  if(!paIsPaymentPage() || paPricingSeen()) return;
+  var bid = '';
+  try{ bid = paSmallerBundleId(new URL(window.location.href)); }catch(e){}
+  if(bid && !paOwnedForPricingFirst(bid) && paMarkPricingSeen()){
+    window.location.replace(paPricingFirstUrl(bid));
+  }
+})();
 
 /* ===== Lesson gating: first lesson free, the rest paywall view + buy (17 Nov 2026) ===== */
 /* The first lesson of every module is free to read in full. Every other
