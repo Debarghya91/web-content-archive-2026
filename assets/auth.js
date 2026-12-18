@@ -812,6 +812,10 @@ var PA_ERROR_MESSAGES = {
   EMAIL_CONFIRMATION_RESENT: 'If that email address has an unfinished signup, a confirmation link is on its way. Check your inbox.',
   PASSWORD_RESET_SENT: 'If an account exists for that email address, a password reset link is on its way. Check your inbox, Spam and Promotions folders. If it is in Spam or Promotions, mark it as Not spam, then open the reset link.',
   RESET_LINK_INVALID: 'This password reset link has expired or was already used. Request a new one.',
+  PASSWORD_SAME_AS_OLD: 'Your new password is the same as your current password. Choose a different password.',
+  PASSWORD_WEAK: 'That password is too weak. Choose a stronger password with at least 8 characters, using a mix of letters, numbers and symbols.',
+  PASSWORD_RATE_LIMIT: 'Too many attempts. Wait a few minutes, then try again.',
+  NETWORK_ERROR: 'Could not reach the server. Check your connection and try again.',
   LINK_INVALID: 'That sign-in link has expired or was already used. Request a new emailed code.'
 };
 var PA_SIGNUP_WELCOME_PENDING_KEY = 'pth.welcome.pending.v1';
@@ -1079,9 +1083,21 @@ function paForgotSendReset(){
    learner sees the expired-link message and a way back to request
    a new link. The new password follows the signup rules: at least
    8 characters, typed twice. */
-function paResetMapError(message){
-  var text = String(message || '');
-  if(/expired/i.test(text) || /invalid/i.test(text)) return 'RESET_LINK_INVALID';
+function paResetMapError(error){
+  /* Right error for the right problem: Supabase error code first,
+     then the message text. Same-as-old must never read as a generic
+     failure. Order matters: specific password problems before the
+     broad expired/invalid link check. */
+  var code = String((error && error.code) || '');
+  var text = String((error && error.message) || error || '');
+  if(code === 'same_password' || /different from the old password/i.test(text) ||
+     /same as (your |the )?(current|old) password/i.test(text)) return 'PASSWORD_SAME_AS_OLD';
+  if(code === 'weak_password' || /password.*(too weak|should contain|must contain)/i.test(text)) return 'PASSWORD_WEAK';
+  if(/password should be at least/i.test(text) || /password.*too short/i.test(text)) return 'PASSWORD_TOO_SHORT';
+  if(code.indexOf('rate_limit') !== -1 || /rate limit|too many (requests|attempts)/i.test(text)) return 'PASSWORD_RATE_LIMIT';
+  if(/failed to fetch|network|load failed/i.test(text)) return 'NETWORK_ERROR';
+  if(code === 'session_expired' || code === 'refresh_token_not_found' ||
+     /expired|invalid|session.*(missing|not found)|auth session/i.test(text)) return 'RESET_LINK_INVALID';
   return 'UNKNOWN_ERROR';
 }
 /* Strict recovery gating (13 Nov 2026, live-test defect): the form
@@ -1181,7 +1197,7 @@ function paResetPasswordSubmit(){
       if(!res) return;
       paSignupState.busy = false;
       if(res.error){
-        paSignupShowError('resetError', paResetMapError(res.error.message));
+        paSignupShowError('resetError', paResetMapError(res.error));
         return;
       }
       var form = document.getElementById('resetForm');
@@ -1192,7 +1208,7 @@ function paResetPasswordSubmit(){
       paAuthRefreshState();
     }).catch(function(err){
       paSignupState.busy = false;
-      paSignupShowError('resetError', paResetMapError(err && err.message));
+      paSignupShowError('resetError', paResetMapError(err));
     });
   });
 }
