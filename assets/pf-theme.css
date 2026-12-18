@@ -3785,3 +3785,35 @@ html.pf-dark body.pf-udemy-v4 .pf-dj-course .pfu-beat.pfu-active small{color:#CB
 
 /* Summary box sole owner: light panel, dark text both modes */
 [data-pf-summary-box] :is(p,li,b,strong){color:inherit!important}
+/* UI motion sole owner (reel Dgw94UMBJPl, ale.uiux): ease-out never linear
+   for UI, stagger lists, button press scale .96 spring back, 200-300ms,
+   menus open from their trigger. Continuous motion (marquee, flow lines,
+   progress) stays linear by design. Player, seek, transcript, pricing
+   countdown and tab bar are excluded: their timing is functional. */
+@media (prefers-reduced-motion:no-preference){
+:root{--pf-motion-ease:cubic-bezier(.22,1,.36,1);--pf-motion-spring:cubic-bezier(.34,1.4,.64,1)}
+button:not(.pf-pr-tip):not(.ctrl-btn),.btn,a.btn,.pf-btn-primary,.pth-btn,.pf-pr-cta,summary{
+ transition:transform .28s var(--pf-motion-spring),background-color .22s var(--pf-motion-ease),border-color .22s var(--pf-motion-ease),box-shadow .22s var(--pf-motion-ease),filter .22s var(--pf-motion-ease),opacity .22s var(--pf-motion-ease),color .22s var(--pf-motion-ease)}
+button:not(.pf-pr-tip):not(.ctrl-btn):active,.btn:active,a.btn:active,.pf-btn-primary:active,.pth-btn:active,.pf-pr-cta:active{
+ transform:scale(.96);transition-duration:.12s;transition-timing-function:var(--pf-motion-ease)}
+.player button:active,.pf-dj-tabs button:active{transform:none}
+a{transition:color .22s var(--pf-motion-ease),opacity .22s var(--pf-motion-ease)}
+@keyframes pf-motion-rise{from{opacity:.01;transform:translateY(8px)}to{opacity:1;transform:none}}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):not(.pf-pricing-card){
+ animation:pf-motion-rise .28s var(--pf-motion-ease) backwards}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(2){animation-delay:35ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(3){animation-delay:70ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(4){animation-delay:105ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(5){animation-delay:140ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(6){animation-delay:175ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(7){animation-delay:210ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(n+8){animation-delay:245ms}
+@keyframes pf-motion-menu{from{opacity:.01;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+[role="menu"],.dropdown-menu,.pf-menu,[popover]:popover-open{
+ transform-origin:top right;animation:pf-motion-menu .22s var(--pf-motion-ease)}
+dialog[open]{transform-origin:center;animation:pf-motion-menu .24s var(--pf-motion-ease)}
+details>summary{transition:color .22s var(--pf-motion-ease),background-color .22s var(--pf-motion-ease)}
+}
+@media (prefers-reduced-motion:reduce){
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card){animation:none!important;opacity:1!important;transform:none!important}
+}
