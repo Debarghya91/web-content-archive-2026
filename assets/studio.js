@@ -1050,22 +1050,6 @@ function studioRefresh(sampleId, tOverride){
   studioAlignApply(sampleId, t);
   studioWriteCaption(sampleId, t);
   var V = st.starts[st.scene] + t;
-  var tm = document.getElementById('studio-time-' + sampleId);
-  if(tm && typeof fmtTime === 'function') tm.textContent = fmtTime(V) + ' / ' + fmtTime(st.total);
-  /* Listen card display (15 Nov 2026, fix round 2): this refresh writes
-     it as well as the lesson-page wire script. The polish round made
-     the wire script the sole writer, and the live retest then showed
-     the Listen display stuck at 0:00 on all three sampled lessons
-     while this timeline advanced, although the wire script is valid
-     and listens to the same element. Both writers read the same audio
-     clock and, on a single-scene lesson, the same position, so they
-     agree; the redundancy means the display moves even if one writer
-     is ever silenced. The slider write keeps the focus guard: the
-     wire script owns the slider while it is being dragged. */
-  var lt = document.getElementById('pf-audio-time-' + sampleId);
-  if(lt && typeof fmtTime === 'function') lt.textContent = fmtTime(V) + ' / ' + fmtTime(st.total);
-  var ls = document.getElementById('pf-audio-slider-' + sampleId);
-  if(ls && document.activeElement !== ls) ls.value = V;
   studioSyncStepButtons(sampleId);
 }
 /* Alignment fix (8 Dec 2026): deterministic field auto-map for beats
@@ -2719,8 +2703,11 @@ el.classList.contains('studio-loading')||
    slider.value=Math.round(frac*1000);
    slider.style.setProperty('--pfu-seek',(frac*100)+'%');
    prog.style.setProperty('--pfu-seek',(frac*100)+'%');}
-  function fmtT(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
-  function syncSeek(){if(!dragging&&total())paint(virt()/total());if(timeS&&total())timeS.textContent=fmtT(virt())+' / '+fmtT(total());}
+  function fmtT(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
+  function fmtTotal(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
+  function syncSeek(){if(!dragging&&total())paint(virt()/total());
+   if(timeS&&total()){var label=fmtT(virt())+' / '+fmtTotal(total());
+    if(timeS.textContent!==label)timeS.textContent=label;}}
   function fracAt(ev){var r=prog.getBoundingClientRect();
    return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;}
   var blobUrl=null,blobPromise=null;
