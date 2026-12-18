@@ -2543,7 +2543,10 @@ el.classList.contains('studio-loading')||
    try{localStorage.setItem('pf-cap-size',String(capSize));}catch(e){}});
   djCap.appendChild(fb);});
  player.appendChild(djCap);
- var trParas=[],ensureTranscript=null; /* sole paragraph timing map: caption + transcript share it.
+ var trParas=[],ensureTranscript=null,djCapManual=false;
+ function djTotal(){var st=window.PA_STUDIOS&&PA_STUDIOS[id];return st&&st.total?st.total:0;}
+ ['wheel','touchmove'].forEach(function(e){djCap.addEventListener(e,function(){djCapManual=true;},{passive:true});});
+ djCap.addEventListener('click',function(ev){ev.stopPropagation();}); /* sole paragraph timing map: caption + transcript share it.
     ensureTranscript is assigned in the tabs block and builds lazily:
     lock-first gating can delay core studioInit (PA_STUDIOS) past this
     build, which previously left transcript/captions permanently empty. */
@@ -2559,7 +2562,7 @@ el.classList.contains('studio-loading')||
    var lastT1=parseFloat(trParas[trParas.length-1].dataset.t1)||0;
    var vv=(st.total&&lastT1)?v*lastT1/st.total:v;
    var idx=0;trParas.forEach(function(el,i){if(vv>=parseFloat(el.dataset.t0))idx=i;});
-   text=(trParas[idx].textContent||'').replace(/\s+/g,' ').trim();
+   text=(trParas[idx].textContent||'').replace(/^\s*\d+:\d{2}\s*/,'').replace(/\s+/g,' ').trim();
    var p0=parseFloat(trParas[idx].dataset.t0)||0,p1=parseFloat(trParas[idx].dataset.t1)||p0;
    djCap.dataset.pfParaFrac=(p1>p0)?Math.max(0,Math.min(1,(vv-p0)/(p1-p0))):0;
    djCap.dataset.pfParaIdx=idx;
@@ -2568,9 +2571,11 @@ el.classList.contains('studio-loading')||
    var beat=beats[0];beats.forEach(function(b){if(v>=(b.t0||0))beat=b;});
    if(beat)text=(beat.note||beat.title||'').replace(/\s+/g,' ').trim();
   }
-  if(djCapText.textContent!==text)djCapText.textContent=text;
+  if(djCapText.textContent!==text){djCapText.textContent=text;djCapManual=false;}
+  /* caption paragraph small + user-scrollable: auto-scroll inside the
+     paragraph only until the learner scrolls it manually */
   var fr=parseFloat(djCap.dataset.pfParaFrac)||0;
-  if(djCap.scrollHeight>djCap.clientHeight)djCap.scrollTop=(djCap.scrollHeight-djCap.clientHeight)*fr;
+  if(!djCapManual&&djCap.scrollHeight>djCap.clientHeight)djCap.scrollTop=(djCap.scrollHeight-djCap.clientHeight)*fr;
  }
  window.studioToggleCaptions=function(){capB.click();};
  if(audio)['timeupdate','seeked','seeking','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCaption);});
@@ -2780,7 +2785,21 @@ el.classList.contains('studio-loading')||
   var transcript=document.getElementById('studio-transcript-details-'+id);
   var overview=root.querySelector('.pfu-overview');
   note.hidden=false;
-  var panelMap={Overview:overview,Transcript:transcript,Notes:note,Resources:sources};
+  /* Course content: sole place is its tab after Overview. Beat list
+     moves out of the sidebar; sidebar head/Resources link and menu
+     entry deleted, no other tab/place carries it. */
+  var course=document.createElement('div');course.className='pf-dj-course';
+  var side0=document.querySelector('.pfu-sidebar');
+  if(side0){
+   side0.querySelectorAll('.pfu-beat').forEach(function(b){course.appendChild(b);});
+   side0.querySelectorAll('.pfu-side-head,.pfu-side-res').forEach(function(el){el.remove();});
+   side0.removeAttribute('aria-label');}
+  document.querySelectorAll('.pfu-menu button').forEach(function(b){
+   if((b.textContent||'').trim()==='Course content')b.remove();});
+  var ccTab=btn('','','Course content');ccTab.removeAttribute('aria-label');ccTab.removeAttribute('title');
+  var ovTab=[].slice.call(tabs.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='Overview';})[0];
+  if(ovTab)ovTab.insertAdjacentElement('afterend',ccTab);else tabs.appendChild(ccTab);
+  var panelMap={Overview:overview,'Course content':course,Transcript:transcript,Notes:note,Resources:sources};
   Object.keys(panelMap).forEach(function(k){
    var el=panelMap[k];if(!el)return;
    el.classList.add('pf-dj-panel');el.dataset.pfPanel=k;
@@ -2873,6 +2892,33 @@ el.classList.contains('studio-loading')||
   /* Transcript sync: current paragraph highlighted and scrolled to the
      top of the panel (just below player/tabs) on every control change. */
   var trLines=[],trOpen=false,lastLine=-1,lastPara=-1;
+  var trFollow=true,trProgrammatic=false,trReturn=null;
+  if(transcript){
+   var trBar=document.createElement('div');trBar.className='pf-dj-tr-bar';
+   trBar.innerHTML='<span class="pf-dj-tr-handle" aria-hidden="true"></span><span class="pf-dj-tr-title">Transcript</span>';
+   var trExpand=btn('pf-dj-tr-expand','Expand transcript','Expand');
+   trExpand.setAttribute('aria-expanded','false');
+   trExpand.addEventListener('click',function(){
+    var on=transcript.classList.toggle('pf-dj-tr-expanded');
+    trExpand.textContent=on?'Collapse':'Expand';
+    trExpand.setAttribute('aria-expanded',on?'true':'false');
+    if(trFollow)syncTranscript(true);});
+   trBar.appendChild(trExpand);
+   transcript.insertBefore(trBar,transcript.firstChild);
+   trReturn=btn('pf-dj-tr-return','Return to current line','Return to current line');
+   trReturn.hidden=true;
+   trReturn.addEventListener('click',function(){trFollow=true;trReturn.hidden=true;syncTranscript(true);});
+   transcript.appendChild(trReturn);
+   ['wheel','touchmove'].forEach(function(e){
+    transcript.addEventListener(e,function(){if(trOpen&&!trProgrammatic){trFollow=false;if(trReturn)trReturn.hidden=false;}},{passive:true});});
+   /* swipe down on the sheet handle closes transcript (bottom sheet) */
+   var swipeY=null;
+   trBar.addEventListener('touchstart',function(ev){swipeY=ev.touches[0].clientY;},{passive:true});
+   trBar.addEventListener('touchend',function(ev){
+    if(swipeY===null)return;
+    var dy=ev.changedTouches[0].clientY-swipeY;swipeY=null;
+    if(dy>60)showPanel('Overview');},{passive:true});
+  }
   ensureTranscript=function(){
    if(!transcript||trParas.length)return;
    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
@@ -2911,6 +2957,15 @@ el.classList.contains('studio-loading')||
     var para=document.createElement('p');
     para.className='pf-dj-tr-para';
     para.dataset.t0=cursor;para.dataset.t1=cursor+span;
+    var ts=document.createElement('button');ts.type='button';ts.className='pf-dj-tr-ts';
+    var tsec=Math.max(0,Math.round(cursor));
+    ts.textContent=Math.floor(tsec/60)+':'+('0'+(tsec%60)).slice(-2);
+    ts.setAttribute('aria-label','Seek to '+ts.textContent);
+    (function(at){ts.addEventListener('click',function(){
+      trFollow=true;if(trReturn)trReturn.hidden=true;
+      if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.round(at/djTotal()*1000));
+      setTimeout(function(){syncTranscript(true);},350);});})(cursor);
+    para.appendChild(ts);
     host.appendChild(para);trParas.push(para);
     sents.forEach(function(sent){
      var dur=span*sent.length/totalChars;
@@ -2926,7 +2981,9 @@ el.classList.contains('studio-loading')||
       el.appendChild(we);el.appendChild(document.createTextNode(' '));wCur+=wDur;});
      el.dataset.t0=cursor;el.dataset.t1=cursor+dur;
      (function(at){el.addEventListener('click',function(){
-      if(window.studioSeekVirtual&&total())window.studioSeekVirtual(id,Math.round(at/total()*1000));});})(cursor);
+      trFollow=true;if(trReturn)trReturn.hidden=true;
+      if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.round(at/djTotal()*1000));
+      setTimeout(function(){syncTranscript(true);},350);});})(cursor);
      para.appendChild(el);trLines.push(el);cursor+=dur;});
    });
    if(trParas.length){lastPara=-1;lastLine=-1;syncCaption();}
@@ -2964,14 +3021,20 @@ el.classList.contains('studio-loading')||
    }
    if(!trOpen)return;
    var para=trParas[pIdx];if(!para)return;
-   /* Active paragraph always at panel top, just below player/tabs.
-      Re-checked every sync (100ms + every control event), not only on
-      paragraph change: layout/font/resize drift after the first scroll
-      previously left it stranded below the top on mobile. */
-   var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
-   if(force||paraChanged||off<0||off>30){
-    var target=transcript.scrollTop+off-10;
-    if(Math.abs(transcript.scrollTop-target)>2)transcript.scrollTop=Math.max(0,target);}
+   /* Hybrid follow (ChatGPT learning-platform pattern): auto-scroll
+      current paragraph to panel top only while following. Manual
+      scroll pauses follow and shows Return to current line; playback
+      and reading positions may differ. Seek/click-seek/Return resume. */
+   if(force)trFollow=true;
+   if(trReturn)trReturn.hidden=trFollow;
+   if(!trFollow)return;
+   var off0=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
+   if(force||paraChanged||off0<0||off0>70){
+    var off=off0;
+    var target=transcript.scrollTop+off-46;
+    trProgrammatic=true;
+    transcript.scrollTop=Math.max(0,target);
+    setTimeout(function(){trProgrammatic=false;},120);}
   }
   var origShow=showPanel;
   showPanel=function(name){origShow(name);trOpen=(name==='Transcript');
