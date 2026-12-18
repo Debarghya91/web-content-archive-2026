@@ -3787,58 +3787,66 @@ html.pf-dark body.pf-udemy-v4 .pf-dj-course .pfu-beat.pfu-active small{color:#CB
 [data-pf-summary-box] :is(p,li,b,strong){color:inherit!important}
 /* UI motion sole owner (reel Dgw94UMBJPl, ale.uiux): ease-out never linear
    for UI, stagger lists, button press scale .96 spring back, menus open
-   from their trigger. Visible by design (18 Dec fix): hero staggers in on
-   load, buttons lift on hover, cards/section headers rise as they scroll
-   into view (scroll-driven, so the animation has not already finished
-   below the fold). Continuous motion (marquee, flow, progress) stays
-   linear. Player, seek, transcript, pricing countdown, tabs excluded. */
+   from their trigger. Strong visible pass (18 Dec, user saw no motion):
+   hero entrance is long and large enough to actually see, hero figure and
+   free pill float continuously, primary CTA shine sweeps, hover lifts are
+   big, cards rise on scroll-in. Continuous ambient motion means motion is
+   visible whenever he looks, not only in the first 0.65s of load.
+   Player, seek, transcript, pricing countdown, tabs excluded. */
 @media (prefers-reduced-motion:no-preference){
 :root{--pf-motion-ease:cubic-bezier(.22,1,.36,1);--pf-motion-spring:cubic-bezier(.34,1.4,.64,1)}
 button:not(.pf-pr-tip):not(.ctrl-btn),.btn,a.btn,.pf-btn-primary,.pth-btn,.pf-pr-cta,summary{
- transition:transform .28s var(--pf-motion-spring),background-color .22s var(--pf-motion-ease),border-color .22s var(--pf-motion-ease),box-shadow .22s var(--pf-motion-ease),filter .22s var(--pf-motion-ease),opacity .22s var(--pf-motion-ease),color .22s var(--pf-motion-ease)}
+ transition:transform .3s var(--pf-motion-spring),background-color .22s var(--pf-motion-ease),border-color .22s var(--pf-motion-ease),box-shadow .3s var(--pf-motion-ease),filter .22s var(--pf-motion-ease),opacity .22s var(--pf-motion-ease),color .22s var(--pf-motion-ease)}
 @media (hover:hover){
 button:not(.pf-pr-tip):not(.ctrl-btn):hover,.btn:hover,a.btn:hover,.pf-btn-primary:hover,.pth-btn:hover,.pf-pr-cta:hover{
- transform:translateY(-2px)}
+ transform:translateY(-4px) scale(1.03);box-shadow:0 14px 30px rgba(15,23,42,.28)}
 .pf-hero-landing-free a{display:inline-block;transition:transform .25s var(--pf-motion-ease),color .22s var(--pf-motion-ease)}
-.pf-hero-landing-free a:hover{transform:translateX(4px)}
-main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):hover{transform:translateY(-4px)}
+.pf-hero-landing-free a:hover{transform:translateX(6px)}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):hover{
+ transform:translateY(-8px) scale(1.015);box-shadow:0 22px 44px rgba(15,23,42,.24)}
 }
 main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card){
- transition:transform .3s var(--pf-motion-spring),box-shadow .3s var(--pf-motion-ease)}
+ transition:transform .35s var(--pf-motion-spring),box-shadow .35s var(--pf-motion-ease)}
 button:not(.pf-pr-tip):not(.ctrl-btn):active,.btn:active,a.btn:active,.pf-btn-primary:active,.pth-btn:active,.pf-pr-cta:active{
  transform:scale(.96);transition-duration:.12s;transition-timing-function:var(--pf-motion-ease)}
 .player button:active,.pf-dj-tabs button:active,.player button:hover,.pf-dj-tabs button:hover{transform:none}
 a{transition:color .22s var(--pf-motion-ease),opacity .22s var(--pf-motion-ease)}
-@keyframes pf-motion-hero{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-.pf-hero-copy>*{animation:pf-motion-hero .65s var(--pf-motion-ease) backwards}
-.pf-hero-copy>*:nth-child(2){animation-delay:90ms}
-.pf-hero-copy>*:nth-child(3){animation-delay:180ms}
-.pf-hero-copy>*:nth-child(4){animation-delay:270ms}
-.pf-hero-copy>*:nth-child(5){animation-delay:360ms}
-.pf-hero-copy>*:nth-child(n+6){animation-delay:450ms}
-.pf-hero-grid>figure{animation:pf-motion-hero .8s var(--pf-motion-ease) 200ms backwards}
-@keyframes pf-motion-rise{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pf-motion-hero{from{opacity:0;transform:translateY(40px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.pf-hero-copy>*{animation:pf-motion-hero 1.1s var(--pf-motion-ease) backwards}
+.pf-hero-copy>*:nth-child(2){animation-delay:140ms}
+.pf-hero-copy>*:nth-child(3){animation-delay:280ms}
+.pf-hero-copy>*:nth-child(4){animation-delay:420ms}
+.pf-hero-copy>*:nth-child(5){animation-delay:560ms}
+.pf-hero-copy>*:nth-child(n+6){animation-delay:700ms}
+@keyframes pf-motion-float{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.pf-hero-grid>figure{animation:pf-motion-hero 1.2s var(--pf-motion-ease) 250ms backwards,pf-motion-float 3.2s ease-in-out 1.6s infinite alternate}
+.pf-hero-free-pill{display:inline-block;animation:pf-motion-float 2.6s ease-in-out infinite alternate}
+@keyframes pf-motion-shine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pf-hero-landing-cta .pf-btn-primary{
+ background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);
+ background-size:200% 100%;animation:pf-motion-shine 2.8s ease-in-out infinite}
+@keyframes pf-motion-rise{from{opacity:0;transform:translateY(48px) scale(.97)}to{opacity:1;transform:none}}
 main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):not(.pf-pricing-card),
 main .pf-section-header{
- animation:pf-motion-rise .55s var(--pf-motion-ease) backwards}
-main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(2){animation-delay:70ms}
-main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(3){animation-delay:140ms}
-main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(4){animation-delay:210ms}
-main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(n+5){animation-delay:280ms}
+ animation:pf-motion-rise .8s var(--pf-motion-ease) backwards}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(2){animation-delay:90ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(3){animation-delay:180ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(4){animation-delay:270ms}
+main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):nth-child(n+5){animation-delay:360ms}
 @supports (animation-timeline:view()){
 main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card):not(.pf-pricing-card),
 main .pf-section-header{
  animation:pf-motion-rise linear both;animation-timeline:view();
- animation-range:entry 0% entry 75%}
+ animation-range:entry 0% entry 65%}
 }
-@keyframes pf-motion-menu{from{opacity:.01;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pf-motion-menu{from{opacity:.01;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
 [role="menu"],.dropdown-menu,.pf-menu,[popover]:popover-open{
- transform-origin:top right;animation:pf-motion-menu .22s var(--pf-motion-ease)}
-dialog[open]{transform-origin:center;animation:pf-motion-menu .24s var(--pf-motion-ease)}
+ transform-origin:top right;animation:pf-motion-menu .24s var(--pf-motion-ease)}
+dialog[open]{transform-origin:center;animation:pf-motion-menu .26s var(--pf-motion-ease)}
 details>summary{transition:color .22s var(--pf-motion-ease),background-color .22s var(--pf-motion-ease)}
 }
 @media (prefers-reduced-motion:reduce){
-.pf-hero-copy>*,.pf-hero-grid>figure,
+.pf-hero-copy>*,.pf-hero-grid>figure,.pf-hero-free-pill,.pf-hero-landing-cta .pf-btn-primary,
 main :is(.pth-card,.pf-stripe-card,.pf-doing-card,.course-card),main .pf-section-header{
- animation:none!important;opacity:1!important;transform:none!important}
+ animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 }
