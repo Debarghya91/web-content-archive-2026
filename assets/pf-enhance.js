@@ -735,7 +735,7 @@ if(document.readyState === 'loading'){
   if(!hide()){var n=0,t=setInterval(function(){if(hide()||++n>40)clearInterval(t);},500);}
 })();
 
-/* FINAL20261218DJ stale layers disabled on lesson pages; free/other pages unchanged */
+/* DJ: stale player layers below never run on lesson pages; DJ module owns lessons */
 if(!/\/lessons\//.test(location.pathname)){
 /* PLAYER FINAL20261217I free videos same Udemy player */
 (function(){

@@ -248,15 +248,6 @@ function studioInit(sampleId){
     slider.addEventListener('touchend', scrubEnd);
     slider.addEventListener('change', scrubEnd);
   }
-  /* Tapping the canvas toggles play/pause (standard video behaviour).
-     The old big play overlay is gone; the control-bar play button is the
-     main control, and a tap on the canvas itself also toggles. */
-  var canvas = root.querySelector('.studio-canvas');
-  if(canvas) canvas.addEventListener('click', function(ev){
-    var tgt = ev.target;
-    if(tgt && tgt.closest && tgt.closest('button, input, select, a')) return;
-    studioTogglePlay(sampleId);
-  });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
      hides after 3s of stillness; moving the mouse brings it back.
@@ -2604,11 +2595,6 @@ function goChapterContents(chid){
     }
     ['mousemove','touchstart','click'].forEach(function(ev){player.addEventListener(ev,showControls,{passive:true});});
 
-    /* Mobile: first play opens fullscreen landscape (Udemy app behaviour) */
-    var overlay=canvas.querySelector('.studio-play-overlay');
-    if(overlay)overlay.addEventListener('click',function(){
-      /* fullscreen only from fullscreen button, not overlay click */
-    },true);
 
 
     /* Caption: show the current sentence only, not the whole paragraph. */
@@ -2668,10 +2654,6 @@ function goChapterContents(chid){
 })();
 
 
-(function(){function tick(){document.querySelectorAll('.studio-caption').forEach(function(cap){if(cap.dataset.pfuClose)return;cap.dataset.pfuClose='1';cap.style.pointerEvents='none';var b=document.createElement('span');b.style.display='none'; /* FINAL20261217AL no caption close/prefix */b.textContent='\u00d7';b.setAttribute('aria-label','Close captions');b.style.cssText='position:absolute;right:4px;top:2px;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer;padding:2px 8px';b.onclick=function(){cap.style.display='none';cap.dataset.captions='off';var id=cap.id.replace('studio-caption-','');var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(st)st.captions=false;};cap.appendChild(b);});document.querySelectorAll('audio').forEach(function(a){var p=a.closest('.player');if(p)p.classList.toggle('pfu-playing',!a.paused&&!a.ended);});}setInterval(tick,2000);tick();})();
-
-
-(function(){function tick(){document.querySelectorAll('.player.pf-pseudo-fullscreen').forEach(function(p){if(p.querySelector('.pfu-close-fs'))return;var b=document.createElement('button');b.className='pfu-close-fs';b.textContent='\u00d7 Close';b.style.cssText='position:absolute;right:14px;top:14px;z-index:999;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:10px 14px;font-size:16px';b.onclick=function(ev){ev.stopPropagation();p.classList.remove('pf-pseudo-fullscreen');document.body.style.overflow='';b.remove();window.dispatchEvent(new Event('resize'));};p.appendChild(b);});}setInterval(tick,1000);tick();})();
 
 
 /* FINAL20261218DJ generic lesson player: single owner, stale FINAL layers deleted */
@@ -2688,7 +2670,7 @@ function build(root){
  var id=(root.id||'').replace(/^studio-/,'');
  var player=root.querySelector('.player');if(!player)return;
  var audio=document.getElementById('studio-audio-'+id);
- if(audio){audio.preload='metadata';try{audio.load();}catch(e){}}
+ if(audio)audio.preload='metadata';
  /* single Close, fullscreen only */
  player.querySelectorAll('.pfu-close-fs,.pf-fs-close,.pf-dj-close').forEach(function(n){n.remove();});
  var close=btn('pf-dj-close','Close fullscreen','&times; Close');
@@ -2699,6 +2681,8 @@ function build(root){
  var kids=Array.prototype.slice.call(row.children);
  function pick(pred){for(var i=0;i<kids.length;i++){if(pred(kids[i]))return kids[i];}return null;}
  var playB=pick(function(k){return k.id==='studio-play-'+id;});
+ if(playB){var fresh=playB.cloneNode(true);fresh.removeAttribute('onclick');playB.replaceWith(fresh);playB=fresh;
+  playB.addEventListener('click',function(ev){ev.stopPropagation();if(window.studioTogglePlay)window.studioTogglePlay(id);});}
  var muteB=pick(function(k){return k.id==='studio-mute-'+id;});
  var backB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Back 10')===0;});
  var fwdB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Forward 10')===0;});
