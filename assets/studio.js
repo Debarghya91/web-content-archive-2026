@@ -2534,12 +2534,12 @@ el.classList.contains('studio-loading')||
  player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
  var djCap=document.createElement('div');djCap.className='pf-dj-caption';djCap.setAttribute('aria-live','polite');
  var djCapText=document.createElement('span');djCapText.className='pf-dj-caption-text';djCap.appendChild(djCapText);
- var capSize=11;try{capSize=Math.max(10,Math.min(20,parseInt(localStorage.getItem('pf-cap-size')||'11',10)||11));}catch(e){}
+ var capSize=11;try{capSize=Math.max(10,Math.min(14,parseInt(localStorage.getItem('pf-cap-size')||'11',10)||11));}catch(e){}
  djCap.style.fontSize=capSize+'px';
  [['minus','Decrease caption font size',-1],['plus','Increase caption font size',1]].forEach(function(cfg){
   var fb=btn('pf-dj-cap-size',cfg[1],lucide(cfg[0]));
   fb.addEventListener('click',function(ev){ev.stopPropagation();
-   capSize=Math.max(10,Math.min(20,capSize+cfg[2]));djCap.style.fontSize=capSize+'px';
+   capSize=Math.max(10,Math.min(14,capSize+cfg[2]));djCap.style.fontSize=capSize+'px';
    try{localStorage.setItem('pf-cap-size',String(capSize));}catch(e){}});
   djCap.appendChild(fb);});
  player.appendChild(djCap);
@@ -2560,6 +2560,8 @@ el.classList.contains('studio-loading')||
    var vv=(st.total&&lastT1)?v*lastT1/st.total:v;
    var idx=0;trParas.forEach(function(el,i){if(vv>=parseFloat(el.dataset.t0))idx=i;});
    text=(trParas[idx].textContent||'').replace(/\s+/g,' ').trim();
+   var p0=parseFloat(trParas[idx].dataset.t0)||0,p1=parseFloat(trParas[idx].dataset.t1)||p0;
+   djCap.dataset.pfParaFrac=(p1>p0)?Math.max(0,Math.min(1,(vv-p0)/(p1-p0))):0;
    djCap.dataset.pfParaIdx=idx;
   }else{
    var beats=(st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
@@ -2567,6 +2569,8 @@ el.classList.contains('studio-loading')||
    if(beat)text=(beat.note||beat.title||'').replace(/\s+/g,' ').trim();
   }
   if(djCapText.textContent!==text)djCapText.textContent=text;
+  var fr=parseFloat(djCap.dataset.pfParaFrac)||0;
+  if(djCap.scrollHeight>djCap.clientHeight)djCap.scrollTop=(djCap.scrollHeight-djCap.clientHeight)*fr;
  }
  window.studioToggleCaptions=function(){capB.click();};
  if(audio)['timeupdate','seeked','seeking','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCaption);});
@@ -2958,11 +2962,16 @@ el.classList.contains('studio-loading')||
     syncTranscript._w=wIdx;syncTranscript._l=idx;
     transcript.dataset.pfWordIdx=wIdx;
    }
-   if(!trOpen||(!paraChanged&&!force))return;
+   if(!trOpen)return;
    var para=trParas[pIdx];if(!para)return;
-   /* active paragraph at panel top, just below player/tabs */
-   var target=transcript.scrollTop+(para.getBoundingClientRect().top-transcript.getBoundingClientRect().top)-10;
-   if(Math.abs(transcript.scrollTop-target)>2)transcript.scrollTop=Math.max(0,target);
+   /* Active paragraph always at panel top, just below player/tabs.
+      Re-checked every sync (100ms + every control event), not only on
+      paragraph change: layout/font/resize drift after the first scroll
+      previously left it stranded below the top on mobile. */
+   var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
+   if(force||paraChanged||off<0||off>30){
+    var target=transcript.scrollTop+off-10;
+    if(Math.abs(transcript.scrollTop-target)>2)transcript.scrollTop=Math.max(0,target);}
   }
   var origShow=showPanel;
   showPanel=function(name){origShow(name);trOpen=(name==='Transcript');
