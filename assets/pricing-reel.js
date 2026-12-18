@@ -1,7 +1,7 @@
 /* Pricing price animation (prototype exact): 1400ms easeOutCubic countdown
    original -> selling, strike draw, savings pill. Sole owner of currency toggle. */
 (function(){if(window.__pfPricingReel)return;window.__pfPricingReel=1;
- var ANIM_MS=1400,runId=0,cur='inr';
+ var ANIM_MS=1400,runId=0,played=false,cur='inr';
  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function fmt(c,n){return c==='usd'?'$'+n.toFixed(2):'₹'+Math.round(n).toLocaleString('en-IN');}
  function num(t){return parseFloat(String(t).replace(/[^0-9.]/g,''))||0;}
@@ -22,8 +22,9 @@
  function owned(r){return r.card.classList.contains('pa-owned-card');}
  function finish(r){r.sale.textContent=fmt(cur,r.p[cur]);r.orig.textContent=fmt(cur,r.o[cur]);
   r.orig.classList.add('struck');r.sv.textContent=savings(r);r.sv.classList.add('show');}
- function animateCard(card){
-  var id=runId;var r=refs(card);if(!r)return;
+ function animate(){
+  var id=++runId;
+  cards().forEach(function(card){var r=refs(card);if(!r)return;
    r.orig.classList.remove('struck');r.sv.classList.remove('show');
    r.orig.textContent=fmt(cur,r.o[cur]);
    if(reduce||owned(r)){finish(r);return;}
@@ -34,8 +35,7 @@
     r.sale.textContent=fmt(cur,r.o[cur]+(r.p[cur]-r.o[cur])*ease(t));
     if(t<1){requestAnimationFrame(step);return;}
     finish(r);}
-   requestAnimationFrame(step);}
- function animate(){runId++;cards().forEach(animateCard);}
+   requestAnimationFrame(step);});}
  function set(c,anim){
   cur=c;
   document.querySelectorAll('.pf-pricing-reel [data-inr]').forEach(function(e){
@@ -62,13 +62,9 @@
   /* starting prices, animate once when section first appears (prototype) */
   cards().forEach(function(card){var r=refs(card);if(r&&!reduce&&!owned(r))r.sale.textContent=fmt(cur,r.o[cur]);});
   if(reduce){animate();return;}
-  /* Per-card trigger: the whole section is taller than a mobile viewport,
-     so a section-level threshold never fires there. Each card animates
-     when it itself scrolls into view. */
-  if(!('IntersectionObserver' in window)){animate();return;}
   var io=new IntersectionObserver(function(es){
-   es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);animateCard(e.target);}});
-  },{threshold:0.3,rootMargin:'10000px 0px -8% 0px'});
-  cards().forEach(function(card){io.observe(card);});}
+   if(es.some(function(e){return e.isIntersecting;})&&!played){played=true;animate();io.disconnect();}
+  },{threshold:0.25});
+  io.observe(sec);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
 })();
