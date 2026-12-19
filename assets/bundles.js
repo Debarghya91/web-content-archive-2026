@@ -1531,15 +1531,10 @@ var PA_GATE_EARLY = (function(){
   return lessonId;
 })();
 if(PA_GATE_EARLY){
+  /* Player31 (20 Dec 2026): visual paints immediately. No early
+     display:none style: entitlement resolves async and only a lock
+     overlay is added if locked. Flag still blocks studio init/play. */
   window.PA_GATE_EARLY_LOCKED['studio-' + PA_GATE_EARLY] = true;
-  (function(){
-    var css = '#studio-studio-' + PA_GATE_EARLY + ',.studio,.pf-player-card,.pf-tab-card,nav.tool-rail,.tool-rail,.pf-float-audio,.pa-ui-now-playing{display:none !important;}';
-    var st = document.createElement('style');
-    st.id = 'pa-gate-early-styles';
-    st.type = 'text/css';
-    if(st.styleSheet){ st.styleSheet.cssText = css; } else { st.appendChild(document.createTextNode(css)); }
-    document.head.appendChild(st);
-  })();
 }
 
 function paGateLockedPageKind(){
@@ -1804,7 +1799,8 @@ function paGateStyles(){
     '.pa-gate-panel .pa-gate-price b{color:#FFFFFF;font-size:19px;}',
     '.pa-gate-panel .pa-gate-buy{display:inline-block;background:#FBBF24;color:#0B1B30;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;text-decoration:none;margin:4px 0 14px;}',
     '.pa-gate-panel .pa-gate-foot{font-size:14px;color:#CBD5E1;margin:0;}',
-    '.pa-gate-panel .pa-gate-foot a{color:#5EEAD4;}'
+    '.pa-gate-panel .pa-gate-foot a{color:#5EEAD4;}',
+    '.pa-gate-overlay{position:absolute;inset:0;z-index:200;margin:0;border-radius:0;overflow-y:auto;background:rgba(11,27,48,.97);display:flex;flex-direction:column;justify-content:center;}'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'pa-gate-styles';
@@ -1926,101 +1922,19 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   return panel;
 }
 function paGateApplyToLessonPage(lessonId, state){
+  /* Player31: lock overlay only. Lesson visual/content already painted;
+     nothing is hidden. Audio silenced, overlay covers player. */
   var main = document.querySelector('.lesson-main');
-  if(!main) return;
-  if(document.getElementById('pa-gate-panel')) return;
+  if(!main || document.getElementById('pa-gate-panel')) return;
   var chapterId = paGateChapterOf(lessonId);
   var partId = chapterId ? PA_LESSON_GATE.part[chapterId] : null;
-  var contentEl = document.getElementById('pf-content-' + lessonId);
-  if(!contentEl) contentEl = main.querySelector('[id^="pf-content-"]');
-  var studioEl = document.getElementById('studio-studio-' + lessonId);
-  if(!studioEl) studioEl = main.querySelector('.studio');
-  var beatsEl = main.querySelector('ol.pf-beats');
-  var beatsCard = null;
-  if(beatsEl){
-    beatsCard = beatsEl.parentNode;
-    while(beatsCard && beatsCard !== main && !(beatsCard.classList && beatsCard.classList.contains('pf-card'))) beatsCard = beatsCard.parentNode;
-    if(beatsCard === main) beatsCard = beatsEl.parentNode;
-  }
-  var kids = [];
-  for(var i = 0; i < main.children.length; i++) kids.push(main.children[i]);
-  var seenH2 = false;
-  var navKeep = false;
-  for(var k = 0; k < kids.length; k++){
-    var el = kids[k];
-    var tag = el.tagName;
-    if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE' || tag === 'NOSCRIPT') continue;
-    if(el === contentEl) continue;
-    if(el === beatsCard) continue;
-    if(el === studioEl) continue;
-    var cls = el.classList;
-    if(cls && (cls.contains('pf-player-card') || cls.contains('pf-tab-card') || cls.contains('flow-embed') || cls.contains('rail-tool'))){
-      paGateHide(el);
-      continue;
-    }
-    if(tag === 'H2'){
-      seenH2 = true;
-      var next = kids[k + 1];
-      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if(next === contentEl || next === beatsCard){ navKeep = false; continue; }
-      if(txt === 'More in this module' || txt === 'Next lesson'){ navKeep = true; continue; }
-      navKeep = false;
-      paGateHide(el);
-      continue;
-    }
-    if(!seenH2) continue;
-    if(navKeep) continue;
-    paGateHide(el);
-  }
   paGateSilence('studio-' + lessonId);
-  /* The tool rail sits outside .lesson-main and holds the Open
-     transcript button, so hide it explicitly for locked lessons. */
-  var rails = document.querySelectorAll('nav.tool-rail, .tool-rail');
-  for(var r = 0; r < rails.length; r++) paGateHide(rails[r]);
-  /* No transcript preview: the whole studio block (transcript, player,
-     scenes, exercises, quiz, notes) stays hidden. Only the agenda
-     card (which now carries the pf-content-<lesson> id) and the beats
-     outline above remain visible. */
-  if(studioEl) paGateHide(studioEl);
-  /* The beats outline stays as what to expect, but its items must not
-     act as audio jump controls: strip the seek affordance the inline
-     page script binds to, so a click or keypress on a beat does
-     nothing. The outline text stays visible. */
-  if(beatsCard){
-    var seekables = beatsCard.querySelectorAll('[data-pf-seek]');
-    for(var s = 0; s < seekables.length; s++){
-      var b = seekables[s];
-      b.removeAttribute('data-pf-seek');
-      b.removeAttribute('role');
-      b.removeAttribute('tabindex');
-      b.removeAttribute('aria-label');
-    }
-    /* Titles only: each beat description is the opening sentence of
-       the narration, so remove it on locked lessons. The beat title
-       stays as the outline. Hidden marker spans are left alone. */
-    var beatItems = beatsCard.querySelectorAll('.pf-beat');
-    for(var bi = 0; bi < beatItems.length; bi++){
-      var titleEl = beatItems[bi].querySelector('.pf-beat-title');
-      if(!titleEl || !titleEl.parentNode) continue;
-      var beatParent = titleEl.parentNode;
-      var beatKids = [];
-      for(var ci = 0; ci < beatParent.childNodes.length; ci++) beatKids.push(beatParent.childNodes[ci]);
-      var pastTitle = false;
-      for(var cj = 0; cj < beatKids.length; cj++){
-        var n = beatKids[cj];
-        if(n === titleEl){ pastTitle = true; continue; }
-        if(!pastTitle) continue;
-        if(n.nodeType === 1 && n.tagName === 'BR'){ beatParent.removeChild(n); continue; }
-        if(n.nodeType === 1 && n.tagName === 'SPAN' && !n.hasAttribute('hidden')){ beatParent.removeChild(n); }
-        break;
-      }
-    }
-  }
   paGateEarlyDiscard();
   var panel = paGateLockPanel(lessonId, chapterId, partId, state, main);
-  if(studioEl && studioEl.parentNode) studioEl.parentNode.insertBefore(panel, studioEl);
-  else if(contentEl) paGateInsertPanelAfterVisible(contentEl, panel);
-  else main.appendChild(panel);
+  panel.classList.add('pa-gate-overlay');
+  var host = main.querySelector('.pth-player') || document.getElementById('studio-studio-' + lessonId) || main.querySelector('.studio') || main;
+  if(host !== main && !host.style.position) host.style.position = 'relative';
+  host.appendChild(panel);
 }
 function paGateBadgeLessonLinks(state){
   paGateStyles();
@@ -2212,7 +2126,7 @@ function paStyleRefreshStudio(){
 function paStyleApply(style){
   try {
     document.body.classList.remove('pf-style-list', 'pf-style-canvas');
-    document.body.classList.add(style === 'canvas' ? 'pf-style-canvas' : 'pf-style-list');
+    document.body.classList.add('pf-style-canvas'); /* Player31: visual always paints, list style never hides studio */
     var btns = document.querySelectorAll('.pf-style-toggle button');
     for(var i = 0; i < btns.length; i++){
       btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-pf-style') === style ? 'true' : 'false');
@@ -2341,7 +2255,7 @@ function paStyleAfterGate(lessonId, unlocked){
     try { document.body.classList.remove('pf-style-list', 'pf-style-canvas'); } catch(e){}
     return;
   }
-  paStyleApply(paStyleGet() || 'list');
+  paStyleApply('canvas');
   paStyleBuildBar();
   paStyleLessonPicker();
 }
@@ -2349,7 +2263,7 @@ function paStyleAfterGate(lessonId, unlocked){
   try {
     if(paStyleIsLesson()){
       paStyleMarkFlows();
-      if(paStyleGet() !== 'canvas') document.body.classList.add('pf-style-list');
+      document.body.classList.add('pf-style-canvas');
     } else if(paStyleIsChapter()){
       paStyleChapterPicker();
     }

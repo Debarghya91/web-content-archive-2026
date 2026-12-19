@@ -1095,7 +1095,7 @@ html.pf-dark .pf-cases-drawer-count{color:#D1D5DB}
 /* List style hides the Studio canvas; canvas style hides the How it flows
    section. The style class is set by the lesson style module in
    assets/bundles.js after the lesson gate resolves. */
-body.pf-style-list .lesson-main .studio{display:none !important;}
+/* Player31: pf-style-list studio hide deleted, visual immediate */
 body.pf-style-canvas .lesson-main .pf-flows-header{display:none !important;}
 body.pf-style-canvas .lesson-main .pf-flows-card{display:none !important;}
 body.pf-style-canvas .lesson-main .pf-player-card{display:none !important;}
@@ -1455,19 +1455,7 @@ body.pf-home .pf-topbar-app .pf-topbar-word::before{content:none}
 body.pf-home .pf-topnav-word::before{content:none}
 @media(max-width:640px){#pfDrawer .pf-drawer-brand::before{width:42px;height:42px}.pf-topbar-app .pf-topbar-word::before{width:32px;height:32px}}
 
-/* ZERO-FLASH LESSON SHELL (19 Dec 2026): refresh/back/forward first paint
-   is the stable branded header + reserved player/sidebar shell; raw lesson
-   text never paints before studio.js builds the player, so only the player
-   visibly refreshes. Single owner: this block (byte-identical in pf-theme
-   and studio CSS) + pf-player-ready set by studio.js. Fallback animation
-   reveals content if JS fails, so text is never trapped hidden. */
-body.pth-native-player:not(.pth-player-ready) main{visibility:hidden!important;animation:pfShellReveal 0s linear 3s forwards}
-body.pth-native-player:not(.pth-player-ready)::before{content:"";position:fixed;inset:0;z-index:9998;background:linear-gradient(#FFFFFF,#FFFFFF) right 0 top 56px/400px calc(100% - 56px) no-repeat,linear-gradient(#D1D7DC,#D1D7DC) right 400px top 56px/1px calc(100% - 56px) no-repeat,#F5F7FA;animation:pfShellHide 0s linear 3s forwards}
-html.pf-dark body.pth-native-player:not(.pth-player-ready)::before{background:linear-gradient(#111827,#111827) right 0 top 56px/400px calc(100% - 56px) no-repeat,linear-gradient(#374151,#374151) right 400px top 56px/1px calc(100% - 56px) no-repeat,#0B1220}
-body.pth-native-player:not(.pth-player-ready)::after{content:"Payments Training Hub";position:fixed;inset:0;z-index:9999;color:#FFFFFF;font:800 17px/56px Inter,Arial,sans-serif;padding-left:64px;box-sizing:border-box;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%20role%3D%22img%22%20aria-label%3D%22Payments%20Training%20Hub%20logo%22%3E%3Ccircle%20cx%3D%22512%22%20cy%3D%22512%22%20r%3D%22504%22%20fill%3D%22%230B1B30%22%2F%3E%3Cpolygon%20points%3D%22512%2C360%20350%2C300%20190%2C330%20190%2C700%20350%2C665%20512%2C720%22%20fill%3D%22%23E8C66A%22%2F%3E%3Cpolygon%20points%3D%22512%2C360%20674%2C300%20834%2C330%20834%2C700%20674%2C665%20512%2C720%22%20fill%3D%22%23F5D682%22%2F%3E%3Cpath%20d%3D%22M512%20360v360%22%20stroke%3D%22%230B1B30%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M250%20420l200-35M250%20500l200-35M250%20580l200-35M574%20385l200%2035M574%20465l200%2035M574%20545l200%2035%22%20stroke%3D%22%230B1B30%22%20stroke-width%3D%2216%22%2F%3E%3Cpolygon%20points%3D%22512%2C150%20585%2C260%20540%2C260%20540%2C390%20484%2C390%20484%2C260%20439%2C260%22%20fill%3D%22%23E8C66A%22%2F%3E%3C%2Fsvg%3E") 16px 10px/36px 36px no-repeat,linear-gradient(#1C1D1F,#1C1D1F) top left/100% 56px no-repeat,linear-gradient(#0B1F3D,#0B1F3D) left 0 top 56px/calc(100% - 400px) calc(56.25vw - 225px) no-repeat;animation:pfShellHide 0s linear 3s forwards}
-@media(max-width:900px){body.pth-native-player:not(.pth-player-ready)::before{background:#F5F7FA}html.pf-dark body.pth-native-player:not(.pth-player-ready)::before{background:#0B1220}body.pth-native-player:not(.pth-player-ready)::after{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%20role%3D%22img%22%20aria-label%3D%22Payments%20Training%20Hub%20logo%22%3E%3Ccircle%20cx%3D%22512%22%20cy%3D%22512%22%20r%3D%22504%22%20fill%3D%22%230B1B30%22%2F%3E%3Cpolygon%20points%3D%22512%2C360%20350%2C300%20190%2C330%20190%2C700%20350%2C665%20512%2C720%22%20fill%3D%22%23E8C66A%22%2F%3E%3Cpolygon%20points%3D%22512%2C360%20674%2C300%20834%2C330%20834%2C700%20674%2C665%20512%2C720%22%20fill%3D%22%23F5D682%22%2F%3E%3Cpath%20d%3D%22M512%20360v360%22%20stroke%3D%22%230B1B30%22%20stroke-width%3D%2218%22%2F%3E%3Cpath%20d%3D%22M250%20420l200-35M250%20500l200-35M250%20580l200-35M574%20385l200%2035M574%20465l200%2035M574%20545l200%2035%22%20stroke%3D%22%230B1B30%22%20stroke-width%3D%2216%22%2F%3E%3Cpolygon%20points%3D%22512%2C150%20585%2C260%20540%2C260%20540%2C390%20484%2C390%20484%2C260%20439%2C260%22%20fill%3D%22%23E8C66A%22%2F%3E%3C%2Fsvg%3E") 16px 10px/36px 36px no-repeat,linear-gradient(#1C1D1F,#1C1D1F) top left/100% 56px no-repeat,linear-gradient(#0B1F3D,#0B1F3D) left 0 top 56px/100% 56.25vw no-repeat}}
-@keyframes pfShellReveal{to{visibility:visible}}
-@keyframes pfShellHide{to{opacity:0;visibility:hidden}}
+/* Zero-flash shell deleted Player31: lesson paints immediately. */
 
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
@@ -1691,6 +1679,24 @@ html.pf-dark .pth-tr-bar{background:#0B1220;color:#fff;border-bottom-color:#3741
  .pth-topbar{gap:8px;padding:0 10px}
  .pth-top-title{font-size:13px}
 }
+
+/* PLAYER31 COURSERA LAYOUT (20 Dec 2026): left course list, centre
+   video, bottom controls. Byte-identical both CSS layers. */
+.pth-layout{grid-template-columns:320px minmax(0,1fr);grid-template-areas:"side main"}
+.pth-sidebar{grid-area:side;border-left:0;border-right:1px solid #D1D7DC}
+html.pf-dark .pth-sidebar{border-right-color:#374151}
+.pth-maincol{grid-area:main}
+body.pth-native-player .lesson-main .pth-player{height:min(calc(56.25vw - 180px),calc(100vh - 56px))!important}
+.pth-layout.pth-theatre{grid-template-columns:minmax(0,1fr);grid-template-areas:"main"}
+.pth-layout.pth-theatre .pth-sidebar{display:none!important}
+body.pth-native-player .pth-theatre .pth-player{max-width:none!important;height:min(56.25vw,calc(100vh - 56px))!important}
+.pth-ctrl.pth-next{width:auto;min-width:76px;gap:4px;font-size:15px;font-weight:700;padding:6px 10px}
+.pth-ctrl.pth-next svg{width:20px;height:20px}
+.pth-settings-pop{position:absolute;right:12px;bottom:76px;z-index:120;width:240px;background:rgba(28,29,31,.97);color:#fff;border:1px solid #4B5563;border-radius:8px;padding:8px;box-sizing:border-box}
+.pth-settings-pop[hidden]{display:none!important}
+.pth-settings-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;font-size:15px;cursor:pointer;box-sizing:border-box}
+.pth-settings-item:hover{background:rgba(255,255,255,.12)}
+@media(max-width:900px){.pth-layout{display:block}.pth-sidebar{border-right:0}}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and

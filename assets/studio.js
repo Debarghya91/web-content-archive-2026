@@ -2182,6 +2182,8 @@ var ICONS={
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2805,11 +2807,51 @@ function build(root){
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
  var prevBtn=btn('pth-ctrl','Back to previous lesson',icon('left'));
- var nextBtn=btn('pth-ctrl','Continue to next lesson',icon('right'));
+ var nextBtn=btn('pth-ctrl pth-next','Next lesson','<span>Next</span>'+icon('right'));
  prevBtn.disabled=!prevHref;nextBtn.disabled=!nextHref;
+ var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
+ settingsBtn.setAttribute('aria-expanded','false');
+ var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
+ theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
- [playBtn,backBtn2,speedBtn,fwdBtn,timeEl,spacer,capBtn,muteBtn,volWrap,prevBtn,nextBtn,fsBtn]
+ /* Coursera reference order: play, volume, back 10, time, forward 10,
+    speed, settings, captions, theatre, fullscreen, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,nextBtn]
   .forEach(function(n){row.appendChild(n);});
+ var settingsPop=el('div','pth-settings-pop');
+ settingsPop.hidden=true;
+ settingsPop.setAttribute('role','menu');
+ settingsPop.setAttribute('aria-label','Player settings');
+ player.appendChild(settingsPop);
+ function settingsItem(label,fn){
+  var b=el('button','pth-settings-item',label);b.type='button';
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
+  settingsPop.appendChild(b);return b;
+ }
+ settingsItem('Playback speed',function(){speedBtn.click();});
+ settingsItem('Captions on/off',function(){capBtn.click();});
+ settingsItem('Caption size smaller',function(){var b=caption.querySelectorAll('.pth-cap-size')[0];if(b)b.click();});
+ settingsItem('Caption size larger',function(){var b=caption.querySelectorAll('.pth-cap-size')[1];if(b)b.click();});
+ settingsItem('Transcript',function(){showPanel('Transcript');});
+ settingsItem('Notes',function(){showPanel('Notes');});
+ settingsItem('Files and resources',function(){showPanel('Resources');});
+ settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
+ settingsBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  settingsPop.hidden=!settingsPop.hidden;
+  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
+  showControls();
+ });
+ document.addEventListener('click',function(ev){
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
+ });
+ theatreBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  var on=layout.classList.toggle('pth-theatre');
+  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
+  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
+  showControls();
+ });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -3104,7 +3146,7 @@ function init(){
  document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(function(r){
   try{ build(r); }catch(e){ if(window.console)console.error('pth build failed',e); }
  });
- document.body.classList.add('pth-player-ready');
+ /* zero-flash shell deleted: main paints immediately */
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
