@@ -17,6 +17,9 @@ function $all(s, r){
 function isDesktop(){
   try{ return !!(window.matchMedia && window.matchMedia('(min-width:1024px)').matches); }catch(e){ return false; }
 }
+function isPlayerPage(){
+  try{ return !!(document.body && document.body.classList.contains('pth-native-player')); }catch(e){ return false; }
+}
 function reduceMotion(){
   try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
 }
@@ -36,7 +39,7 @@ function syncInert(){
   if(!drawer) return;
   try{
     if(!('inert' in drawer)) return;
-    drawer.inert = !isDesktop() && !drawer.classList.contains('is-open');
+    drawer.inert = (isPlayerPage() || !isDesktop()) && !drawer.classList.contains('is-open');
   }catch(e){ /* ignore */ }
 }
 function setExpanded(open){
@@ -49,7 +52,7 @@ function openDrawer(opener){
   if(opener) lastOpener = opener;
   drawer.classList.add('is-open');
   if(scrim) scrim.classList.add('is-open');
-  if(!isDesktop()){
+  if(isPlayerPage() || !isDesktop()){
     try{ document.body.classList.add('pf-nav-open'); }catch(e){ /* ignore */ }
   }
   setExpanded(true);
@@ -347,11 +350,12 @@ function init(){
   });
   document.addEventListener('keydown', function(ev){
     if(!ev || ev.key !== 'Escape') return;
-    if(drawer.classList.contains('is-open') && !isDesktop()) closeDrawer(true);
+    if(drawer.classList.contains('is-open') && (isPlayerPage() || !isDesktop())) closeDrawer(true);
   });
   window.addEventListener('resize', function(){ syncInert(); });
   initSwipe();
-  if(isDesktop()){ drawer.classList.add('is-open'); setExpanded(true); }
+  if(isDesktop() && !isPlayerPage()){ drawer.classList.add('is-open'); setExpanded(true); }
+  else { drawer.classList.remove('is-open'); if(scrim) scrim.classList.remove('is-open'); setExpanded(false); }
   syncInert();
 }
 

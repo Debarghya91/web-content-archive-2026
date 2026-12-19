@@ -244,6 +244,7 @@ var RAIL_KEY = 'pa-ui-rail-hidden';
 var DRAWER_KEY = 'pa-ui-drawer-hidden';
 function paUiApplyPanels(){
   paUiLsSet(RAIL_KEY,'0');document.body.classList.remove('pa-ui-rail-hidden');document.body.classList.remove('pa-ui-rail-playback-hidden');
+  if(document.body.classList.contains('pth-native-player')){document.body.classList.remove('pa-ui-drawer-hidden');return;}
   paUiLsSet(DRAWER_KEY,'0');document.body.classList.remove('pa-ui-drawer-hidden');
 }
 function paUiInitPanels(){
@@ -282,7 +283,7 @@ function paUiInitPanels(){
     document.body.appendChild(show);
   }
   var drawer = document.getElementById('pfDrawer');
-  if(drawer){
+  if(drawer && !document.body.classList.contains('pth-native-player')){
     var brand = paUi$('.pf-drawer-brand', drawer);
     if(brand && !paUi$('.pa-ui-drawer-collapse', brand)){
       var dh = document.createElement('button');

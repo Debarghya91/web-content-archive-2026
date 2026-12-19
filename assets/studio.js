@@ -2965,6 +2965,11 @@ function build(root){
  });
  /* ---- top bar + menu ---- */
  var top=el('div','pth-topbar');
+ var drawerBtn=btn('pth-drawer-btn','Open menu','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
+ drawerBtn.setAttribute('data-pf-drawer-open','1');
+ drawerBtn.setAttribute('aria-expanded','false');
+ drawerBtn.setAttribute('aria-controls','pfDrawer');
+ top.appendChild(drawerBtn);
  var brand=el('a','pth-brand');
  brand.href='../';
  brand.setAttribute('aria-label','Payments Training Hub home');
