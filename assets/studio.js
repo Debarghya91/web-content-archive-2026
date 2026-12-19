@@ -2713,26 +2713,35 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* NEW generic fit: scene centred exactly in 16:9 stage, fullscreen too. */
+ /* Sole transform owner is CSS container scaling of fixed 980x500
+    stage. JS only falls back for browsers without container units,
+    using fixed stage dimensions, never scrollHeight/scrollWidth. */
  function fitScene(){
+  if(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'))return;
   var canvas2=root.querySelector('.studio-canvas');
   var vis=canvas2?canvas2.querySelector('.studio-scene-vis.active')||canvas2.querySelector('.studio-scene-vis'):null;
   if(!canvas2||!vis)return;
   var cw=canvas2.clientWidth,ch=canvas2.clientHeight;if(!cw||!ch)return;
-  var vh=Math.max(vis.offsetHeight||506,vis.scrollHeight||0),vw=Math.max(980,vis.scrollWidth||0);
-  var scale=Math.min(cw/vw,ch/vh); /* contain centred, light bg, no black sides/crop */
+  var vw=980,vh=500,scale=Math.min(cw/vw,ch/vh);
   var x=(cw-vw*scale)/2,y=(ch-vh*scale)/2;
   vis.style.setProperty('left','0','important');vis.style.setProperty('top','0','important');
   vis.style.setProperty('margin','0','important');vis.style.setProperty('max-height','none','important');
   vis.style.setProperty('transform-origin','0 0','important');
-  var tr='translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')';
-  if(vis.__pfDjTr!==tr){vis.__pfDjTr=tr;vis.style.setProperty('transform',tr,'important');}
+  vis.style.setProperty('transform','translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')','important');
+ }
+ function rowWindow(){
+  var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');if(!vis)return;
+  var rows=[].slice.call(vis.querySelectorAll('table.explorer-table tbody tr'));if(rows.length<=5)return;
+  var cur=rows.findIndex(function(r){return r.classList.contains('beat-current')||r.classList.contains('field-active')});
+  if(cur<0)cur=0;
+  var start=Math.max(0,Math.min(cur-2,rows.length-5));
+  rows.forEach(function(r,i){r.classList.toggle('pf-row-window-hide',i<start||i>=start+5)});
  }
  window.addEventListener('resize',fitScene);
- function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){var v=root.querySelector('.studio-scene-vis');if(v)v.__pfDjTr='';fitScene();},ms);});}
+ function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){fitScene();rowWindow();},ms);});}
  document.addEventListener('fullscreenchange',refit);
  new MutationObserver(function(){if(player.classList.contains('pf-pseudo-fullscreen'))refit();}).observe(player,{attributes:true,attributeFilter:['class']});
- setInterval(fitScene,700);fitScene();
+ setInterval(function(){fitScene();rowWindow();},700);fitScene();rowWindow();
  /* fullscreen button: sole owner, centred stage, one Close */
  if(fsB){var freshF=fsB.cloneNode(true);freshF.removeAttribute('onclick');
   fsB.replaceWith(freshF);fsB=freshF;
