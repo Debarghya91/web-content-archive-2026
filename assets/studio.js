@@ -2273,7 +2273,7 @@ function build(root){
    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
    else audio.pause();
   }
-  setTimeout(syncAll,120);
+  syncAll();setTimeout(syncAll,120);
  }
  /* ---- native MP4: verified allowlist only. ch38s1 removed
     20 Dec 2026 (unverified, Safari/Air blank); it uses the scene
@@ -2292,16 +2292,28 @@ function build(root){
   canvas.insertBefore(video,canvas.firstChild);
   root.classList.add('pth-no-video');
   var ready=false,blobTried=false;
+  var lastVSeek=0,lastVPlay=0;
   function vsync(){
    if(!video||!audio)return;
    try{
-    if(Math.abs((video.currentTime||0)-(audio.currentTime||0))>0.35)video.currentTime=audio.currentTime||0;
-    video.playbackRate=audio.playbackRate||1;
+    /* Player34: never seek while a seek is in flight and never more
+       than once per 2s. The video host ignores Range, so a seek on
+       every audio timeupdate restarted the download forever and the
+       frame stayed at the opening beat (empty labels) while audio
+       played on. Drift under 0.75s is left alone. */
+    var drift=Math.abs((video.currentTime||0)-(audio.currentTime||0));
+    var now=Date.now();
+    if(drift>0.75&&!video.seeking&&video.readyState>=1&&now-lastVSeek>2000){
+     lastVSeek=now;video.currentTime=audio.currentTime||0;
+    }
+    if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
     if(audio.paused){if(!video.paused)video.pause();}
-    else if(video.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}
+    else if(video.paused&&now-lastVPlay>1000){
+     lastVPlay=now;var p=video.play();if(p&&p.catch)p.catch(function(){});
+    }
    }catch(e){}
   }
-  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate'].forEach(function(ev){
+  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
    audio.addEventListener(ev,vsync);
   });
   function showVideo(){
@@ -2461,6 +2473,8 @@ function build(root){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
   overview.appendChild(n);
  });
+ /* Player34 (owner order): no Overview picture below the player. */
+ overview.querySelectorAll('img').forEach(function(n){n.remove();});
  /* fallback link in Resources */
  var fb=el('a','pth-fallback-link','Fallback player');
  fb.href='/watch?lesson='+encodeURIComponent(bare);
@@ -2757,7 +2771,18 @@ function build(root){
    text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
    var half=text.length/2;
    if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
-   text=text.replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
+   /* Player34: transcript lines carry the beat heading glued to the
+      sentence ("Return after receiptA return happens..."). Drop the
+      heading when it prefixes the caption; keep one clean sentence. */
+   var curB=beatList[syncBeats()];
+   if(curB&&curB.title){
+    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
+    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
+     var rest=text.slice(ttl.length).replace(/^\s+/,'');
+     if(rest&&/^[A-Z]/.test(rest))text=rest;
+    }
+   }
+   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
   }else if(beatList.length){
    var cur=syncBeats();
    text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
@@ -3087,15 +3112,23 @@ function build(root){
    r.classList.toggle('pth-row-hide',i<start||i>=start+5);
   });
  }
+ var lastPlaying=null,lastMuted=null;
  function syncAll(){
   var playing=!!(audio&&!audio.paused);
-  playBtn.innerHTML=icon(playing?'pause':'play');
-  playBtn.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
-  cPlay.innerHTML=icon(playing?'pause':'play');
-  cPlay.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
-  menuPlay.textContent=playing?'Pause':'Play';
+  /* Player34: centre and bottom share one state, and icons swap only
+     when the state changes. Rewriting innerHTML on every timeupdate
+     replaced the SVG between mousedown and mouseup, swallowing
+     play/pause clicks while playing. */
+  if(playing!==lastPlaying){
+   lastPlaying=playing;
+   playBtn.innerHTML=icon(playing?'pause':'play');
+   playBtn.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
+   cPlay.innerHTML=icon(playing?'pause':'play');
+   cPlay.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
+   menuPlay.textContent=playing?'Pause':'Play';
+  }
   var muted=!!(audio&&(audio.muted||audio.volume===0));
-  muteBtn.innerHTML=icon(muted?'mute':'vol');
+  if(muted!==lastMuted){lastMuted=muted;muteBtn.innerHTML=icon(muted?'mute':'vol');}
   muteBtn.setAttribute('aria-label',muted?'Unmute narration':'Mute narration');
   if(audio&&document.activeElement!==vol)vol.value=audio.muted?0:audio.volume;
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
