@@ -2760,6 +2760,9 @@ el.classList.contains('studio-loading')||
  document.addEventListener('fullscreenchange',refit);
  new MutationObserver(function(){if(player.classList.contains('pf-pseudo-fullscreen'))refit();}).observe(player,{attributes:true,attributeFilter:['class']});
  setInterval(function(){fitScene();rowWindow();},700);fitScene();rowWindow();
+ /* Need help docked in sidebar flow: never covers card text. */
+ function dockHelp(){var pill=document.getElementById('pf-support-float');var side=document.querySelector('.pfu-sidebar');if(pill&&side&&pill.parentElement!==side){pill.classList.add('pf-help-in-sidebar');side.appendChild(pill);}}
+ setInterval(dockHelp,800);dockHelp();
  /* fullscreen button: sole owner, centred stage, one Close */
  if(fsB){var freshF=fsB.cloneNode(true);freshF.removeAttribute('onclick');
   fsB.replaceWith(freshF);fsB=freshF;
