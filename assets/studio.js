@@ -2382,15 +2382,13 @@ function build(root){
   });
   if(cand.length)nextHref=cand[cand.length-1].getAttribute('href');
  }
- var navRow=el('div','pth-nav-row');
- var backBtn=btn('pth-nav-btn','Previous lesson',icon('left')+'<span>Previous</span>');
- var contBtn=btn('pth-nav-btn pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
+ /* Player35 (owner order): Previous then Next at right end of bottom
+    control bar, after fullscreen. No below-player duplicate. */
+ var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
+ var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
- backBtn.addEventListener('click',function(){if(prevHref)location.href=prevHref;});
- contBtn.addEventListener('click',function(){if(nextHref)location.href=nextHref;});
- navRow.appendChild(backBtn);navRow.appendChild(contBtn);
- /* Player34 complete: Previous/Next directly below player only. */
- player.insertAdjacentElement('afterend',navRow);
+ backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
+ contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
  var sideHead=el('div','pth-side-head');
  sideHead.appendChild(el('b',null,'Course content'));
  var sideClose=btn('pth-side-close','Close course content',icon('x'));
@@ -2406,8 +2404,8 @@ function build(root){
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
- navRow.insertAdjacentElement('afterend',panels);
- navRow.insertAdjacentElement('afterend',tabs);
+ player.insertAdjacentElement('afterend',panels);
+ player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
  ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var p=el('section','pth-panel');
@@ -2479,12 +2477,11 @@ function build(root){
  });
  /* Player34 (owner order): no Overview picture below the player. */
  overview.querySelectorAll('img').forEach(function(n){n.remove();});
- /* Player34 complete: fallback player removed; Previous/Next live
-    only in the row directly below the player. Strip the original
-    in-page next/previous/continue controls everywhere else. */
+ /* Fallback player removed; Previous/Next live only in the bottom
+    control bar. Strip original in-page next/previous/continue. */
  root.querySelectorAll('.go-next,.upnext,.pth-fallback-link').forEach(function(n){n.remove();});
  main.querySelectorAll('a,button').forEach(function(n){
-  if(navRow.contains(n))return;
+  if(player.contains(n))return;
   var t=(n.textContent||'').replace(/\s+/g,' ').trim();
   if(/^(go to next item|previous lesson|continue to the next lesson)/i.test(t)){
    var card=n.closest('.pf-card');(card||n).remove();
@@ -2836,8 +2833,8 @@ function build(root){
  theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, settings, captions, theatre, fullscreen, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn]
+    speed, settings, captions, theatre, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
