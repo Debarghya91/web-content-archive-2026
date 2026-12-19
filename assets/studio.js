@@ -2182,6 +2182,8 @@ var ICONS={
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2810,13 +2812,13 @@ function build(root){
  var playBtn=btn('pth-ctrl','Play lesson',icon('play'));
  playBtn.id='studio-play-'+id;
  var backBtn2=btn('pth-ctrl','Back 10 seconds',icon('back'));
- var speedBtn=btn('pth-ctrl pth-speed pth-in-dots','Playback speed','1x');
+ var speedBtn=btn('pth-ctrl pth-speed','Playback speed','1x');
  speedBtn.id='studio-speedbtn-'+id;
  var fwdBtn=btn('pth-ctrl','Forward 10 seconds',icon('fwd'));
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
- var capBtn=btn('pth-ctrl pth-in-dots','Captions',icon('cc'));
+ var capBtn=btn('pth-ctrl','Captions',icon('cc'));
  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
@@ -2825,36 +2827,48 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var fsBtn=btn('pth-ctrl pth-in-dots','Fullscreen',icon('full'));
- var dotsBtn=btn('pth-ctrl pth-dots-btn','More player controls',icon('dots'));
- dotsBtn.setAttribute('aria-expanded','false');
- dotsBtn.setAttribute('aria-haspopup','menu');
- /* Checkpoint 1 order: play, volume, back 10, time, forward 10,
-    speed, captions, fullscreen, Previous, Next. On mobile the
-    speed/captions/fullscreen buttons move into the 3-dot menu. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,capBtn,fsBtn,dotsBtn,backBtn,contBtn]
+ var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
+ settingsBtn.setAttribute('aria-expanded','false');
+ var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
+ theatreBtn.setAttribute('aria-pressed','false');
+ var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
+ /* Coursera reference order: play, volume, back 10, time, forward 10,
+    speed, settings, captions, theatre, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
- var settingsPop=el('div','pth-dots-pop');
+ var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
  settingsPop.setAttribute('role','menu');
- settingsPop.setAttribute('aria-label','More player controls');
+ settingsPop.setAttribute('aria-label','Player settings');
  player.appendChild(settingsPop);
  function settingsItem(label,fn){
-  var b=el('button','pth-dots-item',label);b.type='button';
-  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;dotsBtn.setAttribute('aria-expanded','false');fn();});
+  var b=el('button','pth-settings-item',label);b.type='button';
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
   settingsPop.appendChild(b);return b;
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
  settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Fullscreen',function(){fsBtn.click();});
- dotsBtn.addEventListener('click',function(ev){
+ settingsItem('Caption size smaller',function(){setCapSize(-1);});
+ settingsItem('Caption size larger',function(){setCapSize(1);});
+ settingsItem('Transcript',function(){showPanel('Transcript');});
+ settingsItem('Notes',function(){showPanel('Notes');});
+ settingsItem('Files and resources',function(){showPanel('Resources');});
+ settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
+ settingsBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   settingsPop.hidden=!settingsPop.hidden;
-  dotsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
+  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
   showControls();
  });
  document.addEventListener('click',function(ev){
-  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;dotsBtn.setAttribute('aria-expanded','false');}
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
+ });
+ theatreBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  var on=layout.classList.toggle('pth-theatre');
+  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
+  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
+  showControls();
  });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
@@ -2939,10 +2953,7 @@ function build(root){
  cBack.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
- canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,.pth-bar,.pth-centre,.pth-caption'))return;
-  togglePlay();showControls();
- });
+ canvas.addEventListener('click',function(){togglePlay();showControls();});
  /* auto-hide */
  var hideTimer=null;
  function showControls(){

@@ -3365,8 +3365,15 @@ html.pf-dark .pth-tr-bar{background:#0B1220;color:#fff;border-bottom-color:#3741
 html.pf-dark .pth-sidebar{border-left-color:#374151}
 .pth-maincol{grid-area:main}
 body.pth-native-player .lesson-main .pth-player{height:min(calc(56.25vw - 225px),calc(100vh - 56px))!important}
+.pth-layout.pth-theatre{grid-template-columns:minmax(0,1fr);grid-template-areas:"main"}
+.pth-layout.pth-theatre .pth-sidebar{display:none!important}
+body.pth-native-player .pth-theatre .pth-player{max-width:none!important;height:min(56.25vw,calc(100vh - 56px))!important}
 .pth-ctrl.pth-next{width:auto;min-width:76px;gap:4px;font-size:15px;font-weight:700;padding:6px 10px}
 .pth-ctrl.pth-next svg{width:20px;height:20px}
+.pth-settings-pop{position:absolute;right:12px;bottom:76px;z-index:120;width:240px;background:rgba(28,29,31,.97);color:#fff;border:1px solid #4B5563;border-radius:8px;padding:8px;box-sizing:border-box}
+.pth-settings-pop[hidden]{display:none!important}
+.pth-settings-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;font-size:15px;cursor:pointer;box-sizing:border-box}
+.pth-settings-item:hover{background:rgba(255,255,255,.12)}
 @media(max-width:900px){.pth-layout{display:block}.pth-sidebar{border-right:0}}
 
 /* PLAYER34 COMPLETE (20 Dec 2026): Previous/Next below player only,
@@ -3394,6 +3401,7 @@ html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis
  .pth-sidebar{position:static!important;height:auto!important;max-height:none!important}
 }
 @media(max-width:640px){
+ .pth-ctrl[aria-label="Theatre mode"]{display:none!important}
  .pth-nav-ctrl{padding:0 6px;font-size:13px}
  .pth-nav-ctrl span{display:none}
  .pth-ctrl-row{gap:0;padding:0 4px}
@@ -3428,29 +3436,6 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
 @keyframes pth-side-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media(max-width:640px){.pth-ctrl.pth-nav-ctrl{padding:0 10px}.pth-ctrl.pth-nav-ctrl span{display:none}}
 @media(prefers-reduced-motion:reduce){.pth-side-sec,.pth-side-icon{animation:none;transition:none}}
-
-
-/* PLAYER40 DOTS (20 Dec 2026): Checkpoint 1 labelled Previous/Next
-   retained. Mobile speed/captions/fullscreen move into a 3-dot menu;
-   caption/centre overlays never swallow centre taps. Byte-identical
-   both CSS layers, before locked block. */
-.pth-dots-btn{display:none!important}
-.pth-dots-pop{position:absolute;right:12px;bottom:76px;z-index:140;width:240px;background:rgba(28,29,31,.97);color:#fff;border:1px solid #4B5563;border-radius:8px;padding:8px;box-sizing:border-box}
-.pth-dots-pop[hidden]{display:none!important}
-.pth-dots-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:13px 12px;font-size:16px;cursor:pointer;box-sizing:border-box}
-.pth-dots-item:hover,.pth-dots-item:focus{background:rgba(255,255,255,.14)}
-.pth-centre{pointer-events:none!important}
-.pth-centre.pth-show .pth-cbtn{pointer-events:auto}
-@media(max-width:640px){
- .pth-in-dots{display:none!important}
- .pth-dots-btn{display:inline-flex!important}
- .pth-caption{pointer-events:none!important;z-index:70}
- .pth-centre{z-index:85}
- .pth-ctrl-row{gap:2px;padding:0 4px;overflow:visible}
- .pth-ctrl.pth-nav-ctrl{padding:0 9px}
- .pth-ctrl.pth-nav-ctrl span{display:inline!important}
- .pth-time{font-size:11px;white-space:nowrap}
-}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
