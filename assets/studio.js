@@ -2695,20 +2695,16 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* Sole transform owner: fitScene scales fixed 980x500 stage. */
+ /* Sole scene owner is CSS fill (player18): JS only ensures active
+    scene/frame, never scales or translates the stage. */
  function fitScene(){
   var canvas2=root.querySelector('.studio-canvas');
   var vis=canvas2?canvas2.querySelector('.studio-scene-vis.active')||canvas2.querySelector('.studio-scene-vis'):null;
-  if(!canvas2||!vis)return;
-  if(!vis.classList.contains('active'))vis.classList.add('active');
-  var bf=vis.querySelector('.beat-frame.active')||vis.querySelector('.beat-frame');if(bf&&!bf.classList.contains('active'))bf.classList.add('active');
-  var cw=canvas2.clientWidth,ch=canvas2.clientHeight||Math.round(cw*500/980);if(!cw||!ch)return;
-  var vw=980,vh=500,scale=Math.min(cw/vw,ch/vh);
-  var x=(cw-vw*scale)/2,y=(ch-vh*scale)/2;
-  vis.style.setProperty('position','absolute','important');vis.style.setProperty('left','0','important');vis.style.setProperty('top','0','important');
-  vis.style.setProperty('margin','0','important');vis.style.setProperty('width','980px','important');vis.style.setProperty('height','500px','important');vis.style.setProperty('max-height','none','important');
-  vis.style.setProperty('transform-origin','0 0','important');
-  vis.style.setProperty('transform','translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')','important');
+  if(!vis)return;
+  vis.classList.add('active');
+  vis.style.removeProperty('transform');vis.style.removeProperty('width');vis.style.removeProperty('height');
+  var bf=vis.querySelector('.beat-frame.active')||vis.querySelector('.beat-frame');
+  if(bf)bf.classList.add('active');
  }
  function rowWindow(){
   var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');if(!vis)return;
