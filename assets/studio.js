@@ -3157,10 +3157,10 @@ el.classList.contains('studio-loading')||
    el.className='pf-dj-module-pill';
    el.textContent='Module '+m[1]+'/'+m[2]+(l?' \u00b7 Lesson '+l[1]+'/'+l[2]:'')+(pos?' \u00b7 '+pos[1]+'/'+pos[2]:'');
    el.setAttribute('aria-label',t.trim());});
-  /* PTH logo crown restored in lesson header (sole owner) */
+  /* Unified PTH logo in lesson header (sole owner) */
   document.querySelectorAll('.pfu-brand').forEach(function(b){
    b.querySelectorAll('.pfu-premium-pill').forEach(function(x){x.remove();});
-   if(!b.querySelector('.pf-logo-mark'))b.innerHTML='<span class="pf-logo-mark" aria-label="Payments Training Hub"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8l5 4 8-7 8 7 5-4-2 10H9L7 8z" fill="#F5C542"/><path d="M8 21c4-2 8-2 12 1 4-3 8-3 12-1v5c-4-2-8-2-12 1-4-3-8-3-12-1v-5z" fill="#fff"/></svg></span>';
+   b.innerHTML='<span class="pf-logo-mark" aria-label="Payments Training Hub"><svg viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><path d="M250 420l200-35M250 500l200-35M250 580l200-35M574 385l200 35M574 465l200 35M574 545l200 35" stroke="#0B1B30" stroke-width="16"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span>';
    b.setAttribute('aria-label','Payments Training Hub home');b.title='Home';if(!b.getAttribute('href'))b.setAttribute('href','../');});
   /* Lesson header: chapter number + name, then lesson title (ch1s5 style) */
   (function(){
