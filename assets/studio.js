@@ -2388,7 +2388,7 @@ function build(root){
  sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
- var tabs=el('div','pth-tabs');tabs.setAttribute('role','tablist');
+ var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
@@ -2402,10 +2402,10 @@ function build(root){
  searchPanel.hidden=true;
  panels.insertAdjacentElement('beforebegin',searchPanel);
  var tabBtns={};
- var searchBtn=btn('pth-tab pth-search-btn','Search lesson',icon('search'));
+ var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
  tabs.appendChild(searchBtn);
  ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
-  var b=btn('pth-tab'+(name==='Overview'?' pth-tab-on':''),name,name);
+  var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
   b.addEventListener('click',function(){showPanel(name);});
@@ -2415,10 +2415,10 @@ function build(root){
  function showPanel(name){
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
-  searchBtn.classList.remove('pth-tab-on');
+  searchBtn.classList.remove('pth-ltab-on');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
-   tabBtns[k].classList.toggle('pth-tab-on',k===name);
+   tabBtns[k].classList.toggle('pth-ltab-on',k===name);
    tabBtns[k].setAttribute('aria-selected',k===name?'true':'false');
   });
   if(name==='Transcript')setTimeout(function(){syncTranscript(true);},60);
@@ -2590,8 +2590,8 @@ function build(root){
  searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
  searchBtn.addEventListener('click',function(){
   panels.hidden=true;searchPanel.hidden=false;
-  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-tab-on');});
-  searchBtn.classList.add('pth-tab-on');
+  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-ltab-on');});
+  searchBtn.classList.add('pth-ltab-on');
   setTimeout(function(){searchInput.focus();},60);
  });
  /* ---- transcript + captions: one timing map ---- */
@@ -3010,7 +3010,7 @@ function build(root){
  var brand=el('a','pth-brand');
  brand.href='../';
  brand.setAttribute('aria-label','Payments Training Hub home');
- brand.innerHTML='<span class="pth-logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span><span class="pth-brand-text">Payments Training Hub</span>';
+ brand.innerHTML='<span class="pth-brand-logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span><span class="pth-brand-text">Payments Training Hub</span>';
  top.appendChild(brand);
  var topTitle=el('div','pth-top-title',(moduleLabel?moduleLabel+' \u00B7 ':'')+title);
  topTitle.title=topTitle.textContent;
