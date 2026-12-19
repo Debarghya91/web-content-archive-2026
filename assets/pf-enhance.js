@@ -215,7 +215,8 @@ function paUiStyles(){
     'body.pa-ui-drawer-hidden .lesson-shell,body.pa-ui-rail-hidden .lesson-shell{margin-left:56px;}',
     'body.pa-ui-drawer-hidden main,body.pa-ui-rail-hidden main{padding-left:56px;box-sizing:border-box;}',
     '}',
-    '.pa-ui-drawer-restore{display:none;position:fixed;left:12px;top:96px;z-index:140;width:40px;height:40px;box-sizing:border-box;align-items:center;justify-content:center;background:#0D1C38;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(13,28,56,.25);}',
+    '.pa-ui-drawer-restore{display:none;position:fixed;left:12px;top:96px;z-index:260;width:44px;height:44px;box-sizing:border-box;align-items:center;justify-content:center;background:#0D1C38;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:0;cursor:pointer;box-shadow:0 2px 10px rgba(13,28,56,.25);}',
+    'body.pa-ui-drawer-hidden .pa-ui-drawer-restore{display:inline-flex !important;visibility:visible !important;opacity:1 !important;}',
     '.pa-ui-drawer-restore svg,.pa-ui-rail-restore svg{width:20px;height:20px;display:block;}',
     '.pa-ui-drawer-restore:hover,.pa-ui-rail-restore:hover{box-shadow:0 4px 16px rgba(13,28,56,.24);}',
     '.pa-ui-drawer-restore:focus-visible,.pa-ui-rail-restore:focus-visible{outline:2px solid #0056D2;outline-offset:2px;}',
@@ -292,6 +293,10 @@ function paUiInitPanels(){
       dh.addEventListener('click', function(){
         paUiLsSet(DRAWER_KEY, '1');
         document.body.classList.add('pa-ui-drawer-hidden');
+        drawer.classList.remove('is-open');
+        var scrim = document.getElementById('pfDrawerScrim');
+        if(scrim) scrim.classList.remove('is-open');
+        paUiAll('[data-pf-drawer-open]').forEach(function(b){ b.setAttribute('aria-expanded','false'); });
       });
       brand.appendChild(dh);
     }
@@ -305,6 +310,12 @@ function paUiInitPanels(){
       dr.addEventListener('click', function(){
         paUiLsSet(DRAWER_KEY, '0');
         document.body.classList.remove('pa-ui-drawer-hidden');
+        if(window.innerWidth < 1024){
+          drawer.classList.add('is-open');
+          var scrim = document.getElementById('pfDrawerScrim');
+          if(scrim) scrim.classList.add('is-open');
+        }
+        paUiAll('[data-pf-drawer-open]').forEach(function(b){ b.setAttribute('aria-expanded','true'); });
       });
       document.body.appendChild(dr);
     }
