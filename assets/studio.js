@@ -2383,8 +2383,8 @@ function build(root){
  }
  /* Player35 (owner order): Previous then Next at right end of bottom
     control bar, after fullscreen. No below-player duplicate. */
- var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left'));
- var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson',icon('right'));
+ var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
+ var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
@@ -2746,6 +2746,11 @@ function build(root){
  var capSize=14;
  try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
  caption.style.fontSize=capSize+'px';
+ function setCapSize(delta){
+  capSize=Math.max(12,Math.min(22,capSize+delta));
+  caption.style.fontSize=capSize+'px';
+  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
+ }
  player.appendChild(caption);
  var captionsOn=true;
  try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
@@ -2805,13 +2810,13 @@ function build(root){
  var playBtn=btn('pth-ctrl','Play lesson',icon('play'));
  playBtn.id='studio-play-'+id;
  var backBtn2=btn('pth-ctrl','Back 10 seconds',icon('back'));
- var speedBtn=btn('pth-ctrl pth-speed','Playback speed','1x');
+ var speedBtn=btn('pth-ctrl pth-speed pth-in-dots','Playback speed','1x');
  speedBtn.id='studio-speedbtn-'+id;
  var fwdBtn=btn('pth-ctrl','Forward 10 seconds',icon('fwd'));
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
- var capBtn=btn('pth-ctrl','Captions',icon('cc'));
+ var capBtn=btn('pth-ctrl pth-in-dots','Captions',icon('cc'));
  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
@@ -2820,11 +2825,37 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
- /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, captions, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,capBtn,fsBtn,backBtn,contBtn]
+ var fsBtn=btn('pth-ctrl pth-in-dots','Fullscreen',icon('full'));
+ var dotsBtn=btn('pth-ctrl pth-dots-btn','More player controls',icon('dots'));
+ dotsBtn.setAttribute('aria-expanded','false');
+ dotsBtn.setAttribute('aria-haspopup','menu');
+ /* Checkpoint 1 order: play, volume, back 10, time, forward 10,
+    speed, captions, fullscreen, Previous, Next. On mobile the
+    speed/captions/fullscreen buttons move into the 3-dot menu. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,capBtn,fsBtn,dotsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
+ var settingsPop=el('div','pth-dots-pop');
+ settingsPop.hidden=true;
+ settingsPop.setAttribute('role','menu');
+ settingsPop.setAttribute('aria-label','More player controls');
+ player.appendChild(settingsPop);
+ function settingsItem(label,fn){
+  var b=el('button','pth-dots-item',label);b.type='button';
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;dotsBtn.setAttribute('aria-expanded','false');fn();});
+  settingsPop.appendChild(b);return b;
+ }
+ settingsItem('Playback speed',function(){speedBtn.click();});
+ settingsItem('Captions on/off',function(){capBtn.click();});
+ settingsItem('Fullscreen',function(){fsBtn.click();});
+ dotsBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  settingsPop.hidden=!settingsPop.hidden;
+  dotsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
+  showControls();
+ });
+ document.addEventListener('click',function(ev){
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;dotsBtn.setAttribute('aria-expanded','false');}
+ });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -2908,7 +2939,10 @@ function build(root){
  cBack.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
- canvas.addEventListener('click',function(){togglePlay();showControls();});
+ canvas.addEventListener('click',function(ev){
+  if(ev.target.closest&&ev.target.closest('button,a,input,.pth-bar,.pth-centre,.pth-caption'))return;
+  togglePlay();showControls();
+ });
  /* auto-hide */
  var hideTimer=null;
  function showControls(){
