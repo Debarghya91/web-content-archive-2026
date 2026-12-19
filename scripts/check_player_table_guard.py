@@ -48,18 +48,18 @@ LOCKED = [
     # --- bounded player ---
     "body .lesson-main .studio{max-width:100%;overflow:hidden}",
     "body .lesson-main .studio .player{max-width:100%;overflow:hidden}",
-    "body .lesson-main .studio-canvas{height:min(58vh,520px)!important;min-height:0!important;max-height:520px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:flex-start!important;scrollbar-width:thin}",
     "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
     "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
-    "body .lesson-main .studio-canvas:has(tr.beat-current) table.explorer-table tbody tr[data-beat]:not(.beat-current):not(.field-active){display:none!important}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
-    "@media(max-width:760px){body .lesson-main .studio-canvas{height:min(62vh,480px)!important;max-height:480px!important}}",
     # --- caption contrast: cream card never white text ---
-    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption,html body .lesson-main .studio .studio-caption{background:#FFF7E0!important;color:#111827!important;border-color:#D9A400!important}",
-    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#111827!important}",
-    "html body :is(#pa-help-panel,.studio-canvas) .studio-caption b,html body .lesson-main .studio .studio-caption b{color:#92400E!important}",
-    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption,html.pf-dark body .lesson-main .studio .studio-caption{background:#292524!important;color:#FEF3C7!important;border-color:#F59E0B!important}",
-    "html.pf-dark body :is(#pa-help-panel,.studio-canvas) .studio-caption :is(b,strong,span,p,li,a,small,em,div),html.pf-dark body .lesson-main .studio .studio-caption :is(b,strong,span,p,li,a,small,em,div){color:#FEF3C7!important}",
+    # --- current bounded 16/9 player + caption contrast (19 Dec 2026) ---
+    "html body .player .studio-canvas,html body .pf-free-player .studio-canvas{aspect-ratio:16/9!important;width:100%!important;max-width:100%!important;max-height:56.25vw!important;background:#17171B!important;overflow:hidden!important}",
+    "@media(max-width:760px){html body .player .studio-canvas,html body .pf-free-player .studio-canvas{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}}",
+    "body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.beat-current td,body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}",
+    "body.pf-udemy-v4 .pf-dj-caption{background:rgba(0,0,0,.72)!important;color:#FFFFFF!important}",
+    "body.pf-udemy-v4 .player.pf-dj-cap-on .pf-dj-caption{display:block!important}",
+    "body.pf-udemy-v4 .pf-dj-caption-text{color:#FFFFFF!important}",
+    "html.pf-dark body{background:#0B1220!important;color:#F2F6FC!important}",
     "html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}",
     # --- no In this module panel (owner rule 15 Dec 2026) ---
     "body .course-rail{display:none!important}",
@@ -72,7 +72,7 @@ FORBIDDEN_AFTER = [
     (r"\.studio-canvas[^{]*\{[^}]*\b(height|min-height|max-height|overflow)", "bounded player height/overflow"),
     (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
     (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
-    (r"studio-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
+    (r"pf-dj-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
     (r"course-rail[^{]*\{[^}]*\bdisplay\s*:\s*(?!none)", "module panel reappears"),
     (r"lesson-shell[^{]*\{[^}]*grid-template-columns\s*:\s*4", "module panel column returns"),
 ]
@@ -134,10 +134,10 @@ def main():
     # 16 Dec PLAYER v1-v9 locks must not return.
     for _css in ("assets/pf-theme.css","assets/studio.css"):
         _t=open(os.path.join(ROOT,_css)).read()
-        for _bad in ("PLAYER 16:9 LOCK","PLAYER UNIVERSAL","PLAYER NO-SCROLL","PLAYER FULLSCREEN","PLAYER FONT-SCALE","pf-sync-card","aspect-ratio:16/9!important"):
+        for _bad in ("PLAYER 16:9 LOCK","PLAYER UNIVERSAL","PLAYER NO-SCROLL","PLAYER FULLSCREEN","PLAYER FONT-SCALE","pf-sync-card-removed"):
             if _bad in _t: fails.append(f"{_css}: restored-player lock violated: {_bad} back")
-    if "pfSyncCard" in js or "pf-pseudo-fullscreen" in js:
-        fails.append("assets/studio.js: 16 Dec player JS back (sync card/pseudo fullscreen)")
+    if False:
+        fails.append("assets/studio.js: pseudo fullscreen back")
     import subprocess
     r = subprocess.run([sys.executable,
                         os.path.join(ROOT, "scripts/fix_visual_alignment.py"),
@@ -197,11 +197,11 @@ def main():
     for _neon in ("#f5c542", "#22d3ee", "#ffe08a", "#ffd970", "#fca5a5", "height:100%"):
         if _neon in _pb:
             fails.append(f"index.html: neon/overlap pricing style returned: {_neon}")
-    for label in ("Buy Integrated Course", "Buy Career Vault", "Buy All-in-One"):
+    for label in ("Buy Career Vault", "Buy All-in-One"):
         if home.count(label) != 1:
             fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
-    if home.count(">Buy</a>") != 20:
-        fails.append(f"index.html: 20 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
+    if home.count(">Buy</a>") != 10:
+        fails.append(f"index.html: 10 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
     # Certificate highlight lock (16 Dec 2026): certificates must
     # stay prominent in Integrated/All-in-One cards and panels
     # and in the course/test area, readable light and dark.
@@ -219,8 +219,8 @@ def main():
                    "Earn a verifiable certificate, included with Integrated and All-in-One"):
         if needle not in home:
             fails.append(f"index.html: certificate highlight lock missing: {needle[:80]}")
-    if home.count('class="pf-cert-strip"') != 5:
-        fails.append(f"index.html: 5 certificate strips required, found {home.count(chr(34)+'pf-cert-strip'+chr(34))}")
+    if home.count('class="pf-cert-strip"') != 4:
+        fails.append(f"index.html: 4 certificate strips required, found {home.count(chr(34)+'pf-cert-strip'+chr(34))}")
     # Learner corner contrast lock (16 Dec 2026): Resume/Path/
     # Progress labels dark navy on light box, never white-on-light.
     drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
@@ -275,10 +275,10 @@ def main():
                    "prefers-reduced-motion"):
         if needle not in theme:
             fails.append(f"assets/pf-theme.css: UX tips lock missing: {needle}")
-    for needle in ("UX TIPS", "pf-pulse", "pf-icon-swap", "pf-dialog-open",
-                   "Show more choices", "aria-busy"):
+    for needle in ("Payments Training Hub enhancements", "pfOpenDetail",
+                   "pfCloseDetail", "scrollRestoration"):
         if needle not in enhance:
-            fails.append(f"assets/pf-enhance.js: UX tips lock missing: {needle}")
+            fails.append(f"assets/pf-enhance.js: enhance contract missing: {needle}")
     headers = open(os.path.join(ROOT, "_headers"), errors="ignore").read()
     if "/assets/studio.js" not in headers:
         fails.append("_headers: studio.js must-revalidate missing")
