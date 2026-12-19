@@ -2182,8 +2182,6 @@ var ICONS={
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
- gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2385,8 +2383,8 @@ function build(root){
  }
  /* Player35 (owner order): Previous then Next at right end of bottom
     control bar, after fullscreen. No below-player duplicate. */
- var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
- var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
+ var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left'));
+ var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson',icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
@@ -2748,11 +2746,6 @@ function build(root){
  var capSize=14;
  try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
  caption.style.fontSize=capSize+'px';
- function setCapSize(delta){
-  capSize=Math.max(12,Math.min(22,capSize+delta));
-  caption.style.fontSize=capSize+'px';
-  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
- }
  player.appendChild(caption);
  var captionsOn=true;
  try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
@@ -2827,49 +2820,11 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
- settingsBtn.setAttribute('aria-expanded','false');
- var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
- theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, settings, captions, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
+    speed, captions, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,capBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
- var settingsPop=el('div','pth-settings-pop');
- settingsPop.hidden=true;
- settingsPop.setAttribute('role','menu');
- settingsPop.setAttribute('aria-label','Player settings');
- player.appendChild(settingsPop);
- function settingsItem(label,fn){
-  var b=el('button','pth-settings-item',label);b.type='button';
-  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
-  settingsPop.appendChild(b);return b;
- }
- settingsItem('Playback speed',function(){speedBtn.click();});
- settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Caption size smaller',function(){setCapSize(-1);});
- settingsItem('Caption size larger',function(){setCapSize(1);});
- settingsItem('Transcript',function(){showPanel('Transcript');});
- settingsItem('Notes',function(){showPanel('Notes');});
- settingsItem('Files and resources',function(){showPanel('Resources');});
- settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
- settingsBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  settingsPop.hidden=!settingsPop.hidden;
-  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
-  showControls();
- });
- document.addEventListener('click',function(ev){
-  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
- });
- theatreBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  var on=layout.classList.toggle('pth-theatre');
-  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
-  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
-  showControls();
- });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
