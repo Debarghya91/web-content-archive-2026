@@ -1451,6 +1451,21 @@ html.pf-dark #pfDrawer .pf-drawer-signout .pf-drawer-title,html.pf-dark #pfDrawe
    near-white text on white (navy blanket ID specificity), and the
    Meaning column was squeezed vertical. All rows readable; wider
    Meaning, narrower Field/Required; wider lesson main column. */
+
+/* ZERO-FLASH LESSON SHELL (19 Dec 2026): refresh/back/forward first paint
+   is the stable branded header + reserved player/sidebar shell; raw lesson
+   text never paints before studio.js builds the player, so only the player
+   visibly refreshes. Single owner: this block (byte-identical in pf-theme
+   and studio CSS) + pf-player-ready set by studio.js. Fallback animation
+   reveals content if JS fails, so text is never trapped hidden. */
+body.pf-udemy-v4:not(.pf-player-ready) main{visibility:hidden!important;animation:pfShellReveal 0s linear 3s forwards}
+body.pf-udemy-v4:not(.pf-player-ready)::before{content:"";position:fixed;inset:0;z-index:9998;background:linear-gradient(#FFFFFF,#FFFFFF) right 0 top 56px/400px calc(100% - 56px) no-repeat,linear-gradient(#D1D7DC,#D1D7DC) right 400px top 56px/1px calc(100% - 56px) no-repeat,#F5F7FA;animation:pfShellHide 0s linear 3s forwards}
+html.pf-dark body.pf-udemy-v4:not(.pf-player-ready)::before{background:linear-gradient(#111827,#111827) right 0 top 56px/400px calc(100% - 56px) no-repeat,linear-gradient(#374151,#374151) right 400px top 56px/1px calc(100% - 56px) no-repeat,#0B1220}
+body.pf-udemy-v4:not(.pf-player-ready)::after{content:"Payments Training Hub";position:fixed;inset:0;z-index:9999;color:#FFFFFF;font:800 17px/56px Inter,Arial,sans-serif;padding-left:64px;box-sizing:border-box;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B1B30'/%3E%3Cpath d='M24 14c-4-3-9-4-14-3v22c5-1 10 0 14 3 4-3 9-4 14-3V11c-5-1-10 0-14 3z' fill='%23F5C542'/%3E%3Cpath d='M24 14v22' stroke='%2322D3EE' stroke-width='3'/%3E%3C/svg%3E") 16px 10px/36px 36px no-repeat,linear-gradient(#1C1D1F,#1C1D1F) top left/100% 56px no-repeat,linear-gradient(#0B1F3D,#0B1F3D) left 0 top 56px/calc(100% - 400px) calc((100vw - 400px)*.5625) no-repeat;animation:pfShellHide 0s linear 3s forwards}
+@media(max-width:900px){body.pf-udemy-v4:not(.pf-player-ready)::before{background:#F5F7FA}html.pf-dark body.pf-udemy-v4:not(.pf-player-ready)::before{background:#0B1220}body.pf-udemy-v4:not(.pf-player-ready)::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B1B30'/%3E%3Cpath d='M24 14c-4-3-9-4-14-3v22c5-1 10 0 14 3 4-3 9-4 14-3V11c-5-1-10 0-14 3z' fill='%23F5C542'/%3E%3Cpath d='M24 14v22' stroke='%2322D3EE' stroke-width='3'/%3E%3C/svg%3E") 16px 10px/36px 36px no-repeat,linear-gradient(#1C1D1F,#1C1D1F) top left/100% 56px no-repeat,linear-gradient(#0B1F3D,#0B1F3D) left 0 top 56px/100% 56.25vw no-repeat}}
+@keyframes pfShellReveal{to{visibility:visible}}
+@keyframes pfShellHide{to{opacity:0;visibility:hidden}}
+
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td :is(code,span,b,strong,p,li,a,small,em,div){color:#111827!important}

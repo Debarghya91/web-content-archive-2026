@@ -3185,7 +3185,7 @@ el.classList.contains('studio-loading')||
  new MutationObserver(syncFsClass).observe(player,{attributes:true,attributeFilter:['class']});
  syncFsClass();
 }
-function init(){document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);}
+function init(){document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);if(!document.body.classList.contains('pf-player-ready')){document.body.classList.add('pf-player-ready');if(!window.location.hash){try{window.scrollTo(0,0);}catch(e){}}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50);});
 else setTimeout(init,50);
 [600,1600].forEach(function(ms){setTimeout(init,ms);});
