@@ -11,7 +11,6 @@
 /* ---------- Player ---------- */
 .player{background:#082F49;border:1px solid #1E3A5F;border-radius:14px;overflow:hidden}
 /* Hide the empty canvas box until the lesson first plays (17 Nov 2026). */
-.studio.pa-studio-rest .studio-canvas{display:none}
 
 .studio-scene-vis{display:none;flex:1;min-width:0}
 .studio-scene-vis.active{display:block}
@@ -1561,7 +1560,6 @@ html.pf-dark .pfu-beat small{color:#94A3B8}
 .pfu-side-res{display:block;padding:14px 16px;color:#5624D0;font-weight:700;text-decoration:none}
 html.pf-dark .pfu-side-res{color:#C4B5FD}
 /* Player stage: always landscape 16:9, never vertical, no inner scroll */
-body.pf-udemy-v4 .studio-scene-vis svg{width:100%!important;height:auto!important;display:block}
 body.pf-udemy-v4 .studio-scene-vis .xml-panel,body.pf-udemy-v4 .studio-scene-vis .xml-caption{display:none!important}
 body.pf-udemy-v4 .studio-scene-vis table{width:100%;border-collapse:collapse;font-size:17px}
 body.pf-udemy-v4 .studio-scene-vis th{background:#14365E!important;color:#fff!important;text-align:left;padding:10px 12px}
@@ -1633,7 +1631,6 @@ html body.pf-udemy-v4 .lesson-main .pfu-layout .pfu-maincol .studio>.pfu-overvie
 
 
 body.pf-udemy-v4 .pf-float-audio{display:none!important}
-body.pf-udemy-v4 .studio-scene-vis>svg:nth-of-type(2){display:none!important}
 @media(max-width:640px){}
 
 
@@ -1642,11 +1639,7 @@ body.pf-udemy-v4 .studio-scene-vis tr.beat-current{background:rgba(255,190,60,.1
 
 
 body.pf-udemy-v4 .studio-scene-vis{padding:0!important}
-body.pf-udemy-v4 .studio-scene-vis>svg.flow-desktop{width:100%!important;height:auto!important;display:block}
-body.pf-udemy-v4 .studio-scene-vis>.flow-mobile{display:none!important}
 
-body.pf-udemy-v4 .studio-scene-vis .beat-frame svg.flow-desktop{width:100%!important;height:auto!important;display:block}
-body.pf-udemy-v4 .studio-scene-vis .flow-mobile{display:none!important}
 
 
 @media(max-width:640px){}
@@ -1671,7 +1664,6 @@ body.pf-udemy-v4 .pf-float-audio{display:none!important}
 
 
 body.pf-udemy-v4 .bf-dim{opacity:.38!important}
-body.pf-udemy-v4 .studio-scene-vis svg{opacity:1!important}
 
 
 body.pf-udemy-v4 .player.pfu-playing .studio-play-overlay{display:none!important}
@@ -2024,18 +2016,19 @@ body.pf-udemy-v4 #pf-support-float{right:18px!important;bottom:calc(18px + env(s
 html.pf-dark body.pf-udemy-v4 .pf-fallback-link{color:#93C5FD!important}
 
 
-/* PLAYER20 sole scene owner: absolute fill, no flex sizing, no JS scale.
-   Air evidence: scene 100%x100% opacity1 transform none, SVG present,
-   audio plays, visual blank. Flex-column replaced-element sizing is
-   removed; scene, beat-frames and desktop SVG fill by absolute inset. */
-body.pf-udemy-v4 .lesson-main .player{width:100%!important;aspect-ratio:16/9!important;max-height:none!important;position:relative!important;overflow:hidden!important;background:#0B1B30!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important}
-body.pf-udemy-v4 .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden!important;background:#0B1B30!important;border:0!important;outline:0!important;box-shadow:none!important}
+/* PLAYER21 sole scene owner: beat + responsive SVG visibility.
+   Air: scene/SVG/beat DOM present, audio plays, visual blank.
+   No rest-hide, no flex/JS sizing, no both-hidden breakpoint. */
+body.pf-udemy-v4 .lesson-main .player{width:100%!important;aspect-ratio:16/9!important;max-height:none!important;position:relative!important;overflow:hidden!important;background:#0B1B30!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;margin:0 auto!important}
+body.pf-udemy-v4 .lesson-main .studio-canvas,body.pf-udemy-v4 .lesson-main .studio.pa-studio-rest .studio-canvas{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden!important;background:#0B1B30!important;border:0!important;outline:0!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .studio-canvas,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100dvw,177.78dvh)!important;height:min(100dvh,56.25dvw)!important;margin:0!important;overflow:hidden!important}
-body.pf-udemy-v4 .lesson-main .studio-canvas .studio-scene-vis.active{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;visibility:visible!important;display:block!important;overflow:hidden!important;background:#0B1B30!important}
+body.pf-udemy-v4 .lesson-main .studio-canvas .studio-scene-vis.active{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;visibility:visible!important;display:block!important;overflow:hidden!important;background:#0B1B30!important;z-index:1!important}
 body.pf-udemy-v4 .studio-scene-vis .beat-frames{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important}
 body.pf-udemy-v4 .studio-scene-vis .beat-frame.active{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;display:block!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;margin:0!important}
-body.pf-udemy-v4 .studio-scene-vis>svg.flow-desktop,body.pf-udemy-v4 .studio-scene-vis .beat-frame.active svg.flow-desktop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;display:block!important;margin:0!important;opacity:1!important;visibility:visible!important}
-body.pf-udemy-v4 .studio-scene-vis svg.flow-mobile{display:none!important}
+body.pf-udemy-v4 .studio-scene-vis.active svg.flow-desktop,body.pf-udemy-v4 .studio-scene-vis.active svg.flow-mobile{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;opacity:1!important;visibility:visible!important}
+@media(min-width:761px){body.pf-udemy-v4 .studio-scene-vis.active svg.flow-desktop{display:block!important}body.pf-udemy-v4 .studio-scene-vis.active svg.flow-mobile{display:none!important}}
+@media(max-width:760px){body.pf-udemy-v4 .studio-scene-vis.active svg.flow-desktop{display:none!important}body.pf-udemy-v4 .studio-scene-vis.active svg.flow-mobile{display:block!important}}
+body.pf-udemy-v4 .studio-scene-vis.active .beat-off,body.pf-udemy-v4 .studio-scene-vis.active .beat-on,body.pf-udemy-v4 .studio-scene-vis.active .beat-past,body.pf-udemy-v4 .studio-scene-vis.active .beat-current,body.pf-udemy-v4 .studio-scene-vis.active .bf-dim,body.pf-udemy-v4 .studio-scene-vis.active .bf-done,body.pf-udemy-v4 .studio-scene-vis.active .bf-now{opacity:1!important;visibility:visible!important}
 body.pf-udemy-v4 .studio-scene-vis table.explorer-table{width:100%!important;height:100%!important}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final

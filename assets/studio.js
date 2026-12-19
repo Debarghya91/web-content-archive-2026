@@ -1002,6 +1002,8 @@ function studioRefresh(sampleId, tOverride){
   (scene.beats || []).forEach(function(b, i){
     if(t >= b.t0) beatIdx = i;
   });
+  var root21=document.getElementById('studio-'+sampleId);
+  if(root21){root21.classList.remove('pa-studio-rest');root21.setAttribute('data-pa-played','1');root21.querySelectorAll('.studio-scene-vis.active svg').forEach(function(svg){svg.setAttribute('preserveAspectRatio','xMidYMid meet');});}
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
   studioAlignApply(sampleId, t);
   var V = st.starts[st.scene] + t;
