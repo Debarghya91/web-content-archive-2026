@@ -3383,6 +3383,40 @@ body.pth-native-player .pth-theatre .pth-player{max-width:none!important;height:
 .pth-settings-item:hover{background:rgba(255,255,255,.12)}
 @media(max-width:900px){.pth-layout{display:block}.pth-sidebar{border-right:0}}
 
+/* PLAYER34 COMPLETE (20 Dec 2026): Previous/Next below player only,
+   transcript expand/collapse, no fallback, mobile crop + card
+   overflow + fullscreen + visible caption toggle. Byte-identical
+   both CSS layers, before the locked block. */
+body.pth-native-player #pa-welcome,body.pth-native-player #pa-owned-banner,body.pth-native-player #pa-lesson-tracker{display:none!important}
+.pth-maincol .pth-nav-row{display:flex;gap:12px;padding:12px 16px;box-sizing:border-box;background:#fff}
+html.pf-dark .pth-maincol .pth-nav-row{background:#0B1220}
+.pth-sidebar .pth-nav-row{display:none!important}
+.pth-panel,.pth-maincol,.pth-layout{min-width:0;max-width:100%;overflow-x:hidden;box-sizing:border-box}
+.pth-panel .pf-card,.pth-panel .card,.pth-panel .pf-agenda{width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;overflow-wrap:break-word}
+.pth-panel .pf-agenda{display:block!important}
+.pth-panel .pf-agenda-text{width:auto!important;max-width:100%!important}
+.pth-panel table{max-width:100%!important}
+.pth-caption{width:min(92%,860px);padding:8px 14px;max-height:72px;overflow-y:auto}
+.pth-ctrl[aria-label="Captions"]{flex:0 0 auto}
+.pth-ctrl[aria-pressed="true"]{background:rgba(164,53,240,.55);border-radius:6px}
+.pth-panel .studio-transcript{max-height:520px;overflow-y:auto}
+.pth-panel .studio-transcript.pth-tr-expanded{max-height:none;overflow-y:visible}
+html body.pth-native-player .pth-player:fullscreen .pth-centre,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-centre{top:50%}
+html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,860px);bottom:calc(max(0px,calc(50vh - 28.125vw)) + 74px)}
+html body.pth-native-player .pth-player:fullscreen .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-native-video{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important}
+@media(max-width:900px){
+ body.pth-native-player .lesson-main .pth-player{width:100%!important;max-width:100%!important;height:min(56.25vw,calc(100vh - 56px))!important}
+ .pth-layout{display:block!important}
+ .pth-sidebar{position:static!important;height:auto!important;max-height:none!important}
+}
+@media(max-width:640px){
+ .pth-ctrl[aria-label="Theatre mode"]{display:none!important}
+ .pth-ctrl-row{gap:0;padding:0 4px}
+ .pth-caption{bottom:62px;width:calc(100% - 16px);max-height:72px}
+ .pth-maincol .pth-nav-row{padding:10px 12px}
+ .pth-panel{padding:14px 12px}
+}
+
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
    assets/studio.css. Supersedes stale pre-redesign locks: 58vh canvas

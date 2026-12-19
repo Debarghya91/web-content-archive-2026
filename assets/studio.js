@@ -2380,13 +2380,14 @@ function build(root){
   if(cand.length)nextHref=cand[cand.length-1].getAttribute('href');
  }
  var navRow=el('div','pth-nav-row');
- var backBtn=btn('pth-nav-btn','Back to previous lesson',icon('left')+'<span>Back</span>');
- var contBtn=btn('pth-nav-btn pth-nav-primary','Continue to next lesson','<span>Continue</span>'+icon('right'));
+ var backBtn=btn('pth-nav-btn','Previous lesson',icon('left')+'<span>Previous</span>');
+ var contBtn=btn('pth-nav-btn pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(){if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(){if(nextHref)location.href=nextHref;});
  navRow.appendChild(backBtn);navRow.appendChild(contBtn);
- sidebar.appendChild(navRow);
+ /* Player34 complete: Previous/Next directly below player only. */
+ player.insertAdjacentElement('afterend',navRow);
  var sideHead=el('div','pth-side-head');
  sideHead.appendChild(el('b',null,'Course content'));
  var sideClose=btn('pth-side-close','Close course content',icon('x'));
@@ -2402,8 +2403,8 @@ function build(root){
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
- player.insertAdjacentElement('afterend',panels);
- player.insertAdjacentElement('afterend',tabs);
+ navRow.insertAdjacentElement('afterend',panels);
+ navRow.insertAdjacentElement('afterend',tabs);
  var panelMap={};
  ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var p=el('section','pth-panel');
@@ -2475,15 +2476,17 @@ function build(root){
  });
  /* Player34 (owner order): no Overview picture below the player. */
  overview.querySelectorAll('img').forEach(function(n){n.remove();});
- /* fallback link in Resources */
- var fb=el('a','pth-fallback-link','Fallback player');
- fb.href='/watch?lesson='+encodeURIComponent(bare);
- panelMap.Resources.appendChild(fb);
- if(nextHref){
-  var cont2=btn('pth-nav-btn pth-nav-primary','Continue to next lesson','<span>Continue</span>'+icon('right'));
-  cont2.addEventListener('click',function(){location.href=nextHref;});
-  panelMap.Resources.appendChild(cont2);
- }
+ /* Player34 complete: fallback player removed; Previous/Next live
+    only in the row directly below the player. Strip the original
+    in-page next/previous/continue controls everywhere else. */
+ root.querySelectorAll('.go-next,.upnext,.pth-fallback-link').forEach(function(n){n.remove();});
+ main.querySelectorAll('a,button').forEach(function(n){
+  if(navRow.contains(n))return;
+  var t=(n.textContent||'').replace(/\s+/g,' ').trim();
+  if(/^(go to next item|previous lesson|continue to the next lesson)/i.test(t)){
+   var card=n.closest('.pf-card');(card||n).remove();
+  }
+ });
  /* ---- course beats: sidebar + Course content tab, one sync ---- */
  var beatBtns=[];
  function buildBeats(){
@@ -2614,7 +2617,9 @@ function build(root){
   trBar.appendChild(el('span','pth-tr-title','Transcript'));
   var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
   trExpand.setAttribute('aria-expanded','false');
-  trExpand.addEventListener('click',function(){
+  trExpand.addEventListener('click',function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   if(transcript.tagName==='DETAILS')transcript.open=true;
    var on=transcript.classList.toggle('pth-tr-expanded');
    trExpand.textContent=on?'Collapse':'Expand';
    trExpand.setAttribute('aria-expanded',on?'true':'false');
@@ -2743,16 +2748,11 @@ function build(root){
  var capSize=14;
  try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
  caption.style.fontSize=capSize+'px';
- [['A-','Decrease caption font size',-1],['A+','Increase caption font size',1]].forEach(function(cfg){
-  var b=btn('pth-cap-size',cfg[1],cfg[0]);
-  b.addEventListener('click',function(ev){
-   ev.stopPropagation();
-   capSize=Math.max(12,Math.min(22,capSize+cfg[2]));
-   caption.style.fontSize=capSize+'px';
-   try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
-  });
-  caption.appendChild(b);
- });
+ function setCapSize(delta){
+  capSize=Math.max(12,Math.min(22,capSize+delta));
+  caption.style.fontSize=capSize+'px';
+  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
+ }
  player.appendChild(caption);
  var captionsOn=true;
  try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
@@ -2827,9 +2827,6 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var prevBtn=btn('pth-ctrl','Back to previous lesson',icon('left'));
- var nextBtn=btn('pth-ctrl pth-next','Next lesson','<span>Next</span>'+icon('right'));
- prevBtn.disabled=!prevHref;nextBtn.disabled=!nextHref;
  var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
  settingsBtn.setAttribute('aria-expanded','false');
  var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
@@ -2837,7 +2834,7 @@ function build(root){
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
     speed, settings, captions, theatre, fullscreen, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,nextBtn]
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn]
   .forEach(function(n){row.appendChild(n);});
  var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
@@ -2851,8 +2848,8 @@ function build(root){
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
  settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Caption size smaller',function(){var b=caption.querySelectorAll('.pth-cap-size')[0];if(b)b.click();});
- settingsItem('Caption size larger',function(){var b=caption.querySelectorAll('.pth-cap-size')[1];if(b)b.click();});
+ settingsItem('Caption size smaller',function(){setCapSize(-1);});
+ settingsItem('Caption size larger',function(){setCapSize(1);});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
  settingsItem('Files and resources',function(){showPanel('Resources');});
@@ -2910,8 +2907,6 @@ function build(root){
   syncAll();
  });
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
- prevBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
- nextBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
  /* seek */
  var dragging=false;
  function paintSeek(frac){
@@ -3069,9 +3064,6 @@ function build(root){
  menuItem('Notes',function(){showPanel('Notes');});
  menuItem('Resources',function(){showPanel('Resources');});
  menuItem('Fullscreen',function(){toggleFs();});
- var fbItem=el('a','pth-menu-item','Fallback player');
- fbItem.href='/watch?lesson='+encodeURIComponent(bare);
- menu.appendChild(fbItem);
  menuBtn.addEventListener('click',function(ev){
   ev.stopPropagation();setMenu(!menuOpen);
  });
