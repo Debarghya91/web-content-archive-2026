@@ -48,8 +48,8 @@ LOCKED = [
     # --- bounded player ---
     "body .lesson-main .studio{max-width:100%;overflow:hidden}",
     "body .lesson-main .studio .player{max-width:100%;overflow:hidden}",
-    "body .lesson-main .studio-canvas .studio-scene-vis{max-height:100%;min-width:0}",
-    "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:430px!important;height:auto}",
+    "body .lesson-main .studio-canvas .studio-scene-vis{max-height:none!important;min-width:0}",
+    "body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:none!important;height:auto}",
     "body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}",
     # --- caption contrast: cream card never white text ---
     # --- current bounded 16/9 player + caption contrast (19 Dec 2026) ---

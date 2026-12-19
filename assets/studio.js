@@ -2722,9 +2722,11 @@ el.classList.contains('studio-loading')||
   var vh=Math.max(vis.offsetHeight||506,vis.scrollHeight||0),vw=Math.max(980,vis.scrollWidth||0);
   var scale=Math.min(cw/vw,ch/vh); /* contain centred, light bg, no black sides/crop */
   var x=(cw-vw*scale)/2,y=(ch-vh*scale)/2;
-  vis.style.left='0';vis.style.top='0';vis.style.margin='0';
+  vis.style.setProperty('left','0','important');vis.style.setProperty('top','0','important');
+  vis.style.setProperty('margin','0','important');vis.style.setProperty('max-height','none','important');
+  vis.style.setProperty('transform-origin','0 0','important');
   var tr='translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')';
-  if(vis.__pfDjTr!==tr){vis.__pfDjTr=tr;vis.style.transform=tr;}
+  if(vis.__pfDjTr!==tr){vis.__pfDjTr=tr;vis.style.setProperty('transform',tr,'important');}
  }
  window.addEventListener('resize',fitScene);
  function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){var v=root.querySelector('.studio-scene-vis');if(v)v.__pfDjTr='';fitScene();},ms);});}
