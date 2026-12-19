@@ -2477,8 +2477,6 @@ function build(root){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
   overview.appendChild(n);
  });
- /* Player34 (owner order): no Overview picture below the player. */
- overview.querySelectorAll('img').forEach(function(n){n.remove();});
  /* Fallback player removed; Previous/Next live only in the bottom
     control bar. Strip original in-page next/previous/continue. */
  root.querySelectorAll('.go-next,.upnext,.pth-fallback-link').forEach(function(n){n.remove();});
