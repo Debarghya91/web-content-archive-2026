@@ -2713,7 +2713,7 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* SCENE sole owner 20261219player8, transform-free: CSS inset/100%
+ /* SCENE sole owner 20261219player9, transform-free: CSS inset/100%
     fills the canvas; JS never sets transform, fixed stage size or
     scale. It only guarantees one active scene, one active beat frame,
     and clears any stale inline fit styles. No container units, so
@@ -2734,6 +2734,21 @@ el.classList.contains('studio-loading')||
    if(vis.style.getPropertyValue('visibility')!=='visible')vis.style.setProperty('visibility','visible','important');
    if(vis.style.getPropertyValue('opacity')!=='1')vis.style.setProperty('opacity','1','important');
   });
+  /* Render-state diagnostic: never leave a blank stage. If the active
+     scene has no paintable box or no content, show a branded fallback
+     panel with the native player link instead of empty blue. */
+  var rect=active.getBoundingClientRect();
+  var hasContent=!!active.querySelector('svg,table,.beat-frame')||(active.textContent||'').trim().length>0;
+  if((rect.width<10||rect.height<10||!hasContent)&&!canvas2.querySelector('.pf-scene-fallback')){
+   var fb=document.createElement('div');fb.className='pf-scene-fallback';
+   fb.setAttribute('style','position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#10263f;color:#f7f9fc;z-index:5');
+   var h=document.createElement('strong');h.textContent='Visual did not load on this device';fb.appendChild(h);
+   var a=document.createElement('a');var lm=/\/lessons\/(ch\d+s\d+)/.exec(location.pathname);
+   a.href='../watch?lesson='+(lm?lm[1]:'');a.textContent='Open fallback player';
+   a.setAttribute('style','background:#f2c14e;color:#10263f;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none');
+   fb.appendChild(a);canvas2.appendChild(fb);
+   try{console.info('[pth-scene]',{w:Math.round(rect.width),h:Math.round(rect.height),content:hasContent,fallback:true});}catch(e){}
+  }
   var frames=active.querySelectorAll('.beat-frame');
   if(frames.length){
    var anyFrame=false;

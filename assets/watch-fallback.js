@@ -1,4 +1,4 @@
-/* Fallback native player sole owner 20261219player8.
+/* Fallback native player sole owner 20261219player9.
    Bypasses scene JS entirely: native <video controls> + lesson audio,
    optional muted diagram loop, captions track and transcript beats
    parsed from the gated lesson page. Auth fails closed via paGateState. */
@@ -57,6 +57,15 @@ function start(){
         });
         if(cur)cur.setAttribute('aria-current','true');
       });
+    }
+    var table=doc.querySelector('table.explorer-table');
+    if(table){
+      var tc=document.createElement('section');tc.className='card';
+      var th=document.createElement('h2');th.textContent='Lesson table';tc.appendChild(th);
+      var clone=table.cloneNode(true);clone.removeAttribute('style');
+      clone.querySelectorAll('[style]').forEach(function(el){el.removeAttribute('style');});
+      var wrap=document.createElement('div');wrap.style.overflowX='auto';wrap.appendChild(clone);tc.appendChild(wrap);
+      document.querySelector('main').appendChild(tc);
     }
     var mp4=(html.match(/https:\/\/paymentforge-videos\.pages\.dev\/[A-Za-z0-9._\/-]+\.mp4/)||[])[0];
     if(mp4){

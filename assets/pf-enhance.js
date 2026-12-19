@@ -480,7 +480,7 @@ function paUiInitSingleVoice(){
     }catch(e){}
   });
 }
-/* Canvas rest-state hide deleted 20261219player8: scene visibility
+/* Canvas rest-state hide deleted 20261219player9: scene visibility
    has one owner (studio.css/pf-theme.css SCENE block + studio.js
    ensureScene). Nothing here may hide the lesson canvas. */
 function paUiNpAudios(){ return paUiAll('audio'); }
@@ -766,7 +766,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true});
 })();
 
-/* Fallback player link sole owner 20261219player8 */
+/* Fallback player link sole owner 20261219player9 */
 (function(){var m=/\/lessons\/(ch\d+s\d+)(?:\.html)?$/.exec(location.pathname);if(!m||document.getElementById('pfFallbackLink'))return;
 var a=document.createElement('a');a.id='pfFallbackLink';a.href='../watch?lesson='+m[1];a.textContent='Fallback player';
 a.setAttribute('style','position:fixed;right:14px;bottom:86px;z-index:9999;background:#f2c14e;color:#10263f;padding:8px 12px;border-radius:999px;font:700 13px system-ui;text-decoration:none');
