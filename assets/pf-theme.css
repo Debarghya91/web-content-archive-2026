@@ -353,7 +353,6 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
 .lesson-page .lesson-title-row h1{font-size:24px;line-height:1.25;font-weight:700;color:#1F1F1F}
 .lesson-page .player{border-radius:12px}
 /* --- Right tool rail --- */
-.tool-rail{position:sticky;top:76px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:36px 8px;display:flex;flex-direction:column;align-items:center;gap:48px}
 .rail-tool{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:#1F1F1F;padding:4px 2px;width:100%}
 .rail-tool svg{color:currentColor}
 .rail-tool span{font-size:12px;color:#5F6368}
@@ -372,7 +371,6 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
   .lesson-shell .course-rail{order:4;position:static}
   .lesson-shell .dive-deeper{order:5;background:#fff;border:1px solid #E5E7EB}
   .lesson-shell .lesson-feedback{order:6}
-  .lesson-shell .tool-rail{order:7;position:static;flex-direction:row;justify-content:center;gap:32px;padding:16px}
   .lesson-shell .chips{order:8}
   .lesson-shell .learn-card{order:9}
   /* 7 Nov 2026: the framework cards (.fw-card: Exercise, Practice
@@ -446,31 +444,16 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
    is overlaid at the bottom of the canvas and shows only on hover, on
    mouse move, or when paused. It hides after 3s of stillness while
    playing. The grey bar below the canvas is gone. */
-.playerbar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;gap:0;padding:22px 14px 8px;background:linear-gradient(to top,rgba(3,10,20,.93) 0%,rgba(3,10,20,.62) 55%,rgba(3,10,20,0) 100%);border-top:0;opacity:0;pointer-events:none;transition:opacity .3s ease}
-.player.show-controls .playerbar{opacity:1;pointer-events:auto}
 /* Touch devices have no hover: keep the control bar visible. The JS
    auto-hide is also disabled on coarse pointers; this is the fallback
    so the bar is usable even before the script runs. */
 @media (pointer: coarse){
-.playerbar{opacity:1;pointer-events:auto}
 }
-.playerbar .studio-btn{margin:0;padding:8px 14px}
-.studio-progress{position:relative;height:22px}
-.studio-progress input[type=range]{width:100%;accent-color:#3587FC;margin:0;display:block}
-.studio-markers{position:absolute;left:0;right:0;top:0;height:6px;pointer-events:none}
-.studio-marker{position:absolute;top:0;width:3px;height:6px;background:var(--pf-gold);border-radius:2px;transform:translateX(-50%)}
-.ctrl-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.ctrl-btn{background:transparent;border:0;color:#fff;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;padding:0;flex:0 0 auto}
-.ctrl-btn:hover{background:rgba(255,255,255,.2)}
-.ctrl-btn:disabled{opacity:.45;cursor:not-allowed}
-.ctrl-btn:disabled:hover{background:transparent}
-.ctrl-btn svg{display:block}
 .ctrl-step{font-size:22.5px;line-height:1;color:#fff}
 .ctrl-speed{width:auto;padding:0 10px;font-size:12px;font-weight:700;color:#fff}
 .ctrl-time{color:#fff;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .studio-time{color:#fff;font-size:12px;white-space:nowrap}
 .player-stage{font-size:12px;color:#fff;white-space:nowrap}
-.playerbar-spacer{flex:1 1 auto}
 .ctrl-settings-wrap{position:relative;display:inline-flex}
 .ctrl-popover{position:absolute;bottom:54px;right:0;background:#0F172A;border:1px solid #1E3A5F;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;z-index:5;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .ctrl-pop-row{display:flex;align-items:center;gap:8px;color:#E2E8F0;font-size:12px}
@@ -483,10 +466,6 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
    blocked, a clear error with Retry when both audio hosts fail, a
    download link, and a note when the diagram is missing. Mirrored in
    visual_engine.py STUDIO_CSS; keep both in sync. */
-.studio-play-overlay{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:15;display:none;flex-direction:column;align-items:center;gap:10px;background:transparent;border:0;cursor:pointer;padding:8px}
-.studio-play-overlay .studio-play-circle{width:76px;height:76px;border-radius:50%;background:var(--pf-royal);border:3px solid var(--pf-gold);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.studio-play-overlay:hover .studio-play-circle{background:var(--pf-royal-dark)}
-.studio-play-overlay span.studio-play-label{color:#fff;font-size:12px;font-weight:700;background:rgba(3,10,20,.65);border-radius:8px;padding:4px 10px}
 .studio-error .studio-error-title{display:block;font-weight:700;margin-bottom:4px}
 .studio-error-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .studio-error a{color:var(--pf-error);font-weight:700;text-decoration:underline}
@@ -1672,8 +1651,6 @@ body.pf-tour-active .pf-tabbar{z-index:305}
 .pf-section-header-action:hover{text-decoration:underline}
 
 /* Accent cards: tab card capsule straddles the top edge, stripe card capsule runs down the leading edge, top bar card bar sits inset at the top. */
-.pf-tab-card{position:relative;background:#FFFFFF;border:1.5px solid var(--pf-accent-border,rgba(23,63,140,.45));border-radius:18px;box-shadow:0 8px 16px rgba(13,28,56,.10),0 2px 4px rgba(13,28,56,.05);padding:16px;box-sizing:border-box}
-.pf-tab-card::before{content:"";position:absolute;top:-3px;left:16px;width:44px;height:5px;border-radius:3px;background:var(--pf-accent,#173F8C)}
 .pf-stripe-card{position:relative;display:flex;flex-direction:column;height:100%;background:#FFFFFF;border:1.5px solid var(--pf-accent-border,rgba(23,63,140,.45));border-radius:18px;box-shadow:0 8px 16px rgba(13,28,56,.10),0 2px 4px rgba(13,28,56,.05);padding:16px 16px 16px 28px;box-sizing:border-box}
 /* 19 Nov 2026: buttons sit at uneven heights because card text lengths
    differ. Cards are flex columns; the first action row pins to the bottom
@@ -1807,9 +1784,6 @@ body.pf-tour-active .pf-tabbar{z-index:305}
 .pf-beat.is-current{border-color:#173F8C;background:rgba(23,63,140,.06);color:#0D1C38}
 .pf-beat.is-playing{border-color:rgba(201,163,38,.55)}
 .pf-beat.is-playing .pf-beat-title{color:var(--pf-ink)}
-.pf-player-card{background:#0D1C38;color:#FFFFFF;border-radius:18px;padding:16px;box-sizing:border-box}
-.pf-player-card h2,.pf-player-card h3{color:#FFFFFF}
-.pf-player-card p{color:rgba(255,255,255,.85)}
 
 /* Empty, error, offline, and skeleton states. */
 .pf-empty{background:#FFFFFF;border:1px solid #E8EDF5;border-radius:18px;box-shadow:0 8px 16px rgba(13,28,56,.10),0 2px 4px rgba(13,28,56,.05);padding:24px 16px;text-align:center;box-sizing:border-box}
@@ -1847,9 +1821,6 @@ main > .pf-card + .pf-card,.lesson-main > .pf-card + .pf-card{margin-top:12px}
 .pf-beats[data-pf-flow="true"]{gap:16px}
 .pf-beats[data-pf-flow="true"] .pf-beat:not(:last-child)::after{content:"↓";position:absolute;left:14px;top:calc(100% + 1px);font-size:12px;font-weight:600;color:rgba(23,63,140,.6);line-height:1}
 .pf-beat [data-pf-now-playing],.pf-beat [data-pf-selected]{font-size:12px;font-weight:600;color:#173F8C}
-.pf-player-card{overflow:hidden}
-.pf-player-card .pf-btn-primary{float:left;display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;padding:0;margin:0 16px 8px 0;font-size:16.5px;line-height:1}
-.pf-player-card input[type=range]{width:100%}
 .pf-topbar-card:has(> .pf-topbar-btn){display:flex;align-items:center;gap:12px;padding:12px 16px}
 .pf-topbar-card:has(> .pf-topbar-btn) .pf-topbar-word{flex:1;text-align:center;margin:0;font-size:12.8px;font-weight:600;color:#0D1C38}
 /* Dark mode (15 Nov 2026, fix 8): html.pf-dark is set by an early script
@@ -1964,7 +1935,6 @@ html.pf-dark .pf-icon-tile.accent-gold,html.pf-dark .pf-pill.accent-gold,html.pf
    light text, or light-mode text with its dark-mode colour. */
 html.pf-dark .pf-stripe-card{background:#111827;border-color:#1F2937;color:#E5E7EB}
 html.pf-dark .pf-stripe-card h3{color:#F9FAFB}
-html.pf-dark .pf-tab-card{background:#111827;border-color:#1F2937;color:#E5E7EB}
 html.pf-dark .pf-chip{background:#1F2937;border-color:#374151;color:#E5E7EB}
 html.pf-dark .pf-stat-card{background:#111827;border-color:#1F2937}
 html.pf-dark .pf-session-row{color:#E5E7EB}
@@ -1985,7 +1955,6 @@ html.pf-dark .pf-pill.accent-navy{background:rgba(229,231,235,.14);color:#F9FAFB
 html.pf-dark .pf-pill.accent-royal{background:rgba(147,197,253,.16);color:#DBEAFE}
 /* Fix round 4: dive-deeper card and tool rail in dark mode (see header comment). */
 html.pf-dark .dive-deeper{background:#111827;border-color:#1F2937}
-html.pf-dark .tool-rail{background:#111827;border-color:#1F2937}
 html.pf-dark .rail-tool{color:#E5E7EB}
 
 /* ===== Review wave (15 Nov 2026): agendas, thumbnails, catalogue table,
@@ -2018,8 +1987,6 @@ html.pf-dark .rail-tool{color:#E5E7EB}
 .pf-filter-group-label{font-weight:700;color:#0B1F3D;margin-right:4px}
 .pf-filter-toggle{border:1px solid #CBD5E1;background:#FFFFFF;color:#0B1F3D;border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;line-height:1.4}
 .pf-filter-toggle[aria-pressed="true"]{background:#173F8C;border-color:#173F8C;color:#FFFFFF;font-weight:700}
-.pf-float-audio{position:fixed;right:16px;bottom:84px;z-index:120;width:56px;height:56px;border-radius:50%;background:#0D1C38;color:#FFFFFF;border:2px solid #C9A326;font-size:16.5px;line-height:1;cursor:pointer;box-shadow:0 8px 24px rgba(13,28,56,.35);display:flex;align-items:center;justify-content:center;padding:0}
-.pf-float-audio:hover{background:#173F8C}
 .pf-cases-layout{display:flex;gap:20px;align-items:flex-start}
 .pf-cases-drawer{flex:0 0 248px;border:1px solid #E2E8F0;border-radius:12px;background:#FFFFFF;padding:10px;box-sizing:border-box}
 .pf-cases-drawer h3{margin:6px 8px 10px;font-size:12px;color:#0B1F3D}
@@ -2035,7 +2002,6 @@ html.pf-dark .rail-tool{color:#E5E7EB}
 .pf-cases-drawer-toggle{display:inline-block;margin-bottom:10px}
 .pf-cases-drawer{display:none;width:100%}
 .pf-cases-drawer.is-open{display:block}
-.pf-float-audio{bottom:96px}
 }
 html.pf-dark .pf-agenda{background:#1E3A5F;border-left-color:#93C5FD}
 html.pf-dark .pf-agenda-label{color:#93C5FD}
@@ -2061,64 +2027,7 @@ html.pf-dark .pf-cases-drawer-item:hover{background:#1F2937}
 html.pf-dark .pf-cases-drawer-item.is-active{background:#1E3A5F;color:#F9FAFB}
 html.pf-dark .pf-cases-drawer-count{color:#D1D5DB}
 
-/* ===== Learner-chosen lesson style (17 Nov 2026) ===== */
-/* List style hides the Studio canvas; canvas style hides the How it flows
-   section. The style class is set by the lesson style module in
-   assets/bundles.js after the lesson gate resolves. */
-/* Player31: pf-style-list studio hide deleted, visual immediate */
-body.pf-style-canvas .lesson-main .pf-flows-header{display:none !important;}
-body.pf-style-canvas .lesson-main .pf-flows-card{display:none !important;}
-body.pf-style-canvas .lesson-main .pf-player-card{display:none !important;}
-/* Player-like frame: the list card, the canvas player and the flow card
-   share one frame language. */
-.lesson-main .pf-flows-card{border:2px solid #0D1C38;border-radius:12px;box-shadow:0 2px 12px rgba(11,31,61,.10);}
-.lesson-main .studio .player{box-shadow:0 2px 12px rgba(11,31,61,.10);}
-html.pf-dark .lesson-main .pf-flows-card{border-color:#3B82F6;box-shadow:0 2px 12px rgba(0,0,0,.35);}
-html.pf-dark .lesson-main .studio .player{box-shadow:0 2px 12px rgba(0,0,0,.35);}
-/* Style bar: segmented List/Canvas toggle plus the side panel option. */
-.pf-style-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:0 0 16px;}
-.pf-style-toggle{display:inline-flex;border:1px solid #CBD5E1;border-radius:10px;overflow:hidden;background:#F8FAFC;}
-.pf-style-toggle button{border:0;background:transparent;padding:8px 16px;font-size:12px;font-weight:600;color:#1F2A44;cursor:pointer;}
-.pf-style-toggle button[aria-pressed="true"]{background:#0D1C38;color:#FFFFFF;}
-.pf-style-toggle button:focus-visible{outline:2px solid #1D4ED8;outline-offset:-2px;}
-.pf-panel-hide-opt{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#1F2A44;cursor:pointer;}
-.pf-panel-hide-opt input{width:18px;height:18px;accent-color:#0D1C38;cursor:pointer;}
-html.pf-dark .pf-style-toggle{border-color:#374151;background:#111827;}
-html.pf-dark .pf-style-toggle button{color:#E5E7EB;}
-html.pf-dark .pf-style-toggle button[aria-pressed="true"]{background:#3B82F6;color:#FFFFFF;}
-html.pf-dark .pf-panel-hide-opt{color:#E5E7EB;}
-/* Style picker: shown at the start of a chapter until the learner chooses. */
-.pf-style-picker{border:2px solid #0D1C38;border-radius:12px;box-shadow:0 2px 12px rgba(11,31,61,.10);padding:18px 20px;margin:0 0 20px;background:#FFFFFF;}
-.pf-style-picker-title{font-size:12.8px;font-weight:700;color:#0B1F3D;margin:0 0 4px;}
-.pf-style-picker-sub{font-size:12px;color:#5B6B85;margin:0 0 14px;}
-.pf-style-options{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-.pf-style-option{border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;padding:14px;cursor:pointer;text-align:left;}
-.pf-style-option:hover{border-color:#1D4ED8;}
-.pf-style-option-name{font-size:12px;font-weight:700;color:#0B1F3D;margin:10px 0 2px;}
-.pf-style-option-desc{font-size:12px;color:#5B6B85;line-height:1.5;}
-.pf-style-preview-list{display:flex;flex-direction:column;gap:6px;}
-.pf-style-preview-list span{display:block;height:12px;border-radius:6px;background:#E2E8F0;}
-.pf-style-preview-list span:nth-child(1){width:88%;}
-.pf-style-preview-list span:nth-child(2){width:72%;}
-.pf-style-preview-list span:nth-child(3){width:80%;}
-.pf-style-preview-list span:nth-child(4){width:64%;}
-.pf-style-preview-list span.pf-on{background:#1D4ED8;}
-.pf-style-preview-canvas{background:#082F49;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;}
-.pf-style-preview-canvas span{display:block;height:10px;border-radius:5px;background:#1E3A5F;}
-.pf-style-preview-canvas span:nth-child(1){width:70%;}
-.pf-style-preview-canvas span:nth-child(2){width:88%;}
-.pf-style-preview-canvas span:nth-child(3){width:58%;}
-.pf-style-preview-canvas span.pf-on{background:#38BDF8;}
-html.pf-dark .pf-style-picker{background:#111827;border-color:#3B82F6;box-shadow:0 2px 12px rgba(0,0,0,.35);}
-html.pf-dark .pf-style-picker-title{color:#FFFFFF;}
-html.pf-dark .pf-style-picker-sub{color:#9CA3AF;}
-html.pf-dark .pf-style-option{border-color:#374151;background:#1F2937;}
-html.pf-dark .pf-style-option:hover{border-color:#3B82F6;}
-html.pf-dark .pf-style-option-name{color:#FFFFFF;}
-html.pf-dark .pf-style-option-desc{color:#9CA3AF;}
-html.pf-dark .pf-style-preview-list span{background:#374151;}
-html.pf-dark .pf-style-preview-list span.pf-on{background:#3B82F6;}
-@media (max-width:640px){.pf-style-options{grid-template-columns:1fr;}}
+.lesson-main .pf-flows-header,.lesson-main .pf-flows-card{display:none !important;}
 
 /* ===== Cart (19 Nov 2026) ===== */
 .pa-cart-list{list-style:none;margin:8px 0;padding:0}
@@ -2149,7 +2058,6 @@ html.pf-dark .pf-style-preview-list span.pf-on{background:#3B82F6;}
   body.pf-home .pf-drawer-scrim{display:none}
   /* Sidebar hidden means the 3-bar restore hamburger shows, homepage
      desktop fullscreen included. No page may suppress it. */
-  body.pa-ui-drawer-hidden .pa-ui-drawer-restore{display:inline-flex !important}
 }
 .pf-hero-landing{background:#0B1B30;color:#FFFFFF;border-radius:18px;padding:28px 36px 36px;box-sizing:border-box;margin:0 0 16px}
 .pf-topnav-row1{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -2235,7 +2143,7 @@ html.pf-dark .pf-style-preview-list span.pf-on{background:#3B82F6;}
    Visual system from the user's LLMs in Banking and Payments deck (28 Nov 2026):
    dark navy panel, teal top band, teal/blue/orange accents, white bold takeaway.
    The panel stays dark navy in both light and dark mode. The player
-   (assets/diagram-player.js) toggles .is-active / .is-dim on nodes,
+   toggles .is-active / .is-dim on nodes,
    connectors, pulses and step items. */
 :root{--dg-bg:#041230;--dg-panel:#081F43;--dg-panel-2:#041F4D;--dg-teal:#29DCD0;--dg-blue:#36B2FF;--dg-orange:#FFA642;--dg-ink:#F1F8FF;--dg-muted:#A9B8CC;--dg-footline:#1E3A5F}
 .pf-diagram{margin:20px 0}
@@ -2314,7 +2222,6 @@ main:has(.lesson-main) > #pa-lesson-tracker,
 .studio .transcript-card > h2,
 .studio .transcript-card > .studio-btn,
 .studio .transcript-card > .studio-note,
-body:has(.lesson-main) .tool-rail{display:none !important;}
 html:not(:has(#pa-gate-early-styles)) body .lesson-main > .studio:not([data-pa-gate-hidden]){display:block !important;}
 @media(max-width:960px){
   .lesson-main{display:block !important;}
@@ -2323,7 +2230,6 @@ html:not(:has(#pa-gate-early-styles)) body .lesson-main > .studio:not([data-pa-g
 main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-owned-banner,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > #pa-welcome,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .crumbs,
-main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-style-picker,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > p,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-agenda,
 main:has(> .pf-card > h1):has(.pf-row-agenda) > .pf-card > .pf-progress-bar,
@@ -2405,7 +2311,6 @@ html.pf-dark .pf-empty,html.pf-dark .pf-error{background:#111827;border-color:#3
 html.pf-dark .pf-empty-title,html.pf-dark .pf-error-title{color:#F9FAFB;}
 html.pf-dark .pf-empty p,html.pf-dark .pf-error p{color:#D1D5DB;}
 html.pf-dark .pf-stats-heading{color:#F9FAFB;}
-.lesson-main:not(:has(> .studio)) > .pf-style-picker,.lesson-main:not(:has(> .studio)) > .pf-style-bar{display:none !important;}
 
 /* Dark-mode light-card and button contrast (8 Dec 2026): cards and
    buttons that hardcode a white or pale background kept that background
@@ -2461,8 +2366,7 @@ html.pf-dark :is(.simA-ok,.simA-node.done,.simb-exc-btn.simb-ok,.simb-ok){backgr
 html.pf-dark :is(.simA-ok,.simb-ok) :is(h3,p,span,b,strong){color:#BBF7D0 !important;}
 html.pf-dark .pf-drawer-keep-btn{background:#1E3A5F !important;color:#FFFFFF !important;border-color:#93C5FD !important;}
 html.pf-dark .lesson-readtime,html.pf-dark .studio-loading{color:#E5E7EB !important;}
-html.pf-dark :is(.sit-segment,.sit-segment-label,[class*=segment-label],.pf-style-toggle,.pf-style-picker,.pf-style-bar,.pa-ui-np-toggle){background:#1F2937 !important;color:#F9FAFB !important;border-color:#9CA3AF !important;}
-html.pf-dark :is(.pf-style-toggle,.pf-style-picker,.pf-style-bar) :is(button,span,b,strong,label){color:#F9FAFB !important;}
+html.pf-dark :is(.sit-segment,.sit-segment-label,[class*=segment-label]){background:#1F2937 !important;color:#F9FAFB !important;border-color:#9CA3AF !important;}
 html.pf-dark .pa-pay-disabled :is(h2,h3,p,span,b,strong,label){color:#D1D5DB !important;}
 
 /* Player caption + full contrast audit 9 Dec: beat inline cream/pale */
@@ -2471,7 +2375,6 @@ html.pf-dark :is(.pf-beat.pa-playing-now,.pf-beat.is-current) :is(span,b,strong)
 .fw-card{color:#E2E8F0 !important;}
 .upnext .tag{background:#E0F2FE !important;color:#075985 !important;}
 html.pf-dark .upnext .tag{background:#0C4A6E !important;color:#E0F2FE !important;}
-html.pf-dark .pf-style-toggle button[aria-pressed="true"]{background:#1D4ED8 !important;color:#FFFFFF !important;}
 /* Highlight/active/current contrast (9 Dec 2026): light highlight always dark text, both modes, beating auth.js dark blanket pale text. */
 .explorer-table tr.field-active td,.explorer-table tr.beat-current td,.studio-canvas tr.field-active td,.studio-canvas tr.beat-current td{background:#FEF3C7 !important;color:#111827 !important;}
 .explorer-table tr.field-active td :is(span,b,strong,p,li,a),.explorer-table tr.beat-current td :is(span,b,strong,p,li,a){color:#111827 !important;}
@@ -2500,8 +2403,6 @@ html.pf-dark body .pf-fb.warn{background:#451A03 !important;color:#FDE68A !impor
 .studio-canvas .beat-past,.beat-frame .bf-done{opacity:.9 !important;}
 .studio-note,.xml-caption{color:#334155 !important;}
 html.pf-dark body :is(.studio-note,.xml-caption){color:#CBD5E1 !important;}
-.studio-progress input[type=range],.player-progress{accent-color:#1D4ED8 !important;}
-html.pf-dark body :is(.studio-progress input[type=range],.player-progress){accent-color:#60A5FA !important;}
 .pf-chip{background:#FFFFFF !important;color:#0D1C38 !important;}
 .pf-chip :is(span,b,strong){color:#0D1C38 !important;}
 .pf-chip.is-selected,.pf-chip[aria-pressed="true"]{background:#173F8C !important;color:#FFFFFF !important;}
@@ -2925,7 +2826,6 @@ html.pf-dark #pfDrawer .pf-drawer-signout .pf-drawer-title,html.pf-dark #pfDrawe
 #pfDrawer .pf-drawer-brand-text{flex:1 1 auto;min-width:0}
 #pfDrawer .pf-drawer-brand-title{color:#fff!important;font-size:17px!important;font-weight:800!important;line-height:1.25}
 #pfDrawer .pf-drawer-brand-sub{color:#9fb2cf!important;font-size:12px!important;line-height:1.45;margin-top:3px}
-#pfDrawer .pa-ui-drawer-collapse{flex:0 0 auto;background:rgba(255,255,255,.06)!important;color:#c7d2e4!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:6px 12px!important;font-size:12px!important;font-weight:700!important;cursor:pointer}
 #pfDrawer #authBox.pf-drawer-profile{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px 12px!important;margin:2px 14px 14px!important;padding:16px!important;background:linear-gradient(145deg,rgba(245,197,66,.13),rgba(255,255,255,.045) 45%,rgba(255,255,255,.02))!important;border:1px solid rgba(245,197,66,.38)!important;border-radius:18px!important;box-shadow:0 12px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}
 #pfDrawer .pf-drawer-profile-icon{order:1;width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:50%!important;background:linear-gradient(145deg,#ffe08a,#d9a400)!important;color:#0b1b35!important;border:2px solid rgba(255,224,138,.85)!important;box-shadow:0 6px 16px rgba(245,197,66,.30)!important;font-size:19px!important;font-weight:900!important}
 #pfDrawer .pf-drawer-profile-icon .pf-ic{width:24px;height:24px}
@@ -2963,8 +2863,8 @@ html.pf-dark #pfDrawer .pf-drawer-signout .pf-drawer-title,html.pf-dark #pfDrawe
    a navy background with light text in both modes; the white explorer
    card keeps dark text; pf-tablewrap darkens in dark mode instead of
    staying white under light text. */
-:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.ctrl-popover,.pf-tour-card,.pf-player-card,.pa-premium-banner,#pa-offer-banner,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table){background:#0b1e3f!important;color:#eef3fb!important}
-:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.ctrl-popover,.pf-tour-card,.pf-player-card,.pa-premium-banner,#pa-offer-banner,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table) td{background:transparent!important;color:#eef3fb!important;border-color:#38507a!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.ctrl-popover,.pf-tour-card,.pa-premium-banner,#pa-offer-banner,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table){background:#0b1e3f!important;color:#eef3fb!important}
+:is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,.pth-co-sticky,.guided-banner,.hp-section-guided,.hp-section-quiz,.hp-section-stats,.hero-stats-bar,.ctrl-popover,.pf-tour-card,.pa-premium-banner,#pa-offer-banner,#pa-help-panel,[style*="background:#0b1e3f"],[style*="background: #0b1e3f"]) table:not(.explorer-table) td{background:transparent!important;color:#eef3fb!important;border-color:#38507a!important}
 :is(.pf-clarity,.pth-home2,.pf-hero,.hero,.pth-co-hero,.pth-co-what,.pth-co-plan,#pa-help-panel) table:not(.explorer-table) tr:hover td{background:#142d55!important}
 :is(.pf-clarity,.pth-home2,.pf-hero,.hero,#pa-help-panel) table:not(.explorer-table) td :is(b,strong,span,small,em,li,p){color:#eef3fb!important}
 :is(.pf-clarity,.pth-home2,.pf-hero,.hero,#pa-help-panel) table:not(.explorer-table) td a{color:#ffe08a!important}
@@ -3283,7 +3183,6 @@ body.pth-native-player main{max-width:none!important;padding:0!important;margin:
 body.pth-native-player #pfDrawer,body.pth-native-player .pf-drawer-scrim{display:none!important}
 body.pth-native-player .pf-topbar-app,body.pth-native-player .pf-tabbar,body.pth-native-player .crumbs{display:none!important}
 body.pth-native-player .lesson-shell,body.pth-native-player .lesson-page{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
-body.pth-native-player .tool-rail{display:none!important}
 .pth-topbar{position:sticky;top:0;z-index:1000;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#1C1D1F;color:#fff;box-sizing:border-box}
 .pth-brand{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;white-space:nowrap}
 .pth-brand-logo{width:36px;height:36px;display:inline-flex;flex:0 0 auto}
@@ -3295,11 +3194,11 @@ body.pth-native-player .tool-rail{display:none!important}
 .pth-menu[hidden]{display:none!important}
 .pth-menu-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;font-size:15px;cursor:pointer;text-decoration:none;box-sizing:border-box}
 .pth-menu-item:hover{background:rgba(255,255,255,.12)}
-.pth-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:0;background:#fff}
+.pth-layout{margin:0!important;padding:0!important;display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start;gap:0;background:#fff}
 html.pf-dark .pth-layout{background:#0B1220}
 .pth-layout.pth-sidebar-closed{grid-template-columns:minmax(0,1fr)}
 .pth-layout.pth-sidebar-closed .pth-sidebar{display:none!important}
-.pth-maincol{min-width:0;background:#fff}
+.pth-maincol{margin:0!important;padding:0!important;min-width:0;background:#fff}
 html.pf-dark .pth-maincol{background:#0B1220}
 .pth-sidebar{position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;border-left:1px solid #D1D7DC;background:#fff;color:#1C1D1F;box-sizing:border-box}
 html.pf-dark .pth-sidebar{background:#111827;color:#F2F6FC;border-left-color:#374151}
@@ -3337,7 +3236,6 @@ body.pth-native-player .pth-no-video .studio-scene-vis.active svg.flow-desktop,b
 body.pth-native-player .pth-no-video .beat-off,body.pth-native-player .pth-no-video .beat-on,body.pth-native-player .pth-no-video .beat-past,body.pth-native-player .pth-no-video .beat-current,body.pth-native-player .pth-no-video .bf-dim,body.pth-native-player .pth-no-video .bf-done,body.pth-native-player .pth-no-video .bf-now{opacity:1!important;visibility:visible!important}
 body.pth-native-player .pth-no-video table.explorer-table{width:100%!important;height:100%!important}
 body.pth-native-player .pth-row-hide{display:none!important}
-body.pth-native-player .studio-play-overlay,body.pth-native-player .pf-float-audio{display:none!important}
 body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-player .studio-error{position:absolute;left:16px;right:16px;bottom:84px;z-index:96;background:rgba(0,0,0,.82);color:#fff;padding:10px 14px;border-radius:6px}
 /* controls */
 .pth-bar{position:absolute;left:0;right:0;bottom:0;z-index:90;padding:18px 0 2px;background:linear-gradient(to top,rgba(0,0,0,.97),rgba(0,0,0,.72));color:#fff;box-sizing:border-box;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
@@ -3365,7 +3263,7 @@ body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-p
 .pth-cbtn svg{width:30px;height:30px}
 .pth-cbtn-main{width:72px;height:72px;padding:16px;background:rgba(0,0,0,.72)}
 .pth-cbtn-main svg{width:40px;height:40px}
-.pth-caption{display:none;position:absolute;left:8px;right:8px;bottom:82px;max-height:72px;overflow-y:auto;background:rgba(0,0,0,.72);color:#fff;line-height:1.35;padding:6px 64px 10px 10px;border-radius:4px;text-align:left;z-index:95;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pth-caption{display:none;position:absolute;left:50%;transform:translateX(-50%);width:min(92%,860px);bottom:82px;max-height:64px;overflow:hidden;text-align:center;background:rgba(0,0,0,.72);color:#fff;line-height:1.35;padding:8px 64px;border-radius:4px;z-index:95;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .pth-player.pth-cap-on .pth-caption{display:block}
 .pth-caption-text{display:block;color:#fff}
 .pth-cap-size{position:absolute;top:4px;width:26px;height:20px;padding:1px;margin:0;font-size:11px;line-height:1;border:1px solid rgba(255,255,255,.65);border-radius:3px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
@@ -3393,7 +3291,7 @@ html.pf-dark .pth-ltab.pth-ltab-on{color:#fff;border-bottom-color:#fff}
 .pth-panels{background:#fff;color:#1C1D1F}
 html.pf-dark .pth-panels{background:#0B1220;color:#F2F6FC}
 .pth-panel{padding:20px;box-sizing:border-box}
-.pth-panel img{max-width:100%;height:auto}
+.pth-panel img{max-width:min(100%,720px);max-height:320px;width:auto;height:auto;object-fit:contain;display:block;margin:12px auto}
 .pth-panel a{color:#1D4ED8}
 html.pf-dark .pth-panel a{color:#93C5FD}
 .pth-panel[hidden],.pth-panels[hidden],.pth-search[hidden]{display:none!important}

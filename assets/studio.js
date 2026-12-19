@@ -2426,8 +2426,7 @@ function build(root){
  /* move existing lesson content into exactly one panel each */
  var overview=panelMap.Overview;
  preNodes.forEach(function(n){
-  if(n.classList.contains('pf-player-card')||n.classList.contains('pf-tab-card')||
-     n.classList.contains('pf-topbar-card')){n.remove();return;}
+  if(n.classList.contains('pf-topbar-card')){n.remove();return;}
   overview.appendChild(n);
  });
  var transcript=document.getElementById('studio-transcript-details-'+id);
@@ -2441,7 +2440,6 @@ function build(root){
    panelMap.Resources.appendChild(n);return;
   }
   if(n===noteEditor)return;
-  if(n.classList.contains('pf-player-card')){n.remove();return;}
   overview.appendChild(n);
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
@@ -2461,7 +2459,6 @@ function build(root){
  });
  main.querySelectorAll('.pf-card').forEach(function(n){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
-  if(n.classList.contains('pf-player-card')){n.remove();return;}
   overview.appendChild(n);
  });
  /* fallback link in Resources */
@@ -2725,7 +2722,6 @@ function build(root){
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
  /* captions */
- player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
  var caption=el('div','pth-caption');
  caption.setAttribute('aria-live','polite');
  var captionText=el('span','pth-caption-text');
@@ -2756,9 +2752,12 @@ function build(root){
   if(!captionsOn){captionText.textContent='';return;}
   if(!trBuilt)buildTranscript();
   var text='';
-  if(trParas.length){
-   var pi=timedIndex(trParas,virt());
-   text=(trParas[pi].textContent||'').replace(/^\s*\d+:\d{2}\s*/,'').replace(/\s+/g,' ').trim();
+  if(trLines.length){
+   var li=timedIndex(trLines,virt());
+   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
+   var half=text.length/2;
+   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
+   text=text.replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
   }else if(beatList.length){
    var cur=syncBeats();
    text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
@@ -2769,9 +2768,6 @@ function build(root){
   }
  }
  /* ---- controls: one fresh bar, every button wired here ---- */
- var oldBar=player.querySelector('.playerbar');
- if(oldBar)oldBar.remove();
- player.querySelectorAll('.studio-play-overlay').forEach(function(n){n.remove();});
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
  if(loading)player.appendChild(loading);
@@ -3136,7 +3132,7 @@ function build(root){
  buildTranscript();
  showPanel('Overview');
  syncAll();showControls();
- if(!location.hash)window.scrollTo(0,0);
+ try{history.scrollRestoration='manual';}catch(e){} if(!location.hash){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0);});}
 }
 function init(){
  /* One bad build must never trap the zero-flash shell: ready is set
