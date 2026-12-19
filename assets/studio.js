@@ -235,7 +235,7 @@ function studioInit(sampleId){
   st.coarsePointer = coarsePointer;
   var player = root.querySelector('.player');
   var hideTimer = null;
-  var pfLessonPlayer = !!(root.closest && root.closest('.lesson-main')); /* PLAYER23: lesson controls sole owner is pfu showControls */
+  var pfLessonPlayer = !!(root.closest && root.closest('.lesson-main')); /* lesson controls sole owner is the PTH native controller below */
   function showControls(){
     if(!player || pfLessonPlayer) return;
     player.classList.add('show-controls');
@@ -1004,7 +1004,7 @@ function studioRefresh(sampleId, tOverride){
     if(t >= b.t0) beatIdx = i;
   });
   var root21=document.getElementById('studio-'+sampleId);
-  if(root21){root21.classList.remove('pa-studio-rest');root21.setAttribute('data-pa-played','1');root21.querySelectorAll('.studio-scene-vis.active svg').forEach(function(svg){svg.setAttribute('preserveAspectRatio','xMidYMid meet');});}
+  if(root21){root21.setAttribute('data-pa-played','1');root21.querySelectorAll('.studio-scene-vis.active svg').forEach(function(svg){svg.setAttribute('preserveAspectRatio','xMidYMid meet');});}
   if(beatIdx !== st.beat) studioApplyBeat(sampleId, beatIdx);
   studioAlignApply(sampleId, t);
   var V = st.starts[st.scene] + t;
@@ -1807,7 +1807,7 @@ function studioSkip(sampleId, secs){
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t);
 }
-/* PLAYER23: fullscreen sole owner is window.studioFullscreen in the lesson player module below. */
+/* Fullscreen sole owner is window.studioFullscreen in the PTH native controller below. */
 /* Open the (collapsed) transcript from the right tool rail. */
 function pfOpenTranscript(sampleId){
   var d = document.getElementById('studio-transcript-details-' + sampleId);
@@ -2155,1064 +2155,968 @@ function goChapterContents(chid){
   catch(e){ if(window.console) console.error('studio init failed', item[0], e); }
 });
 
-/* PLAYER UDEMY V4 (16 Dec 2026): Udemy whole-page player, all lessons.
-   Animated beats (original scene visuals, scale-to-fit, no inner scroll),
-   synced caption sentence, course-content sidebar, tabs, three-dot
-   semi-transparent overlay menu, purple seek bar, fullscreen incl.
-   iPhone pseudo-fullscreen, mobile play opens fullscreen landscape.
-   Paid gating untouched: all play/seek goes through studio functions. */
-(function(){
-  'use strict';
-  function fmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
-  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
-  function beatsOf(id){
-    var out=[],st=window.PA_STUDIOS&&PA_STUDIOS[id];
-    if(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&(st.data.scenes[0].beats||[]).length){
-      var bs=st.data.scenes[0].beats,dur=st.total||st.data.scenes[0].duration_sec||0;
-      bs.forEach(function(b,i){out.push({t:b.t0||0,t1:(i+1<bs.length?bs[i+1].t0:dur),title:b.title||b.note||('Point '+(i+1))});});
-      return out;
-    }
-    document.querySelectorAll('#pf-beats-'+id+' .pf-beat').forEach(function(li){
-      var t=li.querySelector('.pf-beat-title');
-      out.push({t:parseFloat(li.getAttribute('data-t0')||li.getAttribute('data-pf-seek'))||0,
-                t1:parseFloat(li.getAttribute('data-t1'))||0,
-                title:t?t.textContent.trim():'Lesson point'});
-    });
-    return out;
-  }
-  function seekPlay(id,t){
-    var st=window.PA_STUDIOS&&PA_STUDIOS[id];
-    if(!st)return; /* gated / not initialised: never bypass */
-    if(typeof studioSeekVirtual==='function'&&st.total)studioSeekVirtual(id,Math.max(0,Math.min(999,t/st.total*1000)));else if(st.audio){try{st.audio.currentTime=t;}catch(e){}} if(st.audio&&st.audio.paused){var pp=st.audio.play();if(pp&&pp.catch)pp.catch(function(){});}
-    var a=st.audio,tries=0;
-    var iv=setInterval(function(){
-      tries++;if(tries>30){clearInterval(iv);return;}
-      if(Math.abs(a.currentTime-t)<=2.5||a.currentTime>t+2.5){
-        clearInterval(iv);if(a.paused&&typeof studioTogglePlay==='function')studioTogglePlay(id);
-      }
-    },400);
-  }
-  function enterFullscreen(player){
-    if(document.fullscreenElement||player.classList.contains('pf-pseudo-fullscreen'))return;
-    var req=player.requestFullscreen||player.webkitRequestFullscreen;
-    function pseudo(){player.classList.add('pf-pseudo-fullscreen');document.body.style.overflow='hidden';fitAll();}
-    if(req){
-      try{
-        var p=req.call(player);
-        if(p&&p.catch)p.catch(pseudo);
-        setTimeout(function(){if(!document.fullscreenElement&&Date.now()-(player.__pfFsExitAB||0)>900)pseudo();},600); /* FINAL20261217AB */
-      }catch(e){pseudo();}
-    }else pseudo();
-    try{if(screen.orientation&&screen.orientation.lock){var lp=screen.orientation.lock(screen.orientation.type||'portrait') /* AV keep orientation */;if(lp&&lp.catch)lp.catch(function(){});}}catch(e){} setTimeout(function(){try{if(screen.orientation&&screen.orientation.lock){var lp2=screen.orientation.lock(screen.orientation.type||'portrait') /* AV keep orientation */;if(lp2&&lp2.catch)lp2.catch(function(){});}}catch(e){}},700);
-  }
-  function exitFullscreen(player){
-    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
-    player.classList.remove('pf-pseudo-fullscreen');document.body.style.overflow='';
-    try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
-    setTimeout(fitAll,80);
-  }
-  /* Override fullscreen: iPhone Safari has no div fullscreen API. */
-  window.studioFullscreen=function(sampleId){
-    var root=document.getElementById('studio-'+sampleId);
-    var player=root?root.querySelector('.player'):null;if(!player)return;
-    if(document.fullscreenElement||player.classList.contains('pf-pseudo-fullscreen'))exitFullscreen(player);
-    else enterFullscreen(player);
-  };
-
-  /* Seek: single gated owner studioSeekAudio above. No override. */
-  /* Rescale beat timings to the actual narration length when the
-     regenerated voice is longer/shorter than the scene metadata, so
-     visuals, captions and sidebar stay in sync with the audio. */
-  function rescaleBeats(id){
-    var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||st.__pfuRescaled)return;
-    var scene=st.data.scenes[st.scene];if(!scene)return;
-    var dur=st.audio.duration;
-    if(!isFinite(dur)||!dur||!scene.duration_sec)return;
-    var ratio=dur/scene.duration_sec;
-    if(Math.abs(ratio-1)<0.05){st.__pfuRescaled=true;return;}
-    scene.beats.forEach(function(b){if(!b.pfuBeatRescaled){b.t0=(b.t0||0)*ratio;b.t1=(b.t1||dur)*ratio;b.pfuBeatRescaled=1;}});scene.duration_sec=dur;st.total=dur;st.starts=[0];st.__pfuRescaled=true;
-    if(typeof studioRefresh==='function')studioRefresh(id,st.audio.currentTime||0);
-  }
-  var fitters=[];
-  function fitAll(){fitters.forEach(function(f){try{f();}catch(e){}});}
-  window.addEventListener('resize',fitAll);
-  document.addEventListener('fullscreenchange',function(){setTimeout(fitAll,80);});
-
-  function build(root){
-    if(root.dataset.pfuV4)return;
-    var id=(root.id||'').replace(/^studio-/,'');if(!id)return;
-    var player=root.querySelector('.player'),canvas=root.querySelector('.studio-canvas');
-    var main=document.querySelector('.lesson-main');if(!player||!canvas||!main)return;
-    root.dataset.pfuV4='1';
-    document.body.classList.remove('pf-player-pilot10');
-    document.body.classList.add('pf-udemy-v4');
-    /* Remove pilot static slide + pilot menu (the one-slide defect). */
-    canvas.querySelectorAll('.pf-sync-card,.pf-udemy-top,.pf-udemy-menu').forEach(function(n){n.remove();});
-    var h1=main.querySelector('h1');
-    var title=h1?h1.textContent.trim():'Lesson';
-    var audio=document.getElementById('studio-audio-'+id);
-    /* PLAYER23 Udemy method: native MP4 sole visual where deployed; scene isolated to no-MP4. */
-    var PF_MP4=new Set('camt053-statement-v1 camt056-cancel-v1 card-e2e-v1 card-four-corner-v1 ch100s1 ch100s2 ch100s3 ch100s5 ch100s6 ch10s1 ch10s10 ch10s11 ch10s12 ch10s2 ch10s4 ch10s5 ch10s6 ch10s7 ch10s9 ch11s1 ch11s10 ch11s12 ch11s2 ch11s3 ch11s4 ch11s5 ch11s6 ch11s7 ch11s8 ch11s9 ch12s1 ch12s2 ch12s3 ch12s4 ch12s5 ch12s6 ch12s7 ch12s8 ch13s10 ch13s13 ch13s2 ch13s4 ch13s5 ch13s7 ch13s8 ch13s9 ch15s2 ch15s3 ch15s4 ch15s5 ch15s6 ch15s9 ch16s1 ch16s3 ch16s5 ch16s6 ch17s1 ch17s10 ch17s11 ch17s2 ch17s3 ch17s4 ch17s5 ch17s6 ch17s7 ch18s1 ch18s2 ch18s4 ch18s5 ch18s6 ch18s7 ch19s1 ch19s10 ch19s2 ch19s3 ch19s4 ch19s5 ch19s6 ch19s7 ch19s8 ch19s9 ch20s2 ch20s3 ch20s4 ch20s6 ch20s7 ch20s8 ch20s9 ch21s1 ch21s3 ch21s4 ch21s6 ch21s8 ch22s1 ch22s2 ch22s4 ch22s5 ch22s6 ch22s7 ch23s1 ch23s2 ch23s3 ch23s4 ch23s5 ch23s6 ch24s2 ch24s3 ch24s4 ch24s6 ch24s7 ch25s2 ch25s3 ch25s8 ch26s8 ch27s11 ch27s2 ch27s4 ch27s6 ch27s7 ch27s8 ch28s5 ch28s7 ch29s3 ch29s7 ch29s9 ch30s4 ch30s7 ch31s1 ch31s2 ch31s3 ch31s4 ch31s5 ch31s6 ch32s1 ch32s2 ch32s3 ch32s4 ch32s5 ch32s6 ch32s7 ch33s1 ch33s10 ch33s11 ch33s12 ch33s2 ch33s3 ch33s4 ch33s5 ch33s6 ch33s7 ch34s1 ch34s4 ch34s5 ch34s6 ch34s8 ch35s1 ch35s2 ch35s3 ch35s4 ch35s5 ch35s6 ch35s7 ch36s1 ch36s2 ch36s3 ch36s5 ch36s6 ch36s7 ch37s1 ch37s2 ch37s3 ch37s4 ch37s5 ch37s6 ch37s7 ch38s1 ch38s3 ch38s6 ch38s7 ch39s1 ch39s10 ch39s11 ch39s13 ch39s2 ch39s4 ch39s5 ch39s6 ch39s8 ch39s9 ch40s1 ch40s2 ch40s3 ch40s4 ch40s5 ch40s6 ch40s7 ch41s1 ch41s2 ch41s3 ch41s4 ch41s5 ch41s6 ch41s8 ch41s9 ch42s1 ch42s3 ch42s4 ch42s5 ch42s6 ch42s7 ch43s1 ch43s3 ch43s5 ch43s6 ch43s7 ch44s1 ch44s2 ch44s3 ch44s4 ch44s5 ch44s6 ch44s7 ch44s8 ch45s1 ch45s2 ch45s3 ch45s4 ch45s5 ch45s7 ch46s1 ch46s2 ch46s3 ch46s4 ch46s6 ch46s7 ch46s8 ch46s9 ch47s1 ch47s10 ch47s11 ch47s2 ch47s3 ch47s6 ch47s7 ch47s8 ch47s9 ch48s1 ch48s10 ch48s2 ch48s3 ch48s4 ch48s5 ch48s6 ch48s7 ch48s8 ch48s9 ch49s1 ch49s2 ch49s3 ch49s4 ch49s5 ch49s6 ch4s9 ch50s1 ch50s2 ch50s3 ch50s4 ch50s5 ch50s6 ch51s1 ch51s2 ch51s3 ch51s4 ch51s5 ch52s1 ch52s10 ch52s4 ch52s6 ch52s8 ch52s9 ch53s1 ch53s2 ch53s3 ch53s4 ch53s5 ch53s6 ch53s8 ch54s1 ch54s10 ch54s11 ch54s12 ch54s13 ch54s14 ch54s15 ch54s16 ch54s17 ch54s18 ch54s2 ch54s3 ch54s5 ch54s6 ch54s8 ch54s9 ch55s1 ch55s2 ch55s3 ch55s4 ch55s5 ch55s6 ch55s7 ch56s1 ch56s2 ch56s3 ch56s4 ch56s5 ch56s6 ch56s7 ch56s8 ch57s2 ch57s3 ch57s4 ch57s5 ch57s6 ch57s7 ch58s1 ch58s2 ch58s3 ch58s5 ch58s6 ch58s7 ch58s8 ch59s1 ch59s2 ch59s3 ch59s4 ch59s5 ch59s6 ch59s7 ch59s8 ch5s1 ch5s11 ch5s12 ch5s13 ch5s14 ch5s15 ch5s16 ch5s17 ch5s18 ch5s19 ch5s2 ch5s3 ch5s4 ch5s5 ch5s6 ch5s7 ch5s8 ch5s9 ch60s1 ch60s10 ch60s2 ch60s3 ch60s4 ch60s5 ch60s6 ch60s7 ch60s8 ch60s9 ch61s1 ch61s2 ch61s3 ch61s4 ch61s5 ch61s6 ch61s7 ch62s1 ch62s3 ch62s4 ch62s5 ch62s6 ch62s7 ch62s8 ch62s9 ch63s1 ch63s2 ch63s3 ch63s4 ch63s7 ch64s1 ch64s3 ch64s4 ch64s5 ch64s6 ch64s7 ch64s8 ch65s1 ch65s2 ch65s3 ch65s4 ch65s5 ch65s6 ch65s7 ch66s1 ch66s2 ch66s3 ch66s4 ch66s5 ch66s7 ch67s1 ch67s2 ch67s4 ch67s5 ch67s6 ch67s7 ch68s10 ch68s3 ch68s5 ch68s6 ch68s7 ch68s8 ch69s1 ch69s2 ch69s3 ch69s4 ch69s5 ch69s6 ch6s1 ch6s10 ch6s11 ch6s12 ch6s2 ch6s5 ch6s6 ch6s7 ch70s1 ch70s2 ch70s3 ch70s4 ch71s1 ch71s3 ch71s4 ch71s5 ch71s7 ch72s1 ch72s3 ch72s6 ch72s7 ch73s1 ch73s10 ch73s11 ch73s12 ch73s13 ch73s14 ch73s15 ch73s16 ch73s17 ch73s18 ch73s2 ch73s4 ch73s5 ch73s7 ch73s8 ch73s9 ch74s10 ch74s11 ch74s12 ch74s13 ch74s14 ch74s15 ch74s16 ch74s17 ch74s18 ch74s2 ch74s4 ch74s5 ch74s6 ch74s7 ch74s8 ch74s9 ch75s1 ch75s2 ch75s3 ch75s5 ch75s6 ch75s7 ch75s8 ch75s9 ch76s1 ch76s2 ch76s3 ch76s4 ch76s7 ch76s8 ch76s9 ch77s1 ch77s10 ch77s2 ch77s3 ch77s4 ch77s5 ch77s6 ch77s7 ch77s8 ch77s9 ch78s1 ch78s2 ch78s3 ch78s4 ch79s1 ch79s3 ch79s4 ch79s5 ch79s7 ch79s8 ch79s9 ch7s1 ch7s2 ch7s3 ch7s4 ch7s5 ch7s6 ch7s7 ch7s8 ch80s1 ch80s2 ch80s3 ch80s5 ch80s6 ch80s7 ch81s1 ch81s2 ch81s4 ch81s6 ch82s1 ch82s3 ch82s4 ch82s5 ch82s6 ch83s1 ch83s2 ch83s3 ch83s4 ch83s6 ch83s7 ch84s1 ch84s2 ch84s4 ch85s1 ch85s3 ch85s6 ch86s1 ch86s4 ch86s8 ch87s1 ch88s1 ch88s2 ch88s3 ch88s4 ch88s6 ch88s8 ch89s1 ch89s2 ch89s3 ch89s4 ch89s6 ch8s1 ch8s11 ch8s12 ch8s13 ch8s14 ch8s2 ch8s3 ch8s6 ch8s7 ch8s8 ch8s9 ch90s1 ch90s5 ch90s6 ch90s7 ch90s8 ch90s9 ch91s1 ch91s4 ch91s5 ch91s6 ch91s8 ch91s9 ch92s1 ch92s10 ch92s2 ch92s6 ch92s8 ch92s9 ch93s1 ch93s4 ch93s6 ch93s8 ch94s1 ch94s10 ch94s2 ch94s3 ch94s4 ch94s5 ch94s6 ch94s7 ch94s8 ch94s9 ch95s1 ch95s2 ch95s3 ch95s4 ch95s5 ch95s7 ch95s9 ch96s1 ch96s2 ch96s3 ch96s4 ch96s5 ch96s6 ch96s7 ch96s8 ch96s9 ch97s1 ch97s2 ch97s3 ch97s4 ch97s5 ch97s6 ch97s7 ch97s8 ch98s1 ch98s2 ch98s3 ch98s4 ch98s5 ch98s6 ch98s7 ch98s8 ch99s1 ch99s2 ch99s3 ch99s4 ch99s5 ch99s6 ch99s7 ch99s8 ch9s1 ch9s2 ch9s3 ch9s4 ch9s5 ch9s6 ch9s7 ch9s8 ch9s9 chargeback-v1 e2e-payment-flow-v4 fx-quotes-v1 mt101-corporate-v1 mt103-pacs008-map-v1 mt103-serial-cover-v1 mt940-statement-v1 nostro-vostro-v1 pacs002-status-v1 pacs004-return-v1 pacs008-transfer-v1 pacs009-cover-v1 pain001-initiation-v1 pain008-debit-v1 recall-return-v1 sct-inst-v1 sdd-core-flow-v1 sepa-sct-v1'.split(' '));
-    if(audio&&PF_MP4.has(id)){
-      var vid=document.createElement('video');
-      vid.className='pf-native-video';vid.muted=true;vid.playsInline=true;
-      vid.preload='auto';vid.setAttribute('playsinline','');
-      vid.setAttribute('disablepictureinpicture','');
-      var mp4Url='https://paymentforge-videos.pages.dev/'+id+'.mp4';
-      vid.src=mp4Url;
-      canvas.insertBefore(vid,canvas.firstChild);
-      /* PLAYER23: scene stays visible until MP4 can actually paint;
-         hiding it on insert made slow/failed MP4 a blank navy stage. */
-      root.classList.add('pf-no-native-video');
-      var vsync=function(){try{
-        if(Math.abs((vid.currentTime||0)-(audio.currentTime||0))>0.35)vid.currentTime=audio.currentTime||0;
-        vid.playbackRate=audio.playbackRate||1;
-        if(audio.paused){if(!vid.paused)vid.pause();}
-        else if(vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}
-      }catch(e){}};
-      ['play','pause','seeking','seeked','ratechange','loadedmetadata'].forEach(function(ev){audio.addEventListener(ev,vsync);});
-      audio.addEventListener('timeupdate',vsync);
-      var vidReady=false,vidBlobTried=false;
-      function vidShow(){if(vidReady)return;vidReady=true;root.classList.add('pf-has-native-video');root.classList.remove('pf-no-native-video');vsync();}
-      function vidBlob(){if(vidReady||vidBlobTried)return;vidBlobTried=true;
-        /* Range-ignoring host can stall Safari/Air: blob is seekable. */
-        fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
-        .then(function(b){vid.src=URL.createObjectURL(b);vid.load();})
-        .catch(function(){root.classList.remove('pf-has-native-video');root.classList.add('pf-no-native-video');});}
-      vid.addEventListener('loadeddata',vidShow);
-      vid.addEventListener('canplay',vidShow);
-      vid.addEventListener('error',vidBlob);
-      setTimeout(function(){if(!vidReady&&vid.readyState<2)vidBlob();},8000);
-    }
-    if(!root.classList.contains('pf-has-native-video'))root.classList.add('pf-no-native-video');
-    var beats=beatsOf(id);
-    var total=(window.PA_STUDIOS&&PA_STUDIOS[id]&&PA_STUDIOS[id].total)||(beats.length?beats[beats.length-1].t1:0);
-
-    /* Top black bar */
-    var top=el('div','pfu-topbar');
-    top.innerHTML='<a class="pfu-brand" href="../">Payments <span>Training Hub</span></a><span class="pfu-top-sep"></span>';
-    var tt=el('div','pfu-top-title');tt.textContent=title;top.appendChild(tt);
-    var prog=el('div','pfu-progress','<span>Your progress</span>');
-    var ring=el('span','pfu-progress-ring','<i>0%</i>');prog.appendChild(ring);top.appendChild(prog);
-    var dots=el('button','pfu-dots','<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>');
-    dots.type='button';dots.setAttribute('aria-label','Lesson menu');dots.setAttribute('aria-expanded','false');
-    top.appendChild(dots);
-    document.body.insertBefore(top,document.body.firstChild);
-
-    var preNodes=[];for(var pn=main.firstChild;pn&&pn!==root;pn=pn.nextSibling){if(pn.nodeType===1)preNodes.push(pn);}
-    /* Layout: player column + course-content sidebar */
-    var layout=el('div','pfu-layout'),maincol=el('div','pfu-maincol');
-    main.insertBefore(layout,main.firstChild);
-    layout.appendChild(maincol);
-    maincol.appendChild(root);
-    var sidebar=el('aside','pfu-sidebar');sidebar.setAttribute('aria-label','Course content');
-    var sideHead=el('div','pfu-side-head','<b>Course content</b>');
-    var sideClose=el('button','pfu-side-close','&times;');sideClose.type='button';
-    sideClose.setAttribute('aria-label','Close course content');
-    sideClose.addEventListener('click',function(){layout.classList.add('pfu-sidebar-closed');setTimeout(fitAll,60);});
-    sideHead.appendChild(sideClose);sidebar.appendChild(sideHead);
-    var beatBtns=[];
-    beats.forEach(function(b,i){
-      var btn=el('button','pfu-beat');btn.type='button';btn.dataset.t=b.t;
-      var cb=document.createElement('input');cb.type='checkbox';cb.disabled=true;
-      cb.setAttribute('aria-label','Point '+(i+1)+' completed');
-      var tx=el('span');tx.textContent=(i+1)+'. '+b.title;
-      var dur=b.t1>b.t?Math.max(1,Math.round((b.t1-b.t)/60)):0;
-      var sm=el('small');sm.textContent='▶ '+(dur?dur+'min':fmt(b.t));
-      tx.appendChild(sm);btn.appendChild(cb);btn.appendChild(tx);
-      btn.addEventListener('click',function(){seekPlay(id,b.t);});
-      sidebar.appendChild(btn);beatBtns.push(btn);
-    });
-    var res=el('a','pfu-side-res','Resources');res.href='#pf-sources-'+id;
-    sidebar.appendChild(res);
-    layout.appendChild(sidebar);
-
-    /* Tabs + overview (pre-player content moves below player) */
-    var tabs=el('div','pfu-tabs');tabs.setAttribute('role','tablist');
-    var overview=el('div','pfu-overview');
-    [['Overview',function(){overview.scrollIntoView({behavior:'smooth'});}],
-     ['Transcript',function(){if(typeof studioOpenTranscript==='function')studioOpenTranscript(id);}],
-     ['Notes',function(){if(typeof pfToggleNote==='function')pfToggleNote(id);}],
-     ['Resources',function(){var s=document.getElementById('pf-sources-'+id);if(s)s.scrollIntoView({behavior:'smooth'});}]
-    ].forEach(function(spec,i){
-      var b=el('button',i===0?'pfu-tab-on':'');b.type='button';b.textContent=spec[0];
-      b.addEventListener('click',function(){
-        tabs.querySelectorAll('button').forEach(function(x){x.classList.remove('pfu-tab-on');});
-        b.classList.add('pfu-tab-on');spec[1]();
-      });
-      tabs.appendChild(b);
-    });
-    player.insertAdjacentElement('afterend',overview);player.insertAdjacentElement('afterend',tabs);
-    /* Move everything that was above the player (title, agenda, beats)
-       into Overview, in original order. */
-    preNodes.forEach(function(n){
-      if(n.classList.contains('pf-player-card')||n.classList.contains('pf-tab-card')||n.classList.contains('pf-topbar-card'))return;
-      overview.appendChild(n);
-    });
-
-    /* Caption + loading/error inside player */
-    ['studio-loading-','studio-error-'].forEach(function(p){
-      var n=document.getElementById(p+id);if(n)player.appendChild(n);
-    });
-
-    function curBeat(){var t=audio?audio.currentTime:0,c=0;beats.forEach(function(b,i){if(t>=b.t)c=i;});return c;}
-    /* Control order: play, -10, speed, +10, time, transcript, spacer,
-       mute/volume, settings, fullscreen, course content */
-    var bar=player.querySelector('.playerbar'),row=bar?bar.querySelector('.ctrl-row'):null;
-    if(row){
-      var kids=Array.prototype.slice.call(row.children);
-      function pick(pred){for(var i=0;i<kids.length;i++){if(pred(kids[i]))return kids[i];}return null;}
-      var playB=pick(function(k){return k.id==='studio-play-'+id;});
-      var muteB=pick(function(k){return k.id==='studio-mute-'+id;});
-      var backB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Back 10')===0;});
-      var fwdB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Forward 10')===0;});
-      var timeS=pick(function(k){return k.classList&&k.classList.contains('ctrl-time');});
-      var speedB=pick(function(k){return k.id==='studio-speedbtn-'+id;});
-      var fsB=pick(function(k){return k.getAttribute('aria-label')==='Fullscreen';});
-      var spacer=pick(function(k){return k.classList&&k.classList.contains('playerbar-spacer');});
-      [playB,backB,speedB,fwdB,timeS,spacer,muteB,fsB].forEach(function(k){if(k)row.appendChild(k);});
-    }
-
-    /* Three-dot semi-transparent overlay menu */
-    var menu=el('aside','pfu-menu');menu.setAttribute('aria-label','Lesson menu');
-    function menuItem(label,fn){
-      var b=el('button');b.type='button';
-      var s=el('span');s.textContent=label;b.appendChild(s);
-      b.addEventListener('click',function(){setMenu(false);fn(b);});
-      menu.appendChild(b);return b;
-    }
-    var playItem=menuItem('Play',function(){if(typeof studioTogglePlay==='function')studioTogglePlay(id);});
-    menuItem('Restart lesson',function(){seekPlay(id,0);});
-    menuItem('Course content',function(){layout.classList.remove('pfu-sidebar-closed');setTimeout(fitAll,60);});
-    menuItem('Playback speed',function(){if(typeof studioCycleSpeed==='function')studioCycleSpeed(id);});
-    menuItem('Resources',function(){var s=document.getElementById('pf-sources-'+id);if(s)s.scrollIntoView({behavior:'smooth'});});
-    menuItem('Fullscreen',function(){window.studioFullscreen(id);});
-    document.body.appendChild(menu);
-    function setMenu(on){menu.classList.toggle('pfu-open',!!on);dots.setAttribute('aria-expanded',on?'true':'false');}
-    dots.addEventListener('click',function(ev){ev.stopPropagation();setMenu(!menu.classList.contains('pfu-open'));});
-    document.addEventListener('click',function(ev){if(!menu.contains(ev.target))setMenu(false);});
-    document.addEventListener('keydown',function(ev){
-      if(ev.key==='Escape'){setMenu(false);if(player.classList.contains('pf-pseudo-fullscreen'))exitFullscreen(player);}
-      var tag=(ev.target&&ev.target.tagName)||'';
-      if(/INPUT|TEXTAREA|SELECT/.test(tag))return;
-      if(ev.key===' '||ev.key==='k'){ev.preventDefault();if(typeof studioTogglePlay==='function')studioTogglePlay(id);}
-      else if(ev.key==='ArrowRight'&&typeof studioSkip==='function')studioSkip(id,10);
-      else if(ev.key==='ArrowLeft'&&typeof studioSkip==='function')studioSkip(id,-10);
-      else if(ev.key==='f')window.studioFullscreen(id);
-      else if(ev.key==='m'&&typeof studioToggleMute==='function')studioToggleMute(id);
-    });
-
-    /* Scale-to-fit animated stage + table row window */
-    /* Controls auto-hide while playing; tap/move shows */
-    var hideT=null;
-    function showControls(){
-      player.classList.remove('pfu-hide-controls');
-      if(hideT)clearTimeout(hideT);
-      if(audio&&!audio.paused)hideT=setTimeout(function(){
-        var pop=document.getElementById('studio-settings-'+id);
-        if(pop&&pop.style.display==='block')return;
-        player.classList.add('pfu-hide-controls');
-      },3000);
-    }
-    ['mousemove','touchstart','click'].forEach(function(ev){player.addEventListener(ev,showControls,{passive:true});});
-
-
-
-    var slider=document.getElementById('studio-slider-'+id);
-    function sync(){
-      var t=audio?audio.currentTime:0,c=curBeat();
-      beatBtns.forEach(function(b,i){
-        b.classList.toggle('pfu-active',i===c);
-        var cb=b.querySelector('input');if(cb)cb.checked=(window.__pfWatched&&window.__pfWatched[i])||false;
-      });
-      var pct=total?Math.min(100,Math.round(t/total*100)):0;
-      ring.style.setProperty('--pfu-p',pct+'%');
-      var ri=ring.querySelector('i');if(ri)ri.textContent=pct+'%';
-      playItem.querySelector('span').textContent=(audio&&!audio.paused)?'Pause':'Play';
-      
-    }
-    if(audio){
-      audio.addEventListener('timeupdate',function(){window.__pfWatched=window.__pfWatched||{};beats.forEach(function(b,i){var lt=audio.__pfLastT||0;if(audio.currentTime>=b.t1-1&&audio.currentTime-lt<2&&lt>=b.t)window.__pfWatched[i]=true;});audio.__pfLastT=audio.currentTime;sync();});
-      audio.addEventListener('play',function(){sync();showControls();});
-      audio.addEventListener('pause',function(){sync();player.classList.remove('pfu-hide-controls');});
-      audio.addEventListener('seeked',sync);
-      audio.addEventListener('loadedmetadata',function(){rescaleBeats(id);beats=beatsOf(id);sync();});
-    }
-    sync();
-    if(!location.hash){window.scrollTo(0,0);setTimeout(function(){window.scrollTo(0,0);},350);}
-    setInterval(function(){canvas.querySelectorAll('.pf-sync-card,.pf-udemy-top,.pf-udemy-menu').forEach(function(n){n.remove();});document.body.classList.remove('pf-player-pilot10');},4000);
-    [300,1000,2500].forEach(function(ms){setTimeout(function(){sync();},ms);});
-  }
-  function initAll(){
-    document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAll);
-  else initAll();
-  [500,1500,3500].forEach(function(ms){setTimeout(initAll,ms);});
-})();
-
-
-
-
-/* FINAL20261218DJ generic lesson player: single owner, stale FINAL layers deleted */
+/* PTH NATIVE PLAYER (20 Dec 2026): single controller, built from
+   scratch. The V4 and DJ builders and their CSS are deleted. This
+   module is the sole owner of lesson layout, top bar, sidebar, tabs,
+   panels, search, captions, seek UI, centre/bottom controls,
+   fullscreen and native MP4 sync. Core studio functions remain the
+   sole owner of gating, audio loading/failover, gated seek, scene
+   beats and alignment; every button routes through them. */
 (function(){
 'use strict';
-
-/* NEW Lucide icons only (lucide.dev): sole icon owner for player/tabs/drawer */
-var LUCIDE={
- play:'<path d="M6 4l14 8-14 8z"/>',pause:'<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
- 'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
- 'rotate-cw':'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
- 'volume-2':'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
- 'volume-x':'<path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
- maximize:'<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
- search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
- 'file-text':'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
- captions:'<rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>',
- 'notebook-pen':'<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M18.4 2.6a2.17 2.17 0 0 1 3 3L17 10l-4 1 1-4Z"/>',
- 'chevron-left':'<path d="m15 18-6-6 6-6"/>','chevron-right':'<path d="m9 18 6-6-6-6"/>',
- x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
- sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
- house:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
- 'book-open':'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
- 'chart-no-axes-column':'<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
- briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
- 'circle-question-mark':'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
- 'log-out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
- 'message-square':'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
- minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
- 'arrow-right':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
- 'arrow-left':'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
- 'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>'};
-function lucide(name){return '<svg class="lucide lucide-'+name+'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LUCIDE[name]+'</svg>';}
-function setIcon(el,name){if(el&&LUCIDE[name]){el.innerHTML=lucide(name);el.dataset.lucide=name;}}
-function btn(cls,label,html){var b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);b.title=label;b.innerHTML=html;return b;}
-function splitSents(txt){var p=(txt||'').replace(/(\d)\.\s+(\d)/g,'$1.$2').replace(/(\d)\.(\d)/g,'$1\u0001$2');
+var VERIFIED_MP4 = new Set('camt053-statement-v1 camt056-cancel-v1 card-e2e-v1 card-four-corner-v1 ch100s1 ch100s2 ch100s3 ch100s5 ch100s6 ch10s1 ch10s10 ch10s11 ch10s12 ch10s2 ch10s4 ch10s5 ch10s6 ch10s7 ch10s9 ch11s1 ch11s10 ch11s12 ch11s2 ch11s3 ch11s4 ch11s5 ch11s6 ch11s7 ch11s8 ch11s9 ch12s1 ch12s2 ch12s3 ch12s4 ch12s5 ch12s6 ch12s7 ch12s8 ch13s10 ch13s13 ch13s2 ch13s4 ch13s5 ch13s7 ch13s8 ch13s9 ch15s2 ch15s3 ch15s4 ch15s5 ch15s6 ch15s9 ch16s1 ch16s3 ch16s5 ch16s6 ch17s1 ch17s10 ch17s11 ch17s2 ch17s3 ch17s4 ch17s5 ch17s6 ch17s7 ch18s1 ch18s2 ch18s4 ch18s5 ch18s6 ch18s7 ch19s1 ch19s10 ch19s2 ch19s3 ch19s4 ch19s5 ch19s6 ch19s7 ch19s8 ch19s9 ch20s2 ch20s3 ch20s4 ch20s6 ch20s7 ch20s8 ch20s9 ch21s1 ch21s3 ch21s4 ch21s6 ch21s8 ch22s1 ch22s2 ch22s4 ch22s5 ch22s6 ch22s7 ch23s1 ch23s2 ch23s3 ch23s4 ch23s5 ch23s6 ch24s2 ch24s3 ch24s4 ch24s6 ch24s7 ch25s2 ch25s3 ch25s8 ch26s8 ch27s11 ch27s2 ch27s4 ch27s6 ch27s7 ch27s8 ch28s5 ch28s7 ch29s3 ch29s7 ch29s9 ch30s4 ch30s7 ch31s1 ch31s2 ch31s3 ch31s4 ch31s5 ch31s6 ch32s1 ch32s2 ch32s3 ch32s4 ch32s5 ch32s6 ch32s7 ch33s1 ch33s10 ch33s11 ch33s12 ch33s2 ch33s3 ch33s4 ch33s5 ch33s6 ch33s7 ch34s1 ch34s4 ch34s5 ch34s6 ch34s8 ch35s1 ch35s2 ch35s3 ch35s4 ch35s5 ch35s6 ch35s7 ch36s1 ch36s2 ch36s3 ch36s5 ch36s6 ch36s7 ch37s1 ch37s2 ch37s3 ch37s4 ch37s5 ch37s6 ch37s7 ch38s3 ch38s6 ch38s7 ch39s1 ch39s10 ch39s11 ch39s13 ch39s2 ch39s4 ch39s5 ch39s6 ch39s8 ch39s9 ch40s1 ch40s2 ch40s3 ch40s4 ch40s5 ch40s6 ch40s7 ch41s1 ch41s2 ch41s3 ch41s4 ch41s5 ch41s6 ch41s8 ch41s9 ch42s1 ch42s3 ch42s4 ch42s5 ch42s6 ch42s7 ch43s1 ch43s3 ch43s5 ch43s6 ch43s7 ch44s1 ch44s2 ch44s3 ch44s4 ch44s5 ch44s6 ch44s7 ch44s8 ch45s1 ch45s2 ch45s3 ch45s4 ch45s5 ch45s7 ch46s1 ch46s2 ch46s3 ch46s4 ch46s6 ch46s7 ch46s8 ch46s9 ch47s1 ch47s10 ch47s11 ch47s2 ch47s3 ch47s6 ch47s7 ch47s8 ch47s9 ch48s1 ch48s10 ch48s2 ch48s3 ch48s4 ch48s5 ch48s6 ch48s7 ch48s8 ch48s9 ch49s1 ch49s2 ch49s3 ch49s4 ch49s5 ch49s6 ch4s9 ch50s1 ch50s2 ch50s3 ch50s4 ch50s5 ch50s6 ch51s1 ch51s2 ch51s3 ch51s4 ch51s5 ch52s1 ch52s10 ch52s4 ch52s6 ch52s8 ch52s9 ch53s1 ch53s2 ch53s3 ch53s4 ch53s5 ch53s6 ch53s8 ch54s1 ch54s10 ch54s11 ch54s12 ch54s13 ch54s14 ch54s15 ch54s16 ch54s17 ch54s18 ch54s2 ch54s3 ch54s5 ch54s6 ch54s8 ch54s9 ch55s1 ch55s2 ch55s3 ch55s4 ch55s5 ch55s6 ch55s7 ch56s1 ch56s2 ch56s3 ch56s4 ch56s5 ch56s6 ch56s7 ch56s8 ch57s2 ch57s3 ch57s4 ch57s5 ch57s6 ch57s7 ch58s1 ch58s2 ch58s3 ch58s5 ch58s6 ch58s7 ch58s8 ch59s1 ch59s2 ch59s3 ch59s4 ch59s5 ch59s6 ch59s7 ch59s8 ch5s1 ch5s11 ch5s12 ch5s13 ch5s14 ch5s15 ch5s16 ch5s17 ch5s18 ch5s19 ch5s2 ch5s3 ch5s4 ch5s5 ch5s6 ch5s7 ch5s8 ch5s9 ch60s1 ch60s10 ch60s2 ch60s3 ch60s4 ch60s5 ch60s6 ch60s7 ch60s8 ch60s9 ch61s1 ch61s2 ch61s3 ch61s4 ch61s5 ch61s6 ch61s7 ch62s1 ch62s3 ch62s4 ch62s5 ch62s6 ch62s7 ch62s8 ch62s9 ch63s1 ch63s2 ch63s3 ch63s4 ch63s7 ch64s1 ch64s3 ch64s4 ch64s5 ch64s6 ch64s7 ch64s8 ch65s1 ch65s2 ch65s3 ch65s4 ch65s5 ch65s6 ch65s7 ch66s1 ch66s2 ch66s3 ch66s4 ch66s5 ch66s7 ch67s1 ch67s2 ch67s4 ch67s5 ch67s6 ch67s7 ch68s10 ch68s3 ch68s5 ch68s6 ch68s7 ch68s8 ch69s1 ch69s2 ch69s3 ch69s4 ch69s5 ch69s6 ch6s1 ch6s10 ch6s11 ch6s12 ch6s2 ch6s5 ch6s6 ch6s7 ch70s1 ch70s2 ch70s3 ch70s4 ch71s1 ch71s3 ch71s4 ch71s5 ch71s7 ch72s1 ch72s3 ch72s6 ch72s7 ch73s1 ch73s10 ch73s11 ch73s12 ch73s13 ch73s14 ch73s15 ch73s16 ch73s17 ch73s18 ch73s2 ch73s4 ch73s5 ch73s7 ch73s8 ch73s9 ch74s10 ch74s11 ch74s12 ch74s13 ch74s14 ch74s15 ch74s16 ch74s17 ch74s18 ch74s2 ch74s4 ch74s5 ch74s6 ch74s7 ch74s8 ch74s9 ch75s1 ch75s2 ch75s3 ch75s5 ch75s6 ch75s7 ch75s8 ch75s9 ch76s1 ch76s2 ch76s3 ch76s4 ch76s7 ch76s8 ch76s9 ch77s1 ch77s10 ch77s2 ch77s3 ch77s4 ch77s5 ch77s6 ch77s7 ch77s8 ch77s9 ch78s1 ch78s2 ch78s3 ch78s4 ch79s1 ch79s3 ch79s4 ch79s5 ch79s7 ch79s8 ch79s9 ch7s1 ch7s2 ch7s3 ch7s4 ch7s5 ch7s6 ch7s7 ch7s8 ch80s1 ch80s2 ch80s3 ch80s5 ch80s6 ch80s7 ch81s1 ch81s2 ch81s4 ch81s6 ch82s1 ch82s3 ch82s4 ch82s5 ch82s6 ch83s1 ch83s2 ch83s3 ch83s4 ch83s6 ch83s7 ch84s1 ch84s2 ch84s4 ch85s1 ch85s3 ch85s6 ch86s1 ch86s4 ch86s8 ch87s1 ch88s1 ch88s2 ch88s3 ch88s4 ch88s6 ch88s8 ch89s1 ch89s2 ch89s3 ch89s4 ch89s6 ch8s1 ch8s11 ch8s12 ch8s13 ch8s14 ch8s2 ch8s3 ch8s6 ch8s7 ch8s8 ch8s9 ch90s1 ch90s5 ch90s6 ch90s7 ch90s8 ch90s9 ch91s1 ch91s4 ch91s5 ch91s6 ch91s8 ch91s9 ch92s1 ch92s10 ch92s2 ch92s6 ch92s8 ch92s9 ch93s1 ch93s4 ch93s6 ch93s8 ch94s1 ch94s10 ch94s2 ch94s3 ch94s4 ch94s5 ch94s6 ch94s7 ch94s8 ch94s9 ch95s1 ch95s2 ch95s3 ch95s4 ch95s5 ch95s7 ch95s9 ch96s1 ch96s2 ch96s3 ch96s4 ch96s5 ch96s6 ch96s7 ch96s8 ch96s9 ch97s1 ch97s2 ch97s3 ch97s4 ch97s5 ch97s6 ch97s7 ch97s8 ch98s1 ch98s2 ch98s3 ch98s4 ch98s5 ch98s6 ch98s7 ch98s8 ch99s1 ch99s2 ch99s3 ch99s4 ch99s5 ch99s6 ch99s7 ch99s8 ch9s1 ch9s2 ch9s3 ch9s4 ch9s5 ch9s6 ch9s7 ch9s8 ch9s9 chargeback-v1 e2e-payment-flow-v4 fx-quotes-v1 mt101-corporate-v1 mt103-pacs008-map-v1 mt103-serial-cover-v1 mt940-statement-v1 nostro-vostro-v1 pacs002-status-v1 pacs004-return-v1 pacs008-transfer-v1 pacs009-cover-v1 pain001-initiation-v1 pain008-debit-v1 recall-return-v1 sct-inst-v1 sdd-core-flow-v1 sepa-sct-v1'.split(' '));
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function fmtTotal(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function btn(cls,label,html){var b=el('button',cls);b.type='button';b.setAttribute('aria-label',label);b.title=label;if(html!=null)b.innerHTML=html;return b;}
+var ICONS={
+ play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
+ pause:'<rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/>',
+ back:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ fwd:'<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ vol:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
+ left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
+function splitSents(txt){
+ var p=String(txt||'').replace(/(\d)\.(\d)/g,'$1\u0001$2');
  var m=p.match(/[^.!?]+[.!?]+["']?\s*/g)||[p];
- return m.map(function(x){return x.replace(/\u0001/g,'.');});}
-function repairAmounts(scope){
- if(!scope)return;
- var walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);var nodes=[];
- while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(function(n){
-  var t=n.nodeValue;
-  var t2=t.replace(/\b(EUR|USD|GBP|INR)\s*(\d+)\.\s+(\d)/g,'$1 $2.$3')
-          .replace(/\b(pain|pacs|camt)\.\s+(\d)/gi,'$1.$2');
-  if(t2!==t)n.nodeValue=t2;});}
+ return m.map(function(x){return x.replace(/\u0001/g,'.').trim();}).filter(Boolean);
+}
 function build(root){
- if(root.dataset.pfDj)return;
+ if(root.dataset.pthNative)return;
  var id=(root.id||'').replace(/^studio-/,'');
- var player=root.querySelector('.player');if(!player)return;
- /* sole player owner: lesson-body blocks never live inside player (ch72 variant) */
- Array.prototype.slice.call(player.children).forEach(function(el){
-  if(el.classList.contains('studio-canvas')||el.classList.contains('playerbar')||
-el.classList.contains('studio-loading')||
-     el.classList.contains('studio-error')||el.tagName==='AUDIO')return;
-  root.appendChild(el);});
- var barEl=player.querySelector('.playerbar');
- if(barEl&&barEl.parentElement!==player)player.appendChild(barEl);
+ var main=root.closest('.lesson-main');
+ var player=root.querySelector('.player');
+ var canvas=root.querySelector('.studio-canvas');
+ if(!id||!main||!player||!canvas)return;
+ root.dataset.pthNative='1';
+ root.classList.add('pth-root');
+ player.classList.add('pth-player');
+ document.body.classList.add('pth-native-player');
+ var bare=id.replace(/^studio-/,'');
  var audio=document.getElementById('studio-audio-'+id);
- if(audio)audio.preload='auto';
- /* single Close, fullscreen only */
- player.querySelectorAll('.pfu-close-fs,.pf-fs-close,.pf-dj-close').forEach(function(n){n.remove();});
- var close=btn('pf-dj-close','Close fullscreen',lucide('x')+'<span>Close</span>');
- close.addEventListener('click',function(ev){ev.stopPropagation();if(window.studioFullscreen)window.studioFullscreen(id);});
- player.appendChild(close);
- if(!player.parentElement.querySelector('.pf-fallback-link')){var fl=document.createElement('a');fl.className='pf-fallback-link';fl.href='/watch?lesson='+encodeURIComponent(id);fl.textContent='Fallback player';fl.style.cssText='display:inline-block;margin:8px 0;font-size:13px;color:#2563EB';player.insertAdjacentElement('afterend',fl);}
- /* control order like screenshot */
- var row=player.querySelector('.ctrl-row');if(!row)return;root.dataset.pfDj='1';
- var kids=Array.prototype.slice.call(row.children);
- function pick(pred){for(var i=0;i<kids.length;i++){if(pred(kids[i]))return kids[i];}return null;}
- var playB=pick(function(k){return k.id==='studio-play-'+id;});
- if(playB){var fresh=playB.cloneNode(true);fresh.removeAttribute('onclick');playB.replaceWith(fresh);playB=fresh;
-  playB.addEventListener('click',function(ev){ev.stopPropagation();if(window.studioTogglePlay)window.studioTogglePlay(id);});}
- var muteB=pick(function(k){return k.id==='studio-mute-'+id;});
- var backB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Back 10')===0;});
- var fwdB=pick(function(k){return (k.getAttribute('aria-label')||'').indexOf('Forward 10')===0;});
- var timeS=pick(function(k){return k.classList&&k.classList.contains('ctrl-time');});
- var speedB=pick(function(k){return k.id==='studio-speedbtn-'+id;});
- var setW=pick(function(k){return k.classList&&k.classList.contains('ctrl-settings-wrap');});if(setW)setW.remove();
- player.querySelectorAll('.ctrl-popover,[id^="studio-settings-"]').forEach(function(n){n.remove();});
- var fsB=pick(function(k){return k.getAttribute('aria-label')==='Fullscreen';});
- var spacer=pick(function(k){return k.classList&&k.classList.contains('playerbar-spacer');});
- var trB=pick(function(k){return k.getAttribute('aria-label')==='Transcript';});if(trB)trB.remove();
- var ccB=pick(function(k){return k.getAttribute('aria-label')==='Course content';});if(ccB)ccB.remove();
- var capB=btn('ctrl-btn','Captions',lucide('captions'));
- capB.setAttribute('aria-pressed','false');
- capB.addEventListener('click',function(){var on=player.classList.toggle('pf-dj-cap-on');capB.setAttribute('aria-pressed',on?'true':'false');syncCaption();});
- player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
- var djCap=document.createElement('div');djCap.className='pf-dj-caption';djCap.setAttribute('aria-live','polite');
- var djCapText=document.createElement('span');djCapText.className='pf-dj-caption-text';djCap.appendChild(djCapText);
- var capSize=11;try{capSize=Math.max(10,Math.min(14,parseInt(localStorage.getItem('pf-cap-size')||'11',10)||11));}catch(e){}
- djCap.style.fontSize=capSize+'px';
- [['minus','Decrease caption font size',-1],['plus','Increase caption font size',1]].forEach(function(cfg){
-  var fb=btn('pf-dj-cap-size',cfg[1],lucide(cfg[0]));
-  fb.addEventListener('click',function(ev){ev.stopPropagation();
-   capSize=Math.max(10,Math.min(14,capSize+cfg[2]));djCap.style.fontSize=capSize+'px';
-   try{localStorage.setItem('pf-cap-size',String(capSize));}catch(e){}});
-  djCap.appendChild(fb);});
- player.appendChild(djCap);
- var trParas=[],ensureTranscript=null,djCapManual=false;
- function djTotal(){var st=window.PA_STUDIOS&&PA_STUDIOS[id];return st&&st.total?st.total:0;}
- ['wheel','touchmove'].forEach(function(e){djCap.addEventListener(e,function(){djCapManual=true;},{passive:true});});
- djCap.addEventListener('click',function(ev){ev.stopPropagation();}); /* sole paragraph timing map: caption + transcript share it.
-    ensureTranscript is assigned in the tabs block and builds lazily:
-    lock-first gating can delay core studioInit (PA_STUDIOS) past this
-    build, which previously left transcript/captions permanently empty. */
- function syncCaption(){
-  if(!player.classList.contains('pf-dj-cap-on')){if(djCapText.textContent)djCapText.textContent='';return;}
-  if(!trParas.length&&ensureTranscript)ensureTranscript();
-  var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
-  var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
-  var text='';
-  /* current paragraph in full, same timing map as transcript highlight,
-     driven only by audio.currentTime: play/pause/seek/speed stay in sync */
-  if(trParas.length){
-   var lastT1=parseFloat(trParas[trParas.length-1].dataset.t1)||0;
-   var vv=(st.total&&lastT1)?v*lastT1/st.total:v;
-   var idx=0;trParas.forEach(function(el,i){if(vv>=parseFloat(el.dataset.t0))idx=i;});
-   text=(trParas[idx].textContent||'').replace(/^\s*\d+:\d{2}\s*/,'').replace(/\s+/g,' ').trim();
-   var p0=parseFloat(trParas[idx].dataset.t0)||0,p1=parseFloat(trParas[idx].dataset.t1)||p0;
-   djCap.dataset.pfParaFrac=(p1>p0)?Math.max(0,Math.min(1,(vv-p0)/(p1-p0))):0;
-   djCap.dataset.pfParaIdx=idx;
-  }else{
-   var beats=(st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
-   var beat=beats[0];beats.forEach(function(b){if(v>=(b.t0||0))beat=b;});
-   if(beat)text=(beat.note||beat.title||'').replace(/\s+/g,' ').trim();
+ var h1=main.querySelector('h1');
+ var title=h1?h1.textContent.trim():'Lesson';
+ var moduleLabel='';
+ main.querySelectorAll('a[href*="chapters/"]').forEach(function(a){
+  var t=a.textContent.replace(/\s+/g,' ').trim();
+  if(/^Module\s+\d+\s*:/.test(t)&&!moduleLabel)moduleLabel=t;
+ });
+ function st(){return window.PA_STUDIOS&&PA_STUDIOS[id];}
+ function gated(){
+  var n=root;
+  while(n&&n!==document.body){
+   if(n.getAttribute&&n.getAttribute('data-pa-gate-hidden'))return true;
+   n=n.parentNode;
   }
-  if(djCapText.textContent!==text){djCapText.textContent=text;djCapManual=false;}
-  /* caption paragraph small + user-scrollable: auto-scroll inside the
-     paragraph only until the learner scrolls it manually */
-  var fr=parseFloat(djCap.dataset.pfParaFrac)||0;
-  if(!djCapManual&&djCap.scrollHeight>djCap.clientHeight)djCap.scrollTop=(djCap.scrollHeight-djCap.clientHeight)*fr;
+  return !!(window.PA_GATE_EARLY_LOCKED&&PA_GATE_EARLY_LOCKED[id]&&!st());
  }
- window.studioToggleCaptions=function(){capB.click();};
- if(audio)['timeupdate','seeked','seeking','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCaption);});
- if(audio)audio.addEventListener('ratechange',syncCaption);
- /* PLAYER23: captions event-driven only, no interval owner. */
- [playB,backB,speedB,fwdB,timeS,spacer,muteB,capB,fsB].forEach(function(k){if(k)row.appendChild(k);});
- setIcon(backB,'rotate-ccw');setIcon(fwdB,'rotate-cw');setIcon(muteB,'volume-2');
- setIcon(fsB,'maximize');
- if(playB){var syncPlayIcon=function(){setIcon(playB,audio&&!audio.paused?'pause':'play');};
-  if(audio)['play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncPlayIcon);});syncPlayIcon();}
- if(muteB&&audio)audio.addEventListener('volumechange',function(){setIcon(muteB,audio.muted||audio.volume===0?'volume-x':'volume-2');});
- player.querySelectorAll('.pfu-side-arrow,.pfu-prev,.pfu-next').forEach(function(el){el.remove();});
- /* remove leftover duplicate/extra controls */
- Array.prototype.slice.call(row.children).forEach(function(k){
-   if([playB,backB,speedB,fwdB,timeS,spacer,muteB,capB,fsB].indexOf(k)<0)k.remove();});
- /* note panel, local save */
- var tabs=root.querySelector('.pfu-tabs');
- var note=document.createElement('div');note.className='pf-dj-note';note.hidden=true;
- note.innerHTML='<label style="font-weight:700;display:block;margin-bottom:6px">Add a note</label><textarea aria-label="Lesson note" placeholder="Write a note for this lesson"></textarea>';
- if(tabs)tabs.insertAdjacentElement('afterend',note);
- var ta=note.querySelector('textarea'),key='pf-note-'+id;
- try{ta.value=localStorage.getItem(key)||'';}catch(e){}
- ta.addEventListener('input',function(){try{localStorage.setItem(key,ta.value);}catch(e){}});
- /* search button + panel over beats/transcript */
- if(tabs&&!tabs.querySelector('.pf-dj-search-btn')){
-  var sb=btn('pf-dj-search-btn','Search lesson',lucide('search'));
-  var panel=document.createElement('div');panel.className='pf-dj-search';panel.hidden=true;
-  panel.innerHTML='<div class="pf-dj-search-head"><input type="search" aria-label="Search course content" placeholder="Search course content"><button type="button" class="pf-dj-search-go" aria-label="Search">'+lucide('search')+'</button><button type="button" class="pf-dj-search-close" aria-label="Close search">&times;</button></div><div class="pf-dj-search-start"><h2>Start a new search</h2><p>To find captions, lectures or resources</p></div><div class="pf-dj-search-results"></div>';
-  tabs.insertBefore(sb,tabs.firstChild);tabs.insertAdjacentElement('afterend',panel);
-  var inp=panel.querySelector('input'),out=panel.querySelector('.pf-dj-search-results');
-  panel.querySelector('.pf-dj-search-close').addEventListener('click',function(){panel.hidden=true;var pn=root.querySelector('.pf-dj-panels');if(pn)pn.hidden=false;sb.classList.remove('pfu-tab-on');sb.focus();});
-  panel.querySelector('.pf-dj-search-go').addEventListener('click',function(){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();});
-  sb.addEventListener('click',function(ev){ev.stopPropagation();
-   panel.hidden=false;var pn=root.querySelector('.pf-dj-panels');if(pn)pn.hidden=true;
-   tabs.querySelectorAll('button').forEach(function(b){b.classList.remove('pfu-tab-on');});
-   sb.classList.add('pfu-tab-on');
-   var ty=tabs.getBoundingClientRect().top+window.scrollY-56;
-   window.scrollTo({top:Math.max(0,ty),behavior:'smooth'});
-   setTimeout(function(){inp.focus({preventScroll:true});},80);});
-  inp.addEventListener('click',function(ev){ev.stopPropagation();});inp.addEventListener('keydown',function(ev){ev.stopPropagation();});
-  inp.addEventListener('input',function(){
-   var q=inp.value.trim().toLowerCase();out.innerHTML='';var startEl=panel.querySelector('.pf-dj-search-start');if(startEl)startEl.hidden=q.length>0;if(q.length<1)return;
-   var st=window.PA_STUDIOS&&PA_STUDIOS[id],beats=(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
-   var bare2=id.replace(/^studio-/,'');
-   var tr=document.getElementById('studio-transcript-details-'+id);
-   var full=tr?(tr.textContent||'').replace(/\s+/g,' ').replace(/^\s*Show transcript\s*/,'').trim():'';
-   var items=[];
-   beats.forEach(function(b){items.push({txt:((b.title||'')+' '+(b.note||'')).trim(),t:b.t0||0});});
-   if(full){var sents=splitSents(full);
-    sents.forEach(function(sent,i){items.push({txt:sent.trim(),t:st&&st.total?st.total*i/sents.length:0});});}
-   var seen={};
-   items.forEach(function(it){
-    var low=it.txt.toLowerCase(),at=low.indexOf(q);
-    if(at<0||seen[low.slice(0,80)])return;seen[low.slice(0,80)]=1;
-    var r=document.createElement('button');r.type='button';r.className='pf-dj-search-result';
-    var start=Math.max(0,at-45),snippet=it.txt.slice(start,start+150);
-    var sat=snippet.toLowerCase().indexOf(q);
-    r.appendChild(document.createTextNode(snippet.slice(0,sat)));
-    var mk=document.createElement('mark');mk.textContent=snippet.slice(sat,sat+q.length);r.appendChild(mk);
-    r.appendChild(document.createTextNode(snippet.slice(sat+q.length)));
-    r.addEventListener('click',function(){panel.hidden=true;sb.classList.remove('pfu-tab-on');var pn=root.querySelector('.pf-dj-panels');if(pn)pn.hidden=false;
-     if(window.studioSeekVirtual&&st&&st.total)window.studioSeekVirtual(id,Math.max(0,Math.min(999,it.t/st.total*1000)));
-     var tb=[].slice.call(document.querySelectorAll('.pfu-tabs button')).filter(function(b){return b.textContent.trim()==='Transcript';})[0];if(tb)tb.click();});
-    out.appendChild(r);});
-   if(!out.children.length)out.innerHTML='<p class="pf-dj-search-none">No matches in this lesson</p>';
+ function beats(){
+  var s=st();
+  if(s&&s.data&&s.data.scenes&&s.data.scenes[0]&&(s.data.scenes[0].beats||[]).length){
+   var bs=s.data.scenes[0].beats,dur=s.total||s.data.scenes[0].duration_sec||0;
+   return bs.map(function(b,i){return{t:b.t0||0,t1:(i+1<bs.length?bs[i+1].t0:(b.t1||dur)),title:b.title||b.note||('Point '+(i+1)),note:b.note||''};});
+  }
+  var out=[];
+  document.querySelectorAll('#pf-beats-'+id+' .pf-beat').forEach(function(li){
+   var t=li.querySelector('.pf-beat-title');
+   out.push({t:parseFloat(li.getAttribute('data-t0')||li.getAttribute('data-pf-seek'))||0,
+    t1:parseFloat(li.getAttribute('data-t1'))||0,
+    title:t?t.textContent.trim():'Lesson point',note:li.textContent.replace(/\s+/g,' ').trim()});
+  });
+  return out;
+ }
+ var beatList=beats();
+ function total(){
+  var s=st();
+  if(s&&s.total)return s.total;
+  if(beatList.length&&beatList[beatList.length-1].t1)return beatList[beatList.length-1].t1;
+  return audio&&isFinite(audio.duration)?audio.duration:0;
+ }
+ function virt(){
+  var s=st();
+  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
+  return audio?audio.currentTime||0:0;
+ }
+ function seekTo(t,play){
+  if(gated())return;
+  var tot=total();
+  t=Math.max(0,tot?Math.min(t,tot-0.1):t);
+  if(st()&&typeof studioSeekVirtual==='function'&&tot){
+   studioSeekVirtual(id,Math.max(0,Math.min(999,Math.round(t/tot*1000))));
+  }else if(audio){
+   try{audio.currentTime=t;}catch(e){}
+  }
+  if(play&&audio&&audio.paused){
+   setTimeout(function(){
+    if(audio.paused&&!gated()){
+     if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
+     else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+    }
+   },350);
+  }
+  setTimeout(syncAll,120);
+ }
+ function togglePlay(){
+  if(gated())return;
+  if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
+  else if(audio){
+   if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+   else audio.pause();
+  }
+  setTimeout(syncAll,120);
+ }
+ /* ---- native MP4: verified allowlist only. ch38s1 removed
+    20 Dec 2026 (unverified, Safari/Air blank); it uses the scene
+    fallback until its MP4 is verified. Scene stays visible until
+    the video can actually paint; error/stall falls back to scene. */
+ var video=null;
+ if(audio&&VERIFIED_MP4.has(bare)){
+  video=document.createElement('video');
+  video.className='pth-native-video';
+  video.muted=true;video.playsInline=true;video.preload='auto';
+  video.setAttribute('playsinline','');
+  video.setAttribute('disablepictureinpicture','');
+  video.setAttribute('aria-hidden','true');
+  var mp4Url='https://paymentforge-videos.pages.dev/'+bare+'.mp4';
+  video.src=mp4Url;
+  canvas.insertBefore(video,canvas.firstChild);
+  root.classList.add('pth-no-video');
+  var ready=false,blobTried=false;
+  function vsync(){
+   if(!video||!audio)return;
+   try{
+    if(Math.abs((video.currentTime||0)-(audio.currentTime||0))>0.35)video.currentTime=audio.currentTime||0;
+    video.playbackRate=audio.playbackRate||1;
+    if(audio.paused){if(!video.paused)video.pause();}
+    else if(video.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}
+   }catch(e){}
+  }
+  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate'].forEach(function(ev){
+   audio.addEventListener(ev,vsync);
+  });
+  function showVideo(){
+   if(ready)return;ready=true;
+   root.classList.add('pth-has-video');
+   root.classList.remove('pth-no-video');
+   vsync();
+  }
+  function dropVideo(){
+   root.classList.remove('pth-has-video');
+   root.classList.add('pth-no-video');
+   if(video&&video.parentNode)video.parentNode.removeChild(video);
+   video=null;
+  }
+  function blobFallback(){
+   if(ready||blobTried||!video)return;
+   blobTried=true;
+   fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
+    .then(function(b){if(video){video.src=URL.createObjectURL(b);video.load();}})
+    .catch(dropVideo);
+  }
+  video.addEventListener('loadeddata',showVideo);
+  video.addEventListener('canplay',showVideo);
+  video.addEventListener('error',blobFallback);
+  setTimeout(function(){if(!ready&&video&&video.readyState<2)blobFallback();},8000);
+  setTimeout(function(){if(!ready)dropVideo();},20000);
+ }else{
+  root.classList.add('pth-no-video');
+ }
+ /* ---- layout: main column + course-content sidebar ---- */
+ var preNodes=[];
+ for(var pn=main.firstChild;pn&&pn!==root;pn=pn.nextSibling){
+  if(pn.nodeType===1)preNodes.push(pn);
+ }
+ var layout=el('div','pth-layout'),maincol=el('div','pth-maincol');
+ main.insertBefore(layout,main.firstChild);
+ layout.appendChild(maincol);
+ maincol.appendChild(root);
+ var sidebar=el('aside','pth-sidebar');
+ sidebar.setAttribute('aria-label','Course content');
+ layout.appendChild(sidebar);
+
+ /* prev / next lesson */
+ var nextHref=null,prevHref=null;
+ document.querySelectorAll('a,button').forEach(function(n){
+  var oc=n.getAttribute('onclick')||'';
+  var m=oc.match(/goLesson(?:Auto)?\('([^']+)'\)/);
+  if(/go to next item/i.test(n.textContent||'')){
+   if(m)nextHref='../lessons/'+m[1];
+   else if(n.tagName==='A'&&n.getAttribute('href'))nextHref=n.getAttribute('href');
+  }
+  if(/previous lesson/i.test(n.textContent||'')){
+   if(m)prevHref='../lessons/'+m[1];
+   else if(n.tagName==='A'&&n.getAttribute('href'))prevHref=n.getAttribute('href');
+  }
+ });
+ var sources=document.getElementById('pf-sources-'+bare);
+ if(!nextHref&&sources){
+  var links=[].slice.call(sources.querySelectorAll('a[href*="lessons/"]'));
+  var cur=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');
+  var cand=links.filter(function(a){
+   return a.pathname.replace(/\.html$/,'').replace(/\/$/,'')!==cur;
+  });
+  if(cand.length)nextHref=cand[cand.length-1].getAttribute('href');
+ }
+ var navRow=el('div','pth-nav-row');
+ var backBtn=btn('pth-nav-btn','Back to previous lesson',icon('left')+'<span>Back</span>');
+ var contBtn=btn('pth-nav-btn pth-nav-primary','Continue to next lesson','<span>Continue</span>'+icon('right'));
+ backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
+ backBtn.addEventListener('click',function(){if(prevHref)location.href=prevHref;});
+ contBtn.addEventListener('click',function(){if(nextHref)location.href=nextHref;});
+ navRow.appendChild(backBtn);navRow.appendChild(contBtn);
+ sidebar.appendChild(navRow);
+ var sideHead=el('div','pth-side-head');
+ sideHead.appendChild(el('b',null,'Course content'));
+ var sideClose=btn('pth-side-close','Close course content',icon('x'));
+ sideClose.addEventListener('click',function(){layout.classList.add('pth-sidebar-closed');});
+ sideHead.appendChild(sideClose);
+ sidebar.appendChild(sideHead);
+ var sideBeats=el('div','pth-side-beats');
+ sidebar.appendChild(sideBeats);
+ var sideText=el('section','pth-side-text');
+ sideText.setAttribute('aria-label','Lesson text');
+ sidebar.appendChild(sideText);
+
+ /* ---- tabs + panels ---- */
+ var tabs=el('div','pth-tabs');tabs.setAttribute('role','tablist');
+ var panels=el('div','pth-panels');
+ player.insertAdjacentElement('afterend',panels);
+ player.insertAdjacentElement('afterend',tabs);
+ var panelMap={};
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+  var p=el('section','pth-panel');
+  p.dataset.panel=name;p.hidden=name!=='Overview';
+  panels.appendChild(p);panelMap[name]=p;
+ });
+ var searchPanel=el('section','pth-search');
+ searchPanel.hidden=true;
+ panels.insertAdjacentElement('beforebegin',searchPanel);
+ var tabBtns={};
+ var searchBtn=btn('pth-tab pth-search-btn','Search lesson',icon('search'));
+ tabs.appendChild(searchBtn);
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+  var b=btn('pth-tab'+(name==='Overview'?' pth-tab-on':''),name,name);
+  b.removeAttribute('title');
+  b.setAttribute('role','tab');
+  b.addEventListener('click',function(){showPanel(name);});
+  tabs.appendChild(b);tabBtns[name]=b;
+ });
+ var activePanel='Overview';
+ function showPanel(name){
+  activePanel=name;
+  searchPanel.hidden=true;panels.hidden=false;
+  searchBtn.classList.remove('pth-tab-on');
+  Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
+  Object.keys(tabBtns).forEach(function(k){
+   tabBtns[k].classList.toggle('pth-tab-on',k===name);
+   tabBtns[k].setAttribute('aria-selected',k===name?'true':'false');
+  });
+  if(name==='Transcript')setTimeout(function(){syncTranscript(true);},60);
+ }
+ /* move existing lesson content into exactly one panel each */
+ var overview=panelMap.Overview;
+ preNodes.forEach(function(n){
+  if(n.classList.contains('pf-player-card')||n.classList.contains('pf-tab-card')||
+     n.classList.contains('pf-topbar-card')){n.remove();return;}
+  overview.appendChild(n);
+ });
+ var transcript=document.getElementById('studio-transcript-details-'+id);
+ var noteEditor=document.getElementById('studio-note-editor-'+id);
+ Array.prototype.slice.call(root.children).forEach(function(n){
+  if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
+  if(n===transcript||n.classList.contains('transcript-card')){
+   panelMap.Transcript.appendChild(n);return;
+  }
+  if(sources&&(n===sources||n.classList.contains('upnext'))){
+   panelMap.Resources.appendChild(n);return;
+  }
+  if(n===noteEditor)return;
+  if(n.classList.contains('pf-player-card')){n.remove();return;}
+  overview.appendChild(n);
+ });
+ if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
+ if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
+ root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
+ if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
+ var upnext=document.getElementById('studio-upnext-'+id);
+ if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
+ /* lesson text cards to sidebar after course content */
+ main.querySelectorAll('.pf-section-header').forEach(function(h){
+  var head=(h.textContent||'').trim();
+  if(/^(Real-World Example|What you have learnt|What you will learn)/.test(head)){
+   var nxt=h.nextElementSibling;
+   sideText.appendChild(h);
+   if(nxt&&nxt.classList.contains('pf-card'))sideText.appendChild(nxt);
+  }
+ });
+ main.querySelectorAll('.pf-card').forEach(function(n){
+  if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
+  if(n.classList.contains('pf-player-card')){n.remove();return;}
+  overview.appendChild(n);
+ });
+ /* fallback link in Resources */
+ var fb=el('a','pth-fallback-link','Fallback player');
+ fb.href='/watch?lesson='+encodeURIComponent(bare);
+ panelMap.Resources.appendChild(fb);
+ if(nextHref){
+  var cont2=btn('pth-nav-btn pth-nav-primary','Continue to next lesson','<span>Continue</span>'+icon('right'));
+  cont2.addEventListener('click',function(){location.href=nextHref;});
+  panelMap.Resources.appendChild(cont2);
+ }
+ /* ---- course beats: sidebar + Course content tab, one sync ---- */
+ var beatBtns=[];
+ function buildBeats(){
+  beatList=beats();
+  sideBeats.innerHTML='';panelMap['Course content'].innerHTML='';beatBtns=[];
+  beatList.forEach(function(b,i){
+   [sideBeats,panelMap['Course content']].forEach(function(host){
+    var btnEl=el('button','pth-beat');btnEl.type='button';
+    btnEl.dataset.t=b.t;
+    var cb=document.createElement('input');
+    cb.type='checkbox';cb.disabled=true;
+    cb.setAttribute('aria-label','Point '+(i+1)+' completed');
+    var tx=el('span','pth-beat-text',(i+1)+'. '+b.title);
+    var dur=b.t1>b.t?Math.max(1,Math.round((b.t1-b.t)/60)):0;
+    tx.appendChild(el('small',null,'\u25B6 '+(dur?dur+'min':fmt(b.t))));
+    btnEl.appendChild(cb);btnEl.appendChild(tx);
+    btnEl.addEventListener('click',function(){seekTo(b.t,true);});
+    host.appendChild(btnEl);beatBtns.push({btn:btnEl,cb:cb,beat:b,index:i});
+   });
   });
  }
- /* tap canvas toggles play */
- var canvas=root.querySelector('.studio-canvas');
- if(canvas)canvas.addEventListener('click',function(ev){
-  if(ev.target.closest('.playerbar,.pf-dj-close'))return;
-  if(window.studioTogglePlay)window.studioTogglePlay(id);});
- /* NEW generic seek: sole owner. Modern Udemy bar, click/drag exact,
-    hover never seeks, paused state preserved, timestamp from virtual time. */
- var prog=player.querySelector('.studio-progress');
- var slider=prog?prog.querySelector('input[type=range]'):null;
- if(prog&&slider){
-  var freshS=slider.cloneNode(true);slider.replaceWith(freshS);slider=freshS;
-  slider.removeAttribute('oninput');slider.removeAttribute('onchange');
-  var dragging=false;
-  function total(){var st=window.PA_STUDIOS&&PA_STUDIOS[id];return st&&st.total?st.total:0;}
-  function virt(){var st=window.PA_STUDIOS&&PA_STUDIOS[id];
-   if(!st||!audio)return 0;return (st.starts[st.scene]||0)+(audio.currentTime||0);}
-  function paint(frac){
-   frac=Math.max(0,Math.min(1,frac));
-   slider.value=Math.round(frac*1000);
-   slider.style.setProperty('--pfu-seek',(frac*100)+'%');
-   prog.style.setProperty('--pfu-seek',(frac*100)+'%');}
-  function fmtT(x){x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
-  function fmtTotal(x){x=Math.max(0,Math.round(x||0));return Math.floor(x/60)+':'+('0'+(x%60)).slice(-2);}
-  function syncSeek(){if(!dragging&&total())paint(virt()/total());
-   if(timeS&&total()){var label=fmtT(virt())+' / '+fmtTotal(total());
-    if(timeS.textContent!==label)timeS.textContent=label;}}
-  function fracAt(ev){var r=prog.getBoundingClientRect();
-   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;}
-  var blobUrl=null,blobPromise=null;
-  function ensureBlob(){
-   if(blobUrl)return Promise.resolve(blobUrl);
-   if(blobPromise)return blobPromise;
-   var url=audio.currentSrc||audio.src;
-   blobPromise=fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
-    .then(function(b){blobUrl=URL.createObjectURL(b);return blobUrl;});
-   return blobPromise;}
-  function commit(frac){
-   var wasPaused=audio?audio.paused:true;
-   paint(frac);
-   function land(){
-    if(window.studioSeekVirtual)window.studioSeekVirtual(id,Math.round(frac*1000));
-    if(wasPaused&&audio){setTimeout(function(){if(!audio.paused)audio.pause();syncSeek();},400);
-     setTimeout(function(){if(!audio.paused)audio.pause();syncSeek();},1000);}
-    setTimeout(syncSeek,700);}
-   if(!audio||/^blob:/.test(audio.currentSrc||'')){land();return;}
-   /* audio host ignores Range: swap once to seekable blob, then land exact */
-   ensureBlob().then(function(u){
-    var rate=audio.playbackRate,muted=audio.muted;
-    audio.src=u;audio.load();
-    audio.addEventListener('loadedmetadata',function(){
-     audio.playbackRate=rate;audio.muted=muted;land();},{once:true});
-   }).catch(function(){land();});}
-  prog.addEventListener('pointerdown',function(ev){
-   ev.preventDefault();ev.stopPropagation();dragging=true;
-   try{prog.setPointerCapture(ev.pointerId);}catch(e){}
-   commit(fracAt(ev));});
-  prog.addEventListener('pointermove',function(ev){
-   if(!dragging||!(ev.buttons&1))return; /* hover never seeks */
-   ev.preventDefault();paint(fracAt(ev));});
-  function endDrag(ev){if(!dragging)return;dragging=false;
-   if(ev&&typeof ev.clientX==='number')commit(fracAt(ev));}
-  prog.addEventListener('pointerup',endDrag);
-  prog.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
-  slider.addEventListener('keydown',function(ev){
-   var step=ev.key==='ArrowRight'?0.01:ev.key==='ArrowLeft'?-0.01:0;
-   if(step){ev.preventDefault();commit(Math.max(0,Math.min(1,(total()?virt()/total():0)+step)));}});
-  if(audio)['timeupdate','seeked','loadedmetadata','play','pause'].forEach(function(e){
-   audio.addEventListener(e,syncSeek);});
-  syncSeek(); /* PLAYER23: seek event-driven only. */
+ buildBeats();
+ var watched={};
+ function syncBeats(){
+  var t=virt(),cur=0;
+  beatList.forEach(function(b,i){if(t>=b.t)cur=i;});
+  beatList.forEach(function(b,i){
+   if(b.t1&&t>=b.t1-1)watched[i]=true;
+  });
+  beatBtns.forEach(function(o){
+   o.btn.classList.toggle('pth-beat-on',o.index===cur);
+   o.cb.checked=!!watched[o.index];
+  });
+  return cur;
  }
- /* PLAYER23: CSS is sole visual owner. No JS scene sizing/transform;
-    table row window only, driven by audio events. */
- function rowWindow(){
-  if(root.classList.contains('pf-has-native-video'))return;
-  var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');if(!vis)return;
-  var rows=[].slice.call(vis.querySelectorAll('table.explorer-table tbody tr'));if(rows.length<=5)return;
-  var cur=rows.findIndex(function(r){return r.classList.contains('beat-current')||r.classList.contains('field-active')});
-  if(cur<0)cur=0;
-  var start=Math.max(0,Math.min(cur-2,rows.length-5));
-  rows.forEach(function(r,i){r.classList.toggle('pf-row-window-hide',i<start||i>=start+5)});
+ /* ---- notes ---- */
+ var notes=panelMap.Notes;
+ notes.appendChild(el('label','pth-note-label','Add a note'));
+ var noteTa;
+ if(noteEditor){
+  noteEditor.style.display='';
+  notes.appendChild(noteEditor);
+  noteTa=noteEditor.querySelector('textarea');
+  noteEditor.querySelectorAll('button').forEach(function(b){b.remove();});
+ }else{
+  noteTa=document.createElement('textarea');
+  notes.appendChild(noteTa);
  }
- if(audio)['timeupdate','seeked','loadedmetadata'].forEach(function(e){audio.addEventListener(e,rowWindow);});
- rowWindow();
- /* fullscreen button: sole owner, centred stage, one Close */
- if(fsB){var freshF=fsB.cloneNode(true);freshF.removeAttribute('onclick');
-  fsB.replaceWith(freshF);fsB=freshF;
-  fsB.addEventListener('click',function(ev){ev.stopPropagation();
-   if(window.studioFullscreen)window.studioFullscreen(id);});}
- /* NEW centre back/play/forward: visible paused/tap/hover, hide 2s playing */
- var centre=document.createElement('div');centre.className='pf-dj-centre';
- function cbtn(label,html){var b=btn('pf-dj-cbtn',label,html);centre.appendChild(b);return b;}
- var cBack=cbtn('Back 10 seconds',lucide('rotate-ccw'));
- var cPlay=cbtn('Play lesson','<span class="pf-dj-ic-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span class="pf-dj-ic-pause" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg></span>');
- var cFwd=cbtn('Forward 10 seconds',lucide('rotate-cw'));
- setIcon(cBack,'rotate-ccw');setIcon(cFwd,'rotate-cw');
- cPlay.querySelector('.pf-dj-ic-play').innerHTML=lucide('play');
- cPlay.querySelector('.pf-dj-ic-pause').innerHTML=lucide('pause');
- player.appendChild(centre);
- var centreTimer=null;
- function showCentre(){
-  centre.classList.add('pf-dj-show');
-  if(centreTimer)clearTimeout(centreTimer);
-  if(audio&&!audio.paused)centreTimer=setTimeout(function(){
-   if(audio&&!audio.paused)centre.classList.remove('pf-dj-show');},2000);}
- function syncCentre(){
-  var playing=audio&&!audio.paused;
-  cPlay.querySelector('.pf-dj-ic-play').style.display=playing?'none':'';
-  cPlay.querySelector('.pf-dj-ic-pause').style.display=playing?'':'none';
-  cPlay.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
-  if(!playing)centre.classList.add('pf-dj-show');}
- cPlay.addEventListener('click',function(ev){ev.stopPropagation();
-  if(window.studioTogglePlay)window.studioTogglePlay(id);showCentre();setTimeout(syncCentre,120);});
- cBack.addEventListener('click',function(ev){ev.stopPropagation();
-  if(window.studioSkip)window.studioSkip(id,-10);showCentre();});
- cFwd.addEventListener('click',function(ev){ev.stopPropagation();
-  if(window.studioSkip)window.studioSkip(id,10);showCentre();});
- player.addEventListener('mousemove',showCentre);
- player.addEventListener('touchstart',showCentre,{passive:true});
- if(audio)['play','pause','ended'].forEach(function(e){
-  audio.addEventListener(e,function(){syncCentre();showCentre();});});
- syncCentre();showCentre();
- /* Full lesson text (all scenes) removed everywhere: duplicate block deleted, Transcript tab remains */
- root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"]),[id^="studio-transcript-full-"]').forEach(function(el){
-  var d=el.closest('details')||el;d.remove();});
- root.querySelectorAll('summary').forEach(function(el){
-  if(/^\s*Full lesson text\s*\(all scenes\)\s*$/.test(el.textContent||'')){
-   var d=el.closest('details');if(d)d.remove();}});
- /* NEW tab panels: one panel only, correct content replaces below tabs */
- if(tabs){
-  var panels=document.createElement('div');panels.className='pf-dj-panels';
-  tabs.insertAdjacentElement('afterend',panels);var sp=root.querySelector('.pf-dj-search');if(sp)panels.insertAdjacentElement('beforebegin',sp);
-  var bare=id.replace(/^studio-/,'');
-  var sources=document.getElementById('pf-sources-'+bare)||document.getElementById('pf-sources-'+id);
-  var transcript=document.getElementById('studio-transcript-details-'+id);
-  var overview=root.querySelector('.pfu-overview');
-  note.hidden=false;
-  /* Course content: tab after Overview on mobile and desktop, AND
-     right pane kept on desktop. Tab list is a clone with seek clicks;
-     sidebar original stays untouched. */
-  var course=document.createElement('div');course.className='pf-dj-course';
-  var side0=document.querySelector('.pfu-sidebar');
-  var coursePairs=[];
-  if(side0){
-   side0.querySelectorAll('.pfu-beat').forEach(function(b){
-    var c=b.cloneNode(true);
-    c.addEventListener('click',function(){
-     var t=parseFloat(b.dataset.t)||0;
-     if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.max(0,Math.min(999,t/djTotal()*1000)));
-     if(audio&&audio.paused){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});}});
-    course.appendChild(c);coursePairs.push([b,c]);});}
-  /* Tab clones mirror right pane live: completed checkboxes and the
-     current-point highlight. Core sync() only updates sidebar beats,
-     so without this the tab stayed unchecked/unhighlighted. */
-  function syncCourse(){
-   coursePairs.forEach(function(p){
-    var on=p[0].classList.contains('pfu-active');
-    if(p[1].classList.contains('pfu-active')!==on)p[1].classList.toggle('pfu-active',on);
-    var sc=p[0].querySelector('input'),cc=p[1].querySelector('input');
-    if(sc&&cc&&cc.checked!==sc.checked)cc.checked=sc.checked;});}
-  syncCourse();setInterval(syncCourse,250);
-  if(audio)['timeupdate','seeked','play','pause','ended'].forEach(function(e){audio.addEventListener(e,syncCourse);});
-  document.querySelectorAll('.pfu-menu button').forEach(function(b){
-   if((b.textContent||'').trim()==='Course content')b.remove();});
-  var ccTab=btn('','','Course content');ccTab.removeAttribute('aria-label');ccTab.removeAttribute('title');
-  var ovTab=[].slice.call(tabs.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='Overview';})[0];
-  if(ovTab)ovTab.insertAdjacentElement('afterend',ccTab);else tabs.appendChild(ccTab);
-  var panelMap={Overview:overview,'Course content':course,Transcript:transcript,Notes:note,Resources:sources};
-  Object.keys(panelMap).forEach(function(k){
-   var el=panelMap[k];if(!el)return;
-   el.classList.add('pf-dj-panel');el.dataset.pfPanel=k;
-   if(k==='Transcript'&&el.tagName==='DETAILS')el.open=true;
-   panels.appendChild(el);});
-  /* NEW: every other lesson-body section moves into exactly one panel,
-     so tabs truly replace content and nothing duplicates below. */
-  var main=root.closest('.lesson-main');
-  /* Lesson text cards: right column section after course content only.
-     Resources keeps resources + Continue only. */
-  var sidebar=document.querySelector('.pfu-sidebar');
-  var rightText=null;
-  if(sidebar){
-   rightText=sidebar.querySelector('.pf-dj-lesson-text');
-   if(!rightText){rightText=document.createElement('section');
-    rightText.className='pf-dj-lesson-text';
-    rightText.setAttribute('aria-label','Lesson text');
-    sidebar.appendChild(rightText);}}
-  if(main&&overview){
-   var extras=[];
-   main.querySelectorAll('.learn-card,.transcript-card,.flow-embed,.pf-section-header,.lesson-feedback,.chips').forEach(function(el){
-    if(!panels.contains(el)&&!player.contains(el))extras.push(el);});
-   extras.forEach(function(el){
-    if(rightText&&rightText.contains(el))return;
-    var head=(el.textContent||'').trim().slice(0,40);
-    var target=overview;
-    if(el.classList.contains('transcript-card'))target=transcript||overview;
-    else if(/^(Sources|Next lesson|Resources)/.test(head))target=sources||overview;
-    if(el.classList.contains('pf-section-header')){
-     var nxt=el.nextElementSibling;
-     if(/^(Sources|Next lesson)/.test(head)&&sources){sources.appendChild(el);if(nxt&&nxt.classList.contains('pf-card'))sources.appendChild(nxt);return;}
-     if(/^(Real-World Example|What you have learnt)/.test(head)&&rightText){
-      if(rightText.contains(el))return;
-      rightText.appendChild(el);
-      if(nxt&&nxt.classList.contains('pf-card'))rightText.appendChild(nxt);
-      return;}
+ noteTa.className='pth-note-text';
+ noteTa.setAttribute('aria-label','Lesson note');
+ noteTa.placeholder='Write a note for this lesson';
+ var noteKeys=['pf-note-'+id,'pa-note-'+id];
+ try{noteTa.value=localStorage.getItem(noteKeys[0])||localStorage.getItem(noteKeys[1])||'';}catch(e){}
+ var noteSaved=el('span','pth-note-saved','');
+ function saveNote(show){
+  try{noteKeys.forEach(function(k){localStorage.setItem(k,noteTa.value);});}catch(e){}
+  if(show){noteSaved.textContent='Saved';setTimeout(function(){noteSaved.textContent='';},2500);}
+ }
+ noteTa.addEventListener('input',function(){saveNote(false);});
+ var saveBtn=btn('pth-save-note','Save note','Save note');
+ saveBtn.addEventListener('click',function(){saveNote(true);});
+ notes.appendChild(saveBtn);notes.appendChild(noteSaved);
+ window.pfToggleNote=function(){showPanel('Notes');setTimeout(function(){noteTa.focus();},60);};
+ window.pfSaveNote=function(){saveNote(true);};
+ /* ---- search ---- */
+ searchPanel.innerHTML='';
+ var searchHead=el('div','pth-search-head');
+ var searchInput=document.createElement('input');
+ searchInput.type='search';
+ searchInput.setAttribute('aria-label','Search course content');
+ searchInput.placeholder='Search course content';
+ var searchGo=btn('pth-search-go','Search',icon('search'));
+ var searchClose=btn('pth-search-close','Close search',icon('x'));
+ searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
+ var searchStart=el('div','pth-search-start');
+ searchStart.appendChild(el('h2',null,'Start a new search'));
+ searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
+ var searchOut=el('div','pth-search-results');
+ searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
+ function runSearch(){
+  var q=searchInput.value.trim().toLowerCase();
+  searchOut.innerHTML='';
+  searchStart.hidden=q.length>0;
+  if(!q)return;
+  var items=[];
+  beatList.forEach(function(b){items.push({txt:(b.title+' '+(b.note||'')).trim(),t:b.t});});
+  var full=transcript?(transcript.textContent||'').replace(/\s+/g,' ').trim():'';
+  if(full){
+   var sents=splitSents(full),tot=total();
+   sents.forEach(function(sent,i){items.push({txt:sent,t:tot?tot*i/Math.max(1,sents.length):0});});
+  }
+  var seen={},found=0;
+  items.forEach(function(it){
+   var low=it.txt.toLowerCase(),at=low.indexOf(q);
+   if(at<0||seen[low.slice(0,80)])return;
+   seen[low.slice(0,80)]=1;found++;
+   var r=el('button','pth-search-result');r.type='button';
+   var start=Math.max(0,at-45),snippet=it.txt.slice(start,start+150);
+   var sat=snippet.toLowerCase().indexOf(q);
+   r.appendChild(document.createTextNode(snippet.slice(0,sat)));
+   var mk=document.createElement('mark');
+   mk.textContent=snippet.slice(sat,sat+q.length);
+   r.appendChild(mk);
+   r.appendChild(document.createTextNode(snippet.slice(sat+q.length)));
+   r.addEventListener('click',function(){
+    seekTo(it.t,true);showPanel('Transcript');
+   });
+   searchOut.appendChild(r);
+  });
+  if(!found)searchOut.appendChild(el('p','pth-search-none','No matches in this lesson'));
+ }
+ searchInput.addEventListener('input',runSearch);
+ searchInput.addEventListener('keydown',function(ev){ev.stopPropagation();});
+ searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
+ searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
+ searchBtn.addEventListener('click',function(){
+  panels.hidden=true;searchPanel.hidden=false;
+  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-tab-on');});
+  searchBtn.classList.add('pth-tab-on');
+  setTimeout(function(){searchInput.focus();},60);
+ });
+ /* ---- transcript + captions: one timing map ---- */
+ var trParas=[],trLines=[],trBuilt=false;
+ var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
+ var trHost=null;
+ if(transcript){
+  var trBar=el('div','pth-tr-bar');
+  trBar.appendChild(el('span','pth-tr-title','Transcript'));
+  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
+  trExpand.setAttribute('aria-expanded','false');
+  trExpand.addEventListener('click',function(){
+   var on=transcript.classList.toggle('pth-tr-expanded');
+   trExpand.textContent=on?'Collapse':'Expand';
+   trExpand.setAttribute('aria-expanded',on?'true':'false');
+   if(trFollow)syncTranscript(true);
+  });
+  trBar.appendChild(trExpand);
+  transcript.insertBefore(trBar,transcript.firstChild);
+  trReturn=btn('pth-tr-return','Return to current line','Return to current line');
+  trReturn.hidden=true;
+  trReturn.addEventListener('click',function(){
+   trFollow=true;trReturn.hidden=true;syncTranscript(true);
+  });
+  transcript.appendChild(trReturn);
+  ['wheel','touchmove'].forEach(function(ev){
+   transcript.addEventListener(ev,function(){
+    if(activePanel==='Transcript'&&!trProgrammatic){
+     trFollow=false;if(trReturn)trReturn.hidden=false;
     }
-    if(target&&!target.contains(el))target.appendChild(el);
-   });
-   /* transcript card wrapper: keep only transcript + completion inside */
-   if(transcript&&transcript.parentElement&&transcript.parentElement.classList.contains('transcript-card')){
-    var card=transcript.parentElement;
-    if(!panels.contains(card))transcript.appendChild(card);
-   }
-  }
-  /* NEW leftover sweep: nothing lesson-body remains outside panels,
-     so no block repeats in every tab. Save note lives in Notes only. */
-  Array.prototype.slice.call(root.children).forEach(function(el){
-   if(el===player||el===tabs||el===panels||el.tagName==='SCRIPT')return;
-   if(el.classList.contains('pf-dj-search'))return;
-   if(el.classList.contains('fw-card')&&overview){overview.appendChild(el);return;}
-   if(el.classList.contains('dive-deeper')&&rightText){rightText.appendChild(el);return;}
-   if(el.classList.contains('upnext')&&sources){sources.appendChild(el);return;}
-   el.remove();});
-  /* Stale sweep deleted: it sent every remaining lesson pf-card to
-     Resources. Remaining lesson text goes right column; the duplicate
-     Listen pf-player-card is stale and removed. */
-  if(main)main.querySelectorAll('.pf-card').forEach(function(el){
-   if(panels.contains(el)||player.contains(el))return;
-   if(rightText&&rightText.contains(el))return;
-   if(el.classList.contains('pf-player-card')){el.remove();return;}
-   if(rightText)rightText.appendChild(el);});
-  if(rightText&&overview)overview.querySelectorAll('.lesson-feedback').forEach(function(el){
-   if(!rightText.contains(el))rightText.appendChild(el);});
-  if(sources)sources.querySelectorAll(':scope > .pf-player-card').forEach(function(el){el.remove();});
-  var saveBtn=btn('pf-dj-save-note','Save note','Save note');
-  var savedMsg=document.createElement('span');savedMsg.className='pf-dj-note-saved';
-  saveBtn.addEventListener('click',function(){
-   try{localStorage.setItem(key,ta.value);}catch(e){}
-   savedMsg.textContent='Saved';setTimeout(function(){savedMsg.textContent='';},2500);});
-  note.appendChild(saveBtn);note.appendChild(savedMsg);
-  /* search only in tabs search place: remove other search entries */
-  document.querySelectorAll('#pfDrawer a,.pf-tabbar a').forEach(function(el){
-   if((el.textContent||'').trim()==='Search')el.remove();});
-  document.querySelectorAll('.pfu-sidebar a').forEach(function(el){
-   if((el.textContent||'').trim()==='Resources')el.remove();});
-  function showPanel(name){
-   var sp2=root.querySelector('.pf-dj-search');if(sp2)sp2.hidden=true;
-   panels.hidden=false;
-   var sb2=tabs.querySelector('.pf-dj-search-btn');if(sb2)sb2.classList.remove('pfu-tab-on');
-   panels.querySelectorAll('.pf-dj-panel').forEach(function(el){
-    el.hidden=el.dataset.pfPanel!==name;});
-   tabs.querySelectorAll('button').forEach(function(b){
-    if(panelMap[b.textContent.trim()])b.classList.toggle('pfu-tab-on',b.textContent.trim()===name);});
-  }
-  Array.prototype.slice.call(tabs.querySelectorAll('button')).forEach(function(b){
-   var name=b.textContent.trim();if(!panelMap[name])return;
-   var fresh=b.cloneNode(true);b.replaceWith(fresh);
-   fresh.addEventListener('click',function(){showPanel(name);});});
-  /* Transcript sync: current paragraph highlighted and scrolled to the
-     top of the panel (just below player/tabs) on every control change. */
-  var trLines=[],trOpen=false,lastLine=-1,lastPara=-1;
-  var trFollow=true,trProgrammatic=false,trReturn=null;
-  if(transcript){
-   var trBar=document.createElement('div');trBar.className='pf-dj-tr-bar';
-   trBar.innerHTML='<span class="pf-dj-tr-handle" aria-hidden="true"></span><span class="pf-dj-tr-title">Transcript</span>';
-   var trExpand=btn('pf-dj-tr-expand','Expand transcript','Expand');
-   trExpand.setAttribute('aria-expanded','false');
-   trExpand.addEventListener('click',function(){
-    var on=transcript.classList.toggle('pf-dj-tr-expanded');
-    trExpand.textContent=on?'Collapse':'Expand';
-    trExpand.setAttribute('aria-expanded',on?'true':'false');
-    if(trFollow)syncTranscript(true);});
-   trBar.appendChild(trExpand);
-   transcript.insertBefore(trBar,transcript.firstChild);
-   trReturn=btn('pf-dj-tr-return','Return to current line','Return to current line');
-   trReturn.hidden=true;
-   trReturn.addEventListener('click',function(){trFollow=true;trReturn.hidden=true;syncTranscript(true);});
-   transcript.appendChild(trReturn);
-   ['wheel','touchmove'].forEach(function(e){
-    transcript.addEventListener(e,function(){if(trOpen&&!trProgrammatic){trFollow=false;if(trReturn)trReturn.hidden=false;}},{passive:true});});
-   /* swipe down on the sheet handle closes transcript (bottom sheet) */
-   var swipeY=null;
-   trBar.addEventListener('touchstart',function(ev){swipeY=ev.touches[0].clientY;},{passive:true});
-   trBar.addEventListener('touchend',function(ev){
-    if(swipeY===null)return;
-    var dy=ev.changedTouches[0].clientY-swipeY;swipeY=null;
-    if(dy>60)showPanel('Overview');},{passive:true});
-  }
-  ensureTranscript=function(){
-   if(!transcript||trParas.length)return;
-   var st=window.PA_STUDIOS&&PA_STUDIOS[id];
-   var beats=(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
-   if(!beats.length)return;
-   var host=transcript.querySelector('.transcript')||transcript;
-   host.classList.add('pf-dj-tr-host');
-   var scene=(st.data&&st.data.scenes&&st.data.scenes[0])||{};
-   var full=((scene.transcript||host.textContent||'')+'').replace(/\s+/g,' ').trim();
-   host.innerHTML='';
-   /* anchor each beat in full transcript, sentences timed within beat.
-      Normalised anchor (case/punct/currency) so notes that differ in
-      symbols still anchor; census 881 lessons/5113 beats. */
-   function normMap(txt){var n='',map=[];for(var i=0;i<txt.length;i++){var c=txt[i].toLowerCase();
-     if(/[a-z0-9]/.test(c)){n+=c;map.push(i);}else if(n&&n[n.length-1]!==' '){n+=' ';map.push(i);}}
-    return{n:n,map:map};}
-   var nm=normMap(full);
-   var starts=[],searchFrom=0,normFrom=0;
-   beats.forEach(function(b){
-    var probe=(b.note||'').trim().slice(0,40);
-    var at=probe?full.indexOf(probe,searchFrom):-1;
-    if(at<0&&probe){var np=normMap(probe).n.trim();var na=np?nm.n.indexOf(np,normFrom):-1;
-     if(na>=0)at=nm.map[na];}
-    if(at<searchFrom)at=-1;
-    starts.push(at>=0?at:searchFrom);
-    if(at>=0){searchFrom=at+probe.length;
-     while(normFrom<nm.map.length&&nm.map[normFrom]<searchFrom)normFrom++;}});
-   beats.forEach(function(b,bi){
-    var seg=full.slice(starts[bi],bi+1<beats.length?starts[bi+1]:full.length).trim();
-    if(!seg)seg=(b.note||'').trim();
-    if(!seg)return;
-    var sents=splitSents(seg);
-    var totalChars=sents.reduce(function(a,x){return a+x.length;},0)||1;
-    var cursor=b.t0||0,span=(b.t1||b.t0||0)-(b.t0||0);
-    if(!(span>0))span=1; /* bad-span last beats census: 2 */
-    var para=document.createElement('p');
-    para.className='pf-dj-tr-para';
-    para.dataset.t0=cursor;para.dataset.t1=cursor+span;
-    var ts=document.createElement('button');ts.type='button';ts.className='pf-dj-tr-ts';
-    var tsec=Math.max(0,Math.round(cursor));
-    ts.textContent=Math.floor(tsec/60)+':'+('0'+(tsec%60)).slice(-2);
-    ts.setAttribute('aria-label','Seek to '+ts.textContent);
-    (function(at){ts.addEventListener('click',function(){
-      trFollow=true;if(trReturn)trReturn.hidden=true;
-      if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.round(at/djTotal()*1000));
-      setTimeout(function(){syncTranscript(true);},350);});})(cursor);
-    para.appendChild(ts);
-    host.appendChild(para);trParas.push(para);
-    sents.forEach(function(sent){
-     var dur=span*sent.length/totalChars;
-     var el=document.createElement('span');
-     el.className='pf-dj-tr-line';
-     /* word timing map: each word timed by char share of its sentence,
-        driven only by audio.currentTime in syncTranscript */
-     var words=sent.trim().split(/\s+/),wTotal=words.join(' ').length||1,wCur=cursor;
-     words.forEach(function(w,wi){
-      var wDur=dur*(w.length+(wi<words.length-1?1:0))/wTotal;
-      var we=document.createElement('span');we.className='pf-dj-tr-word';
-      we.textContent=w;we.dataset.t0=wCur;we.dataset.t1=wCur+wDur;
-      el.appendChild(we);el.appendChild(document.createTextNode(' '));wCur+=wDur;});
-     el.dataset.t0=cursor;el.dataset.t1=cursor+dur;
-     (function(at){el.addEventListener('click',function(){
-      trFollow=true;if(trReturn)trReturn.hidden=true;
-      if(window.studioSeekVirtual&&djTotal())window.studioSeekVirtual(id,Math.round(at/djTotal()*1000));
-      setTimeout(function(){syncTranscript(true);},350);});})(cursor);
-     para.appendChild(el);trLines.push(el);cursor+=dur;});
-   });
-   if(trParas.length){lastPara=-1;lastLine=-1;syncCaption();}
-  };
-  ensureTranscript();
-  function syncTranscript(force){
-   if(!trLines.length&&ensureTranscript)ensureTranscript();
-   if(!trLines.length)return;
-   var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!audio)return;
-   var v=(st.starts[st.scene]||0)+(audio.currentTime||0);
-   var lastT1=parseFloat(trLines[trLines.length-1].dataset.t1)||0;
-   if(st.total&&lastT1)v=v*lastT1/st.total; /* beat clock -> audio clock */
-   var idx=0;
-   trLines.forEach(function(el,i){if(v>=parseFloat(el.dataset.t0))idx=i;});
-   if(idx!==lastLine){
-    trLines.forEach(function(el,i){el.classList.toggle('pf-dj-tr-on',i===idx);});
-    lastLine=idx;
-    transcript.dataset.pfTrIdx=idx;
-   }
-   var pIdx=0;
-   trParas.forEach(function(el,i){if(v>=parseFloat(el.dataset.t0))pIdx=i;});
-   var paraChanged=pIdx!==lastPara;
-   if(paraChanged){
-    trParas.forEach(function(el,i){el.classList.toggle('pf-dj-tr-para-on',i===pIdx);});
-    lastPara=pIdx;
-    transcript.dataset.pfParaIdx=pIdx;
-   }
-   var words=trLines[idx]?trLines[idx].querySelectorAll('.pf-dj-tr-word'):[];
-   var wIdx=-1;words.forEach(function(w,i){if(v>=parseFloat(w.dataset.t0))wIdx=i;});
-   if(wIdx!==syncTranscript._w||idx!==syncTranscript._l){
-    root.querySelectorAll('.pf-dj-word-on').forEach(function(w){w.classList.remove('pf-dj-word-on');});
-    if(words[wIdx])words[wIdx].classList.add('pf-dj-word-on');
-    syncTranscript._w=wIdx;syncTranscript._l=idx;
-    transcript.dataset.pfWordIdx=wIdx;
-   }
-   if(!trOpen)return;
-   var para=trParas[pIdx];if(!para)return;
-   /* Hybrid follow (ChatGPT learning-platform pattern): auto-scroll
-      current paragraph to panel top only while following. Manual
-      scroll pauses follow and shows Return to current line; playback
-      and reading positions may differ. Seek/click-seek/Return resume. */
-   if(force)trFollow=true;
-   if(trReturn)trReturn.hidden=trFollow;
-   if(!trFollow)return;
-   var off0=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
-   if(force||paraChanged||off0<0||off0>70){
-    var off=off0;
-    var target=transcript.scrollTop+off-46;
-    trProgrammatic=true;
-    transcript.scrollTop=Math.max(0,target);
-    setTimeout(function(){trProgrammatic=false;},120);}
-  }
-  var origShow=showPanel;
-  showPanel=function(name){origShow(name);trOpen=(name==='Transcript');
-   if(trOpen){lastPara=-1;requestAnimationFrame(function(){syncTranscript(true);});
-    setTimeout(function(){syncTranscript(true);},80);
-    setTimeout(function(){syncTranscript(true);},350);}};
-  if(audio)['timeupdate','play','pause','ratechange','ended'].forEach(function(e){
-   audio.addEventListener(e,function(){syncTranscript(false);});});
-  if(audio)['seeked','seeking'].forEach(function(e){
-   audio.addEventListener(e,function(){syncTranscript(true);});});
-  setInterval(function(){syncTranscript(false);},100);
-  /* amount repair: decimal splits + truncated scene table cells */
-  repairAmounts(root);
-  (function(){
-   var st=window.PA_STUDIOS&&PA_STUDIOS[id];
-   var beats=(st&&st.data&&st.data.scenes&&st.data.scenes[0]&&st.data.scenes[0].beats)||[];
-   root.querySelectorAll('.studio-scene-vis tr[data-beat]').forEach(function(tr){
-    var b=beats[parseInt(tr.dataset.beat,10)];if(!b||!b.note)return;
-    var cells=tr.querySelectorAll('td');if(cells.length<2)return;
-    var cell=cells[1],txt=(cell.textContent||'').trim();
-    if(/(EUR|USD|GBP)\s*\d+\.$/.test(txt)||txt.length<40){
-     var first=splitSents(b.note.trim())[0];
-     if(first&&first.length>txt.length)cell.textContent=first.trim();}});
-   /* truncated amount in beat note itself: restore full amount named
-      elsewhere in the same lesson (e.g. EUR 1. -> EUR 1.2 million) */
-   var full=((main||root).textContent||'').match(/\b(EUR|USD|GBP)\s+(\d+)\.(\d+)\s+million\b/);
-   if(full){
-    var walker=document.createTreeWalker(main||root,NodeFilter.SHOW_TEXT);var n;
-    var re=new RegExp('\\b'+full[1]+'\\s+'+full[2]+'(?:\\.(?!\\d)|(?![\\d.,]))','g');
-    while((n=walker.nextNode())){
-     var v=n.nodeValue.replace(re,full[1]+' '+full[2]+'.'+full[3]+' million');
-     if(v!==n.nodeValue)n.nodeValue=v;}}
-   repairAmounts(root);
-  })();
-  /* narration length: meta always matches actual player total */
-  function syncMeta(){
-   var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st||!st.total)return;
-   var t=Math.round(st.total),label=Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);
-   document.querySelectorAll('.pfu-overview,.lesson-meta-line').forEach(function(el){
-    var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);var n,prev='';
-    while((n=walker.nextNode())){
-     var v=n.nodeValue.replace(/About \d+:\d+/,'About '+label)
-       .replace(/Narration: \d+:\d+/,'Narration: '+label);
-     if(/Narration:\s*$/.test(prev))v=v.replace(/\d+:\d+/,label);
-     if(v!==n.nodeValue)n.nodeValue=v;
-     prev=n.nodeValue;}});
-  }
-  syncMeta();setInterval(syncMeta,1500);
-  /* Continue button in tab area + right sidebar; remove Go to next item */
-  (function(){
-   var nextHref=null;
-   document.querySelectorAll('a,button').forEach(function(el){
-    if(/go to next item/i.test(el.textContent||'')){
-     if(el.tagName==='A'&&el.getAttribute('href'))nextHref=el.getAttribute('href');
-     var oc=el.getAttribute('onclick')||'';
-     var m=oc.match(/goLesson(?:Auto)?\('([^']+)'\)/);
-     if(m)nextHref=m[1];
-     el.remove();}});
-   if(!nextHref&&sources){
-    var links=[].slice.call(sources.querySelectorAll('a[href*="/lessons/"],a[href*="lessons/"]'));
-    var cur=location.pathname.replace(/\/$/,'');
-    var cand=links.filter(function(a){return a.pathname.replace(/\/$/,'')!==cur;});
-    if(cand.length)nextHref=cand[cand.length-1].getAttribute('href');}
-   if(!nextHref){
-    var side=document.querySelector('.pfu-sidebar');
-    if(side){var sl=[].slice.call(side.querySelectorAll('a[href*="lessons/"]'));
-     var idx=sl.findIndex(function(a){return a.pathname.replace(/\.html$/,'').replace(/\/$/,'')===location.pathname.replace(/\.html$/,'').replace(/\/$/,'');});
-     if(idx>=0&&sl[idx+1])nextHref=sl[idx+1].getAttribute('href');}}
-   var prevHref=null;
-   document.querySelectorAll('a,button').forEach(function(el){
-    if(/previous lesson/i.test(el.textContent||'')){
-     var oc=el.getAttribute('onclick')||'';
-     var m=oc.match(/goLesson(?:Auto)?\('([^']+)'\)/);
-     if(m)prevHref=m[1];
-     else if(el.tagName==='A'&&el.getAttribute('href'))prevHref=el.getAttribute('href');
-     el.remove();}});
-   if(!nextHref&&!prevHref)return;
-   function nextBtn(cls){var b=btn(cls,'Continue to next lesson','<span>Continue</span>'+lucide('arrow-right'));
-    b.addEventListener('click',function(){location.href=nextHref;});return b;}
-   function backBtn(cls){var b=btn(cls,'Back to previous lesson',lucide('arrow-left')+'<span>Back</span>');
-    b.addEventListener('click',function(){location.href=prevHref;});return b;}
-   if(sources)sources.querySelectorAll('h2,h3,h4,p,span,a').forEach(function(el){
-    if(el.children.length===0&&/^Next lesson$/i.test((el.textContent||'').trim()))el.textContent='Continue';});
-   var ctrlRow=player.querySelector('.ctrl-row');
-   if(ctrlRow){
-    if(prevHref){var bb=btn('ctrl-btn pf-dj-back','Back to previous lesson',lucide('arrow-left'));
-     bb.addEventListener('click',function(ev){ev.stopPropagation();location.href=prevHref;});ctrlRow.appendChild(bb);}
-    if(nextHref){var nb=btn('ctrl-btn pf-dj-next','Continue to next lesson',lucide('arrow-right'));
-     nb.addEventListener('click',function(ev){ev.stopPropagation();location.href=nextHref;});ctrlRow.appendChild(nb);}}
-   var sidebar=document.querySelector('.pfu-sidebar');
-   if(sidebar&&!sidebar.querySelector('.pf-dj-next-side')){
-    var nav=document.createElement('div');nav.className='pf-dj-nav-row';
-    if(prevHref)nav.appendChild(backBtn('pf-dj-back-side'));
-    if(nextHref)nav.appendChild(nextBtn('pf-dj-next-side'));
-    sidebar.insertBefore(nav,sidebar.firstChild);}
-  })();
-  /* Module position: short small pill, Inter, dark on light */
-  document.querySelectorAll('.pf-book-position').forEach(function(el){
-   var t=(el.textContent||'').replace(/\s+/g,' ');
-   var m=t.match(/Module\s+(\d+)\s+of\s+(\d+)/),l=t.match(/Lesson\s+(\d+)\s+of\s+(\d+)/),pos=t.match(/Position\s+(\d+)\s+of\s+(\d+)/);
-   if(!m)return;
-   el.className='pf-dj-module-pill';
-   el.textContent='Module '+m[1]+'/'+m[2]+(l?' \u00b7 Lesson '+l[1]+'/'+l[2]:'')+(pos?' \u00b7 '+pos[1]+'/'+pos[2]:'');
-   el.setAttribute('aria-label',t.trim());});
-  /* Unified PTH logo in lesson header (sole owner) */
-  document.querySelectorAll('.pfu-brand').forEach(function(b){
-   b.querySelectorAll('.pfu-premium-pill').forEach(function(x){x.remove();});
-   b.innerHTML='<span class="pf-logo-mark" aria-label="Payments Training Hub"><svg viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><path d="M250 420l200-35M250 500l200-35M250 580l200-35M574 385l200 35M574 465l200 35M574 545l200 35" stroke="#0B1B30" stroke-width="16"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span>';
-   b.setAttribute('aria-label','Payments Training Hub home');b.title='Home';if(!b.getAttribute('href'))b.setAttribute('href','../');});
-  /* Lesson header: chapter number + name, then lesson title (ch1s5 style) */
-  (function(){
-   var tt=document.querySelector('.pfu-top-title');if(!tt)return;
-   var mod=null;
-   document.querySelectorAll('.lesson-main a[href*="chapters/"]').forEach(function(a){
-    var t=(a.textContent||'').replace(/\s+/g,' ').trim();
-    if(/^Module\s+\d+\s*:/.test(t)&&!mod)mod=t;});
-   var h1=document.querySelector('.lesson-main h1');
-   var title=h1?(h1.textContent||'').trim():'';
-   if(mod)tt.textContent=mod+(title?' \u00b7 '+title:'');
-   tt.title=tt.textContent;})();
-  showPanel('Overview');
-  window.studioOpenTranscript=function(){showPanel('Transcript');};
+   },{passive:true});
+  });
  }
- /* speed label sync */
- if(audio&&speedB)audio.addEventListener('ratechange',function(){speedB.textContent=(audio.playbackRate||1)+'x';});
- /* fullscreen exit: seek bar stays bottom, scene/time preserved */
- function syncFsClass(){
-  var on=document.fullscreenElement===player||player.classList.contains('pf-pseudo-fullscreen');
-  document.body.classList.toggle('pf-dj-fs',!!on);}
- document.addEventListener('fullscreenchange',function(){syncFsClass();
-  setTimeout(function(){window.dispatchEvent(new Event('resize'));},60);});
- new MutationObserver(syncFsClass).observe(player,{attributes:true,attributeFilter:['class']});
- syncFsClass();
+ function buildTranscript(){
+  if(trBuilt||!transcript)return;
+  var s=st();
+  var bs=beatList.length?beatList:beats();
+  if(!bs.length)return;
+  trHost=transcript.querySelector('.transcript')||transcript;
+  var scene=s&&s.data&&s.data.scenes&&s.data.scenes[0];
+  var full=String((scene&&scene.transcript)||trHost.textContent||'').replace(/\s+/g,' ').trim();
+  if(!full)return;
+  trBuilt=true;
+  trHost.innerHTML='';trHost.classList.add('pth-tr-host');
+  function normMap(txt){
+   var n='',map=[];
+   for(var i=0;i<txt.length;i++){
+    var c=txt[i].toLowerCase();
+    if(/[a-z0-9]/.test(c)){n+=c;map.push(i);}
+    else if(n&&n[n.length-1]!==' '){n+=' ';map.push(i);}
+   }
+   return{n:n,map:map};
+  }
+  var nm=normMap(full),starts=[],searchFrom=0,normFrom=0;
+  bs.forEach(function(b){
+   var probe=(b.note||'').trim().slice(0,40);
+   var at=probe?full.indexOf(probe,searchFrom):-1;
+   if(at<0&&probe){
+    var np=normMap(probe).n.trim();
+    var na=np?nm.n.indexOf(np,normFrom):-1;
+    if(na>=0)at=nm.map[na];
+   }
+   if(at<searchFrom)at=-1;
+   starts.push(at>=0?at:searchFrom);
+   if(at>=0){
+    searchFrom=at+probe.length;
+    while(normFrom<nm.map.length&&nm.map[normFrom]<searchFrom)normFrom++;
+   }
+  });
+  bs.forEach(function(b,bi){
+   var seg=full.slice(starts[bi],bi+1<bs.length?starts[bi+1]:full.length).trim();
+   if(!seg)seg=(b.note||'').trim();
+   if(!seg)return;
+   var sents=splitSents(seg);
+   var chars=sents.reduce(function(a,x){return a+x.length;},0)||1;
+   var cursor=b.t||0,span=(b.t1||b.t||0)-(b.t||0);
+   if(!(span>0))span=1;
+   var para=el('p','pth-tr-para');
+   para.dataset.t0=cursor;para.dataset.t1=cursor+span;
+   var ts=btn('pth-tr-ts','Seek to '+fmt(cursor),fmt(cursor));
+   (function(at){ts.addEventListener('click',function(){
+    trFollow=true;if(trReturn)trReturn.hidden=true;
+    seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
+   });})(cursor);
+   para.appendChild(ts);
+   trHost.appendChild(para);trParas.push(para);
+   sents.forEach(function(sent){
+    var dur=span*sent.length/chars;
+    var line=el('span','pth-tr-line');
+    line.dataset.t0=cursor;line.dataset.t1=cursor+dur;
+    line.textContent=sent+' ';
+    (function(at){line.addEventListener('click',function(){
+     trFollow=true;if(trReturn)trReturn.hidden=true;
+     seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
+    });})(cursor);
+    para.appendChild(line);trLines.push(line);cursor+=dur;
+   });
+  });
+  lastPara=-1;lastLine=-1;
+ }
+ function timedIndex(list,v){
+  var idx=0;
+  list.forEach(function(n,i){if(v>=parseFloat(n.dataset.t0))idx=i;});
+  return idx;
+ }
+ function syncTranscript(force){
+  if(!trBuilt)buildTranscript();
+  if(!trLines.length||!transcript)return;
+  var v=virt();
+  var li=timedIndex(trLines,v),pi=timedIndex(trParas,v);
+  if(li!==lastLine){
+   trLines.forEach(function(n,i){n.classList.toggle('pth-tr-on',i===li);});
+   lastLine=li;
+  }
+  var paraChanged=pi!==lastPara;
+  if(paraChanged){
+   trParas.forEach(function(n,i){n.classList.toggle('pth-tr-para-on',i===pi);});
+   lastPara=pi;
+  }
+  if(activePanel!=='Transcript')return;
+  if(force)trFollow=true;
+  if(trReturn)trReturn.hidden=trFollow;
+  if(!trFollow)return;
+  var para=trParas[pi];if(!para)return;
+  var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
+  if(force||paraChanged||off<0||off>70){
+   trProgrammatic=true;
+   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-46);
+   setTimeout(function(){trProgrammatic=false;},120);
+  }
+ }
+ window.studioOpenTranscript=function(){showPanel('Transcript');};
+ /* captions */
+ player.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
+ var caption=el('div','pth-caption');
+ caption.setAttribute('aria-live','polite');
+ var captionText=el('span','pth-caption-text');
+ caption.appendChild(captionText);
+ var capSize=14;
+ try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
+ caption.style.fontSize=capSize+'px';
+ [['A-','Decrease caption font size',-1],['A+','Increase caption font size',1]].forEach(function(cfg){
+  var b=btn('pth-cap-size',cfg[1],cfg[0]);
+  b.addEventListener('click',function(ev){
+   ev.stopPropagation();
+   capSize=Math.max(12,Math.min(22,capSize+cfg[2]));
+   caption.style.fontSize=capSize+'px';
+   try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
+  });
+  caption.appendChild(b);
+ });
+ player.appendChild(caption);
+ var captionsOn=true;
+ try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
+ var capManual=false;
+ ['wheel','touchmove'].forEach(function(ev){
+  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
+ });
+ caption.addEventListener('click',function(ev){ev.stopPropagation();});
+ function syncCaption(){
+  player.classList.toggle('pth-cap-on',captionsOn);
+  if(!captionsOn){captionText.textContent='';return;}
+  if(!trBuilt)buildTranscript();
+  var text='';
+  if(trParas.length){
+   var pi=timedIndex(trParas,virt());
+   text=(trParas[pi].textContent||'').replace(/^\s*\d+:\d{2}\s*/,'').replace(/\s+/g,' ').trim();
+  }else if(beatList.length){
+   var cur=syncBeats();
+   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
+  }
+  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
+  if(!capManual&&caption.scrollHeight>caption.clientHeight){
+   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
+  }
+ }
+ /* ---- controls: one fresh bar, every button wired here ---- */
+ var oldBar=player.querySelector('.playerbar');
+ if(oldBar)oldBar.remove();
+ player.querySelectorAll('.studio-play-overlay').forEach(function(n){n.remove();});
+ var loading=document.getElementById('studio-loading-'+id);
+ var errorBox=document.getElementById('studio-error-'+id);
+ if(loading)player.appendChild(loading);
+ if(errorBox)player.appendChild(errorBox);
+ if(audio&&audio.parentNode!==player)player.appendChild(audio);
+ var bar=el('div','pth-bar');
+ var progress=el('div','pth-progress');
+ var slider=document.createElement('input');
+ slider.type='range';slider.min='0';slider.max='1000';slider.value='0';
+ slider.id='studio-slider-'+id;
+ slider.setAttribute('aria-label','Lesson timeline');
+ progress.appendChild(slider);
+ bar.appendChild(progress);
+ var row=el('div','pth-ctrl-row');
+ bar.appendChild(row);
+ player.appendChild(bar);
+ var playBtn=btn('pth-ctrl','Play lesson',icon('play'));
+ playBtn.id='studio-play-'+id;
+ var backBtn2=btn('pth-ctrl','Back 10 seconds',icon('back'));
+ var speedBtn=btn('pth-ctrl pth-speed','Playback speed','1x');
+ speedBtn.id='studio-speedbtn-'+id;
+ var fwdBtn=btn('pth-ctrl','Forward 10 seconds',icon('fwd'));
+ var timeEl=el('span','pth-time','0:00 / 0:00');
+ timeEl.id='studio-time-'+id;
+ var spacer=el('span','pth-spacer');
+ var capBtn=btn('pth-ctrl','Captions',icon('cc'));
+ capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
+ var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
+ muteBtn.id='studio-mute-'+id;
+ var volWrap=el('span','pth-vol-wrap');
+ var vol=document.createElement('input');
+ vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
+ vol.setAttribute('aria-label','Volume');
+ volWrap.appendChild(vol);
+ var prevBtn=btn('pth-ctrl','Back to previous lesson',icon('left'));
+ var nextBtn=btn('pth-ctrl','Continue to next lesson',icon('right'));
+ prevBtn.disabled=!prevHref;nextBtn.disabled=!nextHref;
+ var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
+ [playBtn,backBtn2,speedBtn,fwdBtn,timeEl,spacer,capBtn,muteBtn,volWrap,prevBtn,nextBtn,fsBtn]
+  .forEach(function(n){row.appendChild(n);});
+ playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
+ backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
+ fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
+ speedBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  if(gated())return;
+  if(st()&&typeof studioCycleSpeed==='function')studioCycleSpeed(id);
+  else if(audio){
+   var speeds=[0.75,1,1.25,1.5],i=speeds.indexOf(audio.playbackRate||1);
+   audio.playbackRate=speeds[(i+1)%speeds.length];
+  }
+  syncAll();
+ });
+ capBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  captionsOn=!captionsOn;
+  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
+  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
+  syncCaption();
+ });
+ window.studioToggleCaptions=function(){capBtn.click();};
+ muteBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  if(gated())return;
+  if(st()&&typeof studioToggleMute==='function')studioToggleMute(id);
+  else if(audio)audio.muted=!audio.muted;
+  syncAll();
+ });
+ vol.addEventListener('input',function(ev){
+  ev.stopPropagation();
+  if(!audio||gated())return;
+  audio.volume=parseFloat(vol.value);
+  audio.muted=audio.volume===0;
+  if(typeof studioSetVolume==='function')studioSetVolume(id,vol.value);
+  syncAll();
+ });
+ vol.addEventListener('click',function(ev){ev.stopPropagation();});
+ prevBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
+ nextBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
+ /* seek */
+ var dragging=false;
+ function paintSeek(frac){
+  frac=Math.max(0,Math.min(1,frac));
+  slider.value=Math.round(frac*1000);
+  slider.style.setProperty('--pth-seek',(frac*100)+'%');
+ }
+ function syncSeek(){
+  var tot=total();
+  if(!dragging&&tot)paintSeek(virt()/tot);
+  timeEl.textContent=fmt(virt())+' / '+fmtTotal(tot);
+ }
+ function fracAt(ev){
+  var r=progress.getBoundingClientRect();
+  return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
+ }
+ progress.addEventListener('pointerdown',function(ev){
+  ev.preventDefault();ev.stopPropagation();dragging=true;
+  try{progress.setPointerCapture(ev.pointerId);}catch(e){}
+  paintSeek(fracAt(ev));
+ });
+ progress.addEventListener('pointermove',function(ev){
+  if(!dragging||!(ev.buttons&1))return;
+  ev.preventDefault();paintSeek(fracAt(ev));
+ });
+ function endSeek(ev){
+  if(!dragging)return;dragging=false;
+  var tot=total();
+  if(tot)seekTo(fracAt(ev)*tot,false);
+ }
+ progress.addEventListener('pointerup',endSeek);
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
+ slider.addEventListener('keydown',function(ev){
+  var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
+  if(step){ev.preventDefault();seekTo(virt()+step,false);}
+ });
+ /* centre controls */
+ var centre=el('div','pth-centre');
+ var cBack=btn('pth-cbtn','Back 10 seconds',icon('back'));
+ var cPlay=btn('pth-cbtn pth-cbtn-main','Play lesson',icon('play'));
+ var cFwd=btn('pth-cbtn','Forward 10 seconds',icon('fwd'));
+ centre.appendChild(cBack);centre.appendChild(cPlay);centre.appendChild(cFwd);
+ player.appendChild(centre);
+ cBack.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
+ cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
+ cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
+ canvas.addEventListener('click',function(){togglePlay();showControls();});
+ /* auto-hide */
+ var hideTimer=null;
+ function showControls(){
+  player.classList.remove('pth-hide-controls');
+  centre.classList.add('pth-show');
+  if(hideTimer)clearTimeout(hideTimer);
+  if(audio&&!audio.paused){
+   hideTimer=setTimeout(function(){
+    if(audio&&!audio.paused&&!menuOpen){
+     player.classList.add('pth-hide-controls');
+     centre.classList.remove('pth-show');
+    }
+   },3000);
+  }
+ }
+ ['mousemove','touchstart'].forEach(function(ev){
+  player.addEventListener(ev,showControls,{passive:true});
+ });
+ player.addEventListener('mouseleave',function(){
+  if(audio&&!audio.paused&&!menuOpen){
+   player.classList.add('pth-hide-controls');
+   centre.classList.remove('pth-show');
+  }
+ });
+ /* fullscreen: native, pseudo fallback for iPhone Safari */
+ var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x')+'<span>Close</span>');
+ player.appendChild(closeBtn);
+ function isFs(){
+  return document.fullscreenElement===player||player.classList.contains('pth-pseudo-fs');
+ }
+ function enterFs(){
+  if(isFs())return;
+  function pseudo(){
+   player.classList.add('pth-pseudo-fs');
+   document.body.classList.add('pth-fs-on');
+   document.body.style.overflow='hidden';
+  }
+  var req=player.requestFullscreen||player.webkitRequestFullscreen;
+  if(req){
+   try{
+    var p=req.call(player);
+    if(p&&p.catch)p.catch(pseudo);
+    setTimeout(function(){if(!document.fullscreenElement&&!player.classList.contains('pth-pseudo-fs'))pseudo();},600);
+   }catch(e){pseudo();}
+  }else pseudo();
+  try{
+   if(screen.orientation&&screen.orientation.lock){
+    var lp=screen.orientation.lock('landscape');
+    if(lp&&lp.catch)lp.catch(function(){});
+   }
+  }catch(e){}
+ }
+ function exitFs(){
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
+  player.classList.remove('pth-pseudo-fs');
+  document.body.classList.remove('pth-fs-on');
+  document.body.style.overflow='';
+  try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
+ }
+ function toggleFs(){if(isFs())exitFs();else enterFs();}
+ fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();});
+ closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();});
+ window.studioFullscreen=function(){toggleFs();};
+ document.addEventListener('fullscreenchange',function(){
+  document.body.classList.toggle('pth-fs-on',!!document.fullscreenElement);
+  showControls();
+ });
+ /* ---- top bar + menu ---- */
+ var top=el('div','pth-topbar');
+ var brand=el('a','pth-brand');
+ brand.href='../';
+ brand.setAttribute('aria-label','Payments Training Hub home');
+ brand.innerHTML='<span class="pth-logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span><span class="pth-brand-text">Payments Training Hub</span>';
+ top.appendChild(brand);
+ var topTitle=el('div','pth-top-title',(moduleLabel?moduleLabel+' \u00B7 ':'')+title);
+ topTitle.title=topTitle.textContent;
+ top.appendChild(topTitle);
+ var progressEl=el('div','pth-progress-label','Your progress 0%');
+ top.appendChild(progressEl);
+ var menuBtn=btn('pth-menu-btn','Lesson menu',icon('dots'));
+ menuBtn.setAttribute('aria-expanded','false');
+ top.appendChild(menuBtn);
+ document.body.insertBefore(top,document.body.firstChild);
+ var menu=el('aside','pth-menu');
+ menu.setAttribute('aria-label','Lesson menu');
+ menu.hidden=true;
+ document.body.appendChild(menu);
+ var menuOpen=false;
+ function setMenu(on){
+  menuOpen=!!on;menu.hidden=!on;
+  menuBtn.setAttribute('aria-expanded',on?'true':'false');
+  if(on)showControls();
+ }
+ function menuItem(label,fn){
+  var b=el('button','pth-menu-item',label);b.type='button';
+  b.addEventListener('click',function(){setMenu(false);fn(b);});
+  menu.appendChild(b);return b;
+ }
+ var menuPlay=menuItem('Play',function(){togglePlay();});
+ menuItem('Restart lesson',function(){seekTo(0,true);});
+ menuItem('Course content',function(){
+  layout.classList.remove('pth-sidebar-closed');
+  if(window.innerWidth<=900)showPanel('Course content');
+ });
+ menuItem('Playback speed',function(){speedBtn.click();});
+ menuItem('Captions on/off',function(){capBtn.click();});
+ menuItem('Transcript',function(){showPanel('Transcript');});
+ menuItem('Notes',function(){showPanel('Notes');});
+ menuItem('Resources',function(){showPanel('Resources');});
+ menuItem('Fullscreen',function(){toggleFs();});
+ var fbItem=el('a','pth-menu-item','Fallback player');
+ fbItem.href='/watch?lesson='+encodeURIComponent(bare);
+ menu.appendChild(fbItem);
+ menuBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();setMenu(!menuOpen);
+ });
+ document.addEventListener('click',function(ev){
+  if(menuOpen&&!menu.contains(ev.target))setMenu(false);
+ });
+ document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape'){
+   setMenu(false);
+   if(player.classList.contains('pth-pseudo-fs'))exitFs();
+   return;
+  }
+  var tag=(ev.target&&ev.target.tagName)||'';
+  if(/INPUT|TEXTAREA|SELECT/.test(tag)||ev.target.isContentEditable)return;
+  if(ev.key===' '||ev.key==='k'){ev.preventDefault();togglePlay();}
+  else if(ev.key==='ArrowRight')seekTo(virt()+10,false);
+  else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
+  else if(ev.key==='f')toggleFs();
+  else if(ev.key==='m')muteBtn.click();
+  else if(ev.key==='c')capBtn.click();
+ });
+ /* ---- sync ---- */
+ function rowWindow(){
+  if(root.classList.contains('pth-has-video'))return;
+  var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');
+  if(!vis)return;
+  vis.querySelectorAll('svg').forEach(function(svg){
+   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  });
+  var rows=[].slice.call(vis.querySelectorAll('table.explorer-table tbody tr'));
+  if(rows.length<=5)return;
+  var cur=rows.findIndex(function(r){
+   return r.classList.contains('beat-current')||r.classList.contains('field-active');
+  });
+  if(cur<0)cur=syncBeats();
+  var start=Math.max(0,Math.min(cur-2,rows.length-5));
+  rows.forEach(function(r,i){
+   r.classList.toggle('pth-row-hide',i<start||i>=start+5);
+  });
+ }
+ function syncAll(){
+  var playing=!!(audio&&!audio.paused);
+  playBtn.innerHTML=icon(playing?'pause':'play');
+  playBtn.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
+  cPlay.innerHTML=icon(playing?'pause':'play');
+  cPlay.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
+  menuPlay.textContent=playing?'Pause':'Play';
+  var muted=!!(audio&&(audio.muted||audio.volume===0));
+  muteBtn.innerHTML=icon(muted?'mute':'vol');
+  muteBtn.setAttribute('aria-label',muted?'Unmute narration':'Mute narration');
+  if(audio&&document.activeElement!==vol)vol.value=audio.muted?0:audio.volume;
+  speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
+  var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
+  progressEl.textContent='Your progress '+pct+'%';
+  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
+  if(!playing){
+   player.classList.remove('pth-hide-controls');
+   centre.classList.add('pth-show');
+  }
+ }
+ if(audio){
+  ['timeupdate','seeked','seeking','loadedmetadata','durationchange','ratechange','volumechange']
+   .forEach(function(ev){audio.addEventListener(ev,syncAll);});
+  ['play','playing'].forEach(function(ev){
+   audio.addEventListener(ev,function(){syncAll();showControls();});
+  });
+  ['pause','ended'].forEach(function(ev){
+   audio.addEventListener(ev,function(){syncAll();showControls();});
+  });
+ }
+ /* core studio may initialise after gating resolves: rebuild
+    data-dependent parts once it appears, then stop polling. */
+ var tries=0;
+ var poll=setInterval(function(){
+  tries++;
+  if(st()){
+   buildBeats();
+   if(!trBuilt)buildTranscript();
+   syncAll();
+   clearInterval(poll);
+  }else if(tries>40)clearInterval(poll);
+ },500);
+ buildTranscript();
+ showPanel('Overview');
+ syncAll();showControls();
+ if(!location.hash)window.scrollTo(0,0);
 }
-function init(){document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);if(!document.body.classList.contains('pf-player-ready')){document.body.classList.add('pf-player-ready');if(!window.location.hash){try{window.scrollTo(0,0);}catch(e){}}}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,50);});
-else setTimeout(init,50);
-[600,1600].forEach(function(ms){setTimeout(init,ms);});
-
-/* NEW drawer cleanup: one Sign out, no Hide, full-height panel, no overlaps */
-(function(){
- function clean(){
-  var d=document.getElementById('pfDrawer');if(!d)return;
-  d.querySelectorAll('button,a').forEach(function(el){
-   if((el.textContent||'').trim()==='Hide')el.remove();});
-  var outs=[];
-  d.querySelectorAll('button,a').forEach(function(el){
-   if((el.textContent||'').trim()==='Sign out')outs.push(el);});
-  outs.slice(1).forEach(function(el){
-   var row=el.closest('.pf-drawer-row')||el;row.remove();});
-  d.querySelectorAll('a,button').forEach(function(el){if((el.textContent||'').trim()==='Search')el.remove();});
-  var map={'Home':'house','Learn':'book-open','Reference Library':'book-open','My Progress':'chart-no-axes-column','Progress':'chart-no-axes-column','My Purchases':'briefcase','Payment Cases':'briefcase','Help & Support':'circle-question-mark','Sign out':'log-out','Search':'search','Need help?':'message-square'};
-  d.querySelectorAll('button,a').forEach(function(el){
-   var t=(el.textContent||'').trim();var name=map[t];if(!name)return;
-   var slot=el.querySelector('svg,span,i');if(slot&&slot.tagName!=='SPAN')slot.outerHTML=lucide(name);
-   else if(!el.querySelector('svg'))el.insertAdjacentHTML('afterbegin',lucide(name));});
+function cleanDrawer(){
+ var d=document.getElementById('pfDrawer');if(!d)return;
+ d.querySelectorAll('button,a').forEach(function(n){
+  if((n.textContent||'').trim()==='Hide')n.remove();
+ });
+ var outs=[];
+ d.querySelectorAll('button,a').forEach(function(n){
+  if((n.textContent||'').trim()==='Sign out')outs.push(n);
+ });
+ outs.slice(1).forEach(function(n){
+  var row=n.closest('.pf-drawer-row')||n;row.remove();
+ });
+}
+function init(){
+ document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);
+ cleanDrawer();
+ if(document.querySelector('.pth-root')){
+  document.body.classList.add('pth-player-ready');
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean);
- else clean();
- [600,1600,3000].forEach(function(ms){setTimeout(clean,ms);});
-})();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+[600,1600].forEach(function(ms){setTimeout(init,ms);});
 })();

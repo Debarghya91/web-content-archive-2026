@@ -461,8 +461,12 @@ function paUiInitSidebarClose(){
    uses the capture phase, like the playback-hide wiring above. */
 var paUiSingleVoiceWired = false;
 function paUiStopOtherVoices(keep){
+  /* PTH native player: the muted MP4 is synced to the narration
+     audio by the single controller; never pause either of the pair. */
+  if(keep && keep.classList && keep.classList.contains('pth-native-video')) return;
   var m = paUiAll('audio, video');
   for(var i = 0; i < m.length; i++){
+    if(m[i].classList && m[i].classList.contains('pth-native-video')) continue;
     if(m[i] !== keep && !m[i].paused){
       try{ m[i].pause(); }catch(e){}
     }
@@ -479,47 +483,6 @@ function paUiInitSingleVoice(){
       if(document.hidden) paUiStopOtherVoices(null);
     }catch(e){}
   });
-}
-/* Canvas rest state (17 Nov 2026): in the Canvas lesson style the
-   studio canvas is a tall dark box that sits empty until the lesson
-   first plays. Mark each studio player at rest so CSS hides the box;
-   the first play event on its audio clears the mark for good, so
-   pausing mid-lesson never collapses the diagram. Players whose audio
-   is already playing, or has a saved position, are never marked. */
-function paUiCanvasRestMark(){
-  paUiAll('.studio').forEach(function(st){
-    if(st.getAttribute('data-pa-played') === '1') return;
-    var a = null;
-    try { a = st.querySelector('audio'); } catch(e){}
-    if(!a){
-      try { a = document.getElementById('studio-audio-' + String(st.id || '').replace(/^studio-/, '')); } catch(e){}
-    }
-    if(!a) return;
-    try {
-      if(!a.paused || (a.currentTime && a.currentTime >= 0.5)){
-        st.setAttribute('data-pa-played', '1');
-        st.classList.remove('pa-studio-rest');
-      } else {
-        st.classList.add('pa-studio-rest');
-      }
-    } catch(e){}
-  });
-}
-function paUiInitCanvasRest(){
-  document.addEventListener('play', function(ev){
-    var t = ev.target;
-    if(!t || !t.closest) return;
-    var st = t.closest('.studio');
-    if(st){
-      st.setAttribute('data-pa-played', '1');
-      st.classList.remove('pa-studio-rest');
-    }
-  }, true);
-  paUiCanvasRestMark();
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', paUiCanvasRestMark);
-  }
-  setTimeout(paUiCanvasRestMark, 2000);
 }
 function paUiNpAudios(){ return paUiAll('audio'); }
 function paUiNpVisible(a){
@@ -693,7 +656,6 @@ paUiInitPanels();
    Hide buttons close a panel and only the restore tabs reopen it;
    that manual state persists in localStorage. */
 paUiInitSingleVoice();
-paUiInitCanvasRest();
 paUiNpInit();
 if(document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', function(){ paUiApplyPanels(); paUiNpSync(); });
@@ -735,34 +697,34 @@ if(document.readyState === 'loading'){
 })();
 
 
-/* NEW free-lessons player: single generic owner, stale FINAL layers deleted */
+/* PTH free-lessons player: single generic owner */
 (function(){
 'use strict';
 if(!/free-lessons/.test(location.pathname))return;
 function fmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
 function wrap(v){
- if(v.dataset.pfDjFree)return;v.dataset.pfDjFree='1';
- var w=document.createElement('div');w.className='pf-dj-free';
+ if(v.dataset.pthFree)return;v.dataset.pthFree='1';
+ var w=document.createElement('div');w.className='pth-free';
  v.parentNode.insertBefore(w,v);w.appendChild(v);v.removeAttribute('controls');
- var bar=document.createElement('div');bar.className='pf-dj-free-bar';
- bar.innerHTML='<input class="pf-dj-free-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">'
-  +'<div class="pf-dj-free-row">'
+ var bar=document.createElement('div');bar.className='pth-free-bar';
+ bar.innerHTML='<input class="pth-free-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">'
+  +'<div class="pth-free-row">'
   +'<button type="button" data-a="play" aria-label="Play or pause">&#9654;</button>'
   +'<button type="button" data-a="back" aria-label="Back 10 seconds">&#8634;</button>'
   +'<button type="button" data-a="speed" aria-label="Playback speed">1x</button>'
   +'<button type="button" data-a="fwd" aria-label="Forward 10 seconds">&#8635;</button>'
-  +'<span class="pf-dj-free-time">0:00 / 0:00</span><span class="sp"></span>'
+  +'<span class="pth-free-time">0:00 / 0:00</span><span class="sp"></span>'
   +'<button type="button" data-a="mute" aria-label="Mute">&#128266;</button>'
   +'<button type="button" data-a="full" aria-label="Fullscreen">&#9974;</button></div>';
  w.appendChild(bar);
- var seek=bar.querySelector('.pf-dj-free-seek'),time=bar.querySelector('.pf-dj-free-time'),
+ var seek=bar.querySelector('.pth-free-seek'),time=bar.querySelector('.pth-free-time'),
      play=bar.querySelector('[data-a="play"]');
  function playable(){return !!(v.getAttribute('src')||v.currentSrc);}
  function sync(){var d=v.duration||0;
   time.textContent=fmt(v.currentTime)+' / '+fmt(d);
   var f=d?v.currentTime/d:0;
   if(document.activeElement!==seek)seek.value=Math.round(f*1000);
-  seek.style.setProperty('--pfu-seek',(f*100)+'%');
+  seek.style.setProperty('--pth-seek',(f*100)+'%');
   play.innerHTML=v.paused?'&#9654;':'&#10074;&#10074;';}
  ['timeupdate','loadedmetadata','play','pause','durationchange'].forEach(function(e){v.addEventListener(e,sync);});
  function toggle(){if(!playable())return;if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){});}else v.pause();}
@@ -781,23 +743,23 @@ function wrap(v){
  bar.querySelector('[data-a="speed"]').addEventListener('click',function(){si=(si+1)%speeds.length;v.playbackRate=speeds[si];this.textContent=speeds[si]+'x';});
  bar.querySelector('[data-a="mute"]').addEventListener('click',function(){v.muted=!v.muted;this.innerHTML=v.muted?'&#128263;':'&#128266;';});
  function exitFs(){if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();
-  w.classList.remove('pf-dj-free-pseudo');document.body.style.overflow='';
-  var cb=w.querySelector('.pf-dj-free-close');if(cb)cb.remove();}
- function pseudo(){w.classList.add('pf-dj-free-pseudo');document.body.style.overflow='hidden';
-  if(!w.querySelector('.pf-dj-free-close')){
-   var cb=document.createElement('button');cb.type='button';cb.className='pf-dj-free-close';
+  w.classList.remove('pth-free-pseudo');document.body.style.overflow='';
+  var cb=w.querySelector('.pth-free-close');if(cb)cb.remove();}
+ function pseudo(){w.classList.add('pth-free-pseudo');document.body.style.overflow='hidden';
+  if(!w.querySelector('.pth-free-close')){
+   var cb=document.createElement('button');cb.type='button';cb.className='pth-free-close';
    cb.textContent='\u00d7 Close';cb.setAttribute('aria-label','Close fullscreen');
    cb.addEventListener('click',function(ev){ev.stopPropagation();exitFs();});w.appendChild(cb);}}
  bar.querySelector('[data-a="full"]').addEventListener('click',function(){
-  if(document.fullscreenElement||w.classList.contains('pf-dj-free-pseudo')){exitFs();return;}
+  if(document.fullscreenElement||w.classList.contains('pth-free-pseudo')){exitFs();return;}
   var req=w.requestFullscreen||w.webkitRequestFullscreen;
   if(req){try{var p=req.call(w);if(p&&p.catch)p.catch(pseudo);
-   setTimeout(function(){if(!document.fullscreenElement&&!w.classList.contains('pf-dj-free-pseudo'))pseudo();},600);
+   setTimeout(function(){if(!document.fullscreenElement&&!w.classList.contains('pth-free-pseudo'))pseudo();},600);
   }catch(e){pseudo();}}
   else if(v.webkitEnterFullscreen&&playable()){try{v.webkitEnterFullscreen();}catch(e){pseudo();}}
   else pseudo();});
  document.addEventListener('keydown',function(ev){
-  if(ev.key==='Escape'&&w.classList.contains('pf-dj-free-pseudo'))exitFs();});
+  if(ev.key==='Escape'&&w.classList.contains('pth-free-pseudo'))exitFs();});
  sync();
 }
 function init(){document.querySelectorAll('video').forEach(wrap);}

@@ -55,10 +55,10 @@ LOCKED = [
     # --- current bounded 16/9 player + caption contrast (19 Dec 2026) ---
     "html body .player .studio-canvas,html body .pf-free-player .studio-canvas{aspect-ratio:16/9!important;width:100%!important;max-width:100%!important;max-height:56.25vw!important;background:#17171B!important;overflow:hidden!important}",
     "@media(max-width:760px){html body .player .studio-canvas,html body .pf-free-player .studio-canvas{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}}",
-    "body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.beat-current td,body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}",
-    "body.pf-udemy-v4 .pf-dj-caption{background:rgba(0,0,0,.72)!important;color:#FFFFFF!important}",
-    "body.pf-udemy-v4 .player.pf-dj-cap-on .pf-dj-caption{display:block!important}",
-    "body.pf-udemy-v4 .pf-dj-caption-text{color:#FFFFFF!important}",
+    "body.pth-native-player .studio-scene-vis table.explorer-table tr.beat-current td,body.pth-native-player .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}",
+    "body.pth-native-player .pth-caption{background:rgba(0,0,0,.72)!important;color:#FFFFFF!important}",
+    "body.pth-native-player .player.pth-cap-on .pth-caption{display:block!important}",
+    "body.pth-native-player .pth-caption-text{color:#FFFFFF!important}",
     "html.pf-dark body{background:#0B1220!important;color:#F2F6FC!important}",
     "html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}",
     # --- no In this module panel (owner rule 15 Dec 2026) ---
@@ -72,7 +72,7 @@ FORBIDDEN_AFTER = [
     (r"\.studio-canvas[^{]*\{[^}]*\b(height|min-height|max-height|overflow)", "bounded player height/overflow"),
     (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
     (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
-    (r"pf-dj-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
+    (r"pth-caption[^{]*\{[^}]*\b(color|background)", "caption contrast"),
     (r"course-rail[^{]*\{[^}]*\bdisplay\s*:\s*(?!none)", "module panel reappears"),
     (r"lesson-shell[^{]*\{[^}]*grid-template-columns\s*:\s*4", "module panel column returns"),
 ]
