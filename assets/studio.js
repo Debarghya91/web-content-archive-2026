@@ -2965,11 +2965,6 @@ function build(root){
  });
  /* ---- top bar + menu ---- */
  var top=el('div','pth-topbar');
- var drawerBtn=btn('pth-drawer-btn','Open menu','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>');
- drawerBtn.setAttribute('data-pf-drawer-open','1');
- drawerBtn.setAttribute('aria-expanded','false');
- drawerBtn.setAttribute('aria-controls','pfDrawer');
- top.appendChild(drawerBtn);
  var brand=el('a','pth-brand');
  brand.href='../';
  brand.setAttribute('aria-label','Payments Training Hub home');
@@ -3101,25 +3096,15 @@ function build(root){
  syncAll();showControls();
  if(!location.hash)window.scrollTo(0,0);
 }
-function cleanDrawer(){
- var d=document.getElementById('pfDrawer');if(!d)return;
- d.querySelectorAll('button,a').forEach(function(n){
-  if((n.textContent||'').trim()==='Hide')n.remove();
- });
- var outs=[];
- d.querySelectorAll('button,a').forEach(function(n){
-  if((n.textContent||'').trim()==='Sign out')outs.push(n);
- });
- outs.slice(1).forEach(function(n){
-  var row=n.closest('.pf-drawer-row')||n;row.remove();
- });
-}
 function init(){
- document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(build);
- cleanDrawer();
- if(document.querySelector('.pth-root')){
-  document.body.classList.add('pth-player-ready');
- }
+ /* One bad build must never trap the zero-flash shell: ready is set
+    unconditionally so main always paints (scene visible) even if a
+    controller step throws in Safari. Drawer markup/code is removed
+    from lesson pages entirely (20 Dec 2026). */
+ document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(function(r){
+  try{ build(r); }catch(e){ if(window.console)console.error('pth build failed',e); }
+ });
+ document.body.classList.add('pth-player-ready');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();

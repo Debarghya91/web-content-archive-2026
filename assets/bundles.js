@@ -1676,7 +1676,10 @@ function paGateState(){
   if(PA_GATE_STATE_PROMISE) return PA_GATE_STATE_PROMISE;
   PA_GATE_STATE_PROMISE = new Promise(function(resolve){
     var sawUser = false;
+    var finished = false;
     function done(isAdmin, owned, signedIn){
+      if(finished) return;
+      finished = true;
       var st = {isAdmin: !!isAdmin, owned: owned || {}, signedIn: !!signedIn};
       PA_GATE_RESOLVED_STATE = st;
       try{if(st.signedIn)localStorage.setItem('pa-owned-cache-v1',JSON.stringify({isAdmin:st.isAdmin,owned:st.owned}));else localStorage.removeItem('pa-owned-cache-v1');}catch(e){}
@@ -1686,8 +1689,66 @@ function paGateState(){
        during bundles execution. Resolving signed-out then deleted
        the owned cache on every page load and left the lesson Paused
        until the real check ran (8 Dec 2026). Wait for auth.js. */
+    /* Safari blank-player root (20 Dec 2026): the early gate hides
+       .studio until this promise resolves, but the Supabase CDN load,
+       getSession (navigator.locks) and purchases query had NO timeout,
+       so a hang in Safari left the studio display:none forever while
+       the player controller built the sidebar/topbar around it:
+       white main column, Course content right, audio state stuck.
+       Fix: direct REST entitlement check with the stored token first
+       (no CDN, no auth lock), hard timeouts everywhere, and an
+       owned-cache fallback so apply() always runs and the page is
+       never blank. */
+    setTimeout(function(){
+      if(finished) return;
+      var c = null;
+      try { c = paOwnedCache(); } catch(e){}
+      done(!!(c && c.isAdmin), (c && c.owned) || {}, sawUser || paSignedInStored());
+    }, 8000);
+    var directTried = false;
+    function directCheck(next){
+      if(directTried || finished){ next(); return; }
+      directTried = true;
+      var sess = null;
+      try { sess = JSON.parse(localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token') || 'null'); } catch(e){}
+      if(!sess || !sess.access_token || !sess.user || !sess.user.id || typeof fetch !== 'function'){ next(); return; }
+      sawUser = true;
+      var meta = sess.user.app_metadata || {};
+      if(meta.is_admin === true){ done(true, {}, true); return; }
+      var cfg = (typeof PA_AUTH_CONFIG !== 'undefined' && PA_AUTH_CONFIG) || {};
+      var base = cfg.supabaseUrl || 'https://eofsotgclhwsdwvbbtib.supabase.co';
+      var key = cfg.supabaseAnonKey || 'sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
+      var ctrl = null, timer = null;
+      try {
+        if(typeof AbortController !== 'undefined'){
+          ctrl = new AbortController();
+          timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 6000);
+        }
+      } catch(e){ ctrl = null; }
+      var opts = {headers: {'apikey': key, 'Authorization': 'Bearer ' + sess.access_token}};
+      if(ctrl) opts.signal = ctrl.signal;
+      fetch(base + '/rest/v1/user_purchases?select=product_id,expires_at,status&user_id=eq.' + encodeURIComponent(sess.user.id), opts)
+        .then(function(r){
+          if(timer) clearTimeout(timer);
+          if(!r.ok) throw new Error('rest ' + r.status);
+          return r.json();
+        })
+        .then(function(rows){
+          var owned = {}, now = Date.now();
+          (rows || []).forEach(function(row){
+            if(String(row.status) !== 'active') return;
+            if(row.expires_at && Date.parse(row.expires_at) <= now) return;
+            var pid = String(row.product_id || '')
+              .replace(/^com\.paymentstraininghub\.app\./, '')
+              .replace(/\.renewal$/, '');
+            if(pid) owned[pid] = true;
+          });
+          done(false, owned, true);
+        })
+        .catch(function(){ if(timer) clearTimeout(timer); if(!finished) next(); });
+    }
     var authWaits = 0;
-    (function start(){
+    directCheck(function(){ (function start(){
     if(typeof paAuthLoadClient !== 'function'){
       if(++authWaits > 100){ done(false, {}, false); return; }
       setTimeout(start, 50);
@@ -1724,7 +1785,7 @@ function paGateState(){
         }).catch(function(){ done(false, {}, sawUser); });
       });
     } catch(e){ done(false, {}, sawUser); }
-    })();
+    })(); });
   });
   return PA_GATE_STATE_PROMISE;
 }

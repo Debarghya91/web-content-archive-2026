@@ -170,7 +170,10 @@ function paAuthLoadClient(callback){
   paAuthLoadQueue = callback ? [callback] : [];
   var s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  var paAuthLoadDone = false;
   function paAuthLoadFinish(client){
+    if(paAuthLoadDone) return;
+    paAuthLoadDone = true;
     var q = paAuthLoadQueue; paAuthLoadQueue = null;
     if(client) paAuthRefreshState();
     q.forEach(function(cb){ try { cb(client); } catch(e){} });
@@ -182,6 +185,10 @@ function paAuthLoadClient(callback){
     paAuthLoadFinish(paSupabase);
   };
   s.onerror = function(){ paAuthLoadFinish(null); };
+  /* A hanging CDN script never fires onload/onerror; without this
+     timeout every queued caller (lesson gate included) waits forever
+     and Safari shows a blank player. */
+  setTimeout(function(){ paAuthLoadFinish(paSupabase || null); }, 6000);
   document.head.appendChild(s);
 }
 function paAuthHasStoredSession(){
