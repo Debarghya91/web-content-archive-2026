@@ -2346,7 +2346,8 @@ function build(root){
  }else{
   root.classList.add('pth-no-video');
  }
- /* ---- layout: main column + course-content sidebar ---- */
+ /* ---- layout: main column + What you will learn right pane.
+    Course content lives only in the tabs below the player. ---- */
  var preNodes=[];
  for(var pn=main.firstChild;pn&&pn!==root;pn=pn.nextSibling){
   if(pn.nodeType===1)preNodes.push(pn);
@@ -2356,7 +2357,7 @@ function build(root){
  layout.appendChild(maincol);
  maincol.appendChild(root);
  var sidebar=el('aside','pth-sidebar');
- sidebar.setAttribute('aria-label','Course content');
+ sidebar.setAttribute('aria-label','What you will learn');
  layout.appendChild(sidebar);
 
  /* prev / next lesson */
@@ -2389,16 +2390,8 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
- var sideHead=el('div','pth-side-head');
- sideHead.appendChild(el('b',null,'Course content'));
- var sideClose=btn('pth-side-close','Close course content',icon('x'));
- sideClose.addEventListener('click',function(){layout.classList.add('pth-sidebar-closed');});
- sideHead.appendChild(sideClose);
- sidebar.appendChild(sideHead);
- var sideBeats=el('div','pth-side-beats');
- sidebar.appendChild(sideBeats);
  var sideText=el('section','pth-side-text');
- sideText.setAttribute('aria-label','Lesson text');
+ sideText.setAttribute('aria-label','What you will learn');
  sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
@@ -2462,15 +2455,16 @@ function build(root){
  if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
  var upnext=document.getElementById('studio-upnext-'+id);
  if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
- /* lesson text cards to sidebar after course content */
+ /* What you will learn only in the right pane. */
  main.querySelectorAll('.pf-section-header').forEach(function(h){
   var head=(h.textContent||'').trim();
-  if(/^(Real-World Example|What you have learnt|What you will learn)/.test(head)){
+  if(/^What you will learn/.test(head)){
    var nxt=h.nextElementSibling;
    sideText.appendChild(h);
    if(nxt&&nxt.classList.contains('pf-card'))sideText.appendChild(nxt);
   }
  });
+ if(!sideText.children.length)layout.classList.add('pth-sidebar-closed');
  main.querySelectorAll('.pf-card').forEach(function(n){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
   overview.appendChild(n);
@@ -2483,17 +2477,17 @@ function build(root){
  main.querySelectorAll('a,button').forEach(function(n){
   if(player.contains(n))return;
   var t=(n.textContent||'').replace(/\s+/g,' ').trim();
-  if(/^(go to next item|previous lesson|continue to the next lesson)/i.test(t)){
+  if(/^(go to next item|previous lesson|next lesson|continue to the next lesson|continue|back|previous|next)$/i.test(t)){
    var card=n.closest('.pf-card');(card||n).remove();
   }
  });
- /* ---- course beats: sidebar + Course content tab, one sync ---- */
+ /* ---- course beats: Course content tab only ---- */
  var beatBtns=[];
  function buildBeats(){
   beatList=beats();
-  sideBeats.innerHTML='';panelMap['Course content'].innerHTML='';beatBtns=[];
+  panelMap['Course content'].innerHTML='';beatBtns=[];
   beatList.forEach(function(b,i){
-   [sideBeats,panelMap['Course content']].forEach(function(host){
+   [panelMap['Course content']].forEach(function(host){
     var btnEl=el('button','pth-beat');btnEl.type='button';
     btnEl.dataset.t=b.t;
     var cb=document.createElement('input');
@@ -3054,10 +3048,7 @@ function build(root){
  }
  var menuPlay=menuItem('Play',function(){togglePlay();});
  menuItem('Restart lesson',function(){seekTo(0,true);});
- menuItem('Course content',function(){
-  layout.classList.remove('pth-sidebar-closed');
-  if(window.innerWidth<=900)showPanel('Course content');
- });
+ menuItem('Course content',function(){showPanel('Course content');});
  menuItem('Playback speed',function(){speedBtn.click();});
  menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
