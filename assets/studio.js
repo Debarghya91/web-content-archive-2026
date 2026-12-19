@@ -2357,7 +2357,7 @@ function build(root){
  layout.appendChild(maincol);
  maincol.appendChild(root);
  var sidebar=el('aside','pth-sidebar');
- sidebar.setAttribute('aria-label','What you will learn');
+ sidebar.setAttribute('aria-label','Lesson highlights');
  layout.appendChild(sidebar);
 
  /* prev / next lesson */
@@ -2390,9 +2390,7 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
- var sideText=el('section','pth-side-text');
- sideText.setAttribute('aria-label','What you will learn');
- sidebar.appendChild(sideText);
+ var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
@@ -2455,14 +2453,24 @@ function build(root){
  if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
  var upnext=document.getElementById('studio-upnext-'+id);
  if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
- /* What you will learn only in the right pane. */
- main.querySelectorAll('.pf-section-header').forEach(function(h){
-  var head=(h.textContent||'').trim();
-  if(/^What you will learn/.test(head)){
+ /* Right pane only: What you will learn, Real-World Example,
+    What you have learnt. Course content stays in the tabs. */
+ var sideIcons={
+  learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
+  learnt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>'};
+ [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
+  var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
+  if(!heads.length)return;
+  var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
+  sec.style.animationDelay=(idx*0.12)+'s';
+  var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons[pair[0]];
+  var card=h.closest('.pf-card,.card');
+  if(card){sec.appendChild(card);h.insertBefore(badge,h.firstChild);}
+  else{sec.appendChild(h);h.insertBefore(badge,h.firstChild);
    var nxt=h.nextElementSibling;
-   sideText.appendChild(h);
-   if(nxt&&nxt.classList.contains('pf-card'))sideText.appendChild(nxt);
-  }
+   if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))sec.appendChild(nxt);}
+  sideText.appendChild(sec);
  });
  if(!sideText.children.length)layout.classList.add('pth-sidebar-closed');
  main.querySelectorAll('.pf-card').forEach(function(n){
