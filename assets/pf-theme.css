@@ -3403,7 +3403,6 @@ html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis
 @media(max-width:640px){
  .pth-ctrl[aria-label="Theatre mode"]{display:none!important}
  .pth-nav-ctrl{padding:0 6px;font-size:13px}
- .pth-nav-ctrl span{display:none}
  .pth-ctrl-row{gap:0;padding:0 4px}
  .pth-caption{bottom:62px;width:calc(100% - 16px);max-height:72px}
  .pth-maincol  .pth-panel{padding:14px 12px}
@@ -3434,8 +3433,27 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
 .pth-side-sec p,.pth-side-sec li{color:inherit;line-height:1.55}
 @keyframes pth-side-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pth-side-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-@media(max-width:640px){.pth-ctrl.pth-nav-ctrl{padding:0 10px}.pth-ctrl.pth-nav-ctrl span{display:none}}
 @media(prefers-reduced-motion:reduce){.pth-side-sec,.pth-side-icon{animation:none;transition:none}}
+
+/* PLAYER42 TAP (20 Dec 2026): mobile any-tap went to next lesson.
+   Caption and centre overlay are tap-through except their buttons;
+   bar gaps are guarded in JS. Mobile row fits labelled Previous/
+   Next: mute/settings/theatre/bottom skip hidden on phones
+   (centre skip remains), no three-dot menu. Byte-identical both
+   CSS layers, before locked block. */
+.pth-caption{pointer-events:none!important}
+.pth-centre,.pth-centre.pth-show{pointer-events:none!important}
+.pth-cbtn{pointer-events:auto}
+@media(max-width:640px){
+ .pth-ctrl{width:28px;min-width:28px;height:36px;padding:3px}
+ .pth-ctrl svg{width:18px;height:18px}
+ .pth-ctrl[aria-label="Mute narration"],.pth-ctrl[aria-label="Unmute narration"],.pth-ctrl[aria-label="Settings"],.pth-ctrl[aria-label="Theatre mode"],.pth-ctrl-row .pth-ctrl[aria-label="Back 10 seconds"],.pth-ctrl-row .pth-ctrl[aria-label="Forward 10 seconds"],.pth-vol-wrap{display:none!important}
+ .pth-time{font-size:10px;padding:0}
+ .pth-ctrl.pth-speed{min-width:32px;font-size:11px;padding:2px 3px}
+ .pth-ctrl-row{gap:2px;padding:0 4px;overflow:hidden}
+ .pth-ctrl.pth-nav-ctrl{padding:0 8px;font-size:13px}
+ .pth-ctrl.pth-nav-ctrl span{display:inline!important}
+}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and

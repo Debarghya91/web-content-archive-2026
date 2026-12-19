@@ -1426,11 +1426,9 @@ function studioSceneEnded(sampleId){
        the end state simply stays visible. */
     studioShowUpNext(sampleId);
     studioClearEndTimer(sampleId);
-    st.endTimer = setTimeout(function(){
-      var nx = st.data.next_id;
-      if(nx && typeof goLessonAuto === 'function'){ goLessonAuto(nx); }
-      else if(nx && typeof goLesson === 'function'){ goLesson(nx); }
-    }, 1000);
+    /* Player42 tap fix: NO auto-advance. A tap that ends/pauses
+       audio must never refresh into the next lesson; only the
+       labelled Next button in the bottom bar navigates. */
   }
 }
 function studioSeekVirtual(sampleId, permille){
@@ -2388,8 +2386,8 @@ function build(root){
  var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
  var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
- backBtn.addEventListener('click',function(ev){ev.stopPropagation();if(prevHref)location.href=prevHref;});
- contBtn.addEventListener('click',function(ev){ev.stopPropagation();if(nextHref)location.href=nextHref;});
+ backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
+ contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
@@ -2479,10 +2477,10 @@ function build(root){
  });
  /* Fallback player removed; Previous/Next live only in the bottom
     control bar. Strip original in-page next/previous/continue. */
- root.querySelectorAll('.go-next,.upnext,.pth-fallback-link').forEach(function(n){n.remove();});
+ main.querySelectorAll('.go-next,.upnext,.pth-fallback-link').forEach(function(n){if(!player.contains(n))n.remove();});
  main.querySelectorAll('a,button').forEach(function(n){
   if(player.contains(n))return;
-  var t=(n.textContent||'').replace(/\s+/g,' ').trim();
+  var t=(n.textContent||'').replace(/[\u2190-\u21ff]/g,' ').replace(/\s+/g,' ').trim();
   if(/^(go to next item|previous lesson|next lesson|continue to the next lesson|continue|back|previous|next)$/i.test(t)){
    var card=n.closest('.pf-card');(card||n).remove();
   }
@@ -2953,7 +2951,19 @@ function build(root){
  cBack.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
- canvas.addEventListener('click',function(){togglePlay();showControls();});
+ canvas.addEventListener('click',function(ev){
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
+  togglePlay();showControls();
+ });
+ /* Player42: taps on bar/caption/centre gaps do nothing. They must
+    not fall through to canvas toggle or any navigation. Only real
+    buttons/inputs inside those zones act. */
+ player.addEventListener('click',function(ev){
+  var t=ev.target;
+  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+   ev.preventDefault();ev.stopPropagation();showControls();
+  }
+ },true);
  /* auto-hide */
  var hideTimer=null;
  function showControls(){
