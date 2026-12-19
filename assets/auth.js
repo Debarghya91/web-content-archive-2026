@@ -592,21 +592,16 @@ function paAuthAccessToken(){
     return s ? (s.access_token || '') : '';
   });
 }
-/* Audio through signed URLs (dormant). While auth is off this returns the
-   public path unchanged. When auth is on, it asks the audio-url Edge
-   Function for a short-lived signed URL and falls back to the public path
-   only if that function is unreachable, so the site keeps working during
-   the transition. */
+/* Audio URL: public path only. The audio-url Edge Function is not
+   deployed with CORS for this origin, so invoking it produced a
+   CORS preflight console error on every lesson scene while always
+   falling back here anyway (a failed preflight cannot be caught).
+   Do not re-add an invoke/fetch to audio-url until that function is
+   deployed, answers OPTIONS with Access-Control-Allow-Origin for
+   the site origin (and apikey/authorization headers), and is
+   verified live; then replace this function in one change. */
 function paAudioUrl(publicPath, callback){
-  if(!PA_AUTH_CONFIG.enabled || !paSupabase){
-    callback(publicPath);
-    return;
-  }
-  var sid = publicPath.split('/').pop();
-  paSupabase.functions.invoke('audio-url', { body: { sid: sid } }).then(function(res){
-    if(res.data && res.data.url) callback(res.data.url);
-    else callback(publicPath);
-  }).catch(function(){ callback(publicPath); });
+  callback(publicPath);
 }
 /* Copy deterrents on paid lesson content (dormant). They apply only when
    access enforcement is on AND the lesson is paid content. Enforcement is
