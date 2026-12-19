@@ -39,7 +39,7 @@ function syncInert(){
   if(!drawer) return;
   try{
     if(!('inert' in drawer)) return;
-    drawer.inert = (isPlayerPage() || !isDesktop()) && !drawer.classList.contains('is-open');
+    drawer.inert = !drawer.classList.contains('is-open');
   }catch(e){ /* ignore */ }
 }
 function setExpanded(open){
@@ -51,7 +51,10 @@ function openDrawer(opener){
   if(!drawer) return;
   if(opener) lastOpener = opener;
   drawer.classList.add('is-open');
-  if(scrim) scrim.classList.add('is-open');
+  drawer.removeAttribute('aria-hidden'); drawer.removeAttribute('inert');
+  drawer.setAttribute('data-pth-drawer-state','open');
+  drawer.style.transform='none'; drawer.style.visibility='visible';
+  if(scrim){ scrim.classList.add('is-open'); scrim.style.display='block'; }
   if(isPlayerPage() || !isDesktop()){
     try{ document.body.classList.add('pf-nav-open'); }catch(e){ /* ignore */ }
   }
@@ -64,7 +67,10 @@ function openDrawer(opener){
 function closeDrawer(returnFocus){
   if(!drawer) return;
   drawer.classList.remove('is-open');
-  if(scrim) scrim.classList.remove('is-open');
+  drawer.setAttribute('aria-hidden','true');
+  drawer.setAttribute('data-pth-drawer-state','closed');
+  drawer.style.transform='translateX(-102%)'; drawer.style.visibility='hidden';
+  if(scrim){ scrim.classList.remove('is-open'); scrim.style.display='none'; }
   try{ document.body.classList.remove('pf-nav-open'); }catch(e){ /* ignore */ }
   setExpanded(false);
   syncInert();
@@ -354,8 +360,7 @@ function init(){
   });
   window.addEventListener('resize', function(){ syncInert(); });
   initSwipe();
-  if(isDesktop() && !isPlayerPage()){ drawer.classList.add('is-open'); setExpanded(true); }
-  else { drawer.classList.remove('is-open'); if(scrim) scrim.classList.remove('is-open'); setExpanded(false); }
+  if(isDesktop() && !isPlayerPage() && window.location.pathname.indexOf('/lessons/')===-1){ openDrawer(null); } else { closeDrawer(false); }
   syncInert();
 }
 
