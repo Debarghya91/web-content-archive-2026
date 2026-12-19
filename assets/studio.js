@@ -2226,26 +2226,7 @@ function goChapterContents(chid){
     else enterFullscreen(player);
   };
 
-  /* Blob seek: audio hosts ignore Range, so a seek past the buffered
-     frontier resets to 0. Fetch the file once, swap to a seekable blob
-     only on seek (never mid-playback), then land on the target. */
-  var origSeekAudio=window.studioSeekAudio,blobCache={};
-  function ensureBlob(id){
-    if(blobCache[id])return blobCache[id];
-    var st=window.PA_STUDIOS&&PA_STUDIOS[id];if(!st)return Promise.reject(new Error('no studio'));
-    var url=st.audio.currentSrc||st.audio.src;
-    blobCache[id]=fetch(url).then(function(r){if(!r.ok)throw new Error('audio fetch '+r.status);return r.blob();})
-      .then(function(b){return URL.createObjectURL(b);});
-    return blobCache[id];
-  }
-  window.studioSeekAudio=function(sampleId,t){
-    var st=window.PA_STUDIOS&&PA_STUDIOS[sampleId];if(!st||!isFinite(t))return;
-    var a=st.audio;st.pendingSeek=t;
-    try{a.currentTime=t;}catch(e){}
-    if(typeof studioRefresh==='function')studioRefresh(sampleId,t);
-    var p=a.play();if(p&&p.catch)p.catch(function(){});
-    setTimeout(function(){st.pendingSeek=null;},800);
-  };
+  /* Seek: single gated owner studioSeekAudio above. No override. */
   /* Rescale beat timings to the actual narration length when the
      regenerated voice is longer/shorter than the scene metadata, so
      visuals, captions and sidebar stay in sync with the audio. */
@@ -2504,12 +2485,13 @@ el.classList.contains('studio-loading')||
  var barEl=player.querySelector('.playerbar');
  if(barEl&&barEl.parentElement!==player)player.appendChild(barEl);
  var audio=document.getElementById('studio-audio-'+id);
- if(audio)audio.preload='metadata';
+ if(audio)audio.preload='auto';
  /* single Close, fullscreen only */
  player.querySelectorAll('.pfu-close-fs,.pf-fs-close,.pf-dj-close').forEach(function(n){n.remove();});
  var close=btn('pf-dj-close','Close fullscreen',lucide('x')+'<span>Close</span>');
  close.addEventListener('click',function(ev){ev.stopPropagation();if(window.studioFullscreen)window.studioFullscreen(id);});
  player.appendChild(close);
+ if(!player.parentElement.querySelector('.pf-fallback-link')){var fl=document.createElement('a');fl.className='pf-fallback-link';fl.href='/watch?lesson='+encodeURIComponent(id);fl.textContent='Fallback player';fl.style.cssText='display:inline-block;margin:8px 0;font-size:13px;color:#2563EB';player.insertAdjacentElement('afterend',fl);}
  /* control order like screenshot */
  var row=player.querySelector('.ctrl-row');if(!row)return;root.dataset.pfDj='1';
  var kids=Array.prototype.slice.call(row.children);
