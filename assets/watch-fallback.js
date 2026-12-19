@@ -1,4 +1,4 @@
-/* Fallback native player sole owner 20261219player13watch.
+/* Fallback native player sole owner 20261219player14captions.
    Self-contained: no bundles.js/auth.js dependency (their Supabase
    CDN load had no timeout, so this page could sit on "Checking your
    access" forever and never open). Reads the stored Supabase session
@@ -119,6 +119,19 @@ function start(){
     audioSrc=new URL(audioSrc,new URL('/lessons/'+id,location.href)).href;
     var player=document.getElementById('player');
     player.src=audioSrc;
+    var captionOverlay=document.getElementById('captionOverlay'),
+        ccToggle=document.getElementById('ccToggle'),ccSize=17;
+    function setCc(on){
+      captionOverlay.hidden=!on;
+      ccToggle.setAttribute('aria-pressed',on?'true':'false');
+      ccToggle.textContent=on?'CC Captions on':'CC Captions off';
+      if(player.textTracks&&player.textTracks[0])player.textTracks[0].mode=on?'showing':'hidden';
+    }
+    ccToggle.addEventListener('click',function(){setCc(captionOverlay.hidden);});
+    document.getElementById('ccSmaller').addEventListener('click',function(){
+      ccSize=Math.max(13,ccSize-2);captionOverlay.style.fontSize=ccSize+'px';});
+    document.getElementById('ccBigger').addEventListener('click',function(){
+      ccSize=Math.min(26,ccSize+2);captionOverlay.style.fontSize=ccSize+'px';});
     var beats=[].slice.call(doc.querySelectorAll('li.pf-beat')).map(function(li){
       var clone=li.cloneNode(true);
       clone.querySelectorAll('[hidden],[data-pf-now-playing],[data-pf-selected]').forEach(function(n){n.remove();});
@@ -139,6 +152,7 @@ function start(){
       track.kind='captions';track.label='English';track.srclang='en';track.default=true;
       track.src=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
       player.appendChild(track);
+      if(player.textTracks&&player.textTracks[0])player.textTracks[0].mode='showing';
       var box=document.getElementById('beats');box.innerHTML='';
       beats.forEach(function(b){
         var btn=document.createElement('button');btn.type='button';btn.className='beat';
@@ -163,6 +177,8 @@ function start(){
           stageTitle.textContent=curBeat.title||title;
           stageText.textContent=curBeat.body||'';
           captionLine.textContent=curBeat.text;
+          captionOverlay.textContent=curBeat.text;
+          captionOverlay.scrollTop=0;
         }
       }
       player.addEventListener('timeupdate',syncBeat);
