@@ -2713,26 +2713,38 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* Sole scene-fit owner, transform-free: scene fills canvas by
-    inset/100% in CSS; JS only enforces visibility and re-activates a
-    scene if none is active. No transform, no fixed stage, no container
-    units, so Windows Chromium paint/scale failure cannot blank it. */
+ /* Sole transform owner: JS fit of fixed 980x500 stage.
+    Explicit dimensions and non-zero scale prevent Windows Chromium
+    container-height resolution from blanking every lesson visual. */
  function fitScene(){
   var canvas2=root.querySelector('.studio-canvas');
   if(!canvas2)return;
   var scenes=canvas2.querySelectorAll('.studio-scene-vis');
   if(!scenes.length)return;
-  var anyActive=false;
-  scenes.forEach(function(vis){if(vis.classList.contains('active'))anyActive=true;});
-  if(!anyActive)scenes[0].classList.add('active');
+  var cr=canvas2.getBoundingClientRect();
+  var pr=player?player.getBoundingClientRect():null;
+  var rr=root.getBoundingClientRect();
+  var cw=canvas2.clientWidth||cr.width||(pr&&pr.width)||rr.width||window.innerWidth||980;
+  var ch=canvas2.clientHeight||cr.height||0;
+  if(!ch||ch<40)ch=cw*9/16;
+  if(!cw||cw<40)cw=ch*16/9;
+  var vw=980,vh=500;
+  var scale=Math.min(cw/vw,ch/vh);
+  if(!isFinite(scale)||scale<=0)scale=Math.max(0.01,cw/vw);
+  scale=Math.max(0.01,Math.min(scale,3));
+  var x=Math.max(0,(cw-vw*scale)/2),y=Math.max(0,(ch-vh*scale)/2);
   scenes.forEach(function(vis){
-   vis.style.setProperty('position','absolute','important');
-   vis.style.setProperty('inset','0','important');
-   vis.style.setProperty('width','100%','important');
-   vis.style.setProperty('height','100%','important');
-   vis.style.setProperty('transform','none','important');
+   vis.style.setProperty('left','0','important');
+   vis.style.setProperty('top','0','important');
+   vis.style.setProperty('width','980px','important');
+   vis.style.setProperty('height','500px','important');
+   vis.style.setProperty('aspect-ratio','49/25','important');
+   vis.style.setProperty('margin','0','important');
+   vis.style.setProperty('max-height','none','important');
    vis.style.setProperty('visibility','visible','important');
    vis.style.setProperty('opacity','1','important');
+   vis.style.setProperty('transform-origin','0 0','important');
+   vis.style.setProperty('transform','translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')','important');
   });
  }
  function rowWindow(){
