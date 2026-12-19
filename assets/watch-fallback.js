@@ -1,4 +1,4 @@
-/* Fallback native player sole owner 20261219player14captions.
+/* Fallback native player sole owner 20261219player15all.
    Self-contained: no bundles.js/auth.js dependency (their Supabase
    CDN load had no timeout, so this page could sit on "Checking your
    access" forever and never open). Reads the stored Supabase session
@@ -104,8 +104,79 @@ function checkPurchases(session){
     });
   });
 }
+
+var catalog=null,flatLessons=[],currentIndex=-1;
+function lessonHref(lid){return '/watch?lesson='+encodeURIComponent(lid);}
+function renderPicker(){
+  if(!catalog)return;
+  var q=(document.getElementById('lessonSearch').value||'').toLowerCase().trim();
+  var modId=document.getElementById('moduleSelect').value;
+  var list=document.getElementById('moduleList');list.innerHTML='';
+  var shownLessons=0,shownModules=0;
+  catalog.modules.forEach(function(mod){
+    if(modId&&mod.id!==modId)return;
+    var lessons=mod.lessons.filter(function(les){
+      return !q||les.title.toLowerCase().indexOf(q)>=0||mod.title.toLowerCase().indexOf(q)>=0||('module '+mod.number).indexOf(q)>=0;
+    });
+    if(!lessons.length)return;
+    shownModules++;shownLessons+=lessons.length;
+    var det=document.createElement('details');det.className='module';
+    if(q||modId||lessons.some(function(l){return l.id===id;}))det.open=true;
+    var sum=document.createElement('summary');
+    sum.textContent='Module '+mod.number+': '+mod.title+' ('+lessons.length+' lessons)';
+    det.appendChild(sum);
+    var ol=document.createElement('ol');
+    lessons.forEach(function(les){
+      var li=document.createElement('li'),a=document.createElement('a');
+      a.href=lessonHref(les.id);a.textContent=les.title;
+      if(les.id===id)a.setAttribute('aria-current','page');
+      li.appendChild(a);ol.appendChild(li);
+    });
+    det.appendChild(ol);list.appendChild(det);
+  });
+  document.getElementById('pickerStatus').textContent=shownLessons+' lessons in '+shownModules+' modules shown.';
+}
+function setupCatalog(){
+  return timedFetch('/assets/watch-catalog.json?v=20261219player15all',{credentials:'same-origin'},10000)
+  .then(function(r){if(!r.ok)throw new Error('catalog '+r.status);return r.json();})
+  .then(function(data){
+    catalog=data;flatLessons=[];
+    var sel=document.getElementById('moduleSelect');
+    catalog.modules.forEach(function(mod){
+      var opt=document.createElement('option');opt.value=mod.id;
+      opt.textContent='Module '+mod.number+': '+mod.title;sel.appendChild(opt);
+      mod.lessons.forEach(function(les){flatLessons.push({id:les.id,title:les.title,module:mod});});
+    });
+    currentIndex=flatLessons.findIndex(function(l){return l.id===id;});
+    document.getElementById('catalogCount').textContent=catalog.lessonCount+' lessons across '+catalog.moduleCount+' modules.';
+    document.getElementById('pickerCard').hidden=false;
+    document.getElementById('lessonSearch').addEventListener('input',renderPicker);
+    sel.addEventListener('change',renderPicker);
+    renderPicker();
+    var prev=document.getElementById('prevLesson'),next=document.getElementById('nextLesson');
+    if(currentIndex>0){prev.href=lessonHref(flatLessons[currentIndex-1].id);prev.textContent='Previous: '+flatLessons[currentIndex-1].title;prev.hidden=false;}
+    if(currentIndex>=0&&currentIndex<flatLessons.length-1){next.href=lessonHref(flatLessons[currentIndex+1].id);next.textContent='Next: '+flatLessons[currentIndex+1].title;next.hidden=false;}
+    if(currentIndex>=0){
+      var cur=flatLessons[currentIndex];
+      document.getElementById('subtitle').textContent='Module '+cur.module.number+': '+cur.module.title+' · Lesson '+(currentIndex+1)+' of '+flatLessons.length;
+    }
+    return currentIndex>=0;
+  });
+}
 function start(){
   show('Loading lesson','Access confirmed. Loading the fallback player.');
+  setupCatalog().then(function(inCatalog){
+    if(!inCatalog){
+      show('Choose a lesson','Access confirmed. Choose any Integrated lesson from the list below.',{course:false});
+      return;
+    }
+    loadLesson();
+  }).catch(function(){
+    if(/^ch\d+s\d+$/.test(id))loadLesson();
+    else show('Lesson list could not load','Check your connection and try again.',{retry:true});
+  });
+}
+function loadLesson(){
   timedFetch('/lessons/'+id,{credentials:'same-origin',cache:'no-store'},10000)
   .then(function(r){if(!r.ok)throw new Error('lesson '+r.status);return r.text();})
   .then(function(html){
@@ -115,10 +186,14 @@ function start(){
     document.title=title+' | Fallback player | Payments Training Hub';
     var audio=doc.querySelector('audio[src],audio source[src]');
     var audioSrc=audio&&(audio.getAttribute('src')||'');
-    if(!audioSrc)throw new Error('no lesson audio');
-    audioSrc=new URL(audioSrc,new URL('/lessons/'+id,location.href)).href;
     var player=document.getElementById('player');
-    player.src=audioSrc;
+    if(audioSrc){
+      audioSrc=new URL(audioSrc,new URL('/lessons/'+id,location.href)).href;
+      player.src=audioSrc;
+    }else{
+      player.removeAttribute('src');
+      document.getElementById('captionLine').textContent='Audio is not available for this lesson yet. The readable lesson text and transcript are shown below.';
+    }
     var captionOverlay=document.getElementById('captionOverlay'),
         ccToggle=document.getElementById('ccToggle'),ccSize=17;
     function setCc(on){
@@ -143,6 +218,16 @@ function start(){
       return{t0:parseFloat(li.getAttribute('data-t0'))||0,t1:parseFloat(li.getAttribute('data-t1'))||0,
         title:beatTitle,body:body,text:text};
     }).filter(function(b){return b.text;});
+    if(!beats.length){
+      var nodes=doc.querySelectorAll('main h2,main h3,article h2,article h3');
+      beats=[].slice.call(nodes).slice(0,40).map(function(n,i){
+        var t=n.textContent.replace(/\s+/g,' ').trim();
+        var next=n.nextElementSibling;
+        var body=next?next.textContent.replace(/\s+/g,' ').trim().slice(0,500):'';
+        return{t0:i*30,t1:(i+1)*30,title:t,body:body,text:t+(body?'. '+body:'')};
+      }).filter(function(b){return b.text;});
+      if(!beats.length)beats=[{t0:0,t1:30,title:title,body:'Open the normal lesson page for the full lesson text.',text:title}];
+    }
     if(beats.length){
       var vtt='WEBVTT\n\n'+beats.map(function(b,i){
         var end=b.t1>b.t0?b.t1:(beats[i+1]?beats[i+1].t0:b.t0+30);
@@ -207,10 +292,6 @@ function start(){
   });
 }
 function run(){
-  if(!/^ch\d+s\d+$/.test(id)){
-    show('Lesson link incomplete','This fallback link is missing a valid lesson. Open it from your course lesson.',{course:true});
-    return;
-  }
   show('Checking your access','Please wait while we verify your Integrated course access.');
   var session=storedSession();
   if(!session){

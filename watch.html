@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fallback player | Payments Training Hub</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="assets/pth-logo.svg?v=20261219player14captions">
+<link rel="icon" href="assets/pth-logo.svg?v=20261219player15all">
 <style>
 :root{color-scheme:dark;--bg:#0b1b30;--card:#10263f;--text:#f7f9fc;--muted:#c9d6e8;--gold:#f2c14e;--line:#35506f}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f7fb;--card:#ffffff;--text:#10263f;--muted:#3d5875;--gold:#8a5a00;--line:#c6d4e4}}
@@ -27,12 +27,16 @@ a.plain{color:var(--gold);font-weight:700}
 .beat{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font-weight:400}
 .beat[aria-current="true"]{outline:2px solid var(--gold)}
 .beat small{color:var(--muted);display:block;margin-bottom:4px}
-#captionOverlay{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(92%,820px);max-height:38%;overflow-y:auto;background:rgba(4,12,24,.82);color:#ffffff;border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.45;text-align:center;z-index:2}#captionOverlay[hidden]{display:none!important}.capControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}.capControls button{background:transparent;color:var(--text);border:1px solid var(--line);padding:7px 12px;font-size:14px}.capControls button[aria-pressed="true"]{background:var(--gold);color:#10263f;border-color:var(--gold)}.capControls .muted{font-size:13px}
+#captionOverlay{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(92%,820px);max-height:38%;overflow-y:auto;background:rgba(4,12,24,.82);color:#ffffff;border-radius:10px;padding:10px 14px;font-size:17px;line-height:1.45;text-align:center;z-index:2}#captionOverlay[hidden]{display:none!important}
+.pickerControls{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}.pickerControls label{font-weight:700}.pickerControls input,.pickerControls select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.module{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.module summary{cursor:pointer;font-weight:800}.module ol{margin:10px 0 4px;padding-left:24px}.module li{margin:7px 0}.module a{color:var(--text)}.module a[aria-current="page"]{color:var(--gold);font-weight:800}
+.prevNext{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}.prevNext a{max-width:48%}.count{font-weight:700}.capControls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}.capControls button{background:transparent;color:var(--text);border:1px solid var(--line);padding:7px 12px;font-size:14px}.capControls button[aria-pressed="true"]{background:var(--gold);color:#10263f;border-color:var(--gold)}.capControls .muted{font-size:13px}
 [hidden]{display:none!important}
+
 </style>
 </head>
 <body>
-<header><img src="assets/pth-logo.svg?v=20261219player14captions" alt=""><div><b>Payments Training Hub</b><span>Fallback player</span></div></header>
+<header><img src="assets/pth-logo.svg?v=20261219player15all" alt=""><div><b>Payments Training Hub</b><span>Fallback player</span></div></header>
 <main>
 <section class="card" id="gate" role="status" aria-live="polite">
 <h1 id="gateTitle">Checking your access</h1>
@@ -51,10 +55,21 @@ a.plain{color:var(--gold);font-weight:700}
 <audio id="player" controls preload="metadata"></audio>
 <p class="muted" id="captionLine" aria-live="polite"></p>
 <p class="muted">Native fallback player. Use the player controls for play, pause, seek, speed, captions and fullscreen.</p>
-<p><a class="btn" id="back" href="/courses">Back to lesson</a></p>
+<nav class="prevNext" aria-label="Lesson navigation"><a class="btn" id="prevLesson" href="#" hidden>Previous lesson</a><a class="btn" id="nextLesson" href="#" hidden>Next lesson</a></nav>
+<p><a class="btn" id="back" href="/courses">Back to lesson</a> <a class="btn" href="#pickerCard">All lessons</a></p>
+</section>
+<section class="card" id="pickerCard" hidden>
+<h2>All Integrated lessons</h2>
+<p class="muted"><span class="count" id="catalogCount"></span> Choose any lesson below, search by title or module, or use Previous and Next in the player.</p>
+<div class="pickerControls">
+<label>Search lessons<input id="lessonSearch" type="search" placeholder="Search lesson or module title" autocomplete="off"></label>
+<label>Module<select id="moduleSelect"><option value="">All modules</option></select></label>
+</div>
+<p class="muted" id="pickerStatus" aria-live="polite"></p>
+<div id="moduleList"></div>
 </section>
 <section class="card" id="transcriptCard" hidden><h2>Transcript</h2><div id="beats"></div></section>
 </main>
-<script defer src="assets/watch-fallback.js?v=20261219player14captions"></script>
+<script defer src="assets/watch-fallback.js?v=20261219player15all"></script>
 </body>
 </html>
