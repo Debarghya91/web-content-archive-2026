@@ -2320,11 +2320,14 @@ function build(root){
    if(ready)return;ready=true;
    root.classList.add('pth-has-video');
    root.classList.remove('pth-no-video');
+   /* Single visual owner: native MP4 paints, scene table/SVG hidden. */
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.hidden=true;n.style.display='none';});
    vsync();
   }
   function dropVideo(){
    root.classList.remove('pth-has-video');
    root.classList.add('pth-no-video');
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.hidden=false;n.style.display='';});
    if(video&&video.parentNode)video.parentNode.removeChild(video);
    video=null;
   }
