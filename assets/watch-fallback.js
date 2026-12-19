@@ -1,34 +1,134 @@
-/* Fallback native player sole owner 20261219player11.
-   Bypasses scene JS entirely: native <video controls> + lesson audio,
-   optional muted diagram loop, captions track and transcript beats
-   parsed from the gated lesson page. Auth fails closed via paGateState. */
+/* Fallback native player sole owner 20261219player13watch.
+   Self-contained: no bundles.js/auth.js dependency (their Supabase
+   CDN load had no timeout, so this page could sit on "Checking your
+   access" forever and never open). Reads the stored Supabase session
+   directly, refreshes an expired token, checks user_purchases over
+   REST with hard timeouts, and always lands on a clear state:
+   player, sign-in, denied, or error with retry. Never blank. */
 (function(){
 'use strict';
+var SUPABASE_URL='https://eofsotgclhwsdwvbbtib.supabase.co';
+var SUPABASE_ANON='sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
+var TOKEN_KEY='sb-eofsotgclhwsdwvbbtib-auth-token';
 var id=(new URLSearchParams(location.search).get('lesson')||'').trim();
-var gate=document.getElementById('gate'),gateText=document.getElementById('gateText'),signIn=document.getElementById('signIn');
-function deny(msg){gateText.textContent=msg;signIn.hidden=false;}
-if(!/^ch\d+s\d+$/.test(id)){deny('This fallback link is missing a valid lesson. Open it from your course lesson.');return;}
-signIn.href='signin?next='+encodeURIComponent('watch?lesson='+id);
-document.getElementById('back').href='lessons/'+id;
+var gate=document.getElementById('gate'),gateTitle=document.getElementById('gateTitle'),
+    gateText=document.getElementById('gateText'),signIn=document.getElementById('signIn'),
+    retry=document.getElementById('retry'),courseLink=document.getElementById('courseLink');
+signIn.href='/signin?next='+encodeURIComponent('/watch?lesson='+id);
+document.getElementById('back').href='/lessons/'+id;
+retry.addEventListener('click',function(){run();});
+function show(title,msg,opts){
+  opts=opts||{};
+  gate.hidden=false;gateTitle.textContent=title;gateText.textContent=msg;
+  signIn.hidden=!opts.signIn;retry.hidden=!opts.retry;courseLink.hidden=!opts.course;
+}
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function vttTime(s){s=Math.max(0,+s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(6,'0');}
+function vttTime(s){s=Math.max(0,+s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=(s%60).toFixed(3);
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(6,'0');}
+function timedFetch(url,opts,ms){
+  opts=opts||{};
+  if(typeof AbortController==='function'){
+    var ctl=new AbortController();opts.signal=ctl.signal;
+    var t=setTimeout(function(){ctl.abort();},ms||8000);
+    return fetch(url,opts).then(function(r){clearTimeout(t);return r;},
+      function(e){clearTimeout(t);throw e;});
+  }
+  return fetch(url,opts);
+}
+function cookieVal(name){
+  var parts=(document.cookie||'').split(';');
+  for(var i=0;i<parts.length;i++){
+    var p=parts[i].replace(/^\s+/,'');
+    if(p.indexOf(name+'=')===0)return p.slice(name.length+1);
+  }
+  return null;
+}
+function storedSession(){
+  var raw=null;
+  try{raw=localStorage.getItem(TOKEN_KEY);}catch(e){}
+  if(!raw){
+    try{raw=sessionStorage.getItem(TOKEN_KEY);}catch(e){}
+  }
+  if(!raw){
+    /* First-party cookie copy written by auth.js, chunked. */
+    var base='pth_auth_'+TOKEN_KEY.replace(/[^A-Za-z0-9]/g,'_');
+    var n=parseInt(cookieVal(base+'_n')||'0',10),joined='';
+    for(var i=0;i<n;i++){var c=cookieVal(base+'_'+i);if(c===null){joined='';break;}joined+=c;}
+    if(joined){try{raw=decodeURIComponent(joined);}catch(e){raw=joined;}}
+  }
+  if(!raw)return null;
+  try{var s=JSON.parse(raw);return (s&&s.access_token)?s:null;}catch(e){return null;}
+}
+function jwtPayload(token){
+  try{
+    var part=String(token).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(part.length%4)part+='=';
+    return JSON.parse(decodeURIComponent(escape(atob(part))));
+  }catch(e){return null;}
+}
+function refresh(session){
+  if(!session.refresh_token)return Promise.reject(new Error('no refresh token'));
+  return timedFetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{
+    method:'POST',
+    headers:{'apikey':SUPABASE_ANON,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:session.refresh_token})
+  },8000).then(function(r){
+    if(!r.ok)throw new Error('refresh '+r.status);
+    return r.json();
+  }).then(function(s){
+    if(!s||!s.access_token)throw new Error('refresh empty');
+    try{localStorage.setItem(TOKEN_KEY,JSON.stringify(s));}catch(e){}
+    return s;
+  });
+}
+function checkPurchases(session){
+  var payload=jwtPayload(session.access_token)||{};
+  var userId=payload.sub||(session.user&&session.user.id);
+  if(payload.app_metadata&&payload.app_metadata.is_admin===true)return Promise.resolve(true);
+  if(session.user&&session.user.app_metadata&&session.user.app_metadata.is_admin===true)return Promise.resolve(true);
+  if(!userId)return Promise.reject(new Error('no user id'));
+  var url=SUPABASE_URL+'/rest/v1/user_purchases?select=product_id,expires_at,status&user_id=eq.'+encodeURIComponent(userId);
+  return timedFetch(url,{headers:{'apikey':SUPABASE_ANON,'Authorization':'Bearer '+session.access_token}},8000)
+  .then(function(r){
+    if(r.status===401||r.status===403)throw new Error('auth '+r.status);
+    if(!r.ok)throw new Error('purchases '+r.status);
+    return r.json();
+  }).then(function(rows){
+    var now=Date.now();
+    return (rows||[]).some(function(row){
+      if(!row||String(row.status)!=='active')return false;
+      if(row.expires_at&&Date.parse(row.expires_at)<=now)return false;
+      var pid=String(row.product_id||'')
+        .replace(/^com\.paymentstraininghub\.app\./,'').replace(/\.renewal$/,'');
+      return pid==='integrated'||pid==='all-in-one';
+    });
+  });
+}
 function start(){
-  fetch('lessons/'+id+'.html',{credentials:'same-origin',cache:'no-store'}).then(function(r){
-    if(!r.ok)throw new Error('lesson '+r.status);return r.text();
-  }).then(function(html){
+  show('Loading lesson','Access confirmed. Loading the fallback player.');
+  timedFetch('/lessons/'+id,{credentials:'same-origin',cache:'no-store'},10000)
+  .then(function(r){if(!r.ok)throw new Error('lesson '+r.status);return r.text();})
+  .then(function(html){
     var doc=new DOMParser().parseFromString(html,'text/html');
-    var title=(doc.querySelector('h1')||{}).textContent||doc.title.replace(/\s*\|\s*Payments Training Hub\s*$/,'');
-    document.getElementById('title').textContent=title.trim();
-    document.title=title.trim()+' | Fallback player | Payments Training Hub';
+    var title=((doc.querySelector('h1')||{}).textContent||doc.title.replace(/\s*\|\s*Payments Training Hub\s*$/,'')).trim();
+    document.getElementById('title').textContent=title;
+    document.title=title+' | Fallback player | Payments Training Hub';
     var audio=doc.querySelector('audio[src],audio source[src]');
     var audioSrc=audio&&(audio.getAttribute('src')||'');
     if(!audioSrc)throw new Error('no lesson audio');
-    audioSrc=new URL(audioSrc,new URL('lessons/'+id+'.html',location.href)).href;
+    audioSrc=new URL(audioSrc,new URL('/lessons/'+id,location.href)).href;
     var player=document.getElementById('player');
     player.src=audioSrc;
     var beats=[].slice.call(doc.querySelectorAll('li.pf-beat')).map(function(li){
+      var clone=li.cloneNode(true);
+      clone.querySelectorAll('[hidden],[data-pf-now-playing],[data-pf-selected]').forEach(function(n){n.remove();});
+      var titleEl=clone.querySelector('.pf-beat-title');
+      var beatTitle=titleEl?titleEl.textContent.replace(/\s+/g,' ').trim():'';
+      if(titleEl)titleEl.remove();
+      var body=clone.textContent.replace(/\s+/g,' ').trim();
+      var text=beatTitle?(body?beatTitle+'. '+body:beatTitle):body;
       return{t0:parseFloat(li.getAttribute('data-t0'))||0,t1:parseFloat(li.getAttribute('data-t1'))||0,
-        text:(li.textContent||'').replace(/\s+/g,' ').trim()};
+        title:beatTitle,body:body,text:text};
     }).filter(function(b){return b.text;});
     if(beats.length){
       var vtt='WEBVTT\n\n'+beats.map(function(b,i){
@@ -39,7 +139,7 @@ function start(){
       track.kind='captions';track.label='English';track.srclang='en';track.default=true;
       track.src=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
       player.appendChild(track);
-      var box=document.getElementById('beats');
+      var box=document.getElementById('beats');box.innerHTML='';
       beats.forEach(function(b){
         var btn=document.createElement('button');btn.type='button';btn.className='beat';
         btn.dataset.t0=b.t0;
@@ -49,38 +149,76 @@ function start(){
         box.appendChild(btn);
       });
       document.getElementById('transcriptCard').hidden=false;
-      player.addEventListener('timeupdate',function(){
-        var cur=null;
-        box.querySelectorAll('.beat').forEach(function(el){
-          var on=player.currentTime>=parseFloat(el.dataset.t0);
-          if(on)cur=el;el.removeAttribute('aria-current');
+      var stageTitle=document.getElementById('stageTitle'),
+          stageText=document.getElementById('stageText'),
+          captionLine=document.getElementById('captionLine');
+      function syncBeat(){
+        var cur=null,curBeat=beats[0];
+        box.querySelectorAll('.beat').forEach(function(el,i){
+          if(player.currentTime>=parseFloat(el.dataset.t0)){cur=el;curBeat=beats[i];}
+          el.removeAttribute('aria-current');
         });
         if(cur)cur.setAttribute('aria-current','true');
-      });
+        if(curBeat){
+          stageTitle.textContent=curBeat.title||title;
+          stageText.textContent=curBeat.body||'';
+          captionLine.textContent=curBeat.text;
+        }
+      }
+      player.addEventListener('timeupdate',syncBeat);
+      player.addEventListener('seeked',syncBeat);
+      syncBeat();
     }
     var mp4=(html.match(/https:\/\/paymentforge-videos\.pages\.dev\/[A-Za-z0-9._\/-]+\.mp4/)||[])[0];
     if(mp4){
-      var d=document.getElementById('diagram');d.src=mp4;d.style.display='block';
+      var d=document.getElementById('diagram');d.src=mp4;
+      /* Portrait infographic MP4s render tiny and unreadable in a
+         landscape stage: only show landscape diagrams. */
+      d.addEventListener('loadedmetadata',function(){
+        if(d.videoWidth>=d.videoHeight)d.style.display='block';
+      });
       player.addEventListener('play',function(){d.play().catch(function(){});});
+      player.addEventListener('seeked',function(){try{d.currentTime=player.currentTime;}catch(e){}});
       player.addEventListener('pause',function(){d.pause();});
       player.addEventListener('ratechange',function(){d.playbackRate=player.playbackRate;});
     }
     gate.hidden=true;
     document.getElementById('playerCard').hidden=false;
-  }).catch(function(){deny('We could not load this lesson in the fallback player. Please sign in again or contact support from the course page.');});
+  }).catch(function(){
+    show('Lesson could not load',
+      'We could not load this lesson in the fallback player. Check your connection and try again, or open the normal lesson page.',
+      {retry:true});
+  });
 }
-var waits=0;
-(function auth(){
-  if(typeof paGateState!=='function'){
-    if(++waits>100){deny('Sign-in check is unavailable. Please sign in and try again.');return;}
-    setTimeout(auth,50);return;
+function run(){
+  if(!/^ch\d+s\d+$/.test(id)){
+    show('Lesson link incomplete','This fallback link is missing a valid lesson. Open it from your course lesson.',{course:true});
+    return;
   }
-  paGateState().then(function(st){
-    var ok=st&&(st.isAdmin||(st.owned&&(st.owned.integrated||st.owned['all-in-one']))||
-      (typeof paGateCanRead==='function'&&paGateCanRead(id,st)));
-    if(!st||!st.signedIn){deny('Please sign in with your course account to use the fallback player.');return;}
-    if(!ok){deny('This lesson is included with Integrated course access. Your account does not show that access.');return;}
+  show('Checking your access','Please wait while we verify your Integrated course access.');
+  var session=storedSession();
+  if(!session){
+    show('Sign in to watch','Please sign in with your course account to use the fallback player. You will come back to this lesson after signing in.',{signIn:true});
+    return;
+  }
+  var payload=jwtPayload(session.access_token)||{};
+  var expired=payload.exp&&payload.exp*1000<=Date.now()+30000;
+  var ready=expired?refresh(session):Promise.resolve(session);
+  ready.then(checkPurchases).then(function(ok){
+    if(!ok){
+      show('Integrated access needed',
+        'This lesson is included with Integrated course access. Your signed-in account does not show that access. Sign in with the account you bought with, or view the Integrated Course.',
+        {signIn:true,course:true});
+      return;
+    }
     start();
-  }).catch(function(){deny('Sign-in check failed. Please sign in and try again.');});
-})();
+  }).catch(function(err){
+    if(expired||(err&&/^auth /.test(String(err.message||'')))){
+      show('Sign in again','Your sign-in session has expired. Please sign in again and you will come back to this lesson.',{signIn:true});
+    }else{
+      show('Access check failed','We could not verify your access just now. Check your connection and try again.',{retry:true,signIn:true});
+    }
+  });
+}
+run();
 })();
