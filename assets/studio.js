@@ -2306,7 +2306,7 @@ function goChapterContents(chid){
     var beatBtns=[];
     beats.forEach(function(b,i){
       var btn=el('button','pfu-beat');btn.type='button';btn.dataset.t=b.t;
-      var cb=document.createElement('input');cb.type='checkbox';cb.disabled=true;cb.name='lesson-complete';cb.setAttribute('aria-label','Lesson complete');
+      var cb=document.createElement('input');cb.type='checkbox';cb.disabled=true;
       cb.setAttribute('aria-label','Point '+(i+1)+' completed');
       var tx=el('span');tx.textContent=(i+1)+'. '+b.title;
       var dur=b.t1>b.t?Math.max(1,Math.round((b.t1-b.t)/60)):0;
@@ -2603,7 +2603,7 @@ el.classList.contains('studio-loading')||
  if(tabs&&!tabs.querySelector('.pf-dj-search-btn')){
   var sb=btn('pf-dj-search-btn','Search lesson',lucide('search'));
   var panel=document.createElement('div');panel.className='pf-dj-search';panel.hidden=true;
-  panel.innerHTML='<div class="pf-dj-search-head"><input id="pf-course-search" name="course-search" type="search" aria-label="Search course content" placeholder="Search course content"><button type="button" class="pf-dj-search-go" aria-label="Search">'+lucide('search')+'</button><button type="button" class="pf-dj-search-close" aria-label="Close search">&times;</button></div><div class="pf-dj-search-start"><h2>Start a new search</h2><p>To find captions, lectures or resources</p></div><div class="pf-dj-search-results"></div>';
+  panel.innerHTML='<div class="pf-dj-search-head"><input type="search" aria-label="Search course content" placeholder="Search course content"><button type="button" class="pf-dj-search-go" aria-label="Search">'+lucide('search')+'</button><button type="button" class="pf-dj-search-close" aria-label="Close search">&times;</button></div><div class="pf-dj-search-start"><h2>Start a new search</h2><p>To find captions, lectures or resources</p></div><div class="pf-dj-search-results"></div>';
   tabs.insertBefore(sb,tabs.firstChild);tabs.insertAdjacentElement('afterend',panel);
   var inp=panel.querySelector('input'),out=panel.querySelector('.pf-dj-search-results');
   panel.querySelector('.pf-dj-search-close').addEventListener('click',function(){panel.hidden=true;var pn=root.querySelector('.pf-dj-panels');if(pn)pn.hidden=false;sb.classList.remove('pfu-tab-on');sb.focus();});
@@ -2713,39 +2713,21 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* SCENE sole owner 20261219player11, transform-free: CSS inset/100%
-    fills the canvas; JS never sets transform, fixed stage size or
-    scale. It only guarantees one active scene, one active beat frame,
-    and clears any stale inline fit styles. No container units, so
-    Windows Chromium transform/GPU paint or zero-height container
-    resolution cannot blank the visual. Writes happen only on change,
-    never on a timer, so no repaint churn. */
- function ensureScene(){
+ /* Sole transform owner is CSS container scaling of fixed 980x500
+    stage. JS only falls back for browsers without container units,
+    using fixed stage dimensions, never scrollHeight/scrollWidth. */
+ function fitScene(){
+  if(window.CSS&&CSS.supports&&CSS.supports('width','1cqw'))return;
   var canvas2=root.querySelector('.studio-canvas');
-  if(!canvas2)return;
-  var scenes=canvas2.querySelectorAll('.studio-scene-vis');
-  if(!scenes.length)return;
-  root.classList.remove('pa-studio-rest');
-  canvas2.querySelectorAll('.pf-scene-fallback').forEach(function(el){el.remove();});
-  var active=null;
-  scenes.forEach(function(vis){
-   if(vis.classList.contains('active')&&!active)active=vis;
-   else if(vis!==active)vis.classList.remove('active');});
-  if(!active){active=scenes[0];active.classList.add('active');}
-  scenes.forEach(function(vis){
-   ['transform','transform-origin','width','height','left','top','aspect-ratio','margin','max-height'].forEach(function(p){
-    if(vis.style.getPropertyValue(p))vis.style.removeProperty(p);});
-   if(vis.style.getPropertyValue('visibility')!=='visible')vis.style.setProperty('visibility','visible','important');
-   if(vis.style.getPropertyValue('opacity')!=='1')vis.style.setProperty('opacity','1','important');
-  });
-  var frames=active.querySelectorAll('.beat-frame');
-  if(frames.length){
-   var activeFrame=null;
-   frames.forEach(function(f){
-    if(f.classList.contains('active')&&!activeFrame)activeFrame=f;
-    else if(f!==activeFrame)f.classList.remove('active');});
-   if(!activeFrame)frames[0].classList.add('active');
-  }
+  var vis=canvas2?canvas2.querySelector('.studio-scene-vis.active')||canvas2.querySelector('.studio-scene-vis'):null;
+  if(!canvas2||!vis)return;
+  var cw=canvas2.clientWidth,ch=canvas2.clientHeight;if(!cw||!ch)return;
+  var vw=980,vh=500,scale=Math.min(cw/vw,ch/vh);
+  var x=(cw-vw*scale)/2,y=(ch-vh*scale)/2;
+  vis.style.setProperty('left','0','important');vis.style.setProperty('top','0','important');
+  vis.style.setProperty('margin','0','important');vis.style.setProperty('max-height','none','important');
+  vis.style.setProperty('transform-origin','0 0','important');
+  vis.style.setProperty('transform','translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')','important');
  }
  function rowWindow(){
   var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');if(!vis)return;
@@ -2755,20 +2737,17 @@ el.classList.contains('studio-loading')||
   var start=Math.max(0,Math.min(cur-2,rows.length-5));
   rows.forEach(function(r,i){r.classList.toggle('pf-row-window-hide',i<start||i>=start+5)});
  }
- window.addEventListener('resize',ensureScene);
- function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){ensureScene();rowWindow();},ms);});}
+ window.addEventListener('resize',fitScene);
+ function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){fitScene();rowWindow();},ms);});}
  document.addEventListener('fullscreenchange',refit);
  new MutationObserver(function(){if(player.classList.contains('pf-pseudo-fullscreen'))refit();}).observe(player,{attributes:true,attributeFilter:['class']});
- setInterval(rowWindow,700);ensureScene();rowWindow();requestAnimationFrame(function(){ensureScene();rowWindow();});window.addEventListener('load',refit);document.addEventListener('visibilitychange',function(){if(!document.hidden)refit();});if(audio)audio.addEventListener('play',refit);
- /* Need help docked in sidebar flow: never covers card text. */
- function dockHelp(){var pill=document.getElementById('pf-support-float');var side=document.querySelector('.pfu-sidebar');if(pill&&side&&pill.parentElement!==side){pill.classList.add('pf-help-in-sidebar');side.appendChild(pill);}}
- setInterval(dockHelp,800);dockHelp();
+ setInterval(function(){fitScene();rowWindow();},700);fitScene();rowWindow();
  /* fullscreen button: sole owner, centred stage, one Close */
  if(fsB){var freshF=fsB.cloneNode(true);freshF.removeAttribute('onclick');
   fsB.replaceWith(freshF);fsB=freshF;
   fsB.addEventListener('click',function(ev){ev.stopPropagation();
    if(window.studioFullscreen)window.studioFullscreen(id);
-   setTimeout(ensureScene,120);setTimeout(ensureScene,650);});}
+   setTimeout(fitScene,120);setTimeout(fitScene,650);});}
  /* NEW centre back/play/forward: visible paused/tap/hover, hide 2s playing */
  var centre=document.createElement('div');centre.className='pf-dj-centre';
  function cbtn(label,html){var b=btn('pf-dj-cbtn',label,html);centre.appendChild(b);return b;}
