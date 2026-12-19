@@ -32,13 +32,13 @@
    only for success states. Layout, type scale, spacing, radius, and
    shadows are unchanged from v2; this revision is colour only.
    ========================================================================== */
-/* Inter: single owner is the Google Fonts @import in studio.css
-   (CSP style-src fonts.googleapis.com, font-src fonts.gstatic.com in
-   _headers). No @font-face here: assets/fonts/inter.woff2 does not
-   exist in the repo, so the old rule only produced a 404. Pages
-   without studio.css fall back to system-ui with no console error.
-   Revisit only by shipping a real self-hosted file and deleting the
-   studio.css @import in the same change. */
+/* 19 Nov 2026: Inter is self-hosted (assets/fonts/inter.woff2, variable
+   font, weight axis 100-900). The body rule below has always declared
+   Inter first, but no @font-face ever loaded it and the CSP (font-src
+   'self') blocks Google Fonts, so every device fell back to system-ui.
+   That is why the type looked generic. One variable file covers all
+   weights; font-display:swap keeps text visible while it loads. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format('woff2')}
 :root{
   --pf-navy:#0D1C38;
   --pf-royal:#173F8C;
@@ -415,12 +415,12 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
    on the diagram content and varied page to page. */
 .studio{border-radius:var(--pf-radius);overflow:hidden;box-shadow:var(--pf-shadow);background:var(--pf-surface);margin:20px 0}
 .player{background:var(--pf-surface);border:1px solid var(--pf-line);border-radius:var(--pf-radius);overflow:hidden}
-
+.studio-canvas{position:relative;background:#0B1F3D;aspect-ratio:auto;min-height:0;height:auto;display:flex;align-items:center;justify-content:center;padding:18px 18px 100px 18px;min-width:0;overflow:hidden}
 /* Hide the empty canvas box until the lesson first plays (17 Nov 2026). */
-
-
-
-
+.studio.pa-studio-rest .studio-canvas{display:none}
+.studio-scene-vis{display:none;flex:1;min-width:0}
+.studio-scene-vis.active{display:block}
+.studio-canvas svg.flow-mobile{display:none}
 /* Beat frames cross-fade (Nov 2026, blackout fix): all frames stack in one
    grid cell and cross-fade by opacity, so the outgoing diagram is still
    visible while the incoming one fades in. The old display:none swap
@@ -430,16 +430,16 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
    payment dot travels from the previous actor to the current one. */
 .beat-frames{display:grid;width:100%}
 .beat-frame{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;pointer-events:none}
-
+.beat-frame.active{opacity:1;visibility:visible;transition:opacity .45s ease;pointer-events:auto}
 .beat-frame .bf-done{opacity:.75;transition:opacity .45s ease}
 .beat-frame .bf-dim{opacity:.5;transition:opacity .45s ease}
-
+.beat-frame .bf-now{opacity:1}
 .beat-frame .bf-now rect{transition:stroke .45s ease,fill .45s ease}
 .bf-paydot{animation:bf-dot-travel .9s ease-out .15s both}
 @keyframes bf-dot-travel{from{opacity:0;transform:translate(var(--dx,0px),var(--dy,0px))}to{opacity:1;transform:translate(0,0)}}
 .bf-paydot .bf-pulse{transform-box:fill-box;transform-origin:center;animation:bf-pulse 2.4s ease-out 1.1s infinite}
 @keyframes bf-pulse{0%{transform:scale(.6);opacity:.7}70%{transform:scale(2.4);opacity:0}100%{transform:scale(2.4);opacity:0}}
-
+.studio-canvas svg,.diagram svg,.visual-sample2 svg{width:100%;height:auto;display:block}
 /* The large play overlay was removed (Nov 2026): it sat at the bottom of
    the canvas and overlapped the caption text. Play is now via the
    control-bar play button only, matching Coursera. */
@@ -499,8 +499,8 @@ body:has(.lesson-page) .header-inner{max-width:1906px}
 .studio-noscript a{color:var(--pf-royal-dark);font-weight:700}
 .studio-note{color:var(--pf-muted);font-size:12px;margin-top:12px}
 /* Diagram highlight: palette royal, not the old light-teal/sky-blue. */
-
-
+.studio-canvas .node-active rect{stroke:var(--pf-royal) !important;stroke-width:3 !important}
+.studio-canvas path.conn-active,.studio-canvas line.conn-active,.studio-canvas .conn-active line,.studio-canvas .conn-active path{stroke:var(--pf-royal) !important;stroke-width:3 !important}
 .studio-canvas .beat-off{opacity:.55}
 .studio-canvas .beat-on{opacity:1}
 .studio-canvas .beat-past{opacity:.68}
@@ -2347,8 +2347,8 @@ main:has(> .pf-card > h1):has(.pf-row-agenda) .pf-thumb{display:none !important;
    viewport at every width. Locked lessons stay gate-hidden. */
 body .lesson-main > .studio:not([data-pa-gate-hidden]){display:block !important;}
 body .lesson-main .studio:not([data-pa-gate-hidden]) > .player{display:block !important;}
-
-
+body .lesson-main .studio:not([data-pa-gate-hidden]) .studio-canvas{display:flex !important;}
+body .lesson-main .studio:not([data-pa-gate-hidden]) .studio-scene-vis.active{display:block !important;}
 @media(max-width:960px){
   .lesson-shell > .lesson-main{order:-1 !important;}
   .lesson-shell > .course-rail{order:2 !important;}
@@ -2374,7 +2374,7 @@ body .lesson-main .studio .studio-audio-actions{margin:8px 16px 12px;font-size:1
   .lesson-shell > .lesson-main{order:0 !important;grid-column:2;display:block !important;}
 }
 body .lesson-main .studio-canvas:has(.explorer-table){align-items:flex-start;}
-
+body .lesson-main .studio-canvas .studio-scene-vis.active{flex:1 1 auto;width:100%;min-width:0;}
 body .lesson-main .studio-canvas .explorer-table{width:100%;table-layout:fixed;margin:0;font-size:15px;line-height:1.5;background:#fff;color:#111827;border-radius:8px;overflow:hidden;}
 body .lesson-main .studio-canvas .explorer-table th,
 body .lesson-main .studio-canvas .explorer-table td{padding:12px 14px;overflow-wrap:anywhere;}
@@ -2396,10 +2396,11 @@ html.pf-dark body .lesson-main .studio-canvas .explorer-table td{border-color:#3
    flex siblings of the scene inside the canvas and shrink table
    scenes to min-content width. Wrap the canvas and give scene,
    caption and actions each a full row. CSS only. */
-
-
+body .lesson-main .studio-canvas{flex-wrap:wrap;align-content:flex-start;}
+body .lesson-main .studio-canvas .studio-scene-vis.active{flex:1 1 100%;width:100%;max-width:100%;min-width:0;}
 body .lesson-main .studio-canvas .studio-audio-actions{flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
-
+body .lesson-main .studio-canvas .beat-frames,
+body .lesson-main .studio-canvas svg{width:100%;max-width:100%;}
 
 /* Integrator fixes (8 Dec 2026): non-studio lessons and chapter pages
    keep their content, captions toggle works, dark-mode contrast. */
@@ -2508,6 +2509,7 @@ html.pf-dark body :is(.quiz-opt.correct,.ic-quiz-opt.ic-quiz-correct,.simA-node.
 html.pf-dark body :is(.quiz-opt.correct,.simA-ok) :is(span,b,strong,p){color:#BBF7D0 !important;}
 .pf-fb.warn{background:#FEF3C7 !important;color:#713F12 !important;}
 html.pf-dark body .pf-fb.warn{background:#451A03 !important;color:#FDE68A !important;}
+.studio-canvas .beat-off,.beat-frame .bf-dim{opacity:.82 !important;}
 .studio-canvas .beat-past,.beat-frame .bf-done{opacity:.9 !important;}
 .studio-note,.xml-caption{color:#334155 !important;}
 html.pf-dark body :is(.studio-note,.xml-caption){color:#CBD5E1 !important;}
@@ -3283,8 +3285,8 @@ body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child
    the current beat rows show while playing, so visuals match audio. */
 body .lesson-main .studio{max-width:100%;overflow:hidden}
 body .lesson-main .studio .player{max-width:100%;overflow:hidden}
-
-
+body .lesson-main .studio-canvas .studio-scene-vis{max-height:none!important;min-width:0}
+body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:none!important;height:auto}
 body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}
 /* Caption contrast lock (15 Dec 2026 screenshot): cream caption card
    inside navy canvas had near-white text from the navy blanket rule
@@ -3346,14 +3348,14 @@ html.pf-dark .pfu-beat small{color:#94A3B8}
 .pfu-side-res{display:block;padding:14px 16px;color:#5624D0;font-weight:700;text-decoration:none}
 html.pf-dark .pfu-side-res{color:#C4B5FD}
 /* Player stage: always landscape 16:9, never vertical, no inner scroll */
-
-
-
-
-
-
-
-
+body.pf-udemy-v4 .studio-scene-vis{position:absolute!important;left:0;top:0;width:980px!important;max-width:none!important;overflow:hidden!important;transform-origin:0 0;background:linear-gradient(160deg,#0B1F3D,#071426);color:#E5EDF7;padding:26px 34px;box-sizing:border-box}
+body.pf-udemy-v4 .studio-scene-vis svg{width:100%!important;height:auto!important;display:block}
+body.pf-udemy-v4 .studio-scene-vis .xml-panel,body.pf-udemy-v4 .studio-scene-vis .xml-caption{display:none!important}
+body.pf-udemy-v4 .studio-scene-vis table{width:100%;border-collapse:collapse;font-size:17px}
+body.pf-udemy-v4 .studio-scene-vis th{background:#14365E!important;color:#fff!important;text-align:left;padding:10px 12px}
+body.pf-udemy-v4 .studio-scene-vis td{background:rgba(255,255,255,.06)!important;color:#E5EDF7!important;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.14);vertical-align:top}
+body.pf-udemy-v4 .studio-scene-vis tr.field-active td,body.pf-udemy-v4 .studio-scene-vis tr.beat-current td{background:#FEF3C7!important;color:#111827!important}
+body.pf-udemy-v4 .studio-scene-vis tr.pfu-row-hidden{display:none!important}
 body.pf-udemy-v4 .studio-play-overlay{position:absolute!important;inset:0!important;z-index:40!important;background:transparent!important;border:0!important;cursor:pointer;display:grid!important;place-items:center!important}
 body.pf-udemy-v4 .studio-play-circle{width:76px;height:76px;border-radius:50%;background:rgba(28,29,31,.85);border:2px solid rgba(255,255,255,.85);display:grid;place-items:center}
 body.pf-udemy-v4 .studio-play-label{display:none!important}
@@ -3419,21 +3421,21 @@ html body.pf-udemy-v4 .lesson-main .pfu-layout .pfu-maincol .studio>.pfu-overvie
 
 
 body.pf-udemy-v4 .pf-float-audio{display:none!important}
-
+body.pf-udemy-v4 .studio-scene-vis>svg:nth-of-type(2){display:none!important}
 @media(max-width:640px){}
 
 
+body.pf-udemy-v4 .studio-scene-vis .beat-current{opacity:1!important;filter:drop-shadow(0 0 6px rgba(255,190,60,.9))}
+body.pf-udemy-v4 .studio-scene-vis tr.beat-current{background:rgba(255,190,60,.18)!important}
 
 
+body.pf-udemy-v4 .studio-scene-vis{padding:0!important}
+body.pf-udemy-v4 .studio-scene-vis>svg.flow-desktop{width:100%!important;height:100%!important;max-height:100%!important;display:block}
+body.pf-udemy-v4 .studio-scene-vis>.flow-mobile{display:none!important}
 
-
-
-
-
-
-
-
-
+body.pf-udemy-v4 .studio-scene-vis .beat-frames,body.pf-udemy-v4 .studio-scene-vis .beat-frame{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+body.pf-udemy-v4 .studio-scene-vis .beat-frame svg.flow-desktop{width:100%!important;height:100%!important;max-height:100%!important;display:block}
+body.pf-udemy-v4 .studio-scene-vis .flow-mobile{display:none!important}
 
 
 @media(max-width:640px){}
@@ -3454,11 +3456,12 @@ body.pf-udemy-v4 .studio-play-circle{margin:auto!important}
 body.pf-udemy-v4 .studio-play-overlay{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
 body.pf-udemy-v4 .studio-play-label{display:none!important}
 body.pf-udemy-v4 .pf-float-audio{display:none!important}
+@media(max-width:640px){body.pf-udemy-v4 .studio-scene-vis table{font-size:18px!important}body.pf-udemy-v4 .studio-scene-vis th,body.pf-udemy-v4 .studio-scene-vis td{padding:10px 12px!important}}
 
 
-
-
-
+body.pf-udemy-v4 .studio-scene-vis,body.pf-udemy-v4 .beat-frames,body.pf-udemy-v4 .beat-frame{opacity:1!important;filter:none!important}
+body.pf-udemy-v4 .bf-dim{opacity:.38!important}
+body.pf-udemy-v4 .studio-scene-vis svg{opacity:1!important}
 
 
 body.pf-udemy-v4 .player.pfu-playing .studio-play-overlay{display:none!important}
@@ -3469,14 +3472,14 @@ body.pf-udemy-v4 .studio-play-overlay{position:absolute!important;inset:0!import
 body.pf-udemy-v4 .studio-play-circle{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:76px!important;height:76px!important;aspect-ratio:1/1!important;margin:0!important;padding:0!important;transform:none!important;display:grid!important;place-items:center!important}
 
 
-
-
-
+body.pf-udemy-v4 .studio-scene-vis table{background:#FFF8E6!important;color:#0B1B30!important}
+body.pf-udemy-v4 .studio-scene-vis th{background:#0B1B30!important;color:#fff!important}
+body.pf-udemy-v4 .studio-scene-vis td{background:#FFF8E6!important;color:#0B1B30!important;border-color:#D8C98A!important}
 
 /* PLAYER UDEMY V19 ALL25: definitive centre circle, scene fill, caption clamp, no popups on lessons */
 body.pf-udemy-v4 .studio-play-overlay{position:absolute!important;inset:0!important}
 body.pf-udemy-v4 .studio-play-circle{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
-
+body.pf-udemy-v4 .studio-scene-vis.active{width:980px!important;min-height:500px!important;background:#0B1B30!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
 body.pf-udemy-v4 .pf-aio-popup,body.pf-udemy-v4 .pf-free-dialog,body.pf-udemy-v4 [class*="aio-popup"],body.pf-udemy-v4 [id*="free-lessons-dialog"]{display:none!important}
 
 
@@ -3501,9 +3504,12 @@ body.pf-udemy-v4 .studio-error{display:none!important}
 body.pf-udemy-v4 .studio-loading,body.pf-udemy-v4 .studio-error{display:none!important}
 
 body.pf-udemy-v4 .pf-float-audio,body.pf-udemy-v4 .studio-play-overlay,body.pf-udemy-v4 .studio-play-circle{display:none!important}
+body.pf-udemy-v4 .bf-dim{opacity:.12!important}
 
+body.pf-udemy-v4 .bf-dim{opacity:.45!important}
+body.pf-udemy-v4 .studio-scene,body.pf-udemy-v4 .beat-frames{opacity:1!important}
 
-
+body.pf-udemy-v4 .bf-dim{opacity:.85!important}
 body.pf-udemy-v4 .beat-frames *,body.pf-udemy-v4 .studio-scene *{text-shadow:none!important}
 
 
@@ -3518,9 +3524,9 @@ html.pf-dark body.pf-udemy-v4{--dj-surface:#0B1220;--dj-surface2:#111827;--dj-in
 body.pf-udemy-v4 .pfu-dots{display:none!important}
 body.pf-udemy-v4 .pfu-layout{max-width:none;margin:0;padding:0;gap:0;align-items:start;grid-template-columns:minmax(0,1fr) 400px}
 body.pf-udemy-v4 .pfu-layout.pfu-sidebar-closed{grid-template-columns:minmax(0,1fr)}
-
-
-
+body .lesson-main .player{width:100%!important;aspect-ratio:49/25!important;max-height:none!important;background:#EEF3FB!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;position:relative!important;overflow:hidden!important}
+body.pf-udemy-v4 .lesson-main .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;background:#EEF3FB!important;border:0!important;outline:0!important;box-shadow:none!important;overflow:hidden!important}
+body.pf-udemy-v4 .studio-scene-vis{pointer-events:none!important;border:0!important;outline:0!important;box-shadow:none!important}
 body.pf-udemy-v4 .studio-play-overlay{display:none!important}
 body.pf-udemy-v4 .player .playerbar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;z-index:90!important;padding:26px 10px 4px!important;background:linear-gradient(to top,rgba(0,0,0,.97) 0%,rgba(0,0,0,.94) 72%,rgba(0,0,0,.72) 100%)!important;box-sizing:border-box;opacity:1;transition:opacity .2s;border:0!important;outline:0!important;box-shadow:none!important}
 body.pf-udemy-v4 .player.pfu-hide-controls .playerbar{opacity:0!important;pointer-events:none!important}
@@ -3555,10 +3561,10 @@ body.pf-udemy-v4 .studio-progress input[type=range]::-webkit-slider-thumb{-webki
 body.pf-udemy-v4 .studio-progress:hover input[type=range]::-webkit-slider-thumb{transform:scale(1.25)}
 body.pf-udemy-v4 .studio-progress input[type=range]::-moz-range-track{background:transparent}
 body.pf-udemy-v4 .studio-progress input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.55)}
-
+body.pf-udemy-v4 .studio-scene-vis{position:absolute!important;left:0!important;top:0!important;width:980px!important;transform-origin:0 0!important;background:#EEF3FB!important}
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen{width:100dvw!important;height:100dvh!important;max-width:none!important;aspect-ratio:auto!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;z-index:9999!important;transform:none!important}
-
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .studio-canvas,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas{position:relative!important;inset:auto!important;width:min(100dvw,177.78dvh)!important;height:min(100dvh,56.25dvw)!important;flex:0 0 auto!important;transform:none!important}
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .playerbar,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .playerbar{left:50%!important;right:auto!important;bottom:calc((100dvh - min(100dvh,56.25dvw))/2)!important;transform:translateX(-50%);width:min(100dvw,177.78dvh)!important}
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-close,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-close{display:block}
 body.pf-udemy-v4 .pfu-topbar{background:#1C1D1F!important;color:#fff!important}
@@ -3611,15 +3617,15 @@ html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen,html body.pf-udemy
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-close,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-close{top:max(14px,env(safe-area-inset-top))!important;right:max(14px,env(safe-area-inset-right))!important;display:block!important;z-index:120!important}
 
 /* NEW captions + fit + fullscreen bar sole definitions */
-
-
-
+body.pf-udemy-v4 .lesson-main .player,body.pf-udemy-v4 .studio-canvas,body.pf-udemy-v4 .studio-scene-vis{background:#EEF3FB!important}
+body.pf-udemy-v4 .pf-dj-caption{display:none!important;position:absolute!important;left:8px!important;right:8px!important;width:auto!important;transform:none!important;bottom:62px!important;max-height:76px!important;overflow-y:auto!important;white-space:normal!important;background:rgba(0,0,0,.72)!important;color:#fff!important;font-size:11px;line-height:1.35!important;padding:5px 56px 5px 8px!important;border-radius:4px!important;text-align:left!important;z-index:95!important;box-sizing:border-box!important;pointer-events:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;visibility:visible!important;opacity:1!important}
+body.pf-udemy-v4 .player.pf-dj-cap-on .pf-dj-caption{display:block!important}
 body.pf-udemy-v4 .pf-dj-caption-text{display:block!important;font-size:inherit!important;line-height:1.3!important;color:#fff!important}
 body.pf-udemy-v4 .pf-dj-cap-size{position:absolute!important;top:4px!important;width:22px!important;height:18px!important;min-width:0!important;min-height:0!important;padding:2px!important;margin:0!important;font-size:11px!important;line-height:1!important;border:1px solid rgba(255,255,255,.65);border-radius:3px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;pointer-events:auto}
 body.pf-udemy-v4 .pf-dj-cap-size svg{width:12px!important;height:12px!important;display:block;margin:auto}
 body.pf-udemy-v4 .pf-dj-cap-size:nth-of-type(1){right:30px!important}
 body.pf-udemy-v4 .pf-dj-cap-size:nth-of-type(2){right:4px!important}
-
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-caption,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-caption{left:calc((100dvw - min(100dvw,177.78dvh))/2 + 8px)!important;right:calc((100dvw - min(100dvw,177.78dvh))/2 + 8px)!important;bottom:max(62px,calc((100dvh - min(100dvh,56.25dvw))/2 - 84px))!important;max-height:76px!important;z-index:130!important}
 body.pf-udemy-v4 .pfu-layout{margin-top:0!important;padding-top:0!important}
 body.pf-udemy-v4 .lesson-main{padding-top:0!important;margin-top:0!important}
 
@@ -3647,7 +3653,7 @@ body.pf-udemy-v4 .pf-dj-panel a.fw-tool-link{color:#fff!important;background:#00
 
 /* Fullscreen simple: same player centred, contained, no page leak */
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen{position:fixed!important;inset:0!important;width:100dvw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;background:#000!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;z-index:2147483000!important;transform:none!important}
-
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .studio-canvas,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas{position:relative!important;inset:auto!important;width:min(100dvw,177.78dvh)!important;height:min(100dvh,56.25dvw)!important;margin:auto!important;flex:0 0 auto!important;overflow:hidden!important;transform:none!important}
 body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pfu-topbar,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pfu-sidebar,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pfu-tabs,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pf-dj-panels,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pf-dj-search,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) .pf-help-pill-z,body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) [class*="help-pill"],body.pf-udemy-v4:has(.player.pf-pseudo-fullscreen) #pfDrawer{display:none!important}
 body.pf-udemy-v4 .pf-dj-search{position:relative!important;z-index:60!important;width:100%!important;box-sizing:border-box!important}
 body.pf-udemy-v4 .pf-dj-search-results{max-height:320px;overflow-y:auto}
@@ -3664,7 +3670,7 @@ body.pf-udemy-v4 .pf-dj-search-start h2{font-size:30px;margin:0 0 8px;color:var(
 body.pf-udemy-v4 .pf-dj-search-start p{font-size:17px;margin:0;color:var(--dj-muted)}
 body.pf-udemy-v4 .pf-dj-panels[hidden]{display:none!important}
 
-
+body .lesson-main .studio .studio-scene-vis{position:absolute!important;left:0!important;top:0!important;width:980px!important;transform-origin:0 0!important;overflow:hidden!important}
 body .lesson-main .studio .player{overflow:hidden!important}
 
 /* NEW free-lessons player sole styles */
@@ -3681,17 +3687,17 @@ body .lesson-main .studio .player{overflow:hidden!important}
 .pf-dj-free:fullscreen video,.pf-dj-free-pseudo video{width:min(100dvw,177.78dvh)!important;height:min(100dvh,56.25dvw)!important}
 .pf-dj-free-close{position:absolute;right:14px;top:14px;z-index:99;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}
 
-
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .studio-canvas,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .studio-canvas{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important}
 
 /* NEW sole: steps contrast, table scene, controls fit, search, fs leak, next */
-
-
-
-
-
-
-
-
+body.pf-udemy-v4 .studio-scene-vis .bf-dim,body.pf-udemy-v4 .studio-scene-vis .beat-off,body.pf-udemy-v4 .studio-scene-vis .beat-past{opacity:1!important;visibility:visible!important}
+body.pf-udemy-v4 .studio-scene-vis .bf-dim text,body.pf-udemy-v4 .studio-scene-vis .beat-off text{fill:#D7E3F4!important}
+body.pf-udemy-v4 .studio-scene-vis .bf-dim rect,body.pf-udemy-v4 .studio-scene-vis .beat-off rect{fill:#122B4D!important;stroke:#4A6FA5!important}
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table{width:100%!important;height:100%!important;table-layout:fixed!important;border-collapse:collapse!important;background:#0B1B30!important;font-size:15px!important;line-height:1.4!important}
+html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody tr{display:table-row!important;opacity:1!important;visibility:visible!important}html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody td{display:table-cell!important}html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody tr.pf-row-window-hide{display:none!important}
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table th{background:#122B4D!important;color:#fff!important;padding:10px 14px!important;text-align:left!important}
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table td{background:#F8FAFC!important;color:#111827!important;padding:9px 14px!important;overflow-wrap:anywhere!important;white-space:normal!important;vertical-align:middle!important}
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.beat-current td,body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}
 body.pf-udemy-v4 .player .playerbar{transform:none!important;zoom:1!important}
 body.pf-udemy-v4 .ctrl-row{flex-wrap:nowrap!important;overflow:hidden!important;width:100%!important;box-sizing:border-box!important}
 body.pf-udemy-v4 .ctrl-row>*{flex:0 1 auto!important;min-width:0!important}
@@ -3717,7 +3723,7 @@ body.pf-udemy-v4 .pfu-tabs .pf-dj-next svg{width:18px!important;height:18px!impo
 body.pf-udemy-v4 .pf-dj-next-side{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:calc(100% - 24px)!important;margin:12px!important;background:#A435F0!important;color:#fff!important;border:0!important;border-radius:4px!important;padding:12px 16px!important;font-size:13px!important;font-weight:800!important;letter-spacing:.06em!important;cursor:pointer!important;box-sizing:border-box!important}
 body.pf-udemy-v4 .pf-dj-next-side svg{width:18px!important;height:18px!important}
 @media(max-width:640px){html body.pf-udemy-v4 .player .ctrl-row .ctrl-btn,html body.pf-udemy-v4 .player .ctrl-row .ctrl-settings-wrap{display:inline-flex!important;visibility:visible!important;opacity:1!important}}
-
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table thead{display:none!important}
 body.pf-udemy-v4 .pfu-tabs .pf-dj-search-btn{position:sticky!important;left:0!important;background:var(--dj-surface)!important;z-index:3!important;flex:0 0 auto!important}
 body.pf-udemy-v4 .pfu-tabs .pf-dj-next{position:sticky!important;right:0!important;z-index:3!important}
 @media(max-width:640px){body.pf-udemy-v4 .pfu-tabs{gap:14px!important}body.pf-udemy-v4 .pfu-tabs .pf-dj-next{padding:8px 10px!important;font-size:11px!important}}
@@ -3731,8 +3737,9 @@ body.pf-udemy-v4 .lesson-main{display:flex!important;flex-direction:column!impor
 body.pf-udemy-v4 .lesson-main>.studio{order:-2!important;width:100%!important}
 /* Janessa blank-visual fix: JS is sole transform owner. No container units. */
 body.pf-udemy-v4 .lesson-main .player{container-type:normal!important}
-
+body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis{position:absolute!important;left:0!important;top:0!important;width:980px!important;height:500px!important;aspect-ratio:49/25!important;margin:0!important;transform-origin:0 0!important;overflow:hidden!important;visibility:visible!important;opacity:1!important}
 html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .playerbar,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .playerbar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(100dvw,177.78dvh)!important;bottom:calc((100dvh - min(100dvh,56.25dvw)) / 2)!important}
+@media(min-width:901px){body.pf-udemy-v4 .pfu-maincol>.studio{width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}}
 body.pf-udemy-v4 .player .playerbar{background-color:#000!important}
 /* Lesson text: right column after course content, themed both modes */
 body.pf-udemy-v4 .pfu-sidebar .pf-dj-lesson-text{background:var(--dj-surface)!important;color:var(--dj-ink)!important;padding:20px 16px 24px!important;border-top:1px solid var(--dj-line)!important;box-sizing:border-box!important}
@@ -3753,7 +3760,7 @@ body.pf-udemy-v4 .pf-dj-nav-row .pf-dj-back-side{flex:1!important;display:flex!i
 body.pf-udemy-v4 .pf-dj-nav-row .pf-dj-next-side{flex:1!important;width:auto!important;margin:0!important}
 body.pf-udemy-v4 .pf-dj-back-side svg{width:18px!important;height:18px!important}
 @media(max-width:640px){body.pf-udemy-v4 .pfu-tabs .pf-dj-back{padding:8px 10px!important;font-size:11px!important}}
-
+@media(max-width:640px){body.pf-udemy-v4 .pf-dj-caption{left:8px!important;right:8px!important;bottom:58px!important;max-height:72px!important;line-height:1.35!important;padding:5px 56px 5px 8px!important}}
 body.pf-udemy-v4 .pf-dj-module-pill{display:inline-flex!important;align-items:center!important;font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:600!important;line-height:1.3!important;color:#1C1D1F!important;background:#EDE9FE!important;border:1px solid #C4B5FD!important;border-radius:999px!important;padding:4px 10px!important;margin:6px 0!important;width:auto!important;max-width:100%!important;box-sizing:border-box!important}
 body.pf-udemy-v4 .pfu-brand{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important}
 body.pf-udemy-v4 .pf-logo-mark{display:inline-flex!important;align-items:center!important;width:36px!important;height:36px!important}
@@ -3779,6 +3786,7 @@ body.pf-udemy-v4 .pf-dj-tr-para-on .pf-dj-tr-ts{color:var(--dj-ink)!important}
  body.pf-udemy-v4 .pf-dj-panel[data-pf-panel="Transcript"].pf-dj-tr-expanded{max-height:82dvh!important}
  body.pf-udemy-v4 .pf-dj-tr-bar{top:-8px!important;padding-top:14px!important}
  body.pf-udemy-v4 .pf-dj-tr-handle{display:block!important;position:absolute!important;top:4px!important;left:50%!important;transform:translateX(-50%)!important}
+ body.pf-udemy-v4 .pf-dj-caption{max-height:64px!important}
 }
 /* Fullscreen footer leak fix: nothing page-level paints in fullscreen */
 body.pf-udemy-v4.pf-dj-fs{overflow:hidden!important}
@@ -3810,28 +3818,30 @@ body.pf-udemy-v4 .pf-logo-mark{width:36px!important;height:36px!important}
 body.pf-udemy-v4 .pf-logo-mark svg{width:36px!important;height:36px!important}
 @media(max-width:760px){body.pf-udemy-v4{padding-bottom:170px!important}body.pf-udemy-v4 #pf-support-float{right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 24px)!important}}
 @media(max-width:760px){body.pf-udemy-v4 #pf-support-float{display:none!important}}
-/* PLAYER CENTRE/CAPTION/HELP superseded, see SCENE sole owner at file end: studio centred
+/* PLAYER CENTRE/CAPTION/HELP sole owner 20261219player10rollback7: studio centred
    in main column, beat SVG contained in 980x500 stage (never 551 tall
    clipping its caption), caption centred above controls, Need help
-   docked in sidebar flow never covering card text. Superseded by SCENE sole owner at file end. */
-
-
-
-
-
-
-
-
-
+   docked in sidebar flow never covering card text. JS fitScene remains
+   sole transform owner, non-zero scale: Janessa Windows fix preserved. */
+body.pf-udemy-v4 .pfu-maincol{display:flex!important;flex-direction:column!important;align-items:center!important}
+body.pf-udemy-v4 .pfu-maincol>.studio{width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}
+body.pf-udemy-v4 .studio-scene-vis.active{align-items:center!important;justify-content:center!important}
+body.pf-udemy-v4 .studio-scene-vis .beat-frames,body.pf-udemy-v4 .studio-scene-vis .beat-frame{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+body.pf-udemy-v4 .studio-scene-vis .beat-frame svg.flow-desktop,body.pf-udemy-v4 .studio-scene-vis>svg.flow-desktop{width:100%!important;height:100%!important;max-height:100%!important;display:block!important}
+body.pf-udemy-v4 .pf-dj-caption{left:50%!important;right:auto!important;width:min(920px,calc(100% - 16px))!important;transform:translateX(-50%)!important;bottom:78px!important}
+html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-caption,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-caption{transform:none!important}
+@media(max-width:640px){body.pf-udemy-v4 .pf-dj-caption{bottom:72px!important;width:calc(100% - 16px)!important}}
+body.pf-udemy-v4 #pf-support-float.pf-help-in-sidebar{position:sticky!important;left:auto!important;right:auto!important;bottom:12px!important;display:flex!important;width:fit-content!important;margin:12px 12px 12px auto!important;z-index:20!important}
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
    assets/studio.css. Supersedes stale pre-redesign locks: 58vh canvas
    height, beat-row hiding, .studio-caption colours (caption class is
    now .pf-dj-caption). Nothing may follow this block. */
-
-
-
-
+html body .player .studio-canvas,html body .pf-free-player .studio-canvas{aspect-ratio:16/9!important;width:100%!important;max-width:100%!important;max-height:56.25vw!important;background:#17171B!important;overflow:hidden!important}
+@media(max-width:760px){html body .player .studio-canvas,html body .pf-free-player .studio-canvas{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}}
+body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.beat-current td,body.pf-udemy-v4 .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}
+body.pf-udemy-v4 .pf-dj-caption{background:rgba(0,0,0,.72)!important;color:#FFFFFF!important}
+body.pf-udemy-v4 .player.pf-dj-cap-on .pf-dj-caption{display:block!important}
 body.pf-udemy-v4 .pf-dj-caption-text{color:#FFFFFF!important}
 html.pf-dark body{background:#0B1220!important;color:#F2F6FC!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
@@ -3850,44 +3860,10 @@ body .lesson-main .studio-canvas table.explorer-table:has(>thead>tr>th:nth-child
 @media(max-width:760px){body .lesson-main .studio-canvas table.explorer-table{display:table!important;width:100%!important}body .lesson-main .studio-canvas table.explorer-table th,body .lesson-main .studio-canvas table.explorer-table td{min-width:0!important}}
 body .lesson-main .studio{max-width:100%;overflow:hidden}
 body .lesson-main .studio .player{max-width:100%;overflow:hidden}
-
-
+body .lesson-main .studio-canvas .studio-scene-vis{max-height:none!important;min-width:0}
+body .lesson-main .studio-canvas svg{max-width:100%!important;max-height:none!important;height:auto}
 body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;top:0;z-index:2}
 html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}
 body .course-rail{display:none!important}
 @media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}
-/* SCENE sole owner 20261219player9: transform-free inset scene.
-   No fixed 980x500 stage, no JS transform, no container units, no
-   rest-state hide. Scene fills canvas by inset/100%; beat SVG scales
-   by viewBox meet; explorer table by clamp font/padding. Caption
-   centred above controls, Need help docked in sidebar flow. These
-   rules are guard-locked byte-identical in both CSS layers. */
-html body.pf-udemy-v4 .pfu-maincol{display:flex!important;flex-direction:column!important;align-items:center!important}
-html body.pf-udemy-v4 .pfu-maincol>.studio{width:min(1040px,100%)!important;margin-left:auto!important;margin-right:auto!important}
-html body.pf-udemy-v4 .lesson-main .studio .player{position:relative!important;width:100%!important;aspect-ratio:16/9!important;max-height:none!important;background:#0B1B30!important;border:0!important;border-radius:0!important;margin:0!important;overflow:hidden!important;container-type:normal!important}
-html body.pf-udemy-v4 .lesson-main .studio .player .studio-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:0!important;background:#0B1B30!important;overflow:hidden!important;transform:none!important;visibility:visible!important;opacity:1!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-canvas .studio-scene-vis{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;padding:clamp(10px,2.2vw,26px) clamp(12px,3vw,34px) 74px!important;box-sizing:border-box!important;background:#0B1B30!important;color:#E5EDF7!important;overflow:hidden!important;transform:none!important;visibility:visible!important;opacity:1!important;display:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-canvas .studio-scene-vis.active{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-frames{display:grid!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-frame{grid-area:1/1!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-frame.active{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-frame svg.flow-desktop,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis>svg.flow-desktop{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;display:block!important;opacity:1!important;visibility:visible!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .flow-mobile,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .xml-panel,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .xml-caption{display:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table{width:100%!important;height:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:clamp(10px,1.45vw,16px)!important;line-height:1.45!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table thead{display:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody tr{display:table-row!important;opacity:1!important;visibility:visible!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody td{display:table-cell!important;padding:clamp(4px,1vw,12px) clamp(6px,1.2vw,14px)!important;vertical-align:middle!important;overflow-wrap:anywhere!important;white-space:normal!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis table.explorer-table tbody tr.pf-row-window-hide{display:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-off,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-past,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .bf-dim{opacity:.82!important;visibility:visible!important;filter:none!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-current,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .field-active{opacity:1!important;visibility:visible!important;filter:none!important}
-html body.pf-udemy-v4 .player .pf-dj-caption{display:none!important;position:absolute!important;left:50%!important;right:auto!important;width:min(920px,calc(100% - 16px))!important;max-width:calc(100% - 16px)!important;transform:translateX(-50%)!important;bottom:78px!important;max-height:96px!important;overflow-y:auto!important;white-space:normal!important;background:rgba(0,0,0,.72)!important;color:#FFFFFF!important;font-size:11px!important;line-height:1.35!important;padding:5px 56px 5px 8px!important;border-radius:4px!important;text-align:left!important;z-index:95!important;box-sizing:border-box!important;pointer-events:auto!important;overscroll-behavior:contain!important;touch-action:pan-y!important;visibility:visible!important;opacity:1!important}
-html body.pf-udemy-v4 .player.pf-dj-cap-on .pf-dj-caption{display:block!important}
-@media(max-width:640px){html body.pf-udemy-v4 .player .pf-dj-caption{bottom:72px!important;width:calc(100% - 16px)!important;max-height:72px!important}}
-html body.pf-udemy-v4 .lesson-main .studio .player:fullscreen .pf-dj-caption,html body.pf-udemy-v4 .lesson-main .studio .player.pf-pseudo-fullscreen .pf-dj-caption{left:calc((100dvw - min(100dvw,177.78dvh))/2 + 8px)!important;right:calc((100dvw - min(100dvw,177.78dvh))/2 + 8px)!important;width:auto!important;transform:none!important;bottom:max(78px,calc((100dvh - min(100dvh,56.25dvw))/2 + 78px))!important;max-height:96px!important;z-index:130!important}
-html body.pf-udemy-v4 #pf-support-float.pf-help-in-sidebar{position:sticky!important;left:auto!important;right:auto!important;bottom:12px!important;display:flex!important;width:fit-content!important;margin:12px 12px 12px auto!important;z-index:20!important}
-.diagram svg,.visual-sample2 svg{width:100%;height:auto;display:block}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .node-active rect{stroke:#5EEAD4!important;stroke-width:3!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis path.conn-active,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis line.conn-active,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .conn-active line,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .conn-active path{stroke:#5EEAD4!important;stroke-width:3!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .bf-dim text,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-off text{fill:#D7E3F4!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .bf-dim rect,html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis .beat-off rect{fill:#122B4D!important;stroke:#4A6FA5!important}
-html body.pf-udemy-v4 .lesson-main .studio .studio-scene-vis>svg:nth-of-type(2){display:none!important}
+

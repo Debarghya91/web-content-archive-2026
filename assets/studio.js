@@ -2713,48 +2713,39 @@ el.classList.contains('studio-loading')||
    audio.addEventListener(e,syncSeek);});
   setInterval(syncSeek,500);syncSeek();
  }
- /* SCENE sole owner 20261219player9, transform-free: CSS inset/100%
-    fills the canvas; JS never sets transform, fixed stage size or
-    scale. It only guarantees one active scene, one active beat frame,
-    and clears any stale inline fit styles. No container units, so
-    Windows Chromium transform/GPU paint or zero-height container
-    resolution cannot blank the visual. Writes happen only on change,
-    never on a timer, so no repaint churn. */
- function ensureScene(){
+ /* Sole transform owner: JS fit of fixed 980x500 stage.
+    Explicit dimensions and non-zero scale prevent Windows Chromium
+    container-height resolution from blanking every lesson visual. */
+ function fitScene(){
   var canvas2=root.querySelector('.studio-canvas');
   if(!canvas2)return;
   var scenes=canvas2.querySelectorAll('.studio-scene-vis');
   if(!scenes.length)return;
-  var active=null;
-  scenes.forEach(function(vis){if(vis.classList.contains('active'))active=vis;});
-  if(!active){active=scenes[0];active.classList.add('active');}
+  var cr=canvas2.getBoundingClientRect();
+  var pr=player?player.getBoundingClientRect():null;
+  var rr=root.getBoundingClientRect();
+  var cw=canvas2.clientWidth||cr.width||(pr&&pr.width)||rr.width||window.innerWidth||980;
+  var ch=canvas2.clientHeight||cr.height||0;
+  if(!ch||ch<40)ch=cw*9/16;
+  if(!cw||cw<40)cw=ch*16/9;
+  var vw=980,vh=500;
+  var scale=Math.min(cw/vw,ch/vh);
+  if(!isFinite(scale)||scale<=0)scale=Math.max(0.01,cw/vw);
+  scale=Math.max(0.01,Math.min(scale,3));
+  var x=Math.max(0,(cw-vw*scale)/2),y=Math.max(0,(ch-vh*scale)/2);
   scenes.forEach(function(vis){
-   ['transform','transform-origin','width','height','left','top','aspect-ratio','margin','max-height'].forEach(function(p){
-    if(vis.style.getPropertyValue(p))vis.style.removeProperty(p);});
-   if(vis.style.getPropertyValue('visibility')!=='visible')vis.style.setProperty('visibility','visible','important');
-   if(vis.style.getPropertyValue('opacity')!=='1')vis.style.setProperty('opacity','1','important');
+   vis.style.setProperty('left','0','important');
+   vis.style.setProperty('top','0','important');
+   vis.style.setProperty('width','980px','important');
+   vis.style.setProperty('height','500px','important');
+   vis.style.setProperty('aspect-ratio','49/25','important');
+   vis.style.setProperty('margin','0','important');
+   vis.style.setProperty('max-height','none','important');
+   vis.style.setProperty('visibility','visible','important');
+   vis.style.setProperty('opacity','1','important');
+   vis.style.setProperty('transform-origin','0 0','important');
+   vis.style.setProperty('transform','translate('+Math.round(x)+'px,'+Math.round(y)+'px) scale('+scale+')','important');
   });
-  /* Render-state diagnostic: never leave a blank stage. If the active
-     scene has no paintable box or no content, show a branded fallback
-     panel with the native player link instead of empty blue. */
-  var rect=active.getBoundingClientRect();
-  var hasContent=!!active.querySelector('svg,table,.beat-frame')||(active.textContent||'').trim().length>0;
-  if((rect.width<10||rect.height<10||!hasContent)&&!canvas2.querySelector('.pf-scene-fallback')){
-   var fb=document.createElement('div');fb.className='pf-scene-fallback';
-   fb.setAttribute('style','position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#10263f;color:#f7f9fc;z-index:5');
-   var h=document.createElement('strong');h.textContent='Visual did not load on this device';fb.appendChild(h);
-   var a=document.createElement('a');var lm=/\/lessons\/(ch\d+s\d+)/.exec(location.pathname);
-   a.href='../watch?lesson='+(lm?lm[1]:'');a.textContent='Open fallback player';
-   a.setAttribute('style','background:#f2c14e;color:#10263f;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none');
-   fb.appendChild(a);canvas2.appendChild(fb);
-   try{console.info('[pth-scene]',{w:Math.round(rect.width),h:Math.round(rect.height),content:hasContent,fallback:true});}catch(e){}
-  }
-  var frames=active.querySelectorAll('.beat-frame');
-  if(frames.length){
-   var anyFrame=false;
-   frames.forEach(function(f){if(f.classList.contains('active'))anyFrame=true;});
-   if(!anyFrame)frames[0].classList.add('active');
-  }
  }
  function rowWindow(){
   var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');if(!vis)return;
@@ -2764,11 +2755,11 @@ el.classList.contains('studio-loading')||
   var start=Math.max(0,Math.min(cur-2,rows.length-5));
   rows.forEach(function(r,i){r.classList.toggle('pf-row-window-hide',i<start||i>=start+5)});
  }
- window.addEventListener('resize',ensureScene);
- function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){ensureScene();rowWindow();},ms);});}
+ window.addEventListener('resize',fitScene);
+ function refit(){[0,80,250,600,1200].forEach(function(ms){setTimeout(function(){fitScene();rowWindow();},ms);});}
  document.addEventListener('fullscreenchange',refit);
  new MutationObserver(function(){if(player.classList.contains('pf-pseudo-fullscreen'))refit();}).observe(player,{attributes:true,attributeFilter:['class']});
- setInterval(rowWindow,700);ensureScene();rowWindow();
+ setInterval(function(){fitScene();rowWindow();},700);fitScene();rowWindow();
  /* Need help docked in sidebar flow: never covers card text. */
  function dockHelp(){var pill=document.getElementById('pf-support-float');var side=document.querySelector('.pfu-sidebar');if(pill&&side&&pill.parentElement!==side){pill.classList.add('pf-help-in-sidebar');side.appendChild(pill);}}
  setInterval(dockHelp,800);dockHelp();
@@ -2777,7 +2768,7 @@ el.classList.contains('studio-loading')||
   fsB.replaceWith(freshF);fsB=freshF;
   fsB.addEventListener('click',function(ev){ev.stopPropagation();
    if(window.studioFullscreen)window.studioFullscreen(id);
-   setTimeout(ensureScene,120);setTimeout(ensureScene,650);});}
+   setTimeout(fitScene,120);setTimeout(fitScene,650);});}
  /* NEW centre back/play/forward: visible paused/tap/hover, hide 2s playing */
  var centre=document.createElement('div');centre.className='pf-dj-centre';
  function cbtn(label,html){var b=btn('pf-dj-cbtn',label,html);centre.appendChild(b);return b;}

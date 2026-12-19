@@ -480,9 +480,47 @@ function paUiInitSingleVoice(){
     }catch(e){}
   });
 }
-/* Canvas rest-state hide deleted 20261219player9: scene visibility
-   has one owner (studio.css/pf-theme.css SCENE block + studio.js
-   ensureScene). Nothing here may hide the lesson canvas. */
+/* Canvas rest state (17 Nov 2026): in the Canvas lesson style the
+   studio canvas is a tall dark box that sits empty until the lesson
+   first plays. Mark each studio player at rest so CSS hides the box;
+   the first play event on its audio clears the mark for good, so
+   pausing mid-lesson never collapses the diagram. Players whose audio
+   is already playing, or has a saved position, are never marked. */
+function paUiCanvasRestMark(){
+  paUiAll('.studio').forEach(function(st){
+    if(st.getAttribute('data-pa-played') === '1') return;
+    var a = null;
+    try { a = st.querySelector('audio'); } catch(e){}
+    if(!a){
+      try { a = document.getElementById('studio-audio-' + String(st.id || '').replace(/^studio-/, '')); } catch(e){}
+    }
+    if(!a) return;
+    try {
+      if(!a.paused || (a.currentTime && a.currentTime >= 0.5)){
+        st.setAttribute('data-pa-played', '1');
+        st.classList.remove('pa-studio-rest');
+      } else {
+        st.classList.add('pa-studio-rest');
+      }
+    } catch(e){}
+  });
+}
+function paUiInitCanvasRest(){
+  document.addEventListener('play', function(ev){
+    var t = ev.target;
+    if(!t || !t.closest) return;
+    var st = t.closest('.studio');
+    if(st){
+      st.setAttribute('data-pa-played', '1');
+      st.classList.remove('pa-studio-rest');
+    }
+  }, true);
+  paUiCanvasRestMark();
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', paUiCanvasRestMark);
+  }
+  setTimeout(paUiCanvasRestMark, 2000);
+}
 function paUiNpAudios(){ return paUiAll('audio'); }
 function paUiNpVisible(a){
   /* The audio element itself computes display:none (no controls
@@ -655,6 +693,7 @@ paUiInitPanels();
    Hide buttons close a panel and only the restore tabs reopen it;
    that manual state persists in localStorage. */
 paUiInitSingleVoice();
+paUiInitCanvasRest();
 paUiNpInit();
 if(document.readyState === 'loading'){
   document.addEventListener('DOMContentLoaded', function(){ paUiApplyPanels(); paUiNpSync(); });
@@ -765,9 +804,3 @@ function init(){document.querySelectorAll('video').forEach(wrap);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 new MutationObserver(init).observe(document.documentElement,{childList:true,subtree:true});
 })();
-
-/* Fallback player link sole owner 20261219player9 */
-(function(){var m=/\/lessons\/(ch\d+s\d+)(?:\.html)?$/.exec(location.pathname);if(!m||document.getElementById('pfFallbackLink'))return;
-var a=document.createElement('a');a.id='pfFallbackLink';a.href='../watch?lesson='+m[1];a.textContent='Fallback player';
-a.setAttribute('style','position:fixed;right:14px;bottom:86px;z-index:9999;background:#f2c14e;color:#10263f;padding:8px 12px;border-radius:999px;font:700 13px system-ui;text-decoration:none');
-document.body.appendChild(a);})();
