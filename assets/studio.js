@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261221player83nofsclose';
+var MEDIA_CACHE_BUST = '20261221player84mobilelearn';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -2306,7 +2306,7 @@ function build(root){
  for(var pn=main.firstChild;pn&&pn!==root;pn=pn.nextSibling){
   if(pn.nodeType===1)preNodes.push(pn);
  }
- var layout=el('div','pth-layout'),maincol=el('div','pth-maincol');
+ var layout=el('div','pth-layout'),maincol=el('div','pth-maincol');layout.dataset.panel='Overview';
  main.insertBefore(layout,main.firstChild);
  layout.appendChild(maincol);
  maincol.appendChild(root);
@@ -2372,7 +2372,7 @@ function build(root){
  });
  var activePanel='Overview';
  function showPanel(name){
-  activePanel=name;
+  activePanel=name;layout.dataset.panel=name;
   searchPanel.hidden=true;panels.hidden=false;
   searchBtn.classList.remove('pth-ltab-on');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
@@ -2583,6 +2583,7 @@ function build(root){
  searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
  searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
  searchBtn.addEventListener('click',function(){
+  layout.dataset.panel='Search';
   panels.hidden=true;searchPanel.hidden=false;
   Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-ltab-on');});
   searchBtn.classList.add('pth-ltab-on');
