@@ -19,6 +19,14 @@ var PA_STUDIO_PENDING = {};
    Only when both hosts fail does the error box appear. */
 var AUDIO_FALLBACK_HOST = 'https://paymentforge-audio-backup.pages.dev';
 var AUDIO_LOAD_TIMEOUT_MS = 8000;
+/* Player79 cache burst (21 Dec 2026, after S2): one version appended
+   to every player media URL so desktop Chrome cannot reuse stale
+   MP4/MP3 files. Bump this together with the HTML ?v= cache. */
+var MEDIA_CACHE_BUST = '20261221player79cacheburst';
+function studioCacheBust(url){
+  if(!url || url.indexOf('?') !== -1) return url;
+  return url + '?v=' + MEDIA_CACHE_BUST;
+}
 /* Detailed explanations render as separate paragraphs, never one wall
    of text (website parity, item 6, 12 Nov 2026). These mirrors follow
    the same rules as the Python helpers in studio_html: the source
@@ -467,7 +475,7 @@ function studioAudioFileName(sampleId){
   return parts[parts.length - 1] || '';
 }
 function studioFallbackAudioUrl(sampleId){
-  return AUDIO_FALLBACK_HOST + '/audio/' + studioAudioFileName(sampleId);
+  return studioCacheBust(AUDIO_FALLBACK_HOST + '/audio/' + studioAudioFileName(sampleId).split('?')[0]);
 }
 function studioArmAudioLoadTimer(sampleId){
   var st = PA_STUDIOS[sampleId];
@@ -691,6 +699,7 @@ function studioLoadScene(sampleId, idx, autoplay){
   var audio = st.audio;
   var wasPlaying = !audio.paused;
   var setSrc = function(url){
+    url = studioCacheBust(url);
     /* Stale-load guard: if a newer scene load has started, this
        callback belongs to the old one and must not touch the audio. */
     if(mySeq !== st.loadSeq) return;
@@ -2106,7 +2115,7 @@ function build(root){
   video.setAttribute('playsinline','');
   video.setAttribute('disablepictureinpicture','');
   video.setAttribute('aria-hidden','true');
-  var mp4Url='https://paymentforge-videos.pages.dev/'+bare+'.mp4';
+  var mp4Url=studioCacheBust('https://paymentforge-videos.pages.dev/'+bare+'.mp4');
   /* Player69: lessons marked pth-current-video have a replacement
      MP4 and their old scene/table/caption HTML is deleted from the
      page itself, so nothing old can flash on refresh or Next.
