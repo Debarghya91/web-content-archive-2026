@@ -2512,7 +2512,7 @@ function build(root){
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
   real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
   learnt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>'};
- [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
+ [['learn',/^What you will learn/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
   var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
   if(!heads.length)return;
   var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
@@ -2542,6 +2542,18 @@ function build(root){
  });
  /* ---- course beats: Course content tab only ---- */
  var beatBtns=[];
+ /* Player50: Real-World Example lives below Course content items
+    in the Course content tab only, and only when present. */
+ var realSec=null;
+ (function(){
+  var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return /^Real[- ]World Example/i.test((h.textContent||'').trim())&&!sidebar.contains(h);});
+  if(!heads.length)return;
+  var h=heads[0];realSec=el('section','pth-real-sec');
+  var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons.real;
+  var sib=h.nextElementSibling;
+  h.insertBefore(badge,h.firstChild);realSec.appendChild(h);
+  if(sib&&(sib.classList.contains('pf-card')||sib.classList.contains('card')))realSec.appendChild(sib);
+ })();
  function buildBeats(){
   beatList=beats();
   panelMap['Course content'].innerHTML='';beatBtns=[];
@@ -2560,6 +2572,7 @@ function build(root){
     host.appendChild(btnEl);beatBtns.push({btn:btnEl,cb:cb,beat:b,index:i});
    });
   });
+  if(realSec)panelMap['Course content'].appendChild(realSec);
  }
  buildBeats();
  var watched={};
@@ -2963,6 +2976,13 @@ function build(root){
  }
  progress.addEventListener('pointerup',endSeek);
  progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
+ slider.addEventListener('input',function(ev){
+  ev.stopPropagation();paintSeek((parseFloat(slider.value)||0)/1000);
+ });
+ slider.addEventListener('change',function(ev){
+  ev.stopPropagation();var tot=total();
+  if(tot)seekTo((parseFloat(slider.value)||0)/1000*tot,false);
+ });
  slider.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
   if(step){ev.preventDefault();seekTo(virt()+step,false);}
@@ -2993,27 +3013,40 @@ function build(root){
  /* auto-hide */
  var hideTimer=null;
  function showControls(){
+  /* Player50: controls and seek bar stay visible and clickable;
+     auto-hide made buttons/drag appear broken. Centre shows only
+     while paused so it never blocks the playing video. */
   player.classList.remove('pth-hide-controls');
-  centre.classList.add('pth-show');
-  if(hideTimer)clearTimeout(hideTimer);
-  if(audio&&!audio.paused){
-   hideTimer=setTimeout(function(){
-    if(audio&&!audio.paused&&!menuOpen){
-     player.classList.add('pth-hide-controls');
-     centre.classList.remove('pth-show');
-    }
-   },3000);
-  }
+  centre.classList.toggle('pth-show',!(audio&&!audio.paused));
+  if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
  }
+ /* Screen wake lock while playing (YouTube behaviour); release on
+    pause/end/hide, reacquire on visibility return while playing. */
+ var wakeLock=null;
+ function requestWake(){
+  if(!navigator.wakeLock||wakeLock||document.hidden)return;
+  if(!(audio&&!audio.paused&&!audio.ended))return;
+  navigator.wakeLock.request('screen').then(function(w){
+   wakeLock=w;
+   w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;});
+  }).catch(function(){});
+ }
+ function releaseWake(){
+  if(wakeLock){var w=wakeLock;wakeLock=null;try{w.release();}catch(e){}}
+ }
+ if(audio){
+  audio.addEventListener('play',requestWake);
+  audio.addEventListener('playing',requestWake);
+  audio.addEventListener('pause',releaseWake);
+  audio.addEventListener('ended',releaseWake);
+ }
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden)releaseWake();else requestWake();
+ });
  ['mousemove','touchstart'].forEach(function(ev){
   player.addEventListener(ev,showControls,{passive:true});
  });
- player.addEventListener('mouseleave',function(){
-  if(audio&&!audio.paused&&!menuOpen){
-   player.classList.add('pth-hide-controls');
-   centre.classList.remove('pth-show');
-  }
- });
+ player.addEventListener('mouseleave',showControls);
  /* fullscreen: native, pseudo fallback for iPhone Safari */
  var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x')+'<span>Close</span>');
  player.appendChild(closeBtn);
