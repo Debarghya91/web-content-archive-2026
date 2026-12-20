@@ -2334,10 +2334,25 @@ function build(root){
    if(video.parentNode)video.remove();
    root.classList.remove('pth-has-video');root.classList.add('pth-no-video');
   },true);
-  function vtarget(){return virt();}
+  /* Minor drift tweak: 206 lessons have MP3/MP4 duration gap
+     0.5-2s, so captions drift progressively. Scale the video
+     timeline by mp4/mp3 duration (rate and seek target) so
+     embedded captions track the current voice end to end.
+     Larger gaps are mismatched media, not scaled. */
+  var vscale=1;
+  function computeScale(){
+   var s=st();
+   if(s&&s.data&&s.data.scenes&&s.data.scenes.length>1){vscale=1;return vscale;}
+   if(isFinite(video.duration)&&isFinite(audio.duration)&&video.duration>0&&audio.duration>0){
+    var gap=Math.abs(audio.duration-video.duration);
+    vscale=(gap>0.5&&gap<=2)?video.duration/audio.duration:1;
+   }
+   return vscale;
+  }
+  function vtarget(){return virt()*computeScale();}
   function vseek(force,at){
    if(!video||video.readyState<1)return;
-   var t=(at!=null?at:vtarget());
+   var t=(at!=null?at*computeScale():vtarget());
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
    if((force||Math.abs((video.currentTime||0)-t)>0.35)&&!video.seeking){
     try{video.currentTime=t;}catch(e){}
@@ -2346,7 +2361,8 @@ function build(root){
   function vsync(force){
    if(!video||!audio)return;
    try{
-    if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
+    var wantRate=(audio.playbackRate||1)*computeScale();
+    if(Math.abs(video.playbackRate-wantRate)>0.0001)video.playbackRate=wantRate;
     if(audio.paused){vseek(force);if(!video.paused)video.pause();}
     else{
      if(force||Math.abs((video.currentTime||0)-vtarget())>0.5)vseek(force);
