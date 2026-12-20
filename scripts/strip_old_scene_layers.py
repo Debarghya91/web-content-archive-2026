@@ -49,6 +49,9 @@ def main():
             html, r'<div class="ch-sec studio-scene-vis[^"]*"[^>]*>', 'div')
         html, n2 = strip_balanced(
             html, r'<p class="studio-caption"[^>]*>', 'p')
+        html, _ = strip_balanced(html, r'<aside class="flow-embed">', 'aside')
+        html, _ = strip_balanced(
+            html, r'<p class="studio-audio-actions">', 'p')
         # Mark: current MP4 is the only visual layer for this lesson.
         html = re.sub(
             r'<div class="studio" id="studio-studio-%s"' % lid,
