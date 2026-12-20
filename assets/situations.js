@@ -8,7 +8,7 @@
    the focus mode that used to collapse the panels around an
    in-page detail is gone.
    Gating: the catalogue marks each row Locked unless the case is a
-   free sample (CASE-001, CASE-196) or paHasSituationsAccess() passes
+   one of the 10 free samples or paHasSituationsAccess() passes
    (admin, or an active unexpired practice or integrated purchase,
    from bundles.js, the single source). Until the Supabase
    entitlement check resolves, every non-sample row renders locked
@@ -51,7 +51,7 @@ var PA_SIT_MASTERY_ORDER = ['read', 'understood', 'practised', 'reviewed'];
    10 situations shown as free samples on the Situations page, so they
    open in full as standalone pages too, not only in the page intro.
    The other 554 stay locked behind Practice Experiences. */
-var PA_SIT_FREE_SAMPLES = [];
+var PA_SIT_FREE_SAMPLES = ['CASE-001', 'CASE-003', 'CASE-196', 'CASE-200', 'CASE-256', 'CASE-257', 'CASE-379', 'CASE-396', 'CASE-449', 'CASE-499'];
 function paSitHasAccess(){
   try {
     if(typeof paHasSituationsAccess === 'function') return !!paHasSituationsAccess();
@@ -60,7 +60,6 @@ function paSitHasAccess(){
 }
 function paSitIsFreeSample(item){
   if(!item) return false;
-  if(false) return true;
   return PA_SIT_FREE_SAMPLES.indexOf(item.id) !== -1;
 }
 function paSitIsLocked(item){
@@ -454,7 +453,7 @@ function paSitRenderCatalogue(list){
     var done = p.completed[it.id] ? ' \u2713 ' : '';
     var mast = paSitMasteryOf(p, it.id);
     var mastTag = (mast === 'understood' || mast === 'practised' || mast === 'reviewed') ? ' \u00b7 ' + PA_SIT_MASTERY_LABELS[mast] : '';
-    var lockTag = paSitIsLocked(it) ? ' \u00b7 Locked' : '';
+    var lockTag = paSitIsFreeSample(it) ? ' \u00b7 Free' : (paSitIsLocked(it) ? ' \u00b7 Locked' : '');
     var thumb = it.thumbnail ? '<img class="pf-thumb pf-thumb-sm" src="' + escHtml(it.thumbnail) + '" alt="" loading="lazy"> ' : '';
     var agenda = it.agenda ? '<span class="pf-row-agenda">' + escHtml(it.agenda) + '</span>' : '';
     html += '<a class="sit-catalogue-item" href="situation?id=' + escHtml(it.id || '') + '">'

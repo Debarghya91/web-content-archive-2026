@@ -11,7 +11,7 @@
    #sit-content, which this page keeps). Previous and Next move to
    the neighbouring case in the data order.
    Gating is unchanged and single-sourced in bundles.js: a case
-   shows in full only when it is a free sample (CASE-001, CASE-196, the
+   shows in full only when it is a one of the 10 free samples (the
    same list as situations.js) or paHasSituationsAccess() passes
    (admin, or an active unexpired practice or integrated purchase).
    Every other case shows the locked view only, and until the
@@ -183,7 +183,7 @@ function paSitRenderSummaryCard(item){
   var done = p.completed[item.id] ? ' \u2713 ' : '';
   var mast = paSitMasteryOf(p, item.id);
   var mastTag = (mast === 'understood' || mast === 'practised' || mast === 'reviewed') ? ' \u00b7 ' + PA_SIT_MASTERY_LABELS[mast] : '';
-  var lockTag = paSitIsLocked(item) ? ' \u00b7 Locked' : '';
+  var lockTag = paSitIsFreeSample(item) ? ' \u00b7 Free' : (paSitIsLocked(item) ? ' \u00b7 Locked' : '');
   var thumb = item.thumbnail ? '<img class="pf-thumb pf-thumb-sm" src="' + escHtml(item.thumbnail) + '" alt="" loading="lazy"> ' : '';
   var agenda = item.agenda ? '<span class="pf-row-agenda">' + escHtml(item.agenda) + '</span>' : '';
   box.innerHTML = '<h4>This situation</h4>'

@@ -1291,7 +1291,7 @@
     /* Gating: free samples and the weekly case always render. Any
        other case renders only when the existing browser check
        passes; otherwise the locked pattern shows zero case text. */
-    var isFree = false;
+    var isFree = investigation.isFreeSample === true || investigation.isWeeklyCase === true;
     if (!isFree && !hasAccess()) {
       var wall = d.getElementById('sit-paywall');
       if (wall) wall.style.display = 'block';
