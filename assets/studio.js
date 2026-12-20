@@ -2456,8 +2456,10 @@ function build(root){
  searchPanel.hidden=true;
  panels.insertAdjacentElement('beforebegin',searchPanel);
  var tabBtns={};
- var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
- tabs.appendChild(searchBtn);
+ /* Player47: simple search bar inside the tabs area only. No Search
+    tab; typing replaces tab contents with this lesson's transcript
+    matches, clearing returns to the tabs. */
+ var searchBar=el('div','pth-search-bar');
  ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
@@ -2465,11 +2467,12 @@ function build(root){
   b.addEventListener('click',function(){showPanel(name);});
   tabs.appendChild(b);tabBtns[name]=b;
  });
+ tabs.appendChild(searchBar);
  var activePanel='Overview';
  function showPanel(name){
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
-  searchBtn.classList.remove('pth-ltab-on');
+  if(typeof searchInput!=='undefined'&&searchInput)searchInput.value='';
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -2602,26 +2605,23 @@ function build(root){
  window.pfSaveNote=function(){saveNote(true);};
  /* ---- search ---- */
  searchPanel.innerHTML='';
- var searchHead=el('div','pth-search-head');
  var searchInput=document.createElement('input');
  searchInput.type='search';
- searchInput.setAttribute('aria-label','Search course content');
- searchInput.placeholder='Search course content';
- var searchGo=btn('pth-search-go','Search',icon('search'));
- var searchClose=btn('pth-search-close','Close search',icon('x'));
- searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
- var searchStart=el('div','pth-search-start');
- searchStart.appendChild(el('h2',null,'Start a new search'));
- searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
+ searchInput.setAttribute('aria-label','Search this lesson transcript');
+ searchInput.placeholder='Search this lesson';
+ var searchClose=btn('pth-search-clear','Clear search',icon('x'));
+ searchClose.hidden=true;
+ searchBar.innerHTML=icon('search');
+ searchBar.appendChild(searchInput);searchBar.appendChild(searchClose);
  var searchOut=el('div','pth-search-results');
- searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
+ searchPanel.appendChild(searchOut);
  function runSearch(){
   var q=searchInput.value.trim().toLowerCase();
   searchOut.innerHTML='';
-  searchStart.hidden=q.length>0;
-  if(!q)return;
+  searchClose.hidden=!q;
+  if(!q){showPanel(activePanel);return;}
+  panels.hidden=true;searchPanel.hidden=false;
   var items=[];
-  beatList.forEach(function(b){items.push({txt:(b.title+' '+(b.note||'')).trim(),t:b.t});});
   var full=transcript?(transcript.textContent||'').replace(/\s+/g,' ').trim():'';
   if(full){
    var sents=splitSents(full),tot=total();
@@ -2648,14 +2648,12 @@ function build(root){
   if(!found)searchOut.appendChild(el('p','pth-search-none','No matches in this lesson'));
  }
  searchInput.addEventListener('input',runSearch);
- searchInput.addEventListener('keydown',function(ev){ev.stopPropagation();});
- searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
- searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
- searchBtn.addEventListener('click',function(){
-  panels.hidden=true;searchPanel.hidden=false;
-  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-ltab-on');});
-  searchBtn.classList.add('pth-ltab-on');
-  setTimeout(function(){searchInput.focus();},60);
+ searchInput.addEventListener('keydown',function(ev){
+  ev.stopPropagation();
+  if(ev.key==='Escape'){searchInput.value='';runSearch();}
+ });
+ searchClose.addEventListener('click',function(){
+  searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
  });
  /* ---- transcript + captions: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
