@@ -2273,12 +2273,20 @@ function build(root){
   }
   syncAll();setTimeout(syncAll,120);
  }
- /* ---- native MP4: verified allowlist only. ch38s1 removed
-    20 Dec 2026 (unverified, Safari/Air blank); it uses the scene
-    fallback until its MP4 is verified. Scene stays visible until
-    the video can actually paint; error/stall falls back to scene. */
+ /* ---- CURRENT VIDEO ONLY (20 Dec 2026, owner order): the MP4 with
+    its embedded captions is the single visual layer. Every old DOM
+    scene, table, beat frame and caption overlay is deleted from the
+    page, never hidden underneath. The MP4 host ignores Range, so a
+    remote seek restarts the download and Chrome/Safari freeze on the
+    first frame while voice runs ahead: fetch the file once into a
+    local blob, which seeks instantly to any timestamp. Sync seeks
+    only on play/pause/seek or drift over 1.5s checked once a second,
+    never on timeupdate. ---- */
  var video=null;
  if(audio&&VERIFIED_MP4.has(bare)){
+  canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+  root.classList.add('pth-has-video');
+  root.classList.remove('pth-no-video');
   video=document.createElement('video');
   video.className='pth-native-video';
   video.muted=true;video.playsInline=true;video.preload='auto';
@@ -2286,61 +2294,58 @@ function build(root){
   video.setAttribute('disablepictureinpicture','');
   video.setAttribute('aria-hidden','true');
   var mp4Url='https://paymentforge-videos.pages.dev/'+bare+'.mp4';
-  video.src=mp4Url;
   canvas.insertBefore(video,canvas.firstChild);
-  root.classList.add('pth-no-video');
-  var ready=false,blobTried=false;
-  var lastVSeek=0,lastVPlay=0;
+  function vtarget(){return virt();}
+  function vseek(){
+   if(!video||video.readyState<1)return;
+   var t=vtarget();
+   if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
+   if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
+    try{video.currentTime=t;}catch(e){}
+   }
+  }
   function vsync(){
    if(!video||!audio)return;
    try{
-    /* Player34: never seek while a seek is in flight and never more
-       than once per 2s. The video host ignores Range, so a seek on
-       every audio timeupdate restarted the download forever and the
-       frame stayed at the opening beat (empty labels) while audio
-       played on. Drift under 0.75s is left alone. */
-    var drift=Math.abs((video.currentTime||0)-(audio.currentTime||0));
-    var now=Date.now();
-    if(drift>0.75&&!video.seeking&&video.readyState>=1&&now-lastVSeek>2000){
-     lastVSeek=now;video.currentTime=audio.currentTime||0;
-    }
     if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
-    if(audio.paused){if(!video.paused)video.pause();}
-    else if(video.paused&&now-lastVPlay>1000){
-     lastVPlay=now;var p=video.play();if(p&&p.catch)p.catch(function(){});
+    if(audio.paused){vseek();if(!video.paused)video.pause();}
+    else{
+     if(Math.abs((video.currentTime||0)-vtarget())>1.5)vseek();
+     if(video.paused){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
     }
    }catch(e){}
   }
-  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
+  ['play','playing','pause','seeked','ratechange'].forEach(function(ev){
    audio.addEventListener(ev,vsync);
   });
-  function showVideo(){
-   if(ready)return;ready=true;
-   root.classList.add('pth-has-video');
-   root.classList.remove('pth-no-video');
-   /* Single visual owner: native MP4 paints, scene table/SVG hidden. */
-   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.hidden=true;n.style.display='none';});
-   vsync();
+  setInterval(vsync,1000);
+  video.addEventListener('loadedmetadata',vsync);
+  video.addEventListener('canplay',vsync);
+  /* Current audio gets the same local-blob treatment: the audio
+     host ignores Range, so a paused seek on the remote file resets
+     to 0:00. Swap each scene file once, preserving time and state. */
+  var audioBlobFor='';
+  function blobAudio(){
+   var src=audio.currentSrc||audio.src||'';
+   if(!src||src.indexOf('blob:')===0||src===audioBlobFor)return;
+   audioBlobFor=src;
+   fetch(src).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
+    .then(function(b){
+     if((audio.currentSrc||audio.src)!==src)return;
+     var t=audio.currentTime||0,wasPaused=audio.paused;
+     audio.src=URL.createObjectURL(b);audio.load();
+     var restore=function(){try{audio.currentTime=t;}catch(e){}
+      if(!wasPaused){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});}vsync();};
+     if(audio.readyState>=1)restore();
+     else audio.addEventListener('loadedmetadata',restore,{once:true});
+    }).catch(function(){});
   }
-  function dropVideo(){
-   root.classList.remove('pth-has-video');
-   root.classList.add('pth-no-video');
-   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.hidden=false;n.style.display='';});
-   if(video&&video.parentNode)video.parentNode.removeChild(video);
-   video=null;
-  }
-  function blobFallback(){
-   if(ready||blobTried||!video)return;
-   blobTried=true;
-   fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
-    .then(function(b){if(video){video.src=URL.createObjectURL(b);video.load();}})
-    .catch(dropVideo);
-  }
-  video.addEventListener('loadeddata',showVideo);
-  video.addEventListener('canplay',showVideo);
-  video.addEventListener('error',blobFallback);
-  setTimeout(function(){if(!ready&&video&&video.readyState<2)blobFallback();},8000);
-  setTimeout(function(){if(!ready)dropVideo();},20000);
+  new MutationObserver(blobAudio).observe(audio,{attributes:true,attributeFilter:['src']});
+  audio.addEventListener('loadedmetadata',blobAudio);
+  blobAudio();
+  fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
+   .then(function(b){if(video){video.src=URL.createObjectURL(b);video.load();}})
+   .catch(function(){if(video&&!video.src){video.src=mp4Url;video.load();}});
  }else{
   root.classList.add('pth-no-video');
  }
@@ -2751,7 +2756,7 @@ function build(root){
   caption.style.fontSize=capSize+'px';
   try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
  }
- player.appendChild(caption);
+ if(!root.classList.contains('pth-has-video'))player.appendChild(caption);
  var captionsOn=true;
  try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
  var capManual=false;
