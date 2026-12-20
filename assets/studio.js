@@ -2150,10 +2150,24 @@ function build(root){
    return vscale;
   }
   function vtarget(){return virt()*computeScale();}
+  /* Player78: the MP4 host ignores Range, so seeking the video to
+     an unbuffered time restarts its download and freezes the
+     picture while audio runs on (ch5s12/ch35s2). Never seek ahead
+     of the buffered end while playing; let the video play and
+     catch up with a small rate lift instead. User seeks still
+     seek immediately. */
+  function bufferedEnd(){
+   try{
+    var b=video.buffered,end=0;
+    for(var i=0;i<b.length;i++){if(b.start(i)<=video.currentTime+0.5)end=Math.max(end,b.end(i));}
+    return end;
+   }catch(e){return 0;}
+  }
   function vseek(force,at){
    if(!video||video.readyState<1)return;
    var t=(at!=null?at*computeScale():vtarget());
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
+   if(at==null&&audio&&!audio.paused&&t>bufferedEnd()+0.25)return;
    if((force||Math.abs((video.currentTime||0)-t)>0.35)&&!video.seeking){
     try{video.currentTime=t;}catch(e){}
    }
@@ -2161,12 +2175,14 @@ function build(root){
   function vsync(force){
    if(!video||!audio)return;
    try{
-    var wantRate=(audio.playbackRate||1)*computeScale();
+    var drift=vtarget()-(video.currentTime||0);
+    var lift=(audio.paused||Math.abs(drift)<=0.5)?1:(drift>0?1.08:0.94);
+    var wantRate=(audio.playbackRate||1)*computeScale()*lift;
     if(Math.abs(video.playbackRate-wantRate)>0.0001)video.playbackRate=wantRate;
     if(audio.paused){vseek(force);if(!video.paused)video.pause();}
     else{
-     if(force||Math.abs((video.currentTime||0)-vtarget())>0.5)vseek(force);
-     if(video.paused){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+     if(Math.abs(drift)>2.5)vseek(false);
+     if(video.paused&&video.readyState>=2){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
     }
    }catch(e){}
   }
