@@ -2502,6 +2502,10 @@ function build(root){
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
  if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
+ /* Player52: transcript starts immediately after tabs. No Show
+    transcript summary, no Transcript heading, no empty card shell. */
+ if(transcript){var trSum=transcript.querySelector(':scope > summary');if(trSum)trSum.remove();}
+ panelMap.Transcript.querySelectorAll('.transcript-card').forEach(function(n){n.remove();});
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
  if(sources)sources.remove();
  var upnext=document.getElementById('studio-upnext-'+id);
@@ -2525,6 +2529,24 @@ function build(root){
    if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))sec.appendChild(nxt);}
   sideText.appendChild(sec);
  });
+ /* Player52: What you have learnt is never empty. If the learnt
+    section is missing or has no body text, fill it from the
+    lesson's own Key learning points / Takeaway already on page. */
+ (function(){
+  var learnt=sideText.querySelector('.pth-side-learnt');
+  function bodyText(sec){if(!sec)return '';var c=sec.cloneNode(true);var h=c.querySelector('h2,h3');if(h)h.remove();return (c.textContent||'').replace(/\s+/g,' ').trim();}
+  if(learnt&&bodyText(learnt))return;
+  if(!learnt){
+   learnt=el('section','pth-side-sec pth-side-learnt');
+   var lh=el('h2',null,'What you have learnt');
+   var lb=el('span','pth-side-icon');lb.setAttribute('aria-hidden','true');lb.innerHTML=sideIcons.learnt;
+   lh.insertBefore(lb,lh.firstChild);learnt.appendChild(lh);sideText.appendChild(learnt);
+  }
+  var pts=main.querySelector('[id^="studio-points-"]');
+  var take=main.querySelector('.fw-card');
+  if(pts&&pts.children.length){var ul=document.createElement('ul');[].slice.call(pts.children).forEach(function(li){ul.appendChild(li.cloneNode(true));});learnt.appendChild(ul);}
+  else if(take){[].slice.call(take.querySelectorAll('p')).forEach(function(p){if(!p.classList.contains('fw-label'))learnt.appendChild(p.cloneNode(true));});}
+ })();
  if(!sideText.children.length)layout.classList.add('pth-sidebar-closed');
  main.querySelectorAll('.pf-card').forEach(function(n){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
@@ -2674,20 +2696,6 @@ function build(root){
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
  if(transcript){
-  var trBar=el('div','pth-tr-bar');
-  trBar.appendChild(el('span','pth-tr-title','Transcript'));
-  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
-  trExpand.setAttribute('aria-expanded','false');
-  trExpand.addEventListener('click',function(ev){
-   ev.preventDefault();ev.stopPropagation();
-   if(transcript.tagName==='DETAILS')transcript.open=true;
-   var on=transcript.classList.toggle('pth-tr-expanded');
-   trExpand.textContent=on?'Collapse':'Expand';
-   trExpand.setAttribute('aria-expanded',on?'true':'false');
-   if(trFollow)syncTranscript(true);
-  });
-  trBar.appendChild(trExpand);
-  transcript.insertBefore(trBar,transcript.firstChild);
   trReturn=btn('pth-tr-return','Return to current line','Return to current line');
   trReturn.hidden=true;
   trReturn.addEventListener('click',function(){
