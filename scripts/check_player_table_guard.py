@@ -59,6 +59,8 @@ LOCKED = [
     # --- no In this module panel (owner rule 15 Dec 2026) ---
     "body .course-rail{display:none!important}",
     "@media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}",
+    # --- fullscreen: embedded captions only, no transcript (20 Dec 2026) ---
+    "html body.pth-native-player .pth-player:fullscreen .studio-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-caption,html body.pth-native-player .pth-player:fullscreen .studio-audio-actions,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-audio-actions{display:none!important}",
 ]
 
 # After the locked block starts, no later rule may touch these

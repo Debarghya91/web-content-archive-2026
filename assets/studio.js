@@ -328,14 +328,12 @@ function studioPlayAudio(sampleId, fromUser){
         studioShowError(sampleId, 'Playback could not start. Tap Play again.');
       } else {
         /* iOS Safari blocks autoplay with sound before the first tap.
-           HOLD at beat 0: do not advance the visuals on their own
-           timeline, or the diagram runs ahead of the narration and the
-           reader taps Play to find the opening already skipped. The
-           sound is retried automatically on the first interaction
-           anywhere on the page (any tap, scroll touch or key press),
-           not only on the Play button, so the narration starts from 0
-           by itself as soon as the browser allows it. */
-        studioArmAutoplayRetry(sampleId);
+           Player55: start muted where the browser permits it, then
+           unmute on the first interaction anywhere on the page. If
+           even muted playback is refused, hold at beat 0 and retry
+           on first interaction as before. */
+        studioMutedAutoplay(sampleId);
+        return;
       }
       studioShowPlayOverlay(sampleId, true);
     });
@@ -384,6 +382,61 @@ function studioArmAutoplayRetry(sampleId){
   document.addEventListener('touchstart', retry, {passive: true});
   document.addEventListener('visibilitychange', st.autoplayRetryVisHandler);
 }
+/* Player55 muted autoplay fallback: lesson autoplays on load where
+   the browser permits; muted only when sound autoplay is refused,
+   unmuted on the first interaction. A persisted user mute choice is
+   never overridden. */
+function studioMutedAutoplay(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
+  var userMuted = (typeof soundMuted !== 'undefined') ? !!soundMuted : false;
+  st.autoplayMuted = !userMuted;
+  st.audio.muted = true;
+  var p;
+  try { p = st.audio.play(); } catch(e){ p = null; }
+  function ok(){
+    studioShowLoading(sampleId, false);
+    studioShowPlayOverlay(sampleId, false);
+    if(st.autoplayMuted) studioArmAutoplayUnmute(sampleId);
+  }
+  function no(){
+    st.autoplayMuted = false;
+    st.audio.muted = userMuted;
+    studioArmAutoplayRetry(sampleId);
+    studioShowPlayOverlay(sampleId, true);
+  }
+  if(p && p.then){ p.then(ok).catch(no); }
+  else if(!st.audio.paused){ ok(); }
+  else { no(); }
+}
+function studioArmAutoplayUnmute(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || st.autoplayUnmuteArmed) return;
+  st.autoplayUnmuteArmed = true;
+  var unmute = function(ev){
+    var s2 = PA_STUDIOS[sampleId];
+    document.removeEventListener('pointerdown', unmute, true);
+    document.removeEventListener('touchstart', unmute, true);
+    document.removeEventListener('keydown', unmute, true);
+    if(!s2) return;
+    s2.autoplayUnmuteArmed = false;
+    if(!s2.autoplayMuted) return;
+    s2.autoplayMuted = false;
+    /* The same first tap must not then pause via the canvas/play
+       toggle or re-mute via the mute button: it only unmutes. */
+    if(ev && ev.target && ev.target.closest &&
+       ev.target.closest('.studio-canvas, .pth-centre, #studio-play-' + sampleId + ', #studio-mute-' + sampleId)){
+      s2.suppressToggleUntil = Date.now() + 700;
+    }
+    s2.audio.muted = false;
+    try { if(typeof soundMuted !== 'undefined') soundMuted = false; } catch(e){}
+    studioSyncMuteButton(sampleId);
+  };
+  document.addEventListener('pointerdown', unmute, true);
+  document.addEventListener('touchstart', unmute, {capture: true, passive: true});
+  document.addEventListener('keydown', unmute, true);
+}
 function studioDisarmAutoplayRetry(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
@@ -405,7 +458,7 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayMuted = false; }
   studioDisarmAutoplayRetry(sampleId);
   try {
     var a = document.getElementById('studio-audio-' + sampleId);
@@ -426,6 +479,7 @@ function studioTryPlay(sampleId, fromUser){
      autoplay). Never jump to a visual clock: the visuals no longer run
      ahead of the audio, so there is nothing to catch up to. */
   studioStopVisual(sampleId);
+  if(fromUser) st.autoplayMuted = false;
   st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.audio.muted;
   /* A user-initiated play is a play the failover must resume after a
      host switch, so the mirror picks up where the primary stopped. */
@@ -1415,9 +1469,9 @@ function studioSceneEnded(sampleId){
     studioSetPlayLabel(sampleId, false);
     studioClearEndTimer(sampleId);
     /* Player45 (owner order 20 Dec 2026): at true lesson end only,
-       the native player shows a 5-second countdown and then goes to
+       the native player shows a 3-second countdown and then goes to
        the next lesson. Taps still never navigate. The native build
-       owns the countdown, Cancel and Go now; this is its only
+       owns the countdown and its cross; this is its only
        end-of-lesson signal, so scene ends cannot trigger it. */
     if(window.__pthLessonEnded && window.__pthLessonEnded[sampleId]){
       window.__pthLessonEnded[sampleId]();
@@ -1490,6 +1544,7 @@ function studioSetPlayLabel(sampleId, playing){
 function studioTogglePlay(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
+  if(st.suppressToggleUntil && Date.now() < st.suppressToggleUntil) return;
   var a = st.audio;
   if(a.paused){
     studioClearEndTimer(sampleId);
@@ -2042,6 +2097,8 @@ function studioSyncMuteButton(sampleId){
 function studioToggleMute(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
+  if(st.suppressToggleUntil && Date.now() < st.suppressToggleUntil) return;
+  st.autoplayMuted = false;
   st.audio.muted = !st.audio.muted;
   var muted = st.audio.muted;
   /* Carry the choice across scenes and lessons: the player reloads its
@@ -2378,19 +2435,19 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
- /* Player45: minimal 5-second next-lesson countdown, absolute inside
-    the player so the design does not shift. Single owner here; it
-    starts only from the true lesson-end signal, never from a tap,
-    pause, seek or tab change. */
+ /* Player55: next-lesson autoplay in 3 seconds, very small pill
+    with just a cross to cancel. Starts only from the true
+    lesson-end signal, never from a tap, pause, seek or tab change,
+    and only while the autoplay toggle (before fullscreen) is on. */
+ var autoNextOn=true;
+ try{autoNextOn=localStorage.getItem('pth-autoplay-next')!=='0';}catch(e){}
  var nextCount=el('div','pth-next-countdown');
  nextCount.hidden=true;
  nextCount.setAttribute('role','status');
- var nextCountText=el('span','pth-next-countdown-text','Next lesson in 5s');
- var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson','Cancel');
- var nextGo=btn('pth-next-countdown-btn pth-next-countdown-go','Go to next lesson now','Go now');
+ var nextCountText=el('span','pth-next-countdown-text','Next lesson in 3s');
+ var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson',icon('x'));
  nextCount.appendChild(nextCountText);
  nextCount.appendChild(nextCancel);
- nextCount.appendChild(nextGo);
  player.appendChild(nextCount);
  var nextTimer=null,nextTick=null,nextCancelled=false;
  function stopNextCountdown(){
@@ -2399,8 +2456,8 @@ function build(root){
   nextCount.hidden=true;
  }
  function startNextCountdown(){
-  if(!nextHref||gated()||nextCancelled||nextTimer)return;
-  var left=5;
+  if(!nextHref||gated()||nextCancelled||nextTimer||!autoNextOn)return;
+  var left=3;
   nextCountText.textContent='Next lesson in '+left+'s';
   nextCount.hidden=false;
   showControls();
@@ -2411,16 +2468,11 @@ function build(root){
   nextTimer=setTimeout(function(){
    stopNextCountdown();
    if(nextHref)location.href=nextHref;
-  },5000);
+  },3000);
  }
  nextCancel.addEventListener('click',function(ev){
   ev.preventDefault();ev.stopPropagation();
   nextCancelled=true;stopNextCountdown();showControls();
- });
- nextGo.addEventListener('click',function(ev){
-  ev.preventDefault();ev.stopPropagation();
-  stopNextCountdown();
-  if(nextHref)location.href=nextHref;
  });
  nextCount.addEventListener('click',function(ev){ev.stopPropagation();});
  window.__pthLessonEnded=window.__pthLessonEnded||{};
@@ -2458,6 +2510,9 @@ function build(root){
     tab; typing replaces tab contents with this lesson's transcript
     matches, clearing returns to the tabs. */
  var searchBar=el('div','pth-search-bar');
+ /* Player55: icon-only search before the Overview tab, no visible
+    search wording; accessible label only, expands on tap. */
+ tabs.appendChild(searchBar);
  ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
@@ -2465,13 +2520,15 @@ function build(root){
   b.addEventListener('click',function(){showPanel(name);});
   tabs.appendChild(b);tabBtns[name]=b;
  });
- tabs.appendChild(searchBar);
  var activePanel='Overview';
  function showPanel(name){
   if(!panelMap[name])name='Overview';
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
   if(typeof searchInput!=='undefined'&&searchInput)searchInput.value='';
+  searchBar.classList.remove('pth-search-open');
+  var _st=searchBar.querySelector('.pth-search-toggle');
+  if(_st)_st.setAttribute('aria-expanded','false');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -2642,11 +2699,19 @@ function build(root){
  var searchInput=document.createElement('input');
  searchInput.type='search';
  searchInput.setAttribute('aria-label','Search this lesson transcript');
- searchInput.placeholder='Search this lesson';
  var searchClose=btn('pth-search-clear','Clear search',icon('x'));
  searchClose.hidden=true;
- searchBar.innerHTML=icon('search');
+ var searchToggle=btn('pth-search-toggle','Search this lesson transcript',icon('search'));
+ searchToggle.removeAttribute('title');
+ searchToggle.setAttribute('aria-expanded','false');
+ searchBar.appendChild(searchToggle);
  searchBar.appendChild(searchInput);searchBar.appendChild(searchClose);
+ searchToggle.addEventListener('click',function(){
+  var open=searchBar.classList.toggle('pth-search-open');
+  searchToggle.setAttribute('aria-expanded',open?'true':'false');
+  if(open){searchInput.focus();}
+  else{searchInput.value='';searchClose.hidden=true;showPanel(activePanel);}
+ });
  var searchOut=el('div','pth-search-results');
  searchPanel.appendChild(searchOut);
  function runSearch(){
@@ -2684,7 +2749,7 @@ function build(root){
  searchInput.addEventListener('input',runSearch);
  searchInput.addEventListener('keydown',function(ev){
   ev.stopPropagation();
-  if(ev.key==='Escape'){searchInput.value='';runSearch();}
+  if(ev.key==='Escape'){searchInput.value='';searchBar.classList.remove('pth-search-open');searchToggle.setAttribute('aria-expanded','false');runSearch();}
  });
  searchClose.addEventListener('click',function(){
   searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
@@ -2841,9 +2906,28 @@ function build(root){
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
+ /* Player55: YouTube-like autoplay toggle immediately before the
+    fullscreen icon. Persisted; controls next-lesson autoplay. */
+ var autoBtn=btn('pth-ctrl pth-autoplay-toggle','Autoplay next lesson','');
+ function paintAutoBtn(){
+  autoBtn.setAttribute('aria-pressed',autoNextOn?'true':'false');
+  autoBtn.title=autoNextOn?'Autoplay is on':'Autoplay is off';
+  autoBtn.setAttribute('aria-label',autoBtn.title);
+  autoBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>'+(autoNextOn?'<path d="M10 9.2v5.6L15 12z" fill="currentColor"/>':'<rect x="9" y="9.2" width="2.2" height="5.6" fill="currentColor"/><rect x="12.8" y="9.2" width="2.2" height="5.6" fill="currentColor"/>')+'</svg>';
+ }
+ paintAutoBtn();
+ autoBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  autoNextOn=!autoNextOn;
+  try{localStorage.setItem('pth-autoplay-next',autoNextOn?'1':'0');}catch(e){}
+  paintAutoBtn();
+  if(!autoNextOn){nextCancelled=true;stopNextCountdown();}
+  else nextCancelled=false;
+  showControls();
+ });
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
+    speed, autoplay, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,autoBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
