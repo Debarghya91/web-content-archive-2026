@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261221player82fscentre';
+var MEDIA_CACHE_BUST = '20261221player83nofsclose';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -2893,8 +2893,6 @@ function build(root){
   }
  });
  /* fullscreen: native, pseudo fallback for iPhone Safari */
- var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x')+'<span>Close</span>');
- player.appendChild(closeBtn);
  function isFs(){
   return document.fullscreenElement===player||player.classList.contains('pth-pseudo-fs');
  }
@@ -2929,7 +2927,6 @@ function build(root){
  }
  function toggleFs(){if(isFs())exitFs();else enterFs();}
  fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();});
- closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();});
  window.studioFullscreen=function(){toggleFs();};
  document.addEventListener('fullscreenchange',function(){
   document.body.classList.toggle('pth-fs-on',!!document.fullscreenElement);
