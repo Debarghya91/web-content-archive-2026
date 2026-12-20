@@ -2149,7 +2149,7 @@ function goChapterContents(chid){
 /* PTH NATIVE PLAYER (20 Dec 2026): single controller, built from
    scratch. The V4 and DJ builders and their CSS are deleted. This
    module is the sole owner of lesson layout, top bar, sidebar, tabs,
-   panels, search, captions, seek UI, centre/bottom controls,
+   panels, search, seek UI, centre/bottom controls,
    fullscreen and native MP4 sync. Core studio functions remain the
    sole owner of gating, audio loading/failover, gated seek, scene
    beats and alignment; every button routes through them. */
@@ -2172,8 +2172,6 @@ var ICONS={
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
- gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2691,7 +2689,7 @@ function build(root){
  searchClose.addEventListener('click',function(){
   searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
  });
- /* ---- transcript + captions: one timing map ---- */
+ /* ---- transcript: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
@@ -2809,48 +2807,6 @@ function build(root){
   }
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
- /* captions */
- var caption=el('div','pth-caption');
- caption.setAttribute('aria-live','polite');
- var captionText=el('span','pth-caption-text');
- caption.appendChild(captionText);
- caption.style.fontSize='14px';
- player.appendChild(caption);
- var capManual=false;
- ['wheel','touchmove'].forEach(function(ev){
-  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
- });
- caption.addEventListener('click',function(ev){ev.stopPropagation();});
- function syncCaption(){
-  player.classList.add('pth-cap-on');
-  if(!trBuilt)buildTranscript();
-  var text='';
-  if(trLines.length){
-   var li=timedIndex(trLines,virt());
-   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
-   var half=text.length/2;
-   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
-   /* Player34: transcript lines carry the beat heading glued to the
-      sentence ("Return after receiptA return happens..."). Drop the
-      heading when it prefixes the caption; keep one clean sentence. */
-   var curB=beatList[syncBeats()];
-   if(curB&&curB.title){
-    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
-    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
-     var rest=text.slice(ttl.length).replace(/^\s+/,'');
-     if(rest&&/^[A-Z]/.test(rest))text=rest;
-    }
-   }
-   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
-  }else if(beatList.length){
-   var cur=syncBeats();
-   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
-  }
-  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
-  if(!capManual&&caption.scrollHeight>caption.clientHeight){
-   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
-  }
- }
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2884,45 +2840,11 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
- settingsBtn.setAttribute('aria-expanded','false');
- var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
- theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, settings, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,theatreBtn,fsBtn,backBtn,contBtn]
+    speed, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
- var settingsPop=el('div','pth-settings-pop');
- settingsPop.hidden=true;
- settingsPop.setAttribute('role','menu');
- settingsPop.setAttribute('aria-label','Player settings');
- player.appendChild(settingsPop);
- function settingsItem(label,fn){
-  var b=el('button','pth-settings-item',label);b.type='button';
-  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();showControls();});
-  settingsPop.appendChild(b);return b;
- }
- settingsItem('Playback speed',function(){speedBtn.click();});
- settingsItem('Transcript',function(){showPanel('Transcript');});
- settingsItem('Notes',function(){showPanel('Notes');});
- settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
- settingsBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  settingsPop.hidden=!settingsPop.hidden;
-  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
-  showControls();
- });
- document.addEventListener('click',function(ev){
-  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');showControls();}
- });
- theatreBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  var on=layout.classList.toggle('pth-theatre');
-  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
-  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
-  showControls();
- });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -3009,30 +2931,29 @@ function build(root){
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
   if(player.classList.contains('pth-hide-controls')){showControls();return;}
   togglePlay();showControls();
  });
- /* Player42: taps on bar/caption/centre gaps do nothing. They must
+ /* Player42: taps on bar/centre gaps do nothing. They must
     not fall through to canvas toggle or any navigation. Only real
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
  /* Player53 auto-hide (20 Dec 2026): every control (seek, buttons,
     Previous/Next, speed, volume, fullscreen, centre, close cross)
     disappears 2s after play starts and 2s after the last
-    interaction. Tap/move/focus brings them back. Captions always
-    stay. Paused, dragging, settings open, countdown visible or
+    interaction. Tap/move/focus brings them back. Paused,
+    dragging, countdown visible or
     keyboard focus keeps controls visible. */
  var hideTimer=null,controlsHeld=false;
  function controlsPinned(){
   if(!audio||audio.paused||audio.ended)return true;
   if(dragging||controlsHeld)return true;
-  if(settingsPop&&!settingsPop.hidden)return true;
   if(nextCount&&!nextCount.hidden)return true;
   if(typeof menuOpen!=='undefined'&&menuOpen)return true;
   var ae=document.activeElement;
@@ -3230,7 +3151,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
+  syncBeats();syncSeek();syncTranscript(false);rowWindow();
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
