@@ -2294,7 +2294,7 @@ function build(root){
      code path that can unmute it, so double voice is impossible. */
   video.muted=true;video.defaultMuted=true;video.volume=0;
   video.setAttribute('muted','');
-  video.playsInline=true;video.preload='auto';
+  video.playsInline=true;video.preload='metadata';
   video.addEventListener('volumechange',function(){
    if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
   });
@@ -2325,7 +2325,10 @@ function build(root){
   function maybeStart(){
    if(bothReady()&&pendingPlay){pendingPlay=false;togglePlay();}
   }
-  mediaGate={ready:bothReady,queue:function(){pendingPlay=true;player.classList.add('pth-media-loading');}};
+  /* Player72 load speed: stream progressively, first frame and
+     play immediately. Full MP4/MP3 blobs fetch in background idle
+     time only for instant seek; they never block page or play. */
+  mediaGate={ready:function(){return true;},queue:function(){}};
   video.addEventListener('loadeddata',function(){revealVideo();vseek(true);});
   video.addEventListener('error',function(){
    if(videoBlobReady)return;
@@ -2373,10 +2376,7 @@ function build(root){
   videoSeekHook=function(t){vseek(true,t);};
   ['pause','ratechange'].forEach(function(ev){audio.addEventListener(ev,function(){vsync(true);});});
   ['seeking','seeked'].forEach(function(ev){audio.addEventListener(ev,function(){vsync(true);});});
-  audio.addEventListener('play',function(){
-   if(!bothReady()){pendingPlay=true;try{audio.pause();}catch(e){}return;}
-   vsync(true);
-  });
+  audio.addEventListener('play',function(){vsync(true);});
   audio.addEventListener('playing',function(){vsync(true);});
   setInterval(function(){vsync(false);},250);
   video.addEventListener('loadedmetadata',vsync);
@@ -2402,13 +2402,22 @@ function build(root){
      else audio.addEventListener('loadedmetadata',restore,{once:true});
     }).catch(function(){audioBlobReady=true;maybeStart();});
   }
-  new MutationObserver(blobAudio).observe(audio,{attributes:true,attributeFilter:['src']});
-  audio.addEventListener('loadedmetadata',blobAudio);
-  blobAudio();
-  fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
+  var blobTimer=null;
+  function scheduleBlobs(){
+   if(blobTimer)return;
+   blobTimer=setTimeout(function(){
+    var idle=window.requestIdleCallback||function(f){setTimeout(f,500);};
+    idle(function(){blobAudio();fetchVideoBlob();});
+   },2500);
+  }
+  new MutationObserver(scheduleBlobs).observe(audio,{attributes:true,attributeFilter:['src']});
+  audio.addEventListener('loadedmetadata',scheduleBlobs);
+  video.addEventListener('loadeddata',scheduleBlobs);
+  scheduleBlobs();
+  function fetchVideoBlob(){fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
    .then(function(b){
     if(!video||videoFailed)return;
-    var t=virt(),wasPaused=audio.paused;
+    var t=video.currentTime||0,wasPaused=audio.paused;
     video.src=URL.createObjectURL(b);video.load();
     var done=function(){videoBlobReady=true;revealVideo();vseek(true,t);
      if(!wasPaused&&bothReady()){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
@@ -2416,7 +2425,7 @@ function build(root){
     if(video.readyState>=1)done();
     else video.addEventListener('loadedmetadata',done,{once:true});
    })
-   .catch(function(){videoBlobReady=true;player.classList.remove('pth-media-loading');maybeStart();});
+   .catch(function(){videoBlobReady=true;player.classList.remove('pth-media-loading');maybeStart();});}
  }else{
   root.classList.add('pth-no-video');
  }
