@@ -1982,7 +1982,6 @@ var ICONS={
  mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2095,9 +2094,9 @@ function build(root){
   root.classList.add('pth-no-video');
   video=document.createElement('video');
   video.className='pth-native-video';
-  /* Only current MP3 voice is audible. The MP4 carries an old
-     voice track: it stays permanently muted at volume 0, with no
-     code path that can unmute it, so double voice is impossible. */
+  /* Only current MP3 voice exists. The MP4 audio track is stripped
+     from the file itself (21 Dec 2026), so there is no old voice
+     to mute or hide. muted stays only for autoplay policy. */
   video.muted=true;video.defaultMuted=true;video.volume=0;
   video.setAttribute('muted','');
   video.playsInline=true;video.preload='metadata';
@@ -2611,8 +2610,6 @@ function build(root){
  window.studioOpenTranscript=function(){showPanel('Transcript');};
  /* Captions are embedded in the current MP4 only. The old
     autobuilt caption overlay code is deleted. */
- var captionsOn=true;
- function syncCaption(){player.classList.toggle('pth-cap-on',captionsOn);}
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2639,8 +2636,6 @@ function build(root){
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
- var capBtn=btn('pth-ctrl','Captions',icon('cc'));
- capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
  var volWrap=el('span','pth-vol-wrap');
@@ -2655,7 +2650,7 @@ function build(root){
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
     speed, settings, captions, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
@@ -2668,7 +2663,6 @@ function build(root){
   settingsPop.appendChild(b);return b;
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
- settingsItem('Captions on/off',function(){capBtn.click();});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
  settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
@@ -2701,14 +2695,6 @@ function build(root){
   }
   syncAll();
  });
- capBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  captionsOn=!captionsOn;
-  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
-  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
-  syncCaption();
- });
- window.studioToggleCaptions=function(){capBtn.click();};
  muteBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   if(gated())return;
@@ -2772,7 +2758,7 @@ function build(root){
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
   togglePlay();showControls();
  });
  /* Player42: taps on bar/caption/centre gaps do nothing. They must
@@ -2780,7 +2766,7 @@ function build(root){
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
@@ -2886,7 +2872,6 @@ function build(root){
  menuItem('Restart lesson',function(){seekTo(0,true);});
  menuItem('Course',function(){showPanel('Course');});
  menuItem('Playback speed',function(){speedBtn.click();});
- menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
  menuItem('Fullscreen',function(){toggleFs();});
@@ -2909,7 +2894,6 @@ function build(root){
   else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
-  else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
  var lastPlaying=null,lastMuted=null;
@@ -2934,7 +2918,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncCaption();syncTranscript(false);
+  syncBeats();syncSeek();syncTranscript(false);
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
