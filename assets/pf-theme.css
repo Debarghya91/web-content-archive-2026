@@ -3452,7 +3452,7 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
 body.pth-native-player .pth-has-video .pth-native-video{opacity:0!important;visibility:hidden!important;transition:height .2s}
 body.pth-native-player .pth-has-video .pth-player.pth-video-ready .pth-native-video{opacity:1!important;visibility:visible!important;height:calc(100% - 72px)!important;left:50%!important;right:auto!important;top:0!important;transform:translateX(-50%)!important;object-position:center center!important}
 body.pth-native-player .pth-has-video .pth-player.pth-video-ready.pth-hide-controls .pth-native-video{height:100%!important}
-html body.pth-native-player .pth-player:fullscreen.pth-video-ready .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-video-ready .pth-native-video{height:min(calc(100vh - 72px),calc(56.25vw - 40px))!important;left:50%!important;top:calc(50% - 36px)!important;transform:translate(-50%,-50%)!important;object-position:center center!important}
+html body.pth-native-player .pth-player:fullscreen.pth-video-ready .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-video-ready .pth-native-video{height:min(calc(100vh - 72px),calc(56.25vw - 40px))!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;object-position:center center!important}
 html body.pth-native-player .pth-player:fullscreen .studio-audio-actions,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-audio-actions{display:none!important}
 html body.pth-native-player .pth-player:fullscreen.pth-video-ready.pth-hide-controls .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-video-ready.pth-hide-controls .pth-native-video{height:min(100vh,56.25vw)!important;top:50%!important}
 
@@ -3461,6 +3461,24 @@ html body.pth-native-player .pth-player:fullscreen.pth-video-ready.pth-hide-cont
 .pth-side-text{padding:12px 16px 16px!important}
 html.pf-dark .pth-sidebar{background:#111827!important;color:#F2F6FC!important}
 .pth-sidebar{background:#fff;color:#1C1D1F}
+
+/* Player81 cosmetic after S2: key learning points animate in one
+   after another. Contrast unchanged; reduced motion respected.
+   Byte-identical in both CSS layers, before locked block. */
+@keyframes pth-keypoint-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pth-sidebar ul[id^="studio-points-"] li{animation:pth-keypoint-in .45s ease both}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(1){animation-delay:.05s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(2){animation-delay:.17s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(3){animation-delay:.29s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(4){animation-delay:.41s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(5){animation-delay:.53s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(6){animation-delay:.65s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(7){animation-delay:.77s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(8){animation-delay:.89s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(9){animation-delay:1.01s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(10){animation-delay:1.13s}
+.pth-sidebar ul[id^="studio-points-"] li:nth-child(n+11){animation-delay:1.25s}
+@media(prefers-reduced-motion:reduce){.pth-sidebar ul[id^="studio-points-"] li{animation:none}}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and

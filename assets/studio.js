@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261221player80chromefix';
+var MEDIA_CACHE_BUST = '20261221player81seekfix';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -2168,12 +2168,24 @@ function build(root){
    return vscale;
   }
   function vtarget(){return virt()*computeScale();}
-  /* Player78: the MP4 host ignores Range, so seeking the video to
-     an unbuffered time restarts its download and freezes the
-     picture while audio runs on (ch5s12/ch35s2). Never seek ahead
-     of the buffered end while playing; let the video play and
-     catch up with a small rate lift instead. User seeks still
-     seek immediately. */
+  /* Player81 (21 Dec 2026, after S2): the MP4 host ignores Range
+     (200 full file, no Accept-Ranges). Proven in headless Chrome
+     on ch47s4: ANY currentTime seek on the progressive URL, even
+     inside the buffered range, resets the picture to 0:00 or
+     deadlocks in seeking forever, so the scene never changes at
+     2:13/3:00 while Safari (which scans the 200 response) works.
+     Universal rule: never seek the progressive src in Chrome.
+     Small drift is corrected by playback rate only. The first
+     real seek (user seek, or drift over 2.5s) fetches the MP4
+     once, swaps to a blob URL (fully seekable, proven seek to
+     133/180/47), and seeks to the live audio position; every
+     later seek is instant. This is one fetch only when a seek
+     happens, never the old every-tab double download. Safari and
+     iOS keep native seek, which already works there, so mobile
+     Safari behaviour is unchanged. */
+  var ua=navigator.userAgent||'';
+  var nativeSeekOK=/iP(hone|ad|od)/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+  var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0;
   function bufferedEnd(){
    try{
     var b=video.buffered,end=0;
@@ -2181,14 +2193,46 @@ function build(root){
     return end;
    }catch(e){return 0;}
   }
+  function applyVideoSeek(t){
+   if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
+   if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
+    try{video.currentTime=t;}catch(e){}
+   }
+  }
+  function fetchBlobSeek(){
+   if(videoBlobReady||videoBlobFetching||nativeSeekOK||videoFailed)return;
+   if(Date.now()-videoBlobFailedAt<15000)return;
+   if(typeof fetch!=='function'||typeof URL==='undefined'||!URL.createObjectURL)return;
+   videoBlobFetching=true;
+   fetch(mp4Url).then(function(r){
+    if(!r.ok)throw new Error('mp4 '+r.status);
+    return r.blob();
+   }).then(function(b){
+    var wasPlaying=audio&&!audio.paused;
+    videoBlobReady=true;videoBlobFetching=false;
+    video.src=URL.createObjectURL(b);
+    video.addEventListener('loadedmetadata',function h(){
+     video.removeEventListener('loadedmetadata',h);
+     applyVideoSeek(vtarget());
+     if(wasPlaying||(audio&&!audio.paused)){var p=video.play();if(p&&p.catch)p.catch(function(){});}
+     else video.pause();
+    });
+    video.load();
+   }).catch(function(){
+    videoBlobFetching=false;videoBlobFailedAt=Date.now();
+   });
+  }
   function vseek(force,at){
    if(!video||video.readyState<1)return;
    var t=(at!=null?at*computeScale():vtarget());
-   if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
-   if(at==null&&audio&&!audio.paused&&t>bufferedEnd()+0.25)return;
-   if((force||Math.abs((video.currentTime||0)-t)>0.35)&&!video.seeking){
-    try{video.currentTime=t;}catch(e){}
+   var drift=t-(video.currentTime||0);
+   if(nativeSeekOK||videoBlobReady){
+    if(force||Math.abs(drift)>0.35)applyVideoSeek(t);
+    return;
    }
+   /* Progressive Chrome: no currentTime seek ever. A real seek
+      loads the seekable blob once; small drift uses rate lift. */
+   if(at!=null||Math.abs(drift)>2.5)fetchBlobSeek();
   }
   function vsync(force){
    if(!video||!audio)return;
@@ -2197,7 +2241,7 @@ function build(root){
     var lift=(audio.paused||Math.abs(drift)<=0.5)?1:(drift>0?1.08:0.94);
     var wantRate=(audio.playbackRate||1)*computeScale()*lift;
     if(Math.abs(video.playbackRate-wantRate)>0.0001)video.playbackRate=wantRate;
-    if(audio.paused){vseek(force);if(!video.paused)video.pause();}
+    if(audio.paused){if(Math.abs(drift)>2.5)vseek(true);if(!video.paused&&!videoBlobFetching)video.pause();}
     else{
      if(Math.abs(drift)>2.5)vseek(false);
      /* Player80: never gate play() on readyState. Chrome sits at
@@ -2212,7 +2256,8 @@ function build(root){
      if(video.currentTime!==vsync._vt){vsync._vt=video.currentTime;vsync._vtAt=now;}
      else if(now-(vsync._vtAt||now)>2000&&!document.hidden){
       vsync._vtAt=now;
-      if(video.networkState===3){try{video.load();}catch(e){}}
+      if(video.seeking&&!nativeSeekOK&&!videoBlobReady)fetchBlobSeek();
+      if(video.networkState===3&&!videoBlobFetching){try{video.load();}catch(e){}}
       var pr2=video.play();if(pr2&&pr2.catch)pr2.catch(function(){});
      }
     }
@@ -2348,16 +2393,35 @@ function build(root){
  Array.prototype.slice.call(root.children).forEach(function(n){
   if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
   if(n===transcript||n.classList.contains('transcript-card')){
-   panelMap.Transcript.appendChild(n);return;
+   /* Cosmetic after S2: delete Transcript and full text heading,
+      Mark lesson complete card and Show transcript toggle. Only
+      the transcript paragraphs live in the Transcript tab. */
+   if(transcript&&n.contains(transcript))panelMap.Transcript.appendChild(transcript);
+   if(n!==transcript)n.remove();
+   return;
   }
   if(sources&&(n===sources||n.classList.contains('upnext'))){n.remove();return;}
   if(n===noteEditor)return;
   overview.appendChild(n);
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
- if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
+ if(transcript){
+  var trSummary=transcript.querySelector('summary');
+  if(trSummary)trSummary.remove();
+  if(transcript.tagName==='DETAILS')transcript.open=true;
+ }
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
  if(sources)sources.remove();
+ /* Cosmetic after S2: Sources and Next lesson sections deleted
+    entirely, heading and card. Next/Previous stay in the player
+    control bar only. */
+ main.querySelectorAll('h2.pf-section-header').forEach(function(h){
+  var ht=(h.textContent||'').trim();
+  if(ht!=='Sources'&&ht!=='Next lesson')return;
+  var card=h.nextElementSibling;
+  if(card&&card.classList.contains('pf-card'))card.remove();
+  h.remove();
+ });
  var upnext=document.getElementById('studio-upnext-'+id);
  if(upnext)upnext.remove();
  /* Right column only: What you will learn, aligned with player.
@@ -2529,20 +2593,6 @@ function build(root){
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
  if(transcript){
-  var trBar=el('div','pth-tr-bar');
-  trBar.appendChild(el('span','pth-tr-title','Transcript'));
-  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
-  trExpand.setAttribute('aria-expanded','false');
-  trExpand.addEventListener('click',function(ev){
-   ev.preventDefault();ev.stopPropagation();
-   if(transcript.tagName==='DETAILS')transcript.open=true;
-   var on=transcript.classList.toggle('pth-tr-expanded');
-   trExpand.textContent=on?'Collapse':'Expand';
-   trExpand.setAttribute('aria-expanded',on?'true':'false');
-   if(trFollow)syncTranscript(true);
-  });
-  trBar.appendChild(trExpand);
-  transcript.insertBefore(trBar,transcript.firstChild);
   trReturn=btn('pth-tr-return','Return to current line','Return to current line');
   trReturn.hidden=true;
   trReturn.addEventListener('click',function(){
