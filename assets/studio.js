@@ -2169,7 +2169,6 @@ var ICONS={
  mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2384,7 +2383,7 @@ function build(root){
  /* Player45: minimal 5-second next-lesson countdown, absolute inside
     the player so the design does not shift. Single owner here; it
     starts only from the true lesson-end signal, never from a tap,
-    pause, seek, caption toggle or tab change. */
+    pause, seek or tab change. */
  var nextCount=el('div','pth-next-countdown');
  nextCount.hidden=true;
  nextCount.setAttribute('role','status');
@@ -2795,25 +2794,15 @@ function build(root){
  caption.setAttribute('aria-live','polite');
  var captionText=el('span','pth-caption-text');
  caption.appendChild(captionText);
- var capSize=14;
- try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
- caption.style.fontSize=capSize+'px';
- function setCapSize(delta){
-  capSize=Math.max(12,Math.min(22,capSize+delta));
-  caption.style.fontSize=capSize+'px';
-  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
- }
+ caption.style.fontSize='14px';
  player.appendChild(caption);
- var captionsOn=true;
- try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
  var capManual=false;
  ['wheel','touchmove'].forEach(function(ev){
   caption.addEventListener(ev,function(){capManual=true;},{passive:true});
  });
  caption.addEventListener('click',function(ev){ev.stopPropagation();});
  function syncCaption(){
-  player.classList.toggle('pth-cap-on',captionsOn);
-  if(!captionsOn){captionText.textContent='';return;}
+  player.classList.add('pth-cap-on');
   if(!trBuilt)buildTranscript();
   var text='';
   if(trLines.length){
@@ -2868,8 +2857,6 @@ function build(root){
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
- var capBtn=btn('pth-ctrl','Captions',icon('cc'));
- capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
  var volWrap=el('span','pth-vol-wrap');
@@ -2883,8 +2870,8 @@ function build(root){
  theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, settings, captions, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
+    speed, settings, theatre, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
@@ -2897,9 +2884,6 @@ function build(root){
   settingsPop.appendChild(b);return b;
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
- settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Caption size smaller',function(){setCapSize(-1);});
- settingsItem('Caption size larger',function(){setCapSize(1);});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
  settingsItem('Files and resources',function(){showPanel('Resources');});
@@ -2933,14 +2917,6 @@ function build(root){
   }
   syncAll();
  });
- capBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  captionsOn=!captionsOn;
-  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
-  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
-  syncCaption();
- });
- window.studioToggleCaptions=function(){capBtn.click();};
  muteBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   if(gated())return;
@@ -3118,7 +3094,6 @@ function build(root){
  menuItem('Restart lesson',function(){seekTo(0,true);});
  menuItem('Course content',function(){showPanel('Course content');});
  menuItem('Playback speed',function(){speedBtn.click();});
- menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
  menuItem('Resources',function(){showPanel('Resources');});
@@ -3142,7 +3117,6 @@ function build(root){
   else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
-  else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
  function rowWindow(){
