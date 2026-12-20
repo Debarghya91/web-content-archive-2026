@@ -2297,8 +2297,15 @@ function build(root){
   if(s&&audio&&isFinite(audio.duration)&&audio.duration>0&&s.data.scenes.length===1)
    return audio.duration;
   if(s&&s.total)return s.total;
+  var ld=window.PA_STUDIO_DATA&&PA_STUDIO_DATA[id];
+  if(ld&&ld.scenes&&ld.scenes.length){
+   var lt=0;ld.scenes.forEach(function(sc){lt+=sc.duration_sec||0;});
+   if(lt>0)return lt;
+  }
+  var dm=root.querySelector('[data-pf-duration]');
+  if(dm){var dv=parseFloat(dm.getAttribute('data-pf-duration'));if(dv>0)return dv;}
   if(beatList.length&&beatList[beatList.length-1].t1)return beatList[beatList.length-1].t1;
-  return audio&&isFinite(audio.duration)?audio.duration:0;
+  return audio&&isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
  }
  function virt(){
   var s=st();
@@ -2689,27 +2696,44 @@ function build(root){
  searchPanel.innerHTML='';
  var searchInput=document.createElement('input');
  searchInput.type='search';
- searchInput.setAttribute('aria-label','Search this lesson transcript');
+ searchInput.setAttribute('aria-label','Search this lesson transcript');searchInput.placeholder='Search course content';
  var searchClose=btn('pth-search-clear','Clear search',icon('x'));
  searchClose.hidden=true;
  var searchToggle=btn('pth-search-toggle','Search this lesson transcript',icon('search'));
  searchToggle.removeAttribute('title');
  searchToggle.setAttribute('aria-expanded','false');
  searchBar.appendChild(searchToggle);
- searchBar.appendChild(searchInput);searchBar.appendChild(searchClose);
+ 
+ function openSearch(){
+  searchPanel.hidden=false;panels.hidden=true;
+  searchToggle.setAttribute('aria-expanded','true');searchToggle.classList.add('pth-ltab-on');
+  searchClose.hidden=false;
+  searchStart.hidden=!!searchInput.value;if(!searchInput.value)searchOut.innerHTML='';
+  setTimeout(function(){searchInput.focus();},30);
+ }
+ function closeSearch(){
+  searchInput.value='';searchOut.innerHTML='';
+  searchToggle.setAttribute('aria-expanded','false');searchToggle.classList.remove('pth-ltab-on');
+  showPanel(activePanel);
+ }
  searchToggle.addEventListener('click',function(){
-  var open=searchBar.classList.toggle('pth-search-open');
-  searchToggle.setAttribute('aria-expanded',open?'true':'false');
-  if(open){searchInput.focus();}
-  else{searchInput.value='';searchClose.hidden=true;showPanel(activePanel);}
+  if(searchPanel.hidden)openSearch();else closeSearch();
  });
  var searchOut=el('div','pth-search-results');
+ var searchHead=el('div','pth-search-overlay-head');
+ var searchGo=btn('pth-search-go','Search',icon('search'));
+ searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
+ var searchStart=el('div','pth-search-start');
+ searchStart.appendChild(el('h2',null,'Start a new search'));
+ searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
+ searchPanel.appendChild(searchHead);
+ searchPanel.appendChild(searchStart);
  searchPanel.appendChild(searchOut);
  function runSearch(){
   var q=searchInput.value.trim().toLowerCase();
   searchOut.innerHTML='';
-  searchClose.hidden=!q;
-  if(!q){showPanel(activePanel);return;}
+  searchClose.hidden=false;
+  searchStart.hidden=!!q;if(!q){searchOut.innerHTML='';return;}
   panels.hidden=true;searchPanel.hidden=false;
   var items=[];
   var full=transcript?(transcript.textContent||'').replace(/\s+/g,' ').trim():'';
@@ -2725,6 +2749,7 @@ function build(root){
    var r=el('button','pth-search-result');r.type='button';
    var start=Math.max(0,at-45),snippet=it.txt.slice(start,start+150);
    var sat=snippet.toLowerCase().indexOf(q);
+   var ts=el('span','pth-search-time',fmt(it.t));r.appendChild(ts);
    r.appendChild(document.createTextNode(snippet.slice(0,sat)));
    var mk=document.createElement('mark');
    mk.textContent=snippet.slice(sat,sat+q.length);
@@ -2740,11 +2765,10 @@ function build(root){
  searchInput.addEventListener('input',runSearch);
  searchInput.addEventListener('keydown',function(ev){
   ev.stopPropagation();
-  if(ev.key==='Escape'){searchInput.value='';searchBar.classList.remove('pth-search-open');searchToggle.setAttribute('aria-expanded','false');runSearch();}
+  if(ev.key==='Escape'){closeSearch();}
  });
- searchClose.addEventListener('click',function(){
-  searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
- });
+ searchClose.addEventListener('click',function(){closeSearch();});
+ searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
  /* ---- transcript: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
@@ -2958,40 +2982,32 @@ function build(root){
  /* seek */
  var dragging=false;
  function paintSeek(frac){
-  frac=Math.max(0,Math.min(1,frac));
+  frac=isFinite(frac)?Math.max(0,Math.min(1,frac)):0;
   slider.value=Math.round(frac*1000);
   slider.style.setProperty('--pth-seek',(frac*100)+'%');
  }
  function syncSeek(){
   var tot=total();
   var cur=tot?Math.min(virt(),tot):virt();
-  if(!dragging&&tot)paintSeek(cur/tot);
+  if(!dragging)paintSeek(tot?cur/tot:0);
   timeEl.textContent=fmt(cur)+' / '+fmtTotal(tot);
  }
  function fracAt(ev){
   var r=progress.getBoundingClientRect();
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
- progress.addEventListener('pointerdown',function(ev){
-  ev.preventDefault();ev.stopPropagation();dragging=true;showControls();
-  try{progress.setPointerCapture(ev.pointerId);}catch(e){}
-  paintSeek(fracAt(ev));
- });
- progress.addEventListener('pointermove',function(ev){
-  if(!dragging)return;
-  ev.preventDefault();
-  var f=fracAt(ev);paintSeek(f);
-  var tot=total();
-  if(tot)timeEl.textContent=fmt(f*tot)+' / '+fmtTotal(tot);
- });
- function endSeek(ev){
-  if(!dragging)return;dragging=false;
-  var tot=total();
-  if(tot)seekTo(fracAt(ev)*tot,false);
-  showControls();
- }
- progress.addEventListener('pointerup',endSeek);
- progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
+ var dragFrac=0;
+ function dragStart(x){dragging=true;controlsHeld=true;showControls();dragFrac=fracAt({clientX:x});paintSeek(dragFrac);var tot=total();if(tot)timeEl.textContent=fmt(dragFrac*tot)+' / '+fmtTotal(tot);}
+ function dragMove(x){if(!dragging)return;dragFrac=fracAt({clientX:x});paintSeek(dragFrac);var tot=total();if(tot)timeEl.textContent=fmt(dragFrac*tot)+' / '+fmtTotal(tot);}
+ function dragEnd(x){if(!dragging)return;dragging=false;controlsHeld=false;if(typeof x==='number')dragFrac=fracAt({clientX:x});var tot=total();if(tot)seekTo(dragFrac*tot,false);showControls();setTimeout(syncSeek,150);}
+ progress.addEventListener('pointerdown',function(ev){ev.preventDefault();ev.stopPropagation();try{progress.setPointerCapture(ev.pointerId);}catch(e){}dragStart(ev.clientX);});
+ progress.addEventListener('pointermove',function(ev){if(dragging){ev.preventDefault();dragMove(ev.clientX);}});
+ progress.addEventListener('pointerup',function(ev){ev.preventDefault();ev.stopPropagation();dragEnd(ev.clientX);});
+ progress.addEventListener('pointercancel',function(){dragEnd();syncSeek();});
+ progress.addEventListener('touchstart',function(ev){ev.preventDefault();ev.stopPropagation();dragStart(ev.touches[0].clientX);},{passive:false});
+ progress.addEventListener('touchmove',function(ev){ev.preventDefault();dragMove(ev.touches[0].clientX);},{passive:false});
+ progress.addEventListener('touchend',function(ev){ev.preventDefault();ev.stopPropagation();dragEnd(ev.changedTouches[0].clientX);},{passive:false});
+ progress.addEventListener('touchcancel',function(){dragEnd();syncSeek();});
  slider.addEventListener('input',function(ev){
   ev.stopPropagation();paintSeek((parseFloat(slider.value)||0)/1000);
  });
