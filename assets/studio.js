@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261221player79cacheburst';
+var MEDIA_CACHE_BUST = '20261221player80chromefix';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -2108,7 +2108,13 @@ function build(root){
      to mute or hide. muted stays only for autoplay policy. */
   video.muted=true;video.defaultMuted=true;video.volume=0;
   video.setAttribute('muted','');
-  video.playsInline=true;video.preload='metadata';
+  /* Player80: preload=metadata deadlocks in Chrome: it loads only
+     metadata (readyState 1), loadeddata never fires, the navy
+     no-video layer stays up and the picture never moves, while
+     Safari preloads further and works. preload=auto plus an
+     unconditional muted play() on audio play breaks the deadlock
+     on every browser. */
+  video.playsInline=true;video.preload='auto';
   video.addEventListener('volumechange',function(){
    if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
   });
@@ -2137,7 +2143,10 @@ function build(root){
   }
   /* Player76: progressive streaming only, first frame and play
      immediately, no background full-file download ever. */
-  video.addEventListener('loadeddata',function(){revealVideo();vseek(true);});
+  ['loadeddata','canplay','playing'].forEach(function(ev){
+   video.addEventListener(ev,function(){revealVideo();});
+  });
+  video.addEventListener('loadeddata',function(){vseek(true);});
   video.addEventListener('error',function(){
    videoFailed=true;pthVideoFailed=true;
    if(video.parentNode)video.remove();
@@ -2191,7 +2200,21 @@ function build(root){
     if(audio.paused){vseek(force);if(!video.paused)video.pause();}
     else{
      if(Math.abs(drift)>2.5)vseek(false);
-     if(video.paused&&video.readyState>=2){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+     /* Player80: never gate play() on readyState. Chrome sits at
+        readyState 1 under metadata preload and only loads data
+        once play() is called; gating on >=2 froze the first
+        frame forever. Muted play is always allowed. */
+     if(video.paused){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+     /* Stall watchdog: audio playing, visible, but video time not
+        advancing for 2s means a stalled decode/download. Re-play;
+        reload only when there is no source at all. */
+     var now=Date.now();
+     if(video.currentTime!==vsync._vt){vsync._vt=video.currentTime;vsync._vtAt=now;}
+     else if(now-(vsync._vtAt||now)>2000&&!document.hidden){
+      vsync._vtAt=now;
+      if(video.networkState===3){try{video.load();}catch(e){}}
+      var pr2=video.play();if(pr2&&pr2.catch)pr2.catch(function(){});
+     }
     }
    }catch(e){}
   }
