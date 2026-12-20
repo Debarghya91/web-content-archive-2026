@@ -2264,15 +2264,30 @@ function build(root){
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
- /* Delete empty learnt/sources/next sections (owner order). */
+ /* Top-right next lesson details, clickable. Sources/next empty
+    sections deleted; learnt stays in right pane with contrast. */
+ var nextTitle='',nextDetail='';
  main.querySelectorAll('h2,h3').forEach(function(h){
-  if(/^(What you have learnt|Sources|Next lesson)$/i.test((h.textContent||'').trim())){
-   var card=h.closest('.pf-card,.card');
-   if(card&&card!==root)card.remove();
+  var ht=(h.textContent||'').trim();
+  if(/^Next lesson$/i.test(ht)){
+   var card=h.closest('.pf-card,.card')||h.nextElementSibling;
+   if(card){var a=card.querySelector('a');if(a){nextTitle=(a.querySelector('b')||a).textContent.trim();if(!nextHref)nextHref=a.getAttribute('href');}nextDetail=card.textContent.replace(/\s+/g,' ').trim();}
+  }
+  if(/^(Sources|Next lesson)$/i.test(ht)){
+   var c2=h.closest('.pf-card,.card');
+   if(c2&&c2!==root)c2.remove();
    else{var nxt=h.nextElementSibling;h.remove();if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))nxt.remove();}
   }
  });
  var deadSources=document.getElementById('pf-sources-'+bare); if(deadSources)deadSources.remove();
+ if(nextHref){
+  var nextCard=el('a','pth-side-sec pth-side-next');
+  nextCard.href=nextHref;
+  nextCard.innerHTML='<span class="pth-next-label">Next lesson</span><strong></strong><span class="pth-next-detail"></span><span class="pth-next-cta">Continue to the next lesson &rsaquo;</span>';
+  nextCard.querySelector('strong').textContent=nextTitle||'Next lesson';
+  nextCard.querySelector('.pth-next-detail').textContent=nextDetail.replace(nextTitle,'').replace(/Continue to the next lesson\s*›?/,'').trim();
+  sideText.appendChild(nextCard);
+ }
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
@@ -2321,27 +2336,27 @@ function build(root){
   if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
   if(n===transcript){panelMap.Transcript.appendChild(n);return;}
   if(n.classList.contains('transcript-card')){n.remove();return;}
-  if(sources&&(n===sources||n.classList.contains('upnext'))){
-   panelMap.Resources.appendChild(n);return;
-  }
+  if(n.classList.contains('upnext')){n.remove();return;}
   if(n===noteEditor)return;
   overview.appendChild(n);
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
  if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
- if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
- var upnext=document.getElementById('studio-upnext-'+id);
- if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
- /* Right pane only: What you will learn, Real-World Example,
+ var upnext=document.getElementById('studio-upnext-'+id); if(upnext)upnext.remove();
+ /* Right pane: What you will learn, Real-World Example if available, What you have learnt.
     Course content stays in the tabs. */
  var sideIcons={
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
-  real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>'};
- [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i]].forEach(function(pair,idx){
+  real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
+  learnt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>'};
+ [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
   var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
   if(!heads.length)return;
-  var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
+  var h=heads[0];
+  var bodyText=((h.closest('.pf-card,.card')||h.nextElementSibling||h).textContent||'').replace(h.textContent,'').replace(/\s+/g,' ').trim();
+  if(pair[0]==='real'&&bodyText.length<20){var dead=h.closest('.pf-card,.card');if(dead)dead.remove();else{h.remove();}return;}
+  var sec=el('section','pth-side-sec pth-side-'+pair[0]);
   sec.style.animationDelay=(idx*0.12)+'s';
   var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons[pair[0]];
   var card=h.closest('.pf-card,.card');
