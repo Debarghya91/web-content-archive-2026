@@ -837,13 +837,6 @@ function studioHideUpNext(sampleId){
   var u = document.getElementById('studio-upnext-' + sampleId);
   if(u) u.style.display = 'none';
 }
-function studioShowUpNext(sampleId){
-  var u = document.getElementById('studio-upnext-' + sampleId);
-  if(u){
-    u.style.display = 'block';
-    u.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-  }
-}
 function studioReplayLesson(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
@@ -1420,15 +1413,15 @@ function studioSceneEnded(sampleId){
     studioLoadScene(sampleId, st.scene + 1, true);
   } else {
     studioSetPlayLabel(sampleId, false);
-    /* End of the lesson. Show the end state at once (the up-next prompt
-       with the next lesson), then auto-advance to the next lesson within
-       1 second. If this is the final lesson there is no next lesson, so
-       the end state simply stays visible. */
-    studioShowUpNext(sampleId);
     studioClearEndTimer(sampleId);
-    /* Player42 tap fix: NO auto-advance. A tap that ends/pauses
-       audio must never refresh into the next lesson; only the
-       labelled Next button in the bottom bar navigates. */
+    /* Player45 (owner order 20 Dec 2026): at true lesson end only,
+       the native player shows a 5-second countdown and then goes to
+       the next lesson. Taps still never navigate. The native build
+       owns the countdown, Cancel and Go now; this is its only
+       end-of-lesson signal, so scene ends cannot trigger it. */
+    if(window.__pthLessonEnded && window.__pthLessonEnded[sampleId]){
+      window.__pthLessonEnded[sampleId]();
+    }
   }
 }
 function studioSeekVirtual(sampleId, permille){
@@ -2388,6 +2381,65 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
+ /* Player45: minimal 5-second next-lesson countdown, absolute inside
+    the player so the design does not shift. Single owner here; it
+    starts only from the true lesson-end signal, never from a tap,
+    pause, seek, caption toggle or tab change. */
+ var nextCount=el('div','pth-next-countdown');
+ nextCount.hidden=true;
+ nextCount.setAttribute('role','status');
+ var nextCountText=el('span','pth-next-countdown-text','Next lesson in 5s');
+ var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson','Cancel');
+ var nextGo=btn('pth-next-countdown-btn pth-next-countdown-go','Go to next lesson now','Go now');
+ nextCount.appendChild(nextCountText);
+ nextCount.appendChild(nextCancel);
+ nextCount.appendChild(nextGo);
+ player.appendChild(nextCount);
+ var nextTimer=null,nextTick=null,nextCancelled=false;
+ function stopNextCountdown(){
+  if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
+  if(nextTick){clearInterval(nextTick);nextTick=null;}
+  nextCount.hidden=true;
+ }
+ function startNextCountdown(){
+  if(!nextHref||gated()||nextCancelled||nextTimer)return;
+  var left=5;
+  nextCountText.textContent='Next lesson in '+left+'s';
+  nextCount.hidden=false;
+  player.classList.remove('pth-hide-controls');
+  nextTick=setInterval(function(){
+   left-=1;
+   if(left>0)nextCountText.textContent='Next lesson in '+left+'s';
+  },1000);
+  nextTimer=setTimeout(function(){
+   stopNextCountdown();
+   if(nextHref)location.href=nextHref;
+  },5000);
+ }
+ nextCancel.addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  nextCancelled=true;stopNextCountdown();
+ });
+ nextGo.addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  stopNextCountdown();
+  if(nextHref)location.href=nextHref;
+ });
+ nextCount.addEventListener('click',function(ev){ev.stopPropagation();});
+ window.__pthLessonEnded=window.__pthLessonEnded||{};
+ window.__pthLessonEnded[id]=startNextCountdown;
+ if(audio){
+  /* Replay, restart or seek cancels; playing again re-arms the end. */
+  audio.addEventListener('play',function(){nextCancelled=false;stopNextCountdown();});
+  audio.addEventListener('seeking',stopNextCountdown);
+ }
+ if(video){
+  video.addEventListener('ended',function(){
+   if(audio&&(audio.ended||(isFinite(audio.duration)&&audio.duration>0&&audio.currentTime>=audio.duration-0.5))){
+    startNextCountdown();
+   }
+  });
+ }
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
