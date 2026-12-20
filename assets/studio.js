@@ -1611,9 +1611,11 @@ function studioCycleSpeed(sampleId){
    once, swaps to a local blob, then seeks to the exact timestamp.
    No gated muted playback, no verify timers, no competing handlers. */
 function studioSeekBuffered(a,t){
-  if(a.src&&a.src.indexOf('blob:')===0)return true;
-  try{var b=a.buffered;for(var i=0;i<b.length;i++){if(b.start(i)<=t+0.5&&b.end(i)>=t-0.5)return true;}}catch(e){}
-  return false;
+  /* Only a local blob truly seeks: the audio host ignores Range, so
+     a progressive download reports buffered ranges yet Chrome resets
+     a paused seek to 0:00. Every first seek fetches the MP3 once,
+     swaps to blob, then seeks exact; later seeks are local. */
+  return !!(a.src&&a.src.indexOf('blob:')===0);
 }
 function studioSeekAudio(sampleId,t){
   var st=PA_STUDIOS[sampleId]; if(!st||!st.audio)return;
@@ -1633,7 +1635,11 @@ function studioSeekAudio(sampleId,t){
     st.pendingSeek=null;
   }
   if(a.readyState<1){
+    /* Paused seek fix: preload=none means metadata may never load
+       while paused, so the seek waited forever. Load explicitly;
+       loading does not start playback. */
     a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);studioSeekAudio(sampleId,t);});
+    try{a.load();}catch(e){}
     return;
   }
   if(studioSeekBuffered(a,t)){apply();return;}
@@ -2101,9 +2107,11 @@ function build(root){
   var out=[];
   document.querySelectorAll('#pf-beats-'+id+' .pf-beat').forEach(function(li){
    var t=li.querySelector('.pf-beat-title');
+   var clone=li.cloneNode(true);
+   clone.querySelectorAll('.pf-beat-title,[hidden],[data-pf-now-playing],[data-pf-selected]').forEach(function(n){n.remove();});
    out.push({t:parseFloat(li.getAttribute('data-t0')||li.getAttribute('data-pf-seek'))||0,
     t1:parseFloat(li.getAttribute('data-t1'))||0,
-    title:t?t.textContent.trim():'Lesson point',note:li.textContent.replace(/\s+/g,' ').trim()});
+    title:t?t.textContent.trim():'Lesson point',note:clone.textContent.replace(/\s+/g,' ').trim()});
   });
   return out;
  }
@@ -2126,7 +2134,33 @@ function build(root){
   if(st()&&typeof studioSeekVirtual==='function'&&tot){
    studioSeekVirtual(id,Math.max(0,Math.min(999,Math.round(t/tot*1000))));
   }else if(audio){
-   try{audio.currentTime=t;}catch(e){}
+   /* No core studio yet: same blob rule. Progressive MP3 cannot
+      seek (host ignores Range) and resets to 0:00, paused or not. */
+   var wasPaused=audio.paused;
+   var applySeek=function(){
+    try{audio.currentTime=t;}catch(e){}
+    if(wasPaused&&!audio.paused)audio.pause();
+    setTimeout(syncAll,120);
+   };
+   if(audio.src&&audio.src.indexOf('blob:')===0){applySeek();}
+   else{
+    var src=audio.currentSrc||audio.src;
+    fetch(src).then(function(r){if(!r.ok)throw new Error('seek fetch');return r.blob();})
+    .then(function(blob){
+     audio.src=URL.createObjectURL(blob);
+     audio.addEventListener('loadedmetadata',function once(){
+      audio.removeEventListener('loadedmetadata',once);applySeek();
+     });
+     audio.load();
+    }).catch(function(){
+     if(audio.readyState<1){
+      audio.addEventListener('loadedmetadata',function once(){
+       audio.removeEventListener('loadedmetadata',once);applySeek();
+      });
+      try{audio.load();}catch(e){}
+     }else applySeek();
+    });
+   }
   }
   if(play&&audio&&audio.paused){
    setTimeout(function(){
@@ -2175,7 +2209,11 @@ function build(root){
        played on. Drift under 0.75s is left alone. */
     var drift=Math.abs((video.currentTime||0)-(audio.currentTime||0));
     var now=Date.now();
-    if(drift>0.75&&!video.seeking&&video.readyState>=1&&now-lastVSeek>2000){
+    /* Let the MP4 play naturally; seeking it on every drift check
+       restarted the remote download (host ignores Range) and the
+       frame never advanced. Seek only on a real audio seek or a
+       large drift with data ready. */
+    if(drift>3&&!video.seeking&&video.readyState>=2&&now-lastVSeek>3000){
      lastVSeek=now;video.currentTime=audio.currentTime||0;
     }
     if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
@@ -2185,9 +2223,15 @@ function build(root){
     }
    }catch(e){}
   }
-  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
+  ['play','pause','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
    audio.addEventListener(ev,vsync);
   });
+  audio.addEventListener('seeked',function(){
+   if(video&&video.readyState>=1){lastVSeek=Date.now();try{video.currentTime=audio.currentTime||0;}catch(e){}}
+   else if(video){video.addEventListener('loadedmetadata',function once(){video.removeEventListener('loadedmetadata',once);try{video.currentTime=audio.currentTime||0;}catch(e){}});}
+   vsync();
+  });
+  setInterval(function(){if(audio&&!audio.paused)vsync();},1000);
   function showVideo(){
    if(ready)return;ready=true;
    root.classList.add('pth-has-video');
@@ -2294,7 +2338,7 @@ function build(root){
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
- ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var p=el('section','pth-panel');
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
@@ -2305,7 +2349,7 @@ function build(root){
  var tabBtns={};
  var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
  tabs.appendChild(searchBtn);
- ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
@@ -2355,7 +2399,12 @@ function build(root){
   if(!heads.length)return;
   var h=heads[0];
   var bodyText=((h.closest('.pf-card,.card')||h.nextElementSibling||h).textContent||'').replace(h.textContent,'').replace(/\s+/g,' ').trim();
-  if(pair[0]==='real'&&bodyText.length<20){var dead=h.closest('.pf-card,.card');if(dead)dead.remove();else{h.remove();}return;}
+  if(pair[0]==='real'&&(bodyText.length<20||/conceptual|worked examples?[^.]*follow|no (real[- ]world )?example/i.test(bodyText))){
+   var dead=h.closest('.pf-card,.card');
+   if(dead&&dead!==main)dead.remove();
+   else{var dn=h.nextElementSibling;h.remove();if(dn&&(dn.classList.contains('pf-card')||dn.classList.contains('card')))dn.remove();}
+   return;
+  }
   var sec=el('section','pth-side-sec pth-side-'+pair[0]);
   sec.style.animationDelay=(idx*0.12)+'s';
   var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons[pair[0]];
@@ -2457,7 +2506,7 @@ function build(root){
  searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
  var searchStart=el('div','pth-search-start');
  searchStart.appendChild(el('h2',null,'Start a new search'));
- searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
+ searchStart.appendChild(el('p',null,'To find captions or lectures'));
  var searchOut=el('div','pth-search-results');
  searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
  function runSearch(){
@@ -2527,9 +2576,11 @@ function build(root){
   var s=st();
   var bs=beatList.length?beatList:beats();
   if(!bs.length)return;
-  trHost=transcript.querySelector('.transcript')||transcript;
+  trHost=document.getElementById('studio-transcript-'+id)||transcript;
   var scene=s&&s.data&&s.data.scenes&&s.data.scenes[0];
-  var full=String((scene&&scene.transcript)||trHost.textContent||'').replace(/\s+/g,' ').trim();
+  var domParas=[].slice.call(trHost.querySelectorAll('p.transcript')).map(function(n){return n.textContent;});
+  var full=String((scene&&scene.transcript)||domParas.join(' ')||trHost.textContent||'').replace(/\s+/g,' ').trim();
+  full=full.replace(/Now playing/g,'').replace(/Selected point/g,'').replace(/\s+/g,' ').trim();
   if(!full)return;
   trBuilt=true;
   trHost.innerHTML='';trHost.classList.add('pth-tr-host');
@@ -2552,6 +2603,10 @@ function build(root){
     if(na>=0)at=nm.map[na];
    }
    if(at<searchFrom)at=-1;
+   if(at<0&&bs.length>1){
+    var frac=(b.t||0)/Math.max(1,total()||bs[bs.length-1].t1||1);
+    at=Math.max(searchFrom,Math.min(full.length,Math.round(full.length*frac)));
+   }
    starts.push(at>=0?at:searchFrom);
    if(at>=0){
     searchFrom=at+probe.length;
@@ -2560,7 +2615,6 @@ function build(root){
   });
   bs.forEach(function(b,bi){
    var seg=full.slice(starts[bi],bi+1<bs.length?starts[bi+1]:full.length).trim();
-   if(!seg)seg=(b.note||'').trim();
    if(!seg)return;
    var sents=splitSents(seg);
    var chars=sents.reduce(function(a,x){return a+x.length;},0)||1;
@@ -2851,7 +2905,6 @@ function build(root){
  menuItem('Playback speed',function(){speedBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
- menuItem('Resources',function(){showPanel('Resources');});
  menuItem('Fullscreen',function(){toggleFs();});
  menuBtn.addEventListener('click',function(ev){
   ev.stopPropagation();setMenu(!menuOpen);
@@ -2937,7 +2990,8 @@ function build(root){
   tries++;
   if(st()){
    buildBeats();
-   if(!trBuilt)buildTranscript();
+   var sc=st().data&&st().data.scenes&&st().data.scenes[0];
+   if(sc&&sc.transcript){trBuilt=false;trParas=[];trLines=[];buildTranscript();}
    syncAll();
    clearInterval(poll);
   }else if(tries>40)clearInterval(poll);
