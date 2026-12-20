@@ -2176,12 +2176,9 @@ var ICONS={
  mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
- gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2436,9 +2433,8 @@ function build(root){
  var noteEditor=document.getElementById('studio-note-editor-'+id);
  Array.prototype.slice.call(root.children).forEach(function(n){
   if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
-  if(n===transcript||n.classList.contains('transcript-card')){
-   panelMap.Transcript.appendChild(n);return;
-  }
+  if(n===transcript){panelMap.Transcript.appendChild(n);return;}
+  if(n.classList.contains('transcript-card')){n.remove();return;}
   if(sources&&(n===sources||n.classList.contains('upnext'))){
    panelMap.Resources.appendChild(n);return;
   }
@@ -2611,20 +2607,7 @@ function build(root){
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
  if(transcript){
-  var trBar=el('div','pth-tr-bar');
-  trBar.appendChild(el('span','pth-tr-title','Transcript'));
-  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
-  trExpand.setAttribute('aria-expanded','false');
-  trExpand.addEventListener('click',function(ev){
-   ev.preventDefault();ev.stopPropagation();
-   if(transcript.tagName==='DETAILS')transcript.open=true;
-   var on=transcript.classList.toggle('pth-tr-expanded');
-   trExpand.textContent=on?'Collapse':'Expand';
-   trExpand.setAttribute('aria-expanded',on?'true':'false');
-   if(trFollow)syncTranscript(true);
-  });
-  trBar.appendChild(trExpand);
-  transcript.insertBefore(trBar,transcript.firstChild);
+  var trSummary=transcript.querySelector('summary');if(trSummary)trSummary.remove();
   trReturn=btn('pth-tr-return','Return to current line','Return to current line');
   trReturn.hidden=true;
   trReturn.addEventListener('click',function(){
@@ -2733,7 +2716,7 @@ function build(root){
   var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
   if(force||paraChanged||off<0||off>70){
    trProgrammatic=true;
-   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-46);
+   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-8);
    setTimeout(function(){trProgrammatic=false;},120);
   }
  }
@@ -2746,14 +2729,8 @@ function build(root){
  var capSize=14;
  try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
  caption.style.fontSize=capSize+'px';
- function setCapSize(delta){
-  capSize=Math.max(12,Math.min(22,capSize+delta));
-  caption.style.fontSize=capSize+'px';
-  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
- }
  player.appendChild(caption);
  var captionsOn=true;
- try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
  var capManual=false;
  ['wheel','touchmove'].forEach(function(ev){
   caption.addEventListener(ev,function(){capManual=true;},{passive:true});
@@ -2816,8 +2793,6 @@ function build(root){
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
- var capBtn=btn('pth-ctrl','Captions',icon('cc'));
- capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
  var volWrap=el('span','pth-vol-wrap');
@@ -2825,49 +2800,11 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
- var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
- settingsBtn.setAttribute('aria-expanded','false');
- var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
- theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, settings, captions, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
+    speed, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
- var settingsPop=el('div','pth-settings-pop');
- settingsPop.hidden=true;
- settingsPop.setAttribute('role','menu');
- settingsPop.setAttribute('aria-label','Player settings');
- player.appendChild(settingsPop);
- function settingsItem(label,fn){
-  var b=el('button','pth-settings-item',label);b.type='button';
-  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
-  settingsPop.appendChild(b);return b;
- }
- settingsItem('Playback speed',function(){speedBtn.click();});
- settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Caption size smaller',function(){setCapSize(-1);});
- settingsItem('Caption size larger',function(){setCapSize(1);});
- settingsItem('Transcript',function(){showPanel('Transcript');});
- settingsItem('Notes',function(){showPanel('Notes');});
- settingsItem('Files and resources',function(){showPanel('Resources');});
- settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
- settingsBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  settingsPop.hidden=!settingsPop.hidden;
-  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
-  showControls();
- });
- document.addEventListener('click',function(ev){
-  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
- });
- theatreBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  var on=layout.classList.toggle('pth-theatre');
-  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
-  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
-  showControls();
- });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -2881,14 +2818,6 @@ function build(root){
   }
   syncAll();
  });
- capBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  captionsOn=!captionsOn;
-  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
-  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
-  syncCaption();
- });
- window.studioToggleCaptions=function(){capBtn.click();};
  muteBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   if(gated())return;
@@ -3066,7 +2995,6 @@ function build(root){
  menuItem('Restart lesson',function(){seekTo(0,true);});
  menuItem('Course content',function(){showPanel('Course content');});
  menuItem('Playback speed',function(){speedBtn.click();});
- menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
  menuItem('Resources',function(){showPanel('Resources');});
@@ -3090,7 +3018,6 @@ function build(root){
   else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
-  else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
  function rowWindow(){
