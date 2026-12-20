@@ -3267,14 +3267,6 @@ body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-p
 .pth-cap-size:nth-of-type(2){right:4px}
 .pth-fs-close{position:absolute;right:14px;top:14px;z-index:99;background:rgba(0,0,0,.75);color:#fff;border:1px solid #fff;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer;display:none;align-items:center;gap:6px}
 .pth-fs-close svg{width:18px;height:18px}
-/* fullscreen centred contained */
-html body.pth-native-player .pth-player:fullscreen,html body.pth-native-player .pth-player.pth-pseudo-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:#0B1B30!important;overflow:hidden!important;z-index:2147483000!important;transform:none!important}
-html body.pth-native-player .pth-player:fullscreen .studio-canvas,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-canvas{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important;margin:0!important;overflow:hidden!important}
-html body.pth-native-player .pth-player:fullscreen .pth-bar,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-bar{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,177.78vh);bottom:max(0px,calc(50vh - 28.125vw))}
-html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:max(8px,calc(50vw - 88.89vh + 8px));right:max(8px,calc(50vw - 88.89vh + 8px));bottom:calc(max(0px,calc(50vh - 28.125vw)) + 70px);z-index:130}
-html body.pth-native-player .pth-player:fullscreen .pth-fs-close,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-fs-close{display:inline-flex;z-index:120}
-body.pth-native-player.pth-fs-on{background:#000!important;overflow:hidden!important}
-body.pth-native-player.pth-fs-on .pth-topbar,body.pth-native-player.pth-fs-on .pth-sidebar,body.pth-native-player.pth-fs-on .pth-ltabs,body.pth-native-player.pth-fs-on .pth-panels,body.pth-native-player.pth-fs-on .pth-search,body.pth-native-player.pth-fs-on footer,body.pth-native-player.pth-fs-on .pf-tabbar{display:none!important}
 /* tabs + panels */
 .pth-ltabs{display:flex;gap:28px;padding:0 4px;background:#fff;border-bottom:1px solid #D1D7DC;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
 html.pf-dark .pth-ltabs{background:#0B1220;border-bottom-color:#374151}
@@ -3392,9 +3384,6 @@ body.pth-native-player #pa-welcome,body.pth-native-player #pa-owned-banner,body.
 .pth-ctrl[aria-pressed="true"]{background:rgba(164,53,240,.55);border-radius:6px}
 .pth-panel .studio-transcript{max-height:520px;overflow-y:auto}
 .pth-panel .studio-transcript.pth-tr-expanded{max-height:none;overflow-y:visible}
-html body.pth-native-player .pth-player:fullscreen .pth-centre,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-centre{top:50%}
-html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,860px);bottom:calc(max(0px,calc(50vh - 28.125vw)) + 74px)}
-html body.pth-native-player .pth-player:fullscreen .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-native-video{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important}
 html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis,html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis.active,html body.pth-native-player .lesson-main .studio.pth-has-video table.explorer-table,html body.pth-native-player .lesson-main .studio.pth-has-video .beat-frames{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 @media(max-width:900px){
  body.pth-native-player .lesson-main .pth-player{width:100%!important;max-width:100%!important;height:min(56.25vw,calc(100vh - 56px))!important}
@@ -3467,6 +3456,26 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
 .pth-next-countdown-go{background:#A435F0;border-color:#A435F0}
 .pth-next-countdown-go:hover{background:#8710D8}
 @media(max-width:640px){.pth-next-countdown{right:8px;bottom:64px;font-size:13px;padding:5px 6px 5px 12px;gap:6px}.pth-next-countdown-btn{height:30px;padding:0 10px;font-size:12px}}
+
+/* PLAYER47 FULLSCREEN CENTRE (20 Dec 2026): single owner of all
+   fullscreen sizing/centring. Player, canvas, video, control bar,
+   captions, countdown, play overlay, settings and close all derive
+   from one centred 16/9 stage (--pth-fw/--pth-fh), desktop and
+   mobile, portrait and landscape. 100dvh so mobile browser chrome
+   cannot push the centre down. Byte-identical both CSS layers,
+   before the locked block. */
+html body.pth-native-player .pth-player:fullscreen,html body.pth-native-player .pth-player.pth-pseudo-fs{--pth-fw:min(100vw,177.78vh);--pth-fw:min(100vw,177.78dvh);--pth-fh:min(100vh,56.25vw);--pth-fh:min(100dvh,56.25vw);--pth-fbot:calc((100vh - var(--pth-fh))/2);--pth-fbot:calc((100dvh - var(--pth-fh))/2);--pth-fside:calc((100vw - var(--pth-fw))/2);position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:#0B1B30!important;overflow:hidden!important;z-index:2147483000!important;transform:none!important}
+html body.pth-native-player .pth-player:fullscreen .studio-canvas,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-canvas{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:var(--pth-fw)!important;height:var(--pth-fh)!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html body.pth-native-player .pth-player:fullscreen .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-native-video{position:absolute!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;height:100%!important;margin:0!important;object-fit:contain!important;object-position:center center!important}
+html body.pth-native-player .pth-player:fullscreen .pth-bar,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-bar{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:var(--pth-fw)!important;bottom:var(--pth-fbot)!important;margin:0!important}
+html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(calc(var(--pth-fw) - 16px),860px)!important;bottom:calc(var(--pth-fbot) + 74px)!important;margin:0!important;text-align:center!important;z-index:130}
+html body.pth-native-player .pth-player:fullscreen .pth-centre,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-centre{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;margin:0!important;justify-content:center!important}
+html body.pth-native-player .pth-player:fullscreen .pth-next-countdown,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-next-countdown{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(var(--pth-fbot) + 76px)!important;margin:0!important;justify-content:center!important}
+html body.pth-native-player .pth-player:fullscreen .pth-settings-pop,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-settings-pop{right:calc(var(--pth-fside) + 12px)!important;bottom:calc(var(--pth-fbot) + 76px)!important}
+html body.pth-native-player .pth-player:fullscreen .pth-fs-close,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-fs-close{display:inline-flex;z-index:120;top:calc(var(--pth-fbot) + 14px)!important;right:calc(var(--pth-fside) + 14px)!important}
+html body.pth-native-player .pth-player:fullscreen .studio-loading,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-loading,html body.pth-native-player .pth-player:fullscreen .studio-error,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-error{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(calc(var(--pth-fw) - 32px),860px)!important;bottom:calc(var(--pth-fbot) + 84px)!important;margin:0!important;text-align:center!important;box-sizing:border-box}
+body.pth-native-player.pth-fs-on{background:#000!important;overflow:hidden!important}
+body.pth-native-player.pth-fs-on .pth-topbar,body.pth-native-player.pth-fs-on .pth-sidebar,body.pth-native-player.pth-fs-on .pth-ltabs,body.pth-native-player.pth-fs-on .pth-panels,body.pth-native-player.pth-fs-on .pth-search,body.pth-native-player.pth-fs-on footer,body.pth-native-player.pth-fs-on .pf-tabbar{display:none!important}
 
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
