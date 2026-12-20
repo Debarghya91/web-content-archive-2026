@@ -139,6 +139,11 @@ def main():
     rows = rows_never = lessons_never = 0
     for path in sorted(glob.glob(os.path.join(ROOT, 'lessons', '*.html'))):
         h = open(path, errors='ignore').read()
+        # Player69 (owner 20 Dec 2026): lessons with a replacement
+        # MP4 have their old scene/table deleted; the MP4 is the
+        # only visual, so beat field highlights no longer apply.
+        if 'pth-current-video' in h:
+            continue
         m = PUSH.search(h)
         if not m:
             continue

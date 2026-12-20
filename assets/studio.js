@@ -2244,7 +2244,7 @@ function build(root){
   if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
   return audio?audio.currentTime||0:0;
  }
- var videoSeekHook=null,mediaGate=null;
+ var videoSeekHook=null,mediaGate=null,pthVideoFailed=false,pthCaptionEl=null;
  function seekTo(t,play){
   if(gated())return;
   var tot=total();
@@ -2294,6 +2294,16 @@ function build(root){
   video.setAttribute('disablepictureinpicture','');
   video.setAttribute('aria-hidden','true');
   var mp4Url='https://paymentforge-videos.pages.dev/'+bare+'.mp4';
+  /* Player69: lessons marked pth-current-video have a replacement
+     MP4 and their old scene/table/caption HTML is deleted from the
+     page itself, so nothing old can flash on refresh or Next.
+     Remove any residual old layer at init, before the blob loads,
+     never after it. Unmarked lessons have no MP4 yet and keep
+     their scene until the video first frame proves itself. */
+  if(root.classList.contains('pth-current-video')){
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+   root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
+  }
   canvas.insertBefore(video,canvas.firstChild);
   video.src=mp4Url;video.load();
   var videoBlobReady=false,audioBlobReady=false,pendingPlay=false,videoFailed=false;
@@ -2311,7 +2321,8 @@ function build(root){
   video.addEventListener('loadeddata',function(){revealVideo();vseek(true);});
   video.addEventListener('error',function(){
    if(videoBlobReady)return;
-   videoFailed=true;pendingPlay=false;
+   videoFailed=true;pthVideoFailed=true;pendingPlay=false;
+   if(pthCaptionEl&&!pthCaptionEl.parentNode)player.appendChild(pthCaptionEl);
    if(video.parentNode)video.remove();
    root.classList.remove('pth-has-video');root.classList.add('pth-no-video');
   },true);
@@ -2792,7 +2803,11 @@ function build(root){
   caption.style.fontSize=capSize+'px';
   try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
  }
- if(!root.classList.contains('pth-has-video'))player.appendChild(caption);
+ /* Embedded MP4 captions only: the autobuilt caption overlay is
+    appended solely when no current MP4 could load (scene fallback
+    lessons), never over the current video. */
+ pthCaptionEl=caption;
+ if(pthVideoFailed)player.appendChild(caption);
  var captionsOn=true;
  try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
  var capManual=false;
