@@ -135,7 +135,7 @@ function studioInit(sampleId){
   audio.__studioBound = sampleId;
   var st = {data: data, audio: audio, scene: 0, beat: -1, captions: false,
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
-            wantAutoplay: true, userStopped: false, autoplayDone: false, visualTimer: null, visualT: 0, visualMode: false,
+            wantAutoplay: (function(){try{return localStorage.getItem('pth-autoplay-next')!=='0';}catch(e){return true;}})(), userStopped: false, autoplayDone: false, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
             seekFrom: 0, seekVerifyTimer: null, seekGateTimer: null,
             seekGateActive: false, seekGateMuted: false,
@@ -472,6 +472,7 @@ function studioStopVisual(sampleId){
 function studioTryPlay(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
+  if(!fromUser && st.userStopped) return;
   if(typeof pauseAllAudio === 'function') pauseAllAudio();
   /* Start the narration from the audio position (0 after a blocked
      autoplay). Never jump to a visual clock: the visuals no longer run
@@ -780,7 +781,7 @@ function studioAudioFailed(sampleId){
     st.audioFailedOver = true;
     var mirror = studioFallbackAudioUrl(sampleId);
     var wasPlaying = !st.audio.paused;
-    var wantPlay = st.wantAutoplay || wasPlaying || !!st.audioPlayWanted;
+    var wantPlay = !st.userStopped && (st.wantAutoplay || wasPlaying || !!st.audioPlayWanted);
     var pos = st.audio.currentTime || 0;
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
@@ -2462,22 +2463,35 @@ function build(root){
     countdown wording, nothing on screen. */
  var autoNextOn=true;
  try{autoNextOn=localStorage.getItem('pth-autoplay-next')!=='0';}catch(e){}
- var nextTimer=null,nextCancelled=false;
+ var nextTimer=null,nextCancelled=false,nextFired=false,loadAt=Date.now(),userTouched=false;
+ ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){userTouched=true;},{passive:true,once:true});});
  function stopNextCountdown(){
   if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
  }
  function startNextCountdown(){
-  if(!nextHref||gated()||nextCancelled||nextTimer||!autoNextOn)return;
+  if(!nextHref||gated()||nextCancelled||nextTimer||nextFired||!autoNextOn)return;
+  var tot=total();
+  if(!audio||!audio.ended||!tot||virt()<tot-2)return;
+  /* No chain skipping: an auto-arrived lesson that somehow ends
+     within 20s of load with no user interaction does not chain. */
+  try{
+   var arrived=parseInt(sessionStorage.getItem('pth-auto-next-at')||'0',10);
+   if(arrived&&Date.now()-arrived<20000&&!userTouched)return;
+  }catch(e){}
+  nextFired=true;
   nextTimer=setTimeout(function(){
    stopNextCountdown();
-   if(nextHref&&autoNextOn)location.href=nextHref;
+   if(nextHref&&autoNextOn&&audio&&audio.ended){
+    try{sessionStorage.setItem('pth-auto-next-at',String(Date.now()));}catch(e){}
+    location.href=nextHref;
+   }
   },3000);
  }
  window.__pthLessonEnded=window.__pthLessonEnded||{};
  window.__pthLessonEnded[id]=startNextCountdown;
  if(audio){
   /* Replay, restart or seek cancels; playing again re-arms the end. */
-  audio.addEventListener('play',function(){nextCancelled=false;stopNextCountdown();});
+  audio.addEventListener('play',function(){nextCancelled=false;if(!audio.ended)nextFired=false;stopNextCountdown();});
   audio.addEventListener('seeking',stopNextCountdown);
  }
  if(video){
