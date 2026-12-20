@@ -137,8 +137,8 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekFrom: 0, seekToken: 0, seekBlobUrl: null, seekBlobFile: null,
-            blobSeq: 0, blobUrl: null, blobFile: null, blobFetching: null};
+            seekToken: 0, seekBlobUrl: null, seekBlobFile: null,
+            seekFetchFile: null, seekFetchPromise: null};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
   st.total = t;
@@ -466,7 +466,7 @@ function studioAudioFileName(sampleId){
      whose last path segment is an opaque id, not the lesson file. The
      cached blob file name is the real file, so failover builds the
      mirror URL from it instead of a bogus id. */
-  if(src.indexOf('blob:') === 0 && st && st.blobFile) return st.blobFile;
+  if(src.indexOf('blob:') === 0 && st && st.seekBlobFile) return st.seekBlobFile;
   var parts = src.split('/');
   return parts[parts.length - 1] || '';
 }
@@ -527,182 +527,6 @@ function studioDisarmAudioLoadTimer(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(st && st.audioLoadTimer){ clearTimeout(st.audioLoadTimer); st.audioLoadTimer = null; }
 }
-/* ---- Background fetch + blob swap (15 Nov 2026, fix round 5) ---- */
-/* Both audio hosts ignore Range requests (verified: a Range request
-   returns the whole file with 200 OK and no Content-Range), so the
-   browser media pipeline cannot fetch the middle of a file and seeks
-   past the downloaded frontier fail no matter what the seek code
-   does: a paused seek resets to 0:00, a playing seek does nothing,
-   while a fully downloaded lesson seeks fine. The fix removes the
-   pipeline's dependence on Range entirely. In parallel with normal
-   progressive playback, the whole MP3 is fetched in the background
-   (the hosts send Access-Control-Allow-Origin *, so the bytes are
-   readable cross-origin); when the fetch completes, the element
-   source swaps to a blob: URL built from those bytes. A blob: URL
-   seeks locally with no network request, so every seek works on
-   every lesson length. The swap is not a scene load: it never goes
-   through studioLoadScene/setSrc, never zeroes the position, never
-   clears a pending seek, never re-arms the load timer and never
-   re-triggers the autoplay attempt. A failed background fetch
-   degrades silently to today's progressive behaviour. The seek
-   verify and the gated seek stay untouched as backstops: after the
-   swap every target reads as buffered, so the gate never waits. */
-/* Cache key for a fetched file: the file name only. The mirror host
-   serves the same file under the same name, so a blob fetched from
-   the primary is the same narration after a failover, and file names
-   are unique per lesson, so the key cannot mistake one lesson for
-   another. Query strings (signed URLs) are stripped. */
-function studioBlobFileKey(url){
-  try {
-    var p = String(url || '').split('?')[0].split('#')[0];
-    return p.split('/').pop() || '';
-  } catch(e){ return ''; }
-}
-/* Start (or reuse) the background full-file fetch for a source URL.
-   Called from setSrc on every scene load, from the failover branch
-   with the mirror URL, and from Retry with the primary URL; every
-   caller assigns the progressive source first. Idempotent: a cached
-   blob swaps in at once, an in-flight fetch owns the swap, and a
-   newer call supersedes an older fetch through the blobSeq token. */
-function studioStartBlobFetch(sampleId, url){
-  return; /* Blob fetch/swap disabled 9 Dec 2026: source swap replayed audio. Progressive playback only. */
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || !url) return;
-  if(typeof fetch !== 'function') return;
-  if(typeof URL === 'undefined' || !URL.createObjectURL) return;
-  var file = studioBlobFileKey(url);
-  if(!file) return;
-  if(st.blobFile === file && st.blobUrl){
-    studioSwapToBlob(sampleId, st.blobUrl);
-    return;
-  }
-  if(st.blobFetching === file) return;
-  /* A different file: drop the old cached blob. Every caller assigns
-     the new progressive source before calling here, so the element
-     no longer uses the old blob. */
-  if(st.blobUrl){
-    try { URL.revokeObjectURL(st.blobUrl); } catch(e){}
-    st.blobUrl = null;
-    st.blobFile = null;
-  }
-  st.blobSeq = (st.blobSeq || 0) + 1;
-  var mySeq = st.blobSeq;
-  st.blobFetching = file;
-  var settled = false;
-  var finish = function(blob){
-    if(settled) return;
-    settled = true;
-    if(st.blobFetching === file) st.blobFetching = null;
-    if(!blob) return;
-    if(mySeq !== st.blobSeq) return;
-    var blobUrl = null;
-    try { blobUrl = URL.createObjectURL(blob); } catch(e){}
-    if(!blobUrl) return;
-    st.blobUrl = blobUrl;
-    st.blobFile = file;
-    studioSwapToBlob(sampleId, blobUrl);
-  };
-  function fetchOne(u, thenMirror){
-    var p = null;
-    try { p = fetch(u); } catch(e){ p = null; }
-    if(!p || !p.then){
-      if(thenMirror) fetchMirror();
-      else finish(null);
-      return;
-    }
-    p.then(function(res){
-      if(!res || !res.ok) throw new Error('audio fetch failed');
-      return res.blob();
-    }).then(function(blob){
-      if(!blob || !blob.size) throw new Error('audio fetch empty');
-      finish(blob);
-    }).catch(function(){
-      if(thenMirror) fetchMirror();
-      else finish(null);
-    });
-  }
-  function fetchMirror(){
-    /* One retry on the mirror host, then give up silently:
-       progressive playback continues exactly as today. */
-    if(mySeq !== st.blobSeq){ finish(null); return; }
-    fetchOne(AUDIO_FALLBACK_HOST + '/audio/' + file, false);
-  }
-  var isMirror = String(url).indexOf(AUDIO_FALLBACK_HOST) === 0;
-  fetchOne(url, !isMirror);
-}
-/* Swap the element source to a fetched blob, preserving the exact
-   position and paused/playing state. The element itself never
-   changes, so the Listen card displays, the wire script, the
-   timeupdate refresh and every listener keep working from the same
-   clock. The restore runs on whichever of loadedmetadata/canplay
-   fires first, and a newer scene load or a superseding fetch aborts
-   it through the loadSeq/blobUrl guards. */
-function studioSwapToBlob(sampleId, blobUrl){
-  return; /* Disabled: never swap audio source. */
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || !blobUrl) return;
-  /* Never swap over a shown failure: the error box and Retry own a
-     genuinely failed load. Retry clears the failure and restarts the
-     fetch, so a cached blob still helps on the retry. */
-  if(st.audioFailed) return;
-  var a = st.audio;
-  try { if(a.src === blobUrl) return; } catch(e){}
-  /* Never swap source mid-playback: reloading the element can replay
-     already-heard audio. Defer until pause/ended; progressive playback
-     continues meanwhile. */
-  if(!a.paused && !a.ended){
-    if(st.deferredBlobUrl !== blobUrl){
-      st.deferredBlobUrl = blobUrl;
-      var deferSwap = function(){
-        if(st.deferredBlobUrl !== blobUrl) return;
-        st.deferredBlobUrl = null;
-        if(st.blobUrl === blobUrl) studioSwapToBlob(sampleId, blobUrl);
-      };
-      a.addEventListener('pause', deferSwap, {once: true});
-      a.addEventListener('ended', deferSwap, {once: true});
-    }
-    return;
-  }
-  st.deferredBlobUrl = null;
-  var myLoadSeq = st.loadSeq;
-  var pos = 0;
-  var wasPlaying = false;
-  var wasMuted = false;
-  var rate = 1;
-  try { pos = a.currentTime || 0; } catch(e){}
-  try { wasPlaying = !a.paused; } catch(e){}
-  try { wasMuted = !!a.muted; } catch(e){}
-  try { rate = a.playbackRate || 1; } catch(e){}
-  var restored = false;
-  var restore = function(){
-    if(restored) return;
-    restored = true;
-    var s2 = PA_STUDIOS[sampleId];
-    if(!s2 || !s2.audio) return;
-    if(s2.loadSeq !== myLoadSeq || s2.blobUrl !== blobUrl) return;
-    var a2 = s2.audio;
-    /* A pending seek owns the position: it is the newest user intent,
-       and the seek path settles it from here. Otherwise restore the
-       exact captured position, so the swap is inaudible and the
-       displays, captions and beats do not jump. */
-    var target = pos;
-    if(s2.pendingSeek !== null && isFinite(s2.pendingSeek)) target = s2.pendingSeek;
-    try { a2.muted = wasMuted; } catch(e){}
-    try { a2.playbackRate = rate; } catch(e){}
-    try { a2.currentTime = target; } catch(e){}
-    if(wasPlaying){
-      try {
-        var p = a2.play();
-        if(p && p.catch){ p.catch(function(){}); }
-      } catch(e){}
-    }
-    studioRefresh(sampleId);
-  };
-  a.addEventListener('loadedmetadata', restore, {once: true});
-  a.addEventListener('canplay', restore, {once: true});
-  try { a.src = blobUrl; } catch(e){ return; }
-  try { a.load(); } catch(e){}
-}
 function studioAudioLoaded(sampleId){
   /* First playable data from either host: the load worked, so stop the
      failover timer, clear any earlier failure state, and hide the error
@@ -734,10 +558,6 @@ function studioAudioFailed(sampleId){
        target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
     st.seekToken=(st.seekToken||0)+1; st.pendingSeek = null;
     st.audio.src = mirror;
-    /* Fix round 5: the background fetch follows the failover to the
-       mirror host; a blob cached from the primary (same file) swaps
-       in at once. */
-    studioStartBlobFetch(sampleId, mirror);
     if(pos > 1){
       /* Restore the position through the verified seek helper, on
          whichever of loadedmetadata/canplay fires first, and only
@@ -804,7 +624,6 @@ function studioRetryAudio(sampleId){
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
   st.pendingSeek = null;
-  studioClearSeekGate(sampleId);
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
   if(!primary) return;
@@ -812,9 +631,6 @@ function studioRetryAudio(sampleId){
   try { st.audio.load(); } catch(e){}
   studioArmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, true);
-  /* Fix round 5: restart the background fetch before playing, so a
-     cached blob swaps in before playback starts. */
-  studioStartBlobFetch(sampleId, primary);
   studioPlayAudio(sampleId, true);
 }
 function studioOpenTranscript(sampleId){
@@ -889,8 +705,7 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
     st.pendingSeek = null;
-    studioClearSeekGate(sampleId);
-    studioHideError(sampleId);
+      studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
        can turn a slow load into a failure. When the resolved target
@@ -918,10 +733,6 @@ function studioLoadScene(sampleId, idx, autoplay){
     }
     audio.currentTime = 0;
     studioArmAudioLoadTimer(sampleId);
-    /* Fix round 5: start the background full-file fetch now, before the
-       autoplay attempt, so a cached blob swaps in before playback
-       starts and a fresh fetch gets the longest possible head start. */
-    studioStartBlobFetch(sampleId, url);
     /* The open-page autoplay attempt: studioInit sets wantAutoplay, and
        this runs once the source is set, whether paAudioUrl answered
        synchronously or not. A refusal here is expected on iOS Safari
@@ -990,7 +801,8 @@ function studioRefresh(sampleId, tOverride){
   if(!st || !st.audio) return;
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
-  var t = (typeof tOverride === 'number') ? tOverride : st.audio.currentTime;
+  var t = (typeof tOverride === 'number') ? tOverride :
+    (st.pendingSeek !== null && isFinite(st.pendingSeek) ? st.pendingSeek : st.audio.currentTime);
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -1606,17 +1418,25 @@ function studioCycleSpeed(sampleId){
   var nxt = PA_SPEEDS[(i + 1) % PA_SPEEDS.length];
   studioSetSpeed(sampleId, nxt);
 }
-/* Player62 clean seek: single owner. Buffered targets seek directly.
-   Audio hosts ignore Range, so an unbuffered target fetches the MP3
-   once, swaps to a local blob, then seeks to the exact timestamp.
-   No gated muted playback, no verify timers, no competing handlers. */
-function studioSeekBuffered(a,t){
-  /* Only a local blob truly seeks: the audio host ignores Range, so
-     a progressive download reports buffered ranges yet Chrome resets
-     a paused seek to 0:00. Every first seek fetches the MP3 once,
-     swaps to blob, then seeks exact; later seeks are local. */
-  return !!(a.src&&a.src.indexOf('blob:')===0);
+/* Cache key for a fetched file: the file name only (unique per lesson,
+   same on primary and mirror hosts, query strings stripped). */
+function studioBlobFileKey(url){
+  try {
+    var p = String(url || '').split('?')[0].split('#')[0];
+    return p.split('/').pop() || '';
+  } catch(e){ return ''; }
 }
+/* Player65 seek: single owner, first drag works.
+   Root cause of the 4/5-tap first seek: every first seek fetched the
+   whole MP3 before moving, the slider snapped back to the old position
+   while that fetch ran, and each extra tap cancelled the in-flight
+   fetch and started a new one. The audio host serves Range (206), so
+   a direct seek lands immediately, paused or playing, at any
+   timestamp. Direct seek first, verify it landed, and only if the
+   browser reset it (a host ignoring Range) fall back to one shared
+   blob fetch that repeat taps reuse instead of restarting. The
+   pending target owns the slider/time/transcript from the first
+   pointerdown until the seek settles, so nothing snaps back. */
 function studioSeekAudio(sampleId,t){
   var st=PA_STUDIOS[sampleId]; if(!st||!st.audio)return;
   var a=st.audio;
@@ -1625,44 +1445,102 @@ function studioSeekAudio(sampleId,t){
   if(isFinite(dur)&&dur>0&&t>dur-0.05)t=Math.max(0,dur-0.05);
   var token=(st.seekToken=(st.seekToken||0)+1);
   st.pendingSeek=t;
-  var wasPaused=a.paused;
+  studioRefresh(sampleId,t);
+  function settle(){
+    if(st.seekToken!==token)return;
+    st.pendingSeek=null;
+    studioRefresh(sampleId);
+  }
   function apply(){
     if(st.seekToken!==token)return;
+    var wasPaused=a.paused;
     try{a.currentTime=t;}catch(e){}
-    studioRefresh(sampleId,t);
-    if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
     if(wasPaused&&!a.paused)a.pause();
-    st.pendingSeek=null;
+    if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+    settle();
+  }
+  function blobApply(){
+    if(st.seekToken!==token)return;
+    var file=studioBlobFileKey(st.primaryAudioUrl||a.currentSrc||a.src);
+    function swap(url){
+      if(st.seekToken!==token)return;
+      var wasPaused=a.paused;
+      if(a.src!==url){
+        a.src=url;
+        a.addEventListener('loadedmetadata',function once(){
+          a.removeEventListener('loadedmetadata',once);
+          if(st.seekToken!==token)return;
+          try{a.currentTime=t;}catch(e){}
+          if(wasPaused&&!a.paused)a.pause();
+          if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+          studioShowLoading(sampleId,false);
+          settle();
+        });
+        try{a.load();}catch(e){}
+      }else{
+        studioShowLoading(sampleId,false);
+        apply();
+      }
+    }
+    if(st.seekBlobUrl&&st.seekBlobFile===file){swap(st.seekBlobUrl);return;}
+    if(!st.seekFetchPromise||st.seekFetchFile!==file){
+      var src=st.primaryAudioUrl||a.currentSrc||a.src;
+      st.seekFetchFile=file;
+      st.seekFetchPromise=fetch(src).then(function(r){
+        if(!r.ok)throw new Error('seek fetch');
+        return r.blob();
+      }).then(function(blob){
+        if(st.seekBlobUrl)try{URL.revokeObjectURL(st.seekBlobUrl);}catch(e){}
+        st.seekBlobUrl=URL.createObjectURL(blob);
+        st.seekBlobFile=file;
+        return st.seekBlobUrl;
+      });
+    }
+    studioShowLoading(sampleId,true);
+    st.seekFetchPromise.then(function(url){
+      if(st.seekToken===token)swap(url);
+    }).catch(function(){
+      st.seekFetchPromise=null;st.seekFetchFile=null;
+      if(st.seekToken!==token)return;
+      studioShowLoading(sampleId,false);
+      apply();
+    });
+  }
+  function direct(){
+    if(st.seekToken!==token)return;
+    if(a.src&&a.src.indexOf('blob:')===0){apply();return;}
+    var wasPaused=a.paused;
+    try{a.currentTime=t;}catch(e){}
+    if(wasPaused&&!a.paused)a.pause();
+    /* Verify the browser kept the target. A Range-ignoring host resets
+       a paused seek to 0:00 or ignores a playing one; only then pay
+       for the blob fetch. Playing seeks verify against progress. */
+    var checks=0;
+    (function verify(){
+      if(st.seekToken!==token)return;
+      var pos=a.currentTime||0;
+      var landed=wasPaused?Math.abs(pos-t)<1.5:(pos>=t-1.5&&pos<t+8);
+      if(landed){settle();return;}
+      if(++checks<6&&a.seeking){setTimeout(verify,200);return;}
+      if(checks<3){setTimeout(verify,200);return;}
+      blobApply();
+    })();
   }
   if(a.readyState<1){
-    /* Paused seek fix: preload=none means metadata may never load
-       while paused, so the seek waited forever. Load explicitly;
-       loading does not start playback. */
-    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);studioSeekAudio(sampleId,t);});
+    /* preload=none: metadata may never load while paused. Load once,
+       then seek; the pending target already owns the display. */
+    a.addEventListener('loadedmetadata',function once(){
+      a.removeEventListener('loadedmetadata',once);
+      if(st.seekToken===token)direct();
+    });
     try{a.load();}catch(e){}
+    /* Metadata that never arrives must not strand the seek. */
+    setTimeout(function(){
+      if(st.seekToken===token&&st.pendingSeek===t&&a.readyState<1)blobApply();
+    },4000);
     return;
   }
-  if(studioSeekBuffered(a,t)){apply();return;}
-  var file=studioBlobFileKey(a.currentSrc||a.src);
-  if(st.seekBlobUrl&&st.seekBlobFile===file){
-    a.src=st.seekBlobUrl;
-    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);apply();});
-    a.load(); return;
-  }
-  studioShowLoading(sampleId,true);
-  var src=a.currentSrc||a.src;
-  fetch(src).then(function(r){if(!r.ok)throw new Error('seek fetch');return r.blob();})
-  .then(function(blob){
-    if(st.seekToken!==token)return;
-    if(st.seekBlobUrl)try{URL.revokeObjectURL(st.seekBlobUrl);}catch(e){}
-    st.seekBlobUrl=URL.createObjectURL(blob); st.seekBlobFile=file;
-    a.src=st.seekBlobUrl;
-    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);studioShowLoading(sampleId,false);apply();});
-    a.load();
-  }).catch(function(){
-    if(st.seekToken!==token)return;
-    studioShowLoading(sampleId,false); apply();
-  });
+  direct();
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -2124,7 +2002,10 @@ function build(root){
  }
  function virt(){
   var s=st();
-  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
+  if(s&&audio){
+   if(s.pendingSeek!==null&&isFinite(s.pendingSeek))return (s.starts[s.scene]||0)+s.pendingSeek;
+   return (s.starts[s.scene]||0)+(audio.currentTime||0);
+  }
   return audio?audio.currentTime||0:0;
  }
  function seekTo(t,play){
@@ -2134,33 +2015,7 @@ function build(root){
   if(st()&&typeof studioSeekVirtual==='function'&&tot){
    studioSeekVirtual(id,Math.max(0,Math.min(999,Math.round(t/tot*1000))));
   }else if(audio){
-   /* No core studio yet: same blob rule. Progressive MP3 cannot
-      seek (host ignores Range) and resets to 0:00, paused or not. */
-   var wasPaused=audio.paused;
-   var applySeek=function(){
-    try{audio.currentTime=t;}catch(e){}
-    if(wasPaused&&!audio.paused)audio.pause();
-    setTimeout(syncAll,120);
-   };
-   if(audio.src&&audio.src.indexOf('blob:')===0){applySeek();}
-   else{
-    var src=audio.currentSrc||audio.src;
-    fetch(src).then(function(r){if(!r.ok)throw new Error('seek fetch');return r.blob();})
-    .then(function(blob){
-     audio.src=URL.createObjectURL(blob);
-     audio.addEventListener('loadedmetadata',function once(){
-      audio.removeEventListener('loadedmetadata',once);applySeek();
-     });
-     audio.load();
-    }).catch(function(){
-     if(audio.readyState<1){
-      audio.addEventListener('loadedmetadata',function once(){
-       audio.removeEventListener('loadedmetadata',once);applySeek();
-      });
-      try{audio.load();}catch(e){}
-     }else applySeek();
-    });
-   }
+   try{audio.currentTime=t;}catch(e){}
   }
   if(play&&audio&&audio.paused){
    setTimeout(function(){
@@ -2170,7 +2025,7 @@ function build(root){
     }
    },350);
   }
-  setTimeout(syncAll,120);
+  syncAll();setTimeout(syncAll,120);
  }
  function togglePlay(){
   if(gated())return;
@@ -2762,6 +2617,7 @@ function build(root){
   ev.preventDefault();ev.stopPropagation();dragging=true;
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
   paintSeek(fracAt(ev));timeEl.textContent=fmt(fracAt(ev)*total())+' / '+fmtTotal(total());showControls();
+  var tot=total();if(tot)seekTo(fracAt(ev)*tot,false);
  });
  progress.addEventListener('pointermove',function(ev){
   if(!dragging||!(ev.buttons&1))return;
@@ -2773,7 +2629,7 @@ function build(root){
   if(tot)seekTo(fracAt(ev)*tot,false);
  }
  progress.addEventListener('pointerup',endSeek);
- progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
  slider.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
   if(step){ev.preventDefault();seekTo(virt()+step,false);}
@@ -2809,7 +2665,7 @@ function build(root){
   if(hideTimer)clearTimeout(hideTimer);
   if(audio&&!audio.paused){
    hideTimer=setTimeout(function(){
-    if(audio&&!audio.paused&&!menuOpen){
+    if(audio&&!audio.paused&&!menuOpen&&!dragging){
      player.classList.add('pth-hide-controls');
      centre.classList.remove('pth-show');
     }
