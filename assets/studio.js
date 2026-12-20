@@ -2447,7 +2447,7 @@ function build(root){
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
- ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var p=el('section','pth-panel');
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
@@ -2460,7 +2460,7 @@ function build(root){
     tab; typing replaces tab contents with this lesson's transcript
     matches, clearing returns to the tabs. */
  var searchBar=el('div','pth-search-bar');
- ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
@@ -2470,6 +2470,7 @@ function build(root){
  tabs.appendChild(searchBar);
  var activePanel='Overview';
  function showPanel(name){
+  if(!panelMap[name])name='Overview';
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
   if(typeof searchInput!=='undefined'&&searchInput)searchInput.value='';
@@ -2494,7 +2495,7 @@ function build(root){
    panelMap.Transcript.appendChild(n);return;
   }
   if(sources&&(n===sources||n.classList.contains('upnext'))){
-   panelMap.Resources.appendChild(n);return;
+   n.remove();return;
   }
   if(n===noteEditor)return;
   overview.appendChild(n);
@@ -2502,9 +2503,9 @@ function build(root){
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
  if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
- if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
+ if(sources)sources.remove();
  var upnext=document.getElementById('studio-upnext-'+id);
- if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
+ if(upnext)upnext.remove();
  /* Right pane only: What you will learn, Real-World Example,
     What you have learnt. Course content stays in the tabs. */
  var sideIcons={
@@ -2884,7 +2885,6 @@ function build(root){
  settingsItem('Playback speed',function(){speedBtn.click();});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
- settingsItem('Files and resources',function(){showPanel('Resources');});
  settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
  settingsBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
@@ -3094,7 +3094,6 @@ function build(root){
  menuItem('Playback speed',function(){speedBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
- menuItem('Resources',function(){showPanel('Resources');});
  menuItem('Fullscreen',function(){toggleFs();});
  menuBtn.addEventListener('click',function(ev){
   ev.stopPropagation();setMenu(!menuOpen);
