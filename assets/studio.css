@@ -1783,6 +1783,23 @@ body.pth-native-player .studio-canvas table.explorer-table{width:100%!important;
 body.pth-native-player .studio-canvas table.explorer-table:not(:has(>thead>tr>th:nth-child(3)))>thead{display:none!important}
 @media(max-width:900px){.pth-sidebar{padding-bottom:96px!important}.pth-side-text{padding-top:8px!important}}
 
+/* PLAYER53 AUTOHIDE (20 Dec 2026): all controls fade out 2s after
+   play/last interaction (JS owns the timer and pinning), captions
+   stay visible and drop toward the bottom when the bar is gone.
+   Fullscreen close is a small cross at the top right-hand corner.
+   Byte-identical both CSS layers, before locked block. */
+.pth-player .pth-bar{transition:opacity .25s ease,visibility .25s!important}
+.pth-player.pth-hide-controls{cursor:none}
+.pth-player.pth-hide-controls .pth-bar{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.pth-player.pth-hide-controls .pth-centre{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.pth-player.pth-hide-controls .pth-fs-close{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.pth-caption{transition:bottom .25s ease!important}
+.pth-player.pth-hide-controls .pth-caption{bottom:18px!important}
+html body.pth-native-player .pth-player:fullscreen.pth-hide-controls .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-hide-controls .pth-caption{bottom:calc(var(--pth-fbot) + 18px)!important}
+.pth-fs-close{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;background:rgba(0,0,0,.72)!important;color:#fff!important;border:1px solid rgba(255,255,255,.85)!important;transition:opacity .25s ease,visibility .25s!important}
+.pth-fs-close svg{width:18px!important;height:18px!important}
+html body.pth-native-player .pth-player:fullscreen .pth-fs-close,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-fs-close{top:12px!important;right:12px!important;left:auto!important;bottom:auto!important}
+
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
    assets/studio.css. Supersedes stale pre-redesign locks: 58vh canvas

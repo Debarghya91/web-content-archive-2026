@@ -2405,7 +2405,7 @@ function build(root){
   var left=5;
   nextCountText.textContent='Next lesson in '+left+'s';
   nextCount.hidden=false;
-  player.classList.remove('pth-hide-controls');
+  showControls();
   nextTick=setInterval(function(){
    left-=1;
    if(left>0)nextCountText.textContent='Next lesson in '+left+'s';
@@ -2417,7 +2417,7 @@ function build(root){
  }
  nextCancel.addEventListener('click',function(ev){
   ev.preventDefault();ev.stopPropagation();
-  nextCancelled=true;stopNextCountdown();
+  nextCancelled=true;stopNextCountdown();showControls();
  });
  nextGo.addEventListener('click',function(ev){
   ev.preventDefault();ev.stopPropagation();
@@ -2900,7 +2900,7 @@ function build(root){
  player.appendChild(settingsPop);
  function settingsItem(label,fn){
   var b=el('button','pth-settings-item',label);b.type='button';
-  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();showControls();});
   settingsPop.appendChild(b);return b;
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
@@ -2914,7 +2914,7 @@ function build(root){
   showControls();
  });
  document.addEventListener('click',function(ev){
-  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');showControls();}
  });
  theatreBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
@@ -2952,6 +2952,8 @@ function build(root){
   syncAll();
  });
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
+ vol.addEventListener('pointerdown',function(){controlsHeld=true;showControls();});
+ ['pointerup','pointercancel'].forEach(function(ev){vol.addEventListener(ev,function(){controlsHeld=false;showControls();});});
  /* seek */
  var dragging=false;
  function paintSeek(frac){
@@ -2969,7 +2971,7 @@ function build(root){
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
  progress.addEventListener('pointerdown',function(ev){
-  ev.preventDefault();ev.stopPropagation();dragging=true;
+  ev.preventDefault();ev.stopPropagation();dragging=true;showControls();
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
   paintSeek(fracAt(ev));
  });
@@ -2981,14 +2983,15 @@ function build(root){
   if(!dragging)return;dragging=false;
   var tot=total();
   if(tot)seekTo(fracAt(ev)*tot,false);
+  showControls();
  }
  progress.addEventListener('pointerup',endSeek);
- progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
  slider.addEventListener('input',function(ev){
   ev.stopPropagation();paintSeek((parseFloat(slider.value)||0)/1000);
  });
  slider.addEventListener('change',function(ev){
-  ev.stopPropagation();var tot=total();
+  ev.stopPropagation();showControls();var tot=total();
   if(tot)seekTo((parseFloat(slider.value)||0)/1000*tot,false);
  });
  slider.addEventListener('keydown',function(ev){
@@ -3007,6 +3010,7 @@ function build(root){
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
   if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
+  if(player.classList.contains('pth-hide-controls')){showControls();return;}
   togglePlay();showControls();
  });
  /* Player42: taps on bar/caption/centre gaps do nothing. They must
@@ -3018,15 +3022,37 @@ function build(root){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
- /* auto-hide */
- var hideTimer=null;
+ /* Player53 auto-hide (20 Dec 2026): every control (seek, buttons,
+    Previous/Next, speed, volume, fullscreen, centre, close cross)
+    disappears 2s after play starts and 2s after the last
+    interaction. Tap/move/focus brings them back. Captions always
+    stay. Paused, dragging, settings open, countdown visible or
+    keyboard focus keeps controls visible. */
+ var hideTimer=null,controlsHeld=false;
+ function controlsPinned(){
+  if(!audio||audio.paused||audio.ended)return true;
+  if(dragging||controlsHeld)return true;
+  if(settingsPop&&!settingsPop.hidden)return true;
+  if(nextCount&&!nextCount.hidden)return true;
+  if(typeof menuOpen!=='undefined'&&menuOpen)return true;
+  var ae=document.activeElement;
+  if(ae&&player.contains(ae)){
+   try{if(ae.matches(':focus-visible'))return true;}catch(e){}
+  }
+  return false;
+ }
+ function scheduleHide(){
+  if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+  if(controlsPinned())return;
+  hideTimer=setTimeout(function(){
+   hideTimer=null;
+   if(!controlsPinned())player.classList.add('pth-hide-controls');
+  },2000);
+ }
  function showControls(){
-  /* Player50: controls and seek bar stay visible and clickable;
-     auto-hide made buttons/drag appear broken. Centre shows only
-     while paused so it never blocks the playing video. */
   player.classList.remove('pth-hide-controls');
   centre.classList.toggle('pth-show',!(audio&&!audio.paused));
-  if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+  scheduleHide();
  }
  /* Screen wake lock while playing (YouTube behaviour); release on
     pause/end/hide, reacquire on visibility return while playing. */
@@ -3051,12 +3077,19 @@ function build(root){
  document.addEventListener('visibilitychange',function(){
   if(document.hidden)releaseWake();else requestWake();
  });
- ['mousemove','touchstart'].forEach(function(ev){
+ ['mousemove','touchstart','pointerdown','click','focusin','keydown'].forEach(function(ev){
   player.addEventListener(ev,showControls,{passive:true});
  });
- player.addEventListener('mouseleave',showControls);
+ player.addEventListener('focusout',function(){setTimeout(showControls,0);});
+ player.addEventListener('mouseleave',scheduleHide);
+ if(audio){
+  audio.addEventListener('play',showControls);
+  audio.addEventListener('playing',showControls);
+  audio.addEventListener('pause',showControls);
+  audio.addEventListener('ended',showControls);
+ }
  /* fullscreen: native, pseudo fallback for iPhone Safari */
- var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x')+'<span>Close</span>');
+ var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x'));
  player.appendChild(closeBtn);
  function isFs(){
   return document.fullscreenElement===player||player.classList.contains('pth-pseudo-fs');
@@ -3091,8 +3124,8 @@ function build(root){
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
  }
  function toggleFs(){if(isFs())exitFs();else enterFs();}
- fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();});
- closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();});
+ fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();showControls();});
+ closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();showControls();});
  window.studioFullscreen=function(){toggleFs();};
  document.addEventListener('fullscreenchange',function(){
   document.body.classList.toggle('pth-fs-on',!!document.fullscreenElement);
@@ -3122,7 +3155,7 @@ function build(root){
  function setMenu(on){
   menuOpen=!!on;menu.hidden=!on;
   menuBtn.setAttribute('aria-expanded',on?'true':'false');
-  if(on)showControls();
+  showControls();
  }
  function menuItem(label,fn){
   var b=el('button','pth-menu-item',label);b.type='button';
