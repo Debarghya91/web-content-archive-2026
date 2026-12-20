@@ -837,6 +837,13 @@ function studioHideUpNext(sampleId){
   var u = document.getElementById('studio-upnext-' + sampleId);
   if(u) u.style.display = 'none';
 }
+function studioShowUpNext(sampleId){
+  var u = document.getElementById('studio-upnext-' + sampleId);
+  if(u){
+    u.style.display = 'block';
+    u.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }
+}
 function studioReplayLesson(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
@@ -1413,15 +1420,15 @@ function studioSceneEnded(sampleId){
     studioLoadScene(sampleId, st.scene + 1, true);
   } else {
     studioSetPlayLabel(sampleId, false);
+    /* End of the lesson. Show the end state at once (the up-next prompt
+       with the next lesson), then auto-advance to the next lesson within
+       1 second. If this is the final lesson there is no next lesson, so
+       the end state simply stays visible. */
+    studioShowUpNext(sampleId);
     studioClearEndTimer(sampleId);
-    /* Player45 (owner order 20 Dec 2026): at true lesson end only,
-       the native player shows a 5-second countdown and then goes to
-       the next lesson. Taps still never navigate. The native build
-       owns the countdown, Cancel and Go now; this is its only
-       end-of-lesson signal, so scene ends cannot trigger it. */
-    if(window.__pthLessonEnded && window.__pthLessonEnded[sampleId]){
-      window.__pthLessonEnded[sampleId]();
-    }
+    /* Player42 tap fix: NO auto-advance. A tap that ends/pauses
+       audio must never refresh into the next lesson; only the
+       labelled Next button in the bottom bar navigates. */
   }
 }
 function studioSeekVirtual(sampleId, permille){
@@ -2149,7 +2156,7 @@ function goChapterContents(chid){
 /* PTH NATIVE PLAYER (20 Dec 2026): single controller, built from
    scratch. The V4 and DJ builders and their CSS are deleted. This
    module is the sole owner of lesson layout, top bar, sidebar, tabs,
-   panels, search, seek UI, centre/bottom controls,
+   panels, search, captions, seek UI, centre/bottom controls,
    fullscreen and native MP4 sync. Core studio functions remain the
    sole owner of gating, audio loading/failover, gated seek, scene
    beats and alignment; every button routes through them. */
@@ -2169,9 +2176,12 @@ var ICONS={
  mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -2378,65 +2388,6 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
- /* Player45: minimal 5-second next-lesson countdown, absolute inside
-    the player so the design does not shift. Single owner here; it
-    starts only from the true lesson-end signal, never from a tap,
-    pause, seek or tab change. */
- var nextCount=el('div','pth-next-countdown');
- nextCount.hidden=true;
- nextCount.setAttribute('role','status');
- var nextCountText=el('span','pth-next-countdown-text','Next lesson in 5s');
- var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson','Cancel');
- var nextGo=btn('pth-next-countdown-btn pth-next-countdown-go','Go to next lesson now','Go now');
- nextCount.appendChild(nextCountText);
- nextCount.appendChild(nextCancel);
- nextCount.appendChild(nextGo);
- player.appendChild(nextCount);
- var nextTimer=null,nextTick=null,nextCancelled=false;
- function stopNextCountdown(){
-  if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
-  if(nextTick){clearInterval(nextTick);nextTick=null;}
-  nextCount.hidden=true;
- }
- function startNextCountdown(){
-  if(!nextHref||gated()||nextCancelled||nextTimer)return;
-  var left=5;
-  nextCountText.textContent='Next lesson in '+left+'s';
-  nextCount.hidden=false;
-  showControls();
-  nextTick=setInterval(function(){
-   left-=1;
-   if(left>0)nextCountText.textContent='Next lesson in '+left+'s';
-  },1000);
-  nextTimer=setTimeout(function(){
-   stopNextCountdown();
-   if(nextHref)location.href=nextHref;
-  },5000);
- }
- nextCancel.addEventListener('click',function(ev){
-  ev.preventDefault();ev.stopPropagation();
-  nextCancelled=true;stopNextCountdown();showControls();
- });
- nextGo.addEventListener('click',function(ev){
-  ev.preventDefault();ev.stopPropagation();
-  stopNextCountdown();
-  if(nextHref)location.href=nextHref;
- });
- nextCount.addEventListener('click',function(ev){ev.stopPropagation();});
- window.__pthLessonEnded=window.__pthLessonEnded||{};
- window.__pthLessonEnded[id]=startNextCountdown;
- if(audio){
-  /* Replay, restart or seek cancels; playing again re-arms the end. */
-  audio.addEventListener('play',function(){nextCancelled=false;stopNextCountdown();});
-  audio.addEventListener('seeking',stopNextCountdown);
- }
- if(video){
-  video.addEventListener('ended',function(){
-   if(audio&&(audio.ended||(isFinite(audio.duration)&&audio.duration>0&&audio.currentTime>=audio.duration-0.5))){
-    startNextCountdown();
-   }
-  });
- }
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
@@ -2445,7 +2396,7 @@ function build(root){
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
- ['Overview','Course content','Transcript','Notes'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var p=el('section','pth-panel');
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
@@ -2454,24 +2405,20 @@ function build(root){
  searchPanel.hidden=true;
  panels.insertAdjacentElement('beforebegin',searchPanel);
  var tabBtns={};
- /* Player47: simple search bar inside the tabs area only. No Search
-    tab; typing replaces tab contents with this lesson's transcript
-    matches, clearing returns to the tabs. */
- var searchBar=el('div','pth-search-bar');
- ['Overview','Course content','Transcript','Notes'].forEach(function(name){
+ var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
+ tabs.appendChild(searchBtn);
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
   b.addEventListener('click',function(){showPanel(name);});
   tabs.appendChild(b);tabBtns[name]=b;
  });
- tabs.appendChild(searchBar);
  var activePanel='Overview';
  function showPanel(name){
-  if(!panelMap[name])name='Overview';
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
-  if(typeof searchInput!=='undefined'&&searchInput)searchInput.value='';
+  searchBtn.classList.remove('pth-ltab-on');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -2493,28 +2440,24 @@ function build(root){
    panelMap.Transcript.appendChild(n);return;
   }
   if(sources&&(n===sources||n.classList.contains('upnext'))){
-   n.remove();return;
+   panelMap.Resources.appendChild(n);return;
   }
   if(n===noteEditor)return;
   overview.appendChild(n);
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
  if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
- /* Player52: transcript starts immediately after tabs. No Show
-    transcript summary, no Transcript heading, no empty card shell. */
- if(transcript){var trSum=transcript.querySelector(':scope > summary');if(trSum)trSum.remove();}
- panelMap.Transcript.querySelectorAll('.transcript-card').forEach(function(n){n.remove();});
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
- if(sources)sources.remove();
+ if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
  var upnext=document.getElementById('studio-upnext-'+id);
- if(upnext)upnext.remove();
+ if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
  /* Right pane only: What you will learn, Real-World Example,
     What you have learnt. Course content stays in the tabs. */
  var sideIcons={
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
   real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
   learnt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>'};
- [['learn',/^What you will learn/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
+ [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
   var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
   if(!heads.length)return;
   var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
@@ -2527,24 +2470,6 @@ function build(root){
    if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))sec.appendChild(nxt);}
   sideText.appendChild(sec);
  });
- /* Player52: What you have learnt is never empty. If the learnt
-    section is missing or has no body text, fill it from the
-    lesson's own Key learning points / Takeaway already on page. */
- (function(){
-  var learnt=sideText.querySelector('.pth-side-learnt');
-  function bodyText(sec){if(!sec)return '';var c=sec.cloneNode(true);var h=c.querySelector('h2,h3');if(h)h.remove();return (c.textContent||'').replace(/\s+/g,' ').trim();}
-  if(learnt&&bodyText(learnt))return;
-  if(!learnt){
-   learnt=el('section','pth-side-sec pth-side-learnt');
-   var lh=el('h2',null,'What you have learnt');
-   var lb=el('span','pth-side-icon');lb.setAttribute('aria-hidden','true');lb.innerHTML=sideIcons.learnt;
-   lh.insertBefore(lb,lh.firstChild);learnt.appendChild(lh);sideText.appendChild(learnt);
-  }
-  var pts=main.querySelector('[id^="studio-points-"]');
-  var take=main.querySelector('.fw-card');
-  if(pts&&pts.children.length){var ul=document.createElement('ul');[].slice.call(pts.children).forEach(function(li){ul.appendChild(li.cloneNode(true));});learnt.appendChild(ul);}
-  else if(take){[].slice.call(take.querySelectorAll('p')).forEach(function(p){if(!p.classList.contains('fw-label'))learnt.appendChild(p.cloneNode(true));});}
- })();
  if(!sideText.children.length)layout.classList.add('pth-sidebar-closed');
  main.querySelectorAll('.pf-card').forEach(function(n){
   if(panels.contains(n)||player.contains(n)||sidebar.contains(n))return;
@@ -2562,18 +2487,6 @@ function build(root){
  });
  /* ---- course beats: Course content tab only ---- */
  var beatBtns=[];
- /* Player50: Real-World Example lives below Course content items
-    in the Course content tab only, and only when present. */
- var realSec=null;
- (function(){
-  var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return /^Real[- ]World Example/i.test((h.textContent||'').trim())&&!sidebar.contains(h);});
-  if(!heads.length)return;
-  var h=heads[0];realSec=el('section','pth-real-sec');
-  var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons.real;
-  var sib=h.nextElementSibling;
-  h.insertBefore(badge,h.firstChild);realSec.appendChild(h);
-  if(sib&&(sib.classList.contains('pf-card')||sib.classList.contains('card')))realSec.appendChild(sib);
- })();
  function buildBeats(){
   beatList=beats();
   panelMap['Course content'].innerHTML='';beatBtns=[];
@@ -2592,7 +2505,6 @@ function build(root){
     host.appendChild(btnEl);beatBtns.push({btn:btnEl,cb:cb,beat:b,index:i});
    });
   });
-  if(realSec)panelMap['Course content'].appendChild(realSec);
  }
  buildBeats();
  var watched={};
@@ -2639,23 +2551,26 @@ function build(root){
  window.pfSaveNote=function(){saveNote(true);};
  /* ---- search ---- */
  searchPanel.innerHTML='';
+ var searchHead=el('div','pth-search-head');
  var searchInput=document.createElement('input');
  searchInput.type='search';
- searchInput.setAttribute('aria-label','Search this lesson transcript');
- searchInput.placeholder='Search this lesson';
- var searchClose=btn('pth-search-clear','Clear search',icon('x'));
- searchClose.hidden=true;
- searchBar.innerHTML=icon('search');
- searchBar.appendChild(searchInput);searchBar.appendChild(searchClose);
+ searchInput.setAttribute('aria-label','Search course content');
+ searchInput.placeholder='Search course content';
+ var searchGo=btn('pth-search-go','Search',icon('search'));
+ var searchClose=btn('pth-search-close','Close search',icon('x'));
+ searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
+ var searchStart=el('div','pth-search-start');
+ searchStart.appendChild(el('h2',null,'Start a new search'));
+ searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
  var searchOut=el('div','pth-search-results');
- searchPanel.appendChild(searchOut);
+ searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
  function runSearch(){
   var q=searchInput.value.trim().toLowerCase();
   searchOut.innerHTML='';
-  searchClose.hidden=!q;
-  if(!q){showPanel(activePanel);return;}
-  panels.hidden=true;searchPanel.hidden=false;
+  searchStart.hidden=q.length>0;
+  if(!q)return;
   var items=[];
+  beatList.forEach(function(b){items.push({txt:(b.title+' '+(b.note||'')).trim(),t:b.t});});
   var full=transcript?(transcript.textContent||'').replace(/\s+/g,' ').trim():'';
   if(full){
    var sents=splitSents(full),tot=total();
@@ -2682,18 +2597,34 @@ function build(root){
   if(!found)searchOut.appendChild(el('p','pth-search-none','No matches in this lesson'));
  }
  searchInput.addEventListener('input',runSearch);
- searchInput.addEventListener('keydown',function(ev){
-  ev.stopPropagation();
-  if(ev.key==='Escape'){searchInput.value='';runSearch();}
+ searchInput.addEventListener('keydown',function(ev){ev.stopPropagation();});
+ searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
+ searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
+ searchBtn.addEventListener('click',function(){
+  panels.hidden=true;searchPanel.hidden=false;
+  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-ltab-on');});
+  searchBtn.classList.add('pth-ltab-on');
+  setTimeout(function(){searchInput.focus();},60);
  });
- searchClose.addEventListener('click',function(){
-  searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
- });
- /* ---- transcript: one timing map ---- */
+ /* ---- transcript + captions: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
  if(transcript){
+  var trBar=el('div','pth-tr-bar');
+  trBar.appendChild(el('span','pth-tr-title','Transcript'));
+  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
+  trExpand.setAttribute('aria-expanded','false');
+  trExpand.addEventListener('click',function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   if(transcript.tagName==='DETAILS')transcript.open=true;
+   var on=transcript.classList.toggle('pth-tr-expanded');
+   trExpand.textContent=on?'Collapse':'Expand';
+   trExpand.setAttribute('aria-expanded',on?'true':'false');
+   if(trFollow)syncTranscript(true);
+  });
+  trBar.appendChild(trExpand);
+  transcript.insertBefore(trBar,transcript.firstChild);
   trReturn=btn('pth-tr-return','Return to current line','Return to current line');
   trReturn.hidden=true;
   trReturn.addEventListener('click',function(){
@@ -2807,6 +2738,58 @@ function build(root){
   }
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
+ /* captions */
+ var caption=el('div','pth-caption');
+ caption.setAttribute('aria-live','polite');
+ var captionText=el('span','pth-caption-text');
+ caption.appendChild(captionText);
+ var capSize=14;
+ try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
+ caption.style.fontSize=capSize+'px';
+ function setCapSize(delta){
+  capSize=Math.max(12,Math.min(22,capSize+delta));
+  caption.style.fontSize=capSize+'px';
+  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
+ }
+ player.appendChild(caption);
+ var captionsOn=true;
+ try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
+ var capManual=false;
+ ['wheel','touchmove'].forEach(function(ev){
+  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
+ });
+ caption.addEventListener('click',function(ev){ev.stopPropagation();});
+ function syncCaption(){
+  player.classList.toggle('pth-cap-on',captionsOn);
+  if(!captionsOn){captionText.textContent='';return;}
+  if(!trBuilt)buildTranscript();
+  var text='';
+  if(trLines.length){
+   var li=timedIndex(trLines,virt());
+   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
+   var half=text.length/2;
+   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
+   /* Player34: transcript lines carry the beat heading glued to the
+      sentence ("Return after receiptA return happens..."). Drop the
+      heading when it prefixes the caption; keep one clean sentence. */
+   var curB=beatList[syncBeats()];
+   if(curB&&curB.title){
+    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
+    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
+     var rest=text.slice(ttl.length).replace(/^\s+/,'');
+     if(rest&&/^[A-Z]/.test(rest))text=rest;
+    }
+   }
+   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
+  }else if(beatList.length){
+   var cur=syncBeats();
+   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
+  }
+  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
+  if(!capManual&&caption.scrollHeight>caption.clientHeight){
+   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
+  }
+ }
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2833,6 +2816,8 @@ function build(root){
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
+ var capBtn=btn('pth-ctrl','Captions',icon('cc'));
+ capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
  var volWrap=el('span','pth-vol-wrap');
@@ -2840,11 +2825,49 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
+ var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
+ settingsBtn.setAttribute('aria-expanded','false');
+ var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
+ theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
+    speed, settings, captions, theatre, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
+ var settingsPop=el('div','pth-settings-pop');
+ settingsPop.hidden=true;
+ settingsPop.setAttribute('role','menu');
+ settingsPop.setAttribute('aria-label','Player settings');
+ player.appendChild(settingsPop);
+ function settingsItem(label,fn){
+  var b=el('button','pth-settings-item',label);b.type='button';
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
+  settingsPop.appendChild(b);return b;
+ }
+ settingsItem('Playback speed',function(){speedBtn.click();});
+ settingsItem('Captions on/off',function(){capBtn.click();});
+ settingsItem('Caption size smaller',function(){setCapSize(-1);});
+ settingsItem('Caption size larger',function(){setCapSize(1);});
+ settingsItem('Transcript',function(){showPanel('Transcript');});
+ settingsItem('Notes',function(){showPanel('Notes');});
+ settingsItem('Files and resources',function(){showPanel('Resources');});
+ settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
+ settingsBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  settingsPop.hidden=!settingsPop.hidden;
+  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
+  showControls();
+ });
+ document.addEventListener('click',function(ev){
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
+ });
+ theatreBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  var on=layout.classList.toggle('pth-theatre');
+  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
+  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
+  showControls();
+ });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -2858,6 +2881,14 @@ function build(root){
   }
   syncAll();
  });
+ capBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  captionsOn=!captionsOn;
+  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
+  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
+  syncCaption();
+ });
+ window.studioToggleCaptions=function(){capBtn.click();};
  muteBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   if(gated())return;
@@ -2874,8 +2905,6 @@ function build(root){
   syncAll();
  });
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
- vol.addEventListener('pointerdown',function(){controlsHeld=true;showControls();});
- ['pointerup','pointercancel'].forEach(function(ev){vol.addEventListener(ev,function(){controlsHeld=false;showControls();});});
  /* seek */
  var dragging=false;
  function paintSeek(frac){
@@ -2893,7 +2922,7 @@ function build(root){
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
  progress.addEventListener('pointerdown',function(ev){
-  ev.preventDefault();ev.stopPropagation();dragging=true;showControls();
+  ev.preventDefault();ev.stopPropagation();dragging=true;
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
   paintSeek(fracAt(ev));
  });
@@ -2905,17 +2934,9 @@ function build(root){
   if(!dragging)return;dragging=false;
   var tot=total();
   if(tot)seekTo(fracAt(ev)*tot,false);
-  showControls();
  }
  progress.addEventListener('pointerup',endSeek);
- progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
- slider.addEventListener('input',function(ev){
-  ev.stopPropagation();paintSeek((parseFloat(slider.value)||0)/1000);
- });
- slider.addEventListener('change',function(ev){
-  ev.stopPropagation();showControls();var tot=total();
-  if(tot)seekTo((parseFloat(slider.value)||0)/1000*tot,false);
- });
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
  slider.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
   if(step){ev.preventDefault();seekTo(virt()+step,false);}
@@ -2931,86 +2952,44 @@ function build(root){
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
-  if(player.classList.contains('pth-hide-controls')){showControls();return;}
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
   togglePlay();showControls();
  });
- /* Player42: taps on bar/centre gaps do nothing. They must
+ /* Player42: taps on bar/caption/centre gaps do nothing. They must
     not fall through to canvas toggle or any navigation. Only real
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
- /* Player53 auto-hide (20 Dec 2026): every control (seek, buttons,
-    Previous/Next, speed, volume, fullscreen, centre, close cross)
-    disappears 2s after play starts and 2s after the last
-    interaction. Tap/move/focus brings them back. Paused,
-    dragging, countdown visible or
-    keyboard focus keeps controls visible. */
- var hideTimer=null,controlsHeld=false;
- function controlsPinned(){
-  if(!audio||audio.paused||audio.ended)return true;
-  if(dragging||controlsHeld)return true;
-  if(nextCount&&!nextCount.hidden)return true;
-  if(typeof menuOpen!=='undefined'&&menuOpen)return true;
-  var ae=document.activeElement;
-  if(ae&&player.contains(ae)){
-   try{if(ae.matches(':focus-visible'))return true;}catch(e){}
-  }
-  return false;
- }
- function scheduleHide(){
-  if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
-  if(controlsPinned())return;
-  hideTimer=setTimeout(function(){
-   hideTimer=null;
-   if(!controlsPinned())player.classList.add('pth-hide-controls');
-  },2000);
- }
+ /* auto-hide */
+ var hideTimer=null;
  function showControls(){
   player.classList.remove('pth-hide-controls');
-  centre.classList.toggle('pth-show',!(audio&&!audio.paused));
-  scheduleHide();
+  centre.classList.add('pth-show');
+  if(hideTimer)clearTimeout(hideTimer);
+  if(audio&&!audio.paused){
+   hideTimer=setTimeout(function(){
+    if(audio&&!audio.paused&&!menuOpen){
+     player.classList.add('pth-hide-controls');
+     centre.classList.remove('pth-show');
+    }
+   },3000);
+  }
  }
- /* Screen wake lock while playing (YouTube behaviour); release on
-    pause/end/hide, reacquire on visibility return while playing. */
- var wakeLock=null;
- function requestWake(){
-  if(!navigator.wakeLock||wakeLock||document.hidden)return;
-  if(!(audio&&!audio.paused&&!audio.ended))return;
-  navigator.wakeLock.request('screen').then(function(w){
-   wakeLock=w;
-   w.addEventListener('release',function(){if(wakeLock===w)wakeLock=null;});
-  }).catch(function(){});
- }
- function releaseWake(){
-  if(wakeLock){var w=wakeLock;wakeLock=null;try{w.release();}catch(e){}}
- }
- if(audio){
-  audio.addEventListener('play',requestWake);
-  audio.addEventListener('playing',requestWake);
-  audio.addEventListener('pause',releaseWake);
-  audio.addEventListener('ended',releaseWake);
- }
- document.addEventListener('visibilitychange',function(){
-  if(document.hidden)releaseWake();else requestWake();
- });
- ['mousemove','touchstart','pointerdown','click','focusin','keydown'].forEach(function(ev){
+ ['mousemove','touchstart'].forEach(function(ev){
   player.addEventListener(ev,showControls,{passive:true});
  });
- player.addEventListener('focusout',function(){setTimeout(showControls,0);});
- player.addEventListener('mouseleave',scheduleHide);
- if(audio){
-  audio.addEventListener('play',showControls);
-  audio.addEventListener('playing',showControls);
-  audio.addEventListener('pause',showControls);
-  audio.addEventListener('ended',showControls);
- }
+ player.addEventListener('mouseleave',function(){
+  if(audio&&!audio.paused&&!menuOpen){
+   player.classList.add('pth-hide-controls');
+   centre.classList.remove('pth-show');
+  }
+ });
  /* fullscreen: native, pseudo fallback for iPhone Safari */
- var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x'));
+ var closeBtn=btn('pth-fs-close','Close fullscreen',icon('x')+'<span>Close</span>');
  player.appendChild(closeBtn);
  function isFs(){
   return document.fullscreenElement===player||player.classList.contains('pth-pseudo-fs');
@@ -3045,8 +3024,8 @@ function build(root){
   try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(e){}
  }
  function toggleFs(){if(isFs())exitFs();else enterFs();}
- fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();showControls();});
- closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();showControls();});
+ fsBtn.addEventListener('click',function(ev){ev.stopPropagation();toggleFs();});
+ closeBtn.addEventListener('click',function(ev){ev.stopPropagation();exitFs();});
  window.studioFullscreen=function(){toggleFs();};
  document.addEventListener('fullscreenchange',function(){
   document.body.classList.toggle('pth-fs-on',!!document.fullscreenElement);
@@ -3076,7 +3055,7 @@ function build(root){
  function setMenu(on){
   menuOpen=!!on;menu.hidden=!on;
   menuBtn.setAttribute('aria-expanded',on?'true':'false');
-  showControls();
+  if(on)showControls();
  }
  function menuItem(label,fn){
   var b=el('button','pth-menu-item',label);b.type='button';
@@ -3087,8 +3066,10 @@ function build(root){
  menuItem('Restart lesson',function(){seekTo(0,true);});
  menuItem('Course content',function(){showPanel('Course content');});
  menuItem('Playback speed',function(){speedBtn.click();});
+ menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
+ menuItem('Resources',function(){showPanel('Resources');});
  menuItem('Fullscreen',function(){toggleFs();});
  menuBtn.addEventListener('click',function(ev){
   ev.stopPropagation();setMenu(!menuOpen);
@@ -3109,6 +3090,7 @@ function build(root){
   else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
+  else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
  function rowWindow(){
@@ -3151,7 +3133,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncTranscript(false);rowWindow();
+  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
