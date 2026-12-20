@@ -2289,7 +2289,15 @@ function build(root){
   root.classList.add('pth-no-video');
   video=document.createElement('video');
   video.className='pth-native-video';
-  video.muted=true;video.playsInline=true;video.preload='auto';
+  /* Only current MP3 voice is audible. The MP4 carries an old
+     voice track: it stays permanently muted at volume 0, with no
+     code path that can unmute it, so double voice is impossible. */
+  video.muted=true;video.defaultMuted=true;video.volume=0;
+  video.setAttribute('muted','');
+  video.playsInline=true;video.preload='auto';
+  video.addEventListener('volumechange',function(){
+   if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
+  });
   video.setAttribute('playsinline','');
   video.setAttribute('disablepictureinpicture','');
   video.setAttribute('aria-hidden','true');
