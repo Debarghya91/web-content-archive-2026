@@ -492,7 +492,7 @@ function studioShowError(sampleId, msg){
 }
 function studioShowLoading(sampleId, show){
   var l = document.getElementById('studio-loading-' + sampleId);
-  if(l) l.style.display = show ? 'block' : 'none';
+  if(l){ l.textContent=''; l.style.display='none'; } /* silent loading only, no wording */
 }
 function studioHideError(sampleId){
   var e = document.getElementById('studio-error-' + sampleId);
@@ -1469,8 +1469,8 @@ function studioSceneEnded(sampleId){
     studioSetPlayLabel(sampleId, false);
     studioClearEndTimer(sampleId);
     /* Player45 (owner order 20 Dec 2026): at true lesson end only,
-       the native player shows a 3-second countdown and then goes to
-       the next lesson. Taps still never navigate. The native build
+       the native player waits briefly, showing only a cancel cross,
+       then goes to the next lesson. Taps still never navigate. The native build
        owns the countdown and its cross; this is its only
        end-of-lesson signal, so scene ends cannot trigger it. */
     if(window.__pthLessonEnded && window.__pthLessonEnded[sampleId]){
@@ -2435,8 +2435,8 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
- /* Player55: next-lesson autoplay in 3 seconds, very small pill
-    with just a cross to cancel. Starts only from the true
+ /* Player56: next-lesson autoplay after a brief delay, only a
+    small cross to cancel, no countdown wording. Starts only from the true
     lesson-end signal, never from a tap, pause, seek or tab change,
     and only while the autoplay toggle (before fullscreen) is on. */
  var autoNextOn=true;
@@ -2444,27 +2444,18 @@ function build(root){
  var nextCount=el('div','pth-next-countdown');
  nextCount.hidden=true;
  nextCount.setAttribute('role','status');
- var nextCountText=el('span','pth-next-countdown-text','Next lesson in 3s');
  var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson',icon('x'));
- nextCount.appendChild(nextCountText);
  nextCount.appendChild(nextCancel);
  player.appendChild(nextCount);
- var nextTimer=null,nextTick=null,nextCancelled=false;
+ var nextTimer=null,nextCancelled=false;
  function stopNextCountdown(){
   if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
-  if(nextTick){clearInterval(nextTick);nextTick=null;}
   nextCount.hidden=true;
  }
  function startNextCountdown(){
   if(!nextHref||gated()||nextCancelled||nextTimer||!autoNextOn)return;
-  var left=3;
-  nextCountText.textContent='Next lesson in '+left+'s';
   nextCount.hidden=false;
   showControls();
-  nextTick=setInterval(function(){
-   left-=1;
-   if(left>0)nextCountText.textContent='Next lesson in '+left+'s';
-  },1000);
   nextTimer=setTimeout(function(){
    stopNextCountdown();
    if(nextHref)location.href=nextHref;
@@ -2913,9 +2904,13 @@ function build(root){
   autoBtn.setAttribute('aria-pressed',autoNextOn?'true':'false');
   autoBtn.title=autoNextOn?'Autoplay is on':'Autoplay is off';
   autoBtn.setAttribute('aria-label',autoBtn.title);
-  autoBtn.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>'+(autoNextOn?'<path d="M10 9.2v5.6L15 12z" fill="currentColor"/>':'<rect x="9" y="9.2" width="2.2" height="5.6" fill="currentColor"/><rect x="12.8" y="9.2" width="2.2" height="5.6" fill="currentColor"/>')+'</svg>';
+  autoBtn.innerHTML='<img class="pth-autoplay-icon" src="/assets/autoplay-'+(autoNextOn?'on':'off')+'.png" alt="" aria-hidden="true">';
  }
  paintAutoBtn();
+ var credit=el('p','pth-icon-credit');
+ credit.innerHTML='Autoplay icons by <a href="https://www.flaticon.com/free-icons/autoplay" title="autoplay icons" rel="noopener">yaicon - Flaticon</a>';
+ var foot=document.querySelector('footer');
+ if(foot)foot.appendChild(credit);else player.insertAdjacentElement('afterend',credit);
  autoBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   autoNextOn=!autoNextOn;
