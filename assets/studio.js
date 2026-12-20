@@ -135,7 +135,7 @@ function studioInit(sampleId){
   audio.__studioBound = sampleId;
   var st = {data: data, audio: audio, scene: 0, beat: -1, captions: false,
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
-            wantAutoplay: (function(){try{return localStorage.getItem('pth-autoplay-next')!=='0';}catch(e){return true;}})(), userStopped: false, autoplayDone: false, visualTimer: null, visualT: 0, visualMode: false,
+            wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
             seekFrom: 0, seekVerifyTimer: null, seekGateTimer: null,
             seekGateActive: false, seekGateMuted: false,
@@ -171,7 +171,7 @@ function studioInit(sampleId){
     document.querySelectorAll('audio').forEach(function(other){
       if(other !== audio && !other.paused){ other.pause(); try { other.currentTime = 0; } catch(e){} }
     });
-    st.autoplayDone = true; studioSetPlayLabel(sampleId); studioDisarmAutoplayRetry(sampleId);
+    studioSetPlayLabel(sampleId); studioDisarmAutoplayRetry(sampleId);
   });
   audio.addEventListener('pause', function(){ studioSetPlayLabel(sampleId); studioStopVisual(sampleId); });
   /* First-play buffering: show a loading state until the audio can
@@ -328,12 +328,14 @@ function studioPlayAudio(sampleId, fromUser){
         studioShowError(sampleId, 'Playback could not start. Tap Play again.');
       } else {
         /* iOS Safari blocks autoplay with sound before the first tap.
-           Player55: start muted where the browser permits it, then
-           unmute on the first interaction anywhere on the page. If
-           even muted playback is refused, hold at beat 0 and retry
-           on first interaction as before. */
-        studioMutedAutoplay(sampleId);
-        return;
+           HOLD at beat 0: do not advance the visuals on their own
+           timeline, or the diagram runs ahead of the narration and the
+           reader taps Play to find the opening already skipped. The
+           sound is retried automatically on the first interaction
+           anywhere on the page (any tap, scroll touch or key press),
+           not only on the Play button, so the narration starts from 0
+           by itself as soon as the browser allows it. */
+        studioArmAutoplayRetry(sampleId);
       }
       studioShowPlayOverlay(sampleId, true);
     });
@@ -365,7 +367,7 @@ function studioArmAutoplayRetry(sampleId){
     if(ev && ev.target && ev.target.closest &&
        ev.target.closest('button, input, select, textarea, a, .studio-canvas')) return;
     var s2 = PA_STUDIOS[sampleId];
-    if(!s2 || s2.userStopped || s2.autoplayDone || !s2.audio || !s2.audio.paused){
+    if(!s2 || !s2.audio || !s2.audio.paused){
       studioDisarmAutoplayRetry(sampleId);
       return;
     }
@@ -381,59 +383,6 @@ function studioArmAutoplayRetry(sampleId){
   document.addEventListener('keydown', retry);
   document.addEventListener('touchstart', retry, {passive: true});
   document.addEventListener('visibilitychange', st.autoplayRetryVisHandler);
-}
-/* Player55 muted autoplay fallback: lesson autoplays on load where
-   the browser permits; muted only when sound autoplay is refused,
-   unmuted on the first interaction. A persisted user mute choice is
-   never overridden. */
-function studioMutedAutoplay(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  if(window.PA_GATE_EARLY_LOCKED && window.PA_GATE_EARLY_LOCKED[sampleId]) return;
-  if(st.userStopped) return;
-  var userMuted = (typeof soundMuted !== 'undefined') ? !!soundMuted : false;
-  st.autoplayMuted = !userMuted;
-  st.audio.muted = true;
-  var p;
-  try { p = st.audio.play(); } catch(e){ p = null; }
-  function ok(){
-    studioShowLoading(sampleId, false);
-    studioShowPlayOverlay(sampleId, false);
-    if(st.autoplayMuted) studioArmAutoplayUnmute(sampleId);
-  }
-  function no(){
-    st.autoplayMuted = false;
-    st.audio.muted = userMuted;
-    studioArmAutoplayRetry(sampleId);
-    studioShowPlayOverlay(sampleId, true);
-  }
-  if(p && p.then){ p.then(ok).catch(no); }
-  else if(!st.audio.paused){ ok(); }
-  else { no(); }
-}
-function studioArmAutoplayUnmute(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || st.autoplayUnmuteArmed) return;
-  st.autoplayUnmuteArmed = true;
-  var unmute = function(ev){
-    var s2 = PA_STUDIOS[sampleId];
-    document.removeEventListener('pointerdown', unmute, true);
-    document.removeEventListener('touchstart', unmute, true);
-    document.removeEventListener('keydown', unmute, true);
-    if(!s2) return;
-    s2.autoplayUnmuteArmed = false;
-    if(!s2.autoplayMuted || s2.userStopped) return;
-    s2.autoplayMuted = false;
-    /* Player57: never suppress the same tap's click. If the first
-       tap is on Play/canvas it pauses, as the user intended; the
-       unmute above still applies for when they resume. */
-    s2.audio.muted = false;
-    try { if(typeof soundMuted !== 'undefined') soundMuted = false; } catch(e){}
-    studioSyncMuteButton(sampleId);
-  };
-  document.addEventListener('pointerdown', unmute, true);
-  document.addEventListener('touchstart', unmute, {capture: true, passive: true});
-  document.addEventListener('keydown', unmute, true);
 }
 function studioDisarmAutoplayRetry(sampleId){
   var st = PA_STUDIOS[sampleId];
@@ -456,7 +405,7 @@ function studioDisarmAutoplayRetry(sampleId){
    async setSrc callback and the failover path re-read these flags. */
 function studioCancelAutoplay(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; st.autoplayMuted = false; st.userStopped = true; }
+  if(st){ st.wantAutoplay = false; st.audioPlayWanted = false; }
   studioDisarmAutoplayRetry(sampleId);
   try {
     var a = document.getElementById('studio-audio-' + sampleId);
@@ -472,13 +421,11 @@ function studioStopVisual(sampleId){
 function studioTryPlay(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  if(!fromUser && st.userStopped) return;
   if(typeof pauseAllAudio === 'function') pauseAllAudio();
   /* Start the narration from the audio position (0 after a blocked
      autoplay). Never jump to a visual clock: the visuals no longer run
      ahead of the audio, so there is nothing to catch up to. */
   studioStopVisual(sampleId);
-  if(fromUser) st.autoplayMuted = false;
   st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.audio.muted;
   /* A user-initiated play is a play the failover must resume after a
      host switch, so the mirror picks up where the primary stopped. */
@@ -491,7 +438,7 @@ function studioShowError(sampleId, msg){
 }
 function studioShowLoading(sampleId, show){
   var l = document.getElementById('studio-loading-' + sampleId);
-  if(l){ l.textContent=''; l.style.display='none'; } /* silent loading only, no wording */
+  if(l) l.style.display = show ? 'block' : 'none';
 }
 function studioHideError(sampleId){
   var e = document.getElementById('studio-error-' + sampleId);
@@ -781,7 +728,7 @@ function studioAudioFailed(sampleId){
     st.audioFailedOver = true;
     var mirror = studioFallbackAudioUrl(sampleId);
     var wasPlaying = !st.audio.paused;
-    var wantPlay = !st.userStopped && (st.wantAutoplay || wasPlaying || !!st.audioPlayWanted);
+    var wantPlay = st.wantAutoplay || wasPlaying || !!st.audioPlayWanted;
     var pos = st.audio.currentTime || 0;
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
@@ -1468,9 +1415,9 @@ function studioSceneEnded(sampleId){
     studioSetPlayLabel(sampleId, false);
     studioClearEndTimer(sampleId);
     /* Player45 (owner order 20 Dec 2026): at true lesson end only,
-       the native player waits briefly, showing only a cancel cross,
-       then goes to the next lesson. Taps still never navigate. The native build
-       owns the countdown and its cross; this is its only
+       the native player shows a 5-second countdown and then goes to
+       the next lesson. Taps still never navigate. The native build
+       owns the countdown, Cancel and Go now; this is its only
        end-of-lesson signal, so scene ends cannot trigger it. */
     if(window.__pthLessonEnded && window.__pthLessonEnded[sampleId]){
       window.__pthLessonEnded[sampleId]();
@@ -1545,18 +1492,9 @@ function studioTogglePlay(sampleId){
   if(!st) return;
   var a = st.audio;
   if(a.paused){
-    st.userStopped = false;
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
-    /* Player57: a user pause is a hard stop. Nothing (autoplay
-       retry, visibility return, unmute, seek gate, blob swap) may
-       restart playback until the user presses Play again. */
-    st.userStopped = true;
-    st.wantAutoplay = false;
-    st.audioPlayWanted = false;
-    st.autoplayMuted = false;
-    studioDisarmAutoplayRetry(sampleId);
     a.pause();
   }
 }
@@ -1819,11 +1757,8 @@ function studioSeekAudio(sampleId, t){
   st.pendingSeek = t;
   var start = function(){
     if(st.pendingSeek !== t) return;
-    /* Player57: seek directly to the exact target. The old gated
-       seek waited up to 20s for the download frontier while muted
-       playback ran on from the old position, so dragging the
-       scroller appeared broken and never landed on the timestamp. */
-    studioSeekApply(sampleId, t);
+    if(studioSeekBuffered(a, t)){ studioSeekApply(sampleId, t); return; }
+    studioSeekGate(sampleId, t);
   };
   if(a.readyState >= 1){ start(); return; }
   var onceMeta = function(){
@@ -2107,8 +2042,6 @@ function studioSyncMuteButton(sampleId){
 function studioToggleMute(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  if(st.suppressToggleUntil && Date.now() < st.suppressToggleUntil) return;
-  st.autoplayMuted = false;
   st.audio.muted = !st.audio.muted;
   var muted = st.audio.muted;
   /* Carry the choice across scenes and lessons: the player reloads its
@@ -2293,20 +2226,9 @@ function build(root){
  var beatList=beats();
  function total(){
   var s=st();
-  /* Player57: true media duration wins over the scene table, whose
-     duration_sec can be shorter than the audio (4:39 / 4:36). */
-  if(s&&audio&&isFinite(audio.duration)&&audio.duration>0&&s.data.scenes.length===1)
-   return audio.duration;
   if(s&&s.total)return s.total;
-  var ld=window.PA_STUDIO_DATA&&PA_STUDIO_DATA[id];
-  if(ld&&ld.scenes&&ld.scenes.length){
-   var lt=0;ld.scenes.forEach(function(sc){lt+=sc.duration_sec||0;});
-   if(lt>0)return lt;
-  }
-  var dm=root.querySelector('[data-pf-duration]');
-  if(dm){var dv=parseFloat(dm.getAttribute('data-pf-duration'));if(dv>0)return dv;}
   if(beatList.length&&beatList[beatList.length-1].t1)return beatList[beatList.length-1].t1;
-  return audio&&isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+  return audio&&isFinite(audio.duration)?audio.duration:0;
  }
  function virt(){
   var s=st();
@@ -2317,9 +2239,7 @@ function build(root){
   if(gated())return;
   var tot=total();
   t=Math.max(0,tot?Math.min(t,tot-0.1):t);
-  if(st()&&st().data.scenes.length===1&&typeof studioSeekAudio==='function'){
-   studioSeekAudio(id,t);
-  }else if(st()&&typeof studioSeekVirtual==='function'&&tot){
+  if(st()&&typeof studioSeekVirtual==='function'&&tot){
    studioSeekVirtual(id,Math.max(0,Math.min(999,Math.round(t/tot*1000))));
   }else if(audio){
    try{audio.currentTime=t;}catch(e){}
@@ -2458,40 +2378,56 @@ function build(root){
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
- /* Player57: next-lesson autoplay silently within 3s of the true
-    lesson end, only while the autoplay toggle is on. No cross, no
-    countdown wording, nothing on screen. */
- var autoNextOn=true;
- try{autoNextOn=localStorage.getItem('pth-autoplay-next')!=='0';}catch(e){}
- var nextTimer=null,nextCancelled=false,nextFired=false,loadAt=Date.now(),userTouched=false;
- ['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,function(){userTouched=true;},{passive:true,once:true});});
+ /* Player45: minimal 5-second next-lesson countdown, absolute inside
+    the player so the design does not shift. Single owner here; it
+    starts only from the true lesson-end signal, never from a tap,
+    pause, seek or tab change. */
+ var nextCount=el('div','pth-next-countdown');
+ nextCount.hidden=true;
+ nextCount.setAttribute('role','status');
+ var nextCountText=el('span','pth-next-countdown-text','Next lesson in 5s');
+ var nextCancel=btn('pth-next-countdown-btn','Cancel auto next lesson','Cancel');
+ var nextGo=btn('pth-next-countdown-btn pth-next-countdown-go','Go to next lesson now','Go now');
+ nextCount.appendChild(nextCountText);
+ nextCount.appendChild(nextCancel);
+ nextCount.appendChild(nextGo);
+ player.appendChild(nextCount);
+ var nextTimer=null,nextTick=null,nextCancelled=false;
  function stopNextCountdown(){
   if(nextTimer){clearTimeout(nextTimer);nextTimer=null;}
+  if(nextTick){clearInterval(nextTick);nextTick=null;}
+  nextCount.hidden=true;
  }
  function startNextCountdown(){
-  if(!nextHref||gated()||nextCancelled||nextTimer||nextFired||!autoNextOn)return;
-  var tot=total();
-  if(!audio||!audio.ended||!tot||virt()<tot-2)return;
-  /* No chain skipping: an auto-arrived lesson that somehow ends
-     within 20s of load with no user interaction does not chain. */
-  try{
-   var arrived=parseInt(sessionStorage.getItem('pth-auto-next-at')||'0',10);
-   if(arrived&&Date.now()-arrived<20000&&!userTouched)return;
-  }catch(e){}
-  nextFired=true;
+  if(!nextHref||gated()||nextCancelled||nextTimer)return;
+  var left=5;
+  nextCountText.textContent='Next lesson in '+left+'s';
+  nextCount.hidden=false;
+  showControls();
+  nextTick=setInterval(function(){
+   left-=1;
+   if(left>0)nextCountText.textContent='Next lesson in '+left+'s';
+  },1000);
   nextTimer=setTimeout(function(){
    stopNextCountdown();
-   if(nextHref&&autoNextOn&&audio&&audio.ended){
-    try{sessionStorage.setItem('pth-auto-next-at',String(Date.now()));}catch(e){}
-    location.href=nextHref;
-   }
-  },3000);
+   if(nextHref)location.href=nextHref;
+  },5000);
  }
+ nextCancel.addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  nextCancelled=true;stopNextCountdown();showControls();
+ });
+ nextGo.addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  stopNextCountdown();
+  if(nextHref)location.href=nextHref;
+ });
+ nextCount.addEventListener('click',function(ev){ev.stopPropagation();});
  window.__pthLessonEnded=window.__pthLessonEnded||{};
  window.__pthLessonEnded[id]=startNextCountdown;
  if(audio){
   /* Replay, restart or seek cancels; playing again re-arms the end. */
-  audio.addEventListener('play',function(){nextCancelled=false;if(!audio.ended)nextFired=false;stopNextCountdown();});
+  audio.addEventListener('play',function(){nextCancelled=false;stopNextCountdown();});
   audio.addEventListener('seeking',stopNextCountdown);
  }
  if(video){
@@ -2522,9 +2458,6 @@ function build(root){
     tab; typing replaces tab contents with this lesson's transcript
     matches, clearing returns to the tabs. */
  var searchBar=el('div','pth-search-bar');
- /* Player55: icon-only search before the Overview tab, no visible
-    search wording; accessible label only, expands on tap. */
- tabs.appendChild(searchBar);
  ['Overview','Course content','Transcript','Notes'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
@@ -2532,15 +2465,13 @@ function build(root){
   b.addEventListener('click',function(){showPanel(name);});
   tabs.appendChild(b);tabBtns[name]=b;
  });
+ tabs.appendChild(searchBar);
  var activePanel='Overview';
  function showPanel(name){
   if(!panelMap[name])name='Overview';
   activePanel=name;
   searchPanel.hidden=true;panels.hidden=false;
   if(typeof searchInput!=='undefined'&&searchInput)searchInput.value='';
-  searchBar.classList.remove('pth-search-open');
-  var _st=searchBar.querySelector('.pth-search-toggle');
-  if(_st)_st.setAttribute('aria-expanded','false');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -2710,44 +2641,19 @@ function build(root){
  searchPanel.innerHTML='';
  var searchInput=document.createElement('input');
  searchInput.type='search';
- searchInput.setAttribute('aria-label','Search this lesson transcript');searchInput.placeholder='Search course content';
+ searchInput.setAttribute('aria-label','Search this lesson transcript');
+ searchInput.placeholder='Search this lesson';
  var searchClose=btn('pth-search-clear','Clear search',icon('x'));
  searchClose.hidden=true;
- var searchToggle=btn('pth-search-toggle','Search this lesson transcript',icon('search'));
- searchToggle.removeAttribute('title');
- searchToggle.setAttribute('aria-expanded','false');
- searchBar.appendChild(searchToggle);
- 
- function openSearch(){
-  searchPanel.hidden=false;panels.hidden=true;
-  searchToggle.setAttribute('aria-expanded','true');searchToggle.classList.add('pth-ltab-on');
-  searchClose.hidden=false;
-  searchStart.hidden=!!searchInput.value;if(!searchInput.value)searchOut.innerHTML='';
-  setTimeout(function(){searchInput.focus();},30);
- }
- function closeSearch(){
-  searchInput.value='';searchOut.innerHTML='';
-  searchToggle.setAttribute('aria-expanded','false');searchToggle.classList.remove('pth-ltab-on');
-  showPanel(activePanel);
- }
- searchToggle.addEventListener('click',function(){
-  if(searchPanel.hidden)openSearch();else closeSearch();
- });
+ searchBar.innerHTML=icon('search');
+ searchBar.appendChild(searchInput);searchBar.appendChild(searchClose);
  var searchOut=el('div','pth-search-results');
- var searchHead=el('div','pth-search-overlay-head');
- var searchGo=btn('pth-search-go','Search',icon('search'));
- searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
- var searchStart=el('div','pth-search-start');
- searchStart.appendChild(el('h2',null,'Start a new search'));
- searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
- searchPanel.appendChild(searchHead);
- searchPanel.appendChild(searchStart);
  searchPanel.appendChild(searchOut);
  function runSearch(){
   var q=searchInput.value.trim().toLowerCase();
   searchOut.innerHTML='';
-  searchClose.hidden=false;
-  searchStart.hidden=!!q;if(!q){searchOut.innerHTML='';return;}
+  searchClose.hidden=!q;
+  if(!q){showPanel(activePanel);return;}
   panels.hidden=true;searchPanel.hidden=false;
   var items=[];
   var full=transcript?(transcript.textContent||'').replace(/\s+/g,' ').trim():'';
@@ -2763,7 +2669,6 @@ function build(root){
    var r=el('button','pth-search-result');r.type='button';
    var start=Math.max(0,at-45),snippet=it.txt.slice(start,start+150);
    var sat=snippet.toLowerCase().indexOf(q);
-   var ts=el('span','pth-search-time',fmt(it.t));r.appendChild(ts);
    r.appendChild(document.createTextNode(snippet.slice(0,sat)));
    var mk=document.createElement('mark');
    mk.textContent=snippet.slice(sat,sat+q.length);
@@ -2779,10 +2684,11 @@ function build(root){
  searchInput.addEventListener('input',runSearch);
  searchInput.addEventListener('keydown',function(ev){
   ev.stopPropagation();
-  if(ev.key==='Escape'){closeSearch();}
+  if(ev.key==='Escape'){searchInput.value='';runSearch();}
  });
- searchClose.addEventListener('click',function(){closeSearch();});
- searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
+ searchClose.addEventListener('click',function(){
+  searchInput.value='';searchClose.hidden=true;showPanel(activePanel);searchInput.focus();
+ });
  /* ---- transcript: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
@@ -2935,32 +2841,9 @@ function build(root){
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
- /* Player55: YouTube-like autoplay toggle immediately before the
-    fullscreen icon. Persisted; controls next-lesson autoplay. */
- var autoBtn=btn('pth-ctrl pth-autoplay-toggle','Autoplay next lesson','');
- function paintAutoBtn(){
-  autoBtn.setAttribute('aria-pressed',autoNextOn?'true':'false');
-  autoBtn.title=autoNextOn?'Autoplay is on':'Autoplay is off';
-  autoBtn.setAttribute('aria-label',autoBtn.title);
-  autoBtn.innerHTML='<img class="pth-autoplay-icon" src="/assets/autoplay-'+(autoNextOn?'on':'off')+'.png" alt="" aria-hidden="true">';
- }
- paintAutoBtn();
- var credit=el('p','pth-icon-credit');
- credit.innerHTML='Autoplay icons by <a href="https://www.flaticon.com/free-icons/autoplay" title="autoplay icons" rel="noopener">yaicon - Flaticon</a>';
- var foot=document.querySelector('footer');
- if(foot)foot.appendChild(credit);else player.insertAdjacentElement('afterend',credit);
- autoBtn.addEventListener('click',function(ev){
-  ev.stopPropagation();
-  autoNextOn=!autoNextOn;
-  try{localStorage.setItem('pth-autoplay-next',autoNextOn?'1':'0');}catch(e){}
-  paintAutoBtn();
-  if(!autoNextOn){nextCancelled=true;stopNextCountdown();}
-  else nextCancelled=false;
-  showControls();
- });
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, autoplay, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,autoBtn,fsBtn,backBtn,contBtn]
+    speed, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
@@ -2996,32 +2879,36 @@ function build(root){
  /* seek */
  var dragging=false;
  function paintSeek(frac){
-  frac=isFinite(frac)?Math.max(0,Math.min(1,frac)):0;
+  frac=Math.max(0,Math.min(1,frac));
   slider.value=Math.round(frac*1000);
   slider.style.setProperty('--pth-seek',(frac*100)+'%');
  }
  function syncSeek(){
   var tot=total();
-  var cur=tot?Math.min(virt(),tot):virt();
-  if(!dragging)paintSeek(tot?cur/tot:0);
-  timeEl.textContent=fmt(cur)+' / '+fmtTotal(tot);
+  if(!dragging&&tot)paintSeek(virt()/tot);
+  timeEl.textContent=fmt(virt())+' / '+fmtTotal(tot);
  }
  function fracAt(ev){
   var r=progress.getBoundingClientRect();
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
- var dragFrac=0;
- function dragStart(x){dragging=true;controlsHeld=true;showControls();dragFrac=fracAt({clientX:x});paintSeek(dragFrac);var tot=total();if(tot)timeEl.textContent=fmt(dragFrac*tot)+' / '+fmtTotal(tot);}
- function dragMove(x){if(!dragging)return;dragFrac=fracAt({clientX:x});paintSeek(dragFrac);var tot=total();if(tot)timeEl.textContent=fmt(dragFrac*tot)+' / '+fmtTotal(tot);}
- function dragEnd(x){if(!dragging)return;dragging=false;controlsHeld=false;if(typeof x==='number')dragFrac=fracAt({clientX:x});var tot=total();if(tot)seekTo(dragFrac*tot,false);showControls();setTimeout(syncSeek,150);}
- progress.addEventListener('pointerdown',function(ev){ev.preventDefault();ev.stopPropagation();try{progress.setPointerCapture(ev.pointerId);}catch(e){}dragStart(ev.clientX);});
- progress.addEventListener('pointermove',function(ev){if(dragging){ev.preventDefault();dragMove(ev.clientX);}});
- progress.addEventListener('pointerup',function(ev){ev.preventDefault();ev.stopPropagation();dragEnd(ev.clientX);});
- progress.addEventListener('pointercancel',function(){dragEnd();syncSeek();});
- progress.addEventListener('touchstart',function(ev){ev.preventDefault();ev.stopPropagation();dragStart(ev.touches[0].clientX);},{passive:false});
- progress.addEventListener('touchmove',function(ev){ev.preventDefault();dragMove(ev.touches[0].clientX);},{passive:false});
- progress.addEventListener('touchend',function(ev){ev.preventDefault();ev.stopPropagation();dragEnd(ev.changedTouches[0].clientX);},{passive:false});
- progress.addEventListener('touchcancel',function(){dragEnd();syncSeek();});
+ progress.addEventListener('pointerdown',function(ev){
+  ev.preventDefault();ev.stopPropagation();dragging=true;showControls();
+  try{progress.setPointerCapture(ev.pointerId);}catch(e){}
+  paintSeek(fracAt(ev));
+ });
+ progress.addEventListener('pointermove',function(ev){
+  if(!dragging||!(ev.buttons&1))return;
+  ev.preventDefault();paintSeek(fracAt(ev));
+ });
+ function endSeek(ev){
+  if(!dragging)return;dragging=false;
+  var tot=total();
+  if(tot)seekTo(fracAt(ev)*tot,false);
+  showControls();
+ }
+ progress.addEventListener('pointerup',endSeek);
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
  slider.addEventListener('input',function(ev){
   ev.stopPropagation();paintSeek((parseFloat(slider.value)||0)/1000);
  });
@@ -3067,6 +2954,7 @@ function build(root){
  function controlsPinned(){
   if(!audio||audio.paused||audio.ended)return true;
   if(dragging||controlsHeld)return true;
+  if(nextCount&&!nextCount.hidden)return true;
   if(typeof menuOpen!=='undefined'&&menuOpen)return true;
   var ae=document.activeElement;
   if(ae&&player.contains(ae)){
