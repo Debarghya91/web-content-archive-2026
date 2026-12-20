@@ -2333,7 +2333,6 @@ function build(root){
   video.addEventListener('error',function(){
    if(videoBlobReady)return;
    videoFailed=true;pthVideoFailed=true;pendingPlay=false;
-   if(pthCaptionEl&&!pthCaptionEl.parentNode)player.appendChild(pthCaptionEl);
    if(video.parentNode)video.remove();
    root.classList.remove('pth-has-video');root.classList.add('pth-no-video');
   },true);
@@ -2823,62 +2822,10 @@ function build(root){
   }
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
- /* captions */
- var caption=el('div','pth-caption');
- caption.setAttribute('aria-live','polite');
- var captionText=el('span','pth-caption-text');
- caption.appendChild(captionText);
- var capSize=14;
- try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
- caption.style.fontSize=capSize+'px';
- function setCapSize(delta){
-  capSize=Math.max(12,Math.min(22,capSize+delta));
-  caption.style.fontSize=capSize+'px';
-  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
- }
- /* Embedded MP4 captions only: the autobuilt caption overlay is
-    appended solely when no current MP4 could load (scene fallback
-    lessons), never over the current video. */
- pthCaptionEl=caption;
- if(pthVideoFailed)player.appendChild(caption);
+ /* Captions are embedded in the current MP4 only. The old
+    autobuilt caption overlay code is deleted. */
  var captionsOn=true;
- try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
- var capManual=false;
- ['wheel','touchmove'].forEach(function(ev){
-  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
- });
- caption.addEventListener('click',function(ev){ev.stopPropagation();});
- function syncCaption(){
-  player.classList.toggle('pth-cap-on',captionsOn);
-  if(!captionsOn){captionText.textContent='';return;}
-  if(!trBuilt)buildTranscript();
-  var text='';
-  if(trLines.length){
-   var li=timedIndex(trLines,virt());
-   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
-   var half=text.length/2;
-   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
-   /* Player34: transcript lines carry the beat heading glued to the
-      sentence ("Return after receiptA return happens..."). Drop the
-      heading when it prefixes the caption; keep one clean sentence. */
-   var curB=beatList[syncBeats()];
-   if(curB&&curB.title){
-    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
-    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
-     var rest=text.slice(ttl.length).replace(/^\s+/,'');
-     if(rest&&/^[A-Z]/.test(rest))text=rest;
-    }
-   }
-   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
-  }else if(beatList.length){
-   var cur=syncBeats();
-   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
-  }
-  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
-  if(!capManual&&caption.scrollHeight>caption.clientHeight){
-   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
-  }
- }
+ function syncCaption(){player.classList.toggle('pth-cap-on',captionsOn);}
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2935,8 +2882,6 @@ function build(root){
  }
  settingsItem('Playback speed',function(){speedBtn.click();});
  settingsItem('Captions on/off',function(){capBtn.click();});
- settingsItem('Caption size smaller',function(){setCapSize(-1);});
- settingsItem('Caption size larger',function(){setCapSize(1);});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
  settingsItem('Files and resources',function(){showPanel('Resources');});
@@ -3182,24 +3127,6 @@ function build(root){
   else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
- function rowWindow(){
-  if(root.classList.contains('pth-has-video'))return;
-  var vis=root.querySelector('.studio-scene-vis.active')||root.querySelector('.studio-scene-vis');
-  if(!vis)return;
-  vis.querySelectorAll('svg').forEach(function(svg){
-   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-  });
-  var rows=[].slice.call(vis.querySelectorAll('table.explorer-table tbody tr'));
-  if(rows.length<=5)return;
-  var cur=rows.findIndex(function(r){
-   return r.classList.contains('beat-current')||r.classList.contains('field-active');
-  });
-  if(cur<0)cur=syncBeats();
-  var start=Math.max(0,Math.min(cur-2,rows.length-5));
-  rows.forEach(function(r,i){
-   r.classList.toggle('pth-row-hide',i<start||i>=start+5);
-  });
- }
  var lastPlaying=null,lastMuted=null;
  function syncAll(){
   var playing=!!(audio&&!audio.paused);
@@ -3222,7 +3149,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
+  syncBeats();syncSeek();syncCaption();syncTranscript(false);
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
