@@ -3235,7 +3235,7 @@ body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-p
 /* controls */
 .pth-bar{position:absolute;left:0;right:0;bottom:0;z-index:90;padding:18px 0 2px;background:linear-gradient(to top,rgba(0,0,0,.97),rgba(0,0,0,.72));color:#fff;box-sizing:border-box;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
 .pth-player.pth-hide-controls .pth-bar{opacity:0;pointer-events:none}
-.pth-progress{touch-action:none;position:relative;height:20px;margin:0 8px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.pth-progress{position:relative;height:20px;margin:0 8px;display:flex;align-items:center;cursor:pointer;touch-action:none}
 .pth-progress input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:linear-gradient(to right,#A435F0 var(--pth-seek,0%),rgba(255,255,255,.45) var(--pth-seek,0%));margin:0;padding:0;cursor:pointer;border:0;outline:0}
 .pth-progress input[type=range]::-webkit-slider-runnable-track{height:5px;background:transparent}
 .pth-progress input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;background:#fff;border:2px solid #A435F0;box-shadow:0 1px 4px rgba(0,0,0,.55)}
@@ -3258,6 +3258,9 @@ body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-p
 .pth-cbtn svg{width:30px;height:30px}
 .pth-cbtn-main{width:72px;height:72px;padding:16px;background:rgba(0,0,0,.72)}
 .pth-cbtn-main svg{width:40px;height:40px}
+.pth-caption{display:none;position:absolute;left:50%;transform:translateX(-50%);width:min(92%,860px);bottom:82px;max-height:64px;overflow:hidden;text-align:center;background:rgba(0,0,0,.72);color:#fff;line-height:1.35;padding:8px 64px;border-radius:4px;z-index:95;box-sizing:border-box;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pth-player.pth-cap-on .pth-caption{display:block}
+.pth-caption-text{display:block;color:#fff}
 .pth-cap-size{position:absolute;top:4px;width:26px;height:20px;padding:1px;margin:0;font-size:11px;line-height:1;border:1px solid rgba(255,255,255,.65);border-radius:3px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
 .pth-cap-size:nth-of-type(1){right:34px}
 .pth-cap-size:nth-of-type(2){right:4px}
@@ -3267,6 +3270,7 @@ body.pth-native-player .pth-player .studio-loading,body.pth-native-player .pth-p
 html body.pth-native-player .pth-player:fullscreen,html body.pth-native-player .pth-player.pth-pseudo-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;background:#0B1B30!important;overflow:hidden!important;z-index:2147483000!important;transform:none!important}
 html body.pth-native-player .pth-player:fullscreen .studio-canvas,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-canvas{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important;margin:0!important;overflow:hidden!important}
 html body.pth-native-player .pth-player:fullscreen .pth-bar,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-bar{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,177.78vh);bottom:max(0px,calc(50vh - 28.125vw))}
+html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:max(8px,calc(50vw - 88.89vh + 8px));right:max(8px,calc(50vw - 88.89vh + 8px));bottom:calc(max(0px,calc(50vh - 28.125vw)) + 70px);z-index:130}
 html body.pth-native-player .pth-player:fullscreen .pth-fs-close,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-fs-close{display:inline-flex;z-index:120}
 body.pth-native-player.pth-fs-on{background:#000!important;overflow:hidden!important}
 body.pth-native-player.pth-fs-on .pth-topbar,body.pth-native-player.pth-fs-on .pth-sidebar,body.pth-native-player.pth-fs-on .pth-ltabs,body.pth-native-player.pth-fs-on .pth-panels,body.pth-native-player.pth-fs-on .pth-search,body.pth-native-player.pth-fs-on footer,body.pth-native-player.pth-fs-on .pf-tabbar{display:none!important}
@@ -3303,8 +3307,12 @@ html.pf-dark .pth-note-text{background:#111827;color:#fff;border-color:#4B5563}
 .pth-fallback-link{display:inline-block;margin:16px 0;color:#2563EB;font-size:14px}
 html.pf-dark .pth-fallback-link{color:#93C5FD}
 /* transcript */
-.pth-panel[data-panel="Transcript"]{padding:0}
-.pth-panel .studio-transcript{max-height:520px;overflow-y:auto;margin-top:0;padding:8px 20px 20px;box-sizing:border-box}
+.pth-panel .studio-transcript{max-height:520px;overflow-y:auto;padding:0 20px 20px;box-sizing:border-box}
+.pth-panel .studio-transcript.pth-tr-expanded{max-height:none}
+.pth-tr-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;background:#fff;color:#1C1D1F;padding:14px 0;border-bottom:1px solid #D1D7DC}
+html.pf-dark .pth-tr-bar{background:#0B1220;color:#fff;border-bottom-color:#374151}
+.pth-tr-title{font-weight:700;font-size:17px}
+.pth-tr-expand{background:transparent;border:1px solid currentColor;color:inherit;padding:7px 12px;cursor:pointer;border-radius:4px}
 .pth-tr-return{position:sticky;bottom:12px;z-index:3;display:block;margin:12px auto;background:#1C1D1F;color:#fff;border:0;padding:10px 16px;border-radius:20px;cursor:pointer}
 .pth-tr-return[hidden]{display:none!important}
 .pth-tr-para{margin:0;padding:12px 10px;line-height:1.65;border-radius:6px}
@@ -3344,6 +3352,7 @@ html.pf-dark .pth-fallback-link{color:#93C5FD}
  .pth-centre{gap:12px}
  .pth-cbtn{width:46px;height:46px;padding:10px}
  .pth-cbtn-main{width:60px;height:60px;padding:13px}
+ .pth-caption{bottom:58px;max-height:64px}
  .pth-topbar{gap:8px;padding:0 10px}
  .pth-top-title{font-size:13px}
 }
@@ -3356,8 +3365,15 @@ html.pf-dark .pth-fallback-link{color:#93C5FD}
 html.pf-dark .pth-sidebar{border-left-color:#374151}
 .pth-maincol{grid-area:main}
 body.pth-native-player .lesson-main .pth-player{height:min(calc(56.25vw - 225px),calc(100vh - 56px))!important}
+.pth-layout.pth-theatre{grid-template-columns:minmax(0,1fr);grid-template-areas:"main"}
+.pth-layout.pth-theatre .pth-sidebar{display:none!important}
+body.pth-native-player .pth-theatre .pth-player{max-width:none!important;height:min(56.25vw,calc(100vh - 56px))!important}
 .pth-ctrl.pth-next{width:auto;min-width:76px;gap:4px;font-size:15px;font-weight:700;padding:6px 10px}
 .pth-ctrl.pth-next svg{width:20px;height:20px}
+.pth-settings-pop{position:absolute;right:12px;bottom:76px;z-index:120;width:240px;background:rgba(28,29,31,.97);color:#fff;border:1px solid #4B5563;border-radius:8px;padding:8px;box-sizing:border-box}
+.pth-settings-pop[hidden]{display:none!important}
+.pth-settings-item{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;font-size:15px;cursor:pointer;box-sizing:border-box}
+.pth-settings-item:hover{background:rgba(255,255,255,.12)}
 @media(max-width:900px){.pth-layout{display:block}.pth-sidebar{border-right:0}}
 
 /* PLAYER34 COMPLETE (20 Dec 2026): Previous/Next below player only,
@@ -3370,9 +3386,13 @@ body.pth-native-player #pa-welcome,body.pth-native-player #pa-owned-banner,body.
 .pth-panel .pf-agenda{display:block!important}
 .pth-panel .pf-agenda-text{width:auto!important;max-width:100%!important}
 .pth-panel table{max-width:100%!important}
+.pth-caption{width:min(92%,860px);padding:8px 14px;max-height:72px;overflow-y:auto}
+.pth-ctrl[aria-label="Captions"]{flex:0 0 auto}
 .pth-ctrl[aria-pressed="true"]{background:rgba(164,53,240,.55);border-radius:6px}
 .pth-panel .studio-transcript{max-height:520px;overflow-y:auto}
+.pth-panel .studio-transcript.pth-tr-expanded{max-height:none;overflow-y:visible}
 html body.pth-native-player .pth-player:fullscreen .pth-centre,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-centre{top:50%}
+html body.pth-native-player .pth-player:fullscreen .pth-caption,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-caption{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,860px);bottom:calc(max(0px,calc(50vh - 28.125vw)) + 74px)}
 html body.pth-native-player .pth-player:fullscreen .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-native-video{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(100vw,177.78vh)!important;height:min(100vh,56.25vw)!important}
 html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis,html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis.active,html body.pth-native-player .lesson-main .studio.pth-has-video table.explorer-table,html body.pth-native-player .lesson-main .studio.pth-has-video .beat-frames{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 @media(max-width:900px){
@@ -3384,6 +3404,7 @@ html body.pth-native-player .lesson-main .studio.pth-has-video .studio-scene-vis
  .pth-ctrl[aria-label="Theatre mode"]{display:none!important}
  .pth-nav-ctrl{padding:0 6px;font-size:13px}
  .pth-ctrl-row{gap:0;padding:0 4px}
+ .pth-caption{bottom:62px;width:calc(100% - 16px);max-height:72px}
  .pth-maincol  .pth-panel{padding:14px 12px}
 }
 
@@ -3420,6 +3441,7 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
    Next: mute/settings/theatre/bottom skip hidden on phones
    (centre skip remains), no three-dot menu. Byte-identical both
    CSS layers, before locked block. */
+.pth-caption{pointer-events:none!important}
 .pth-centre,.pth-centre.pth-show{pointer-events:none!important}
 .pth-cbtn{pointer-events:auto}
 @media(max-width:640px){
@@ -3433,40 +3455,17 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
  .pth-ctrl.pth-nav-ctrl span{display:inline!important}
 }
 
-/* Player63 right pane: next clickable, learnt contrast, alignment kept */
-.pth-side-text{padding-top:0!important}
-.pth-side-next{display:block;text-decoration:none;background:#111827!important;color:#FFFFFF!important;border-color:#111827!important}
-.pth-side-next strong{display:block;font-size:17px;line-height:1.35;color:#FFFFFF!important;margin:4px 0}
-.pth-next-label,.pth-next-detail,.pth-next-cta{display:block;color:#F5C542!important;font-size:13px;line-height:1.45}
-.pth-next-detail{color:#E5E7EB!important}
-html.pf-dark .pth-side-next{background:#F5C542!important;color:#111827!important;border-color:#F5C542!important}
-html.pf-dark .pth-side-next strong,html.pf-dark .pth-next-detail{color:#111827!important}
-html.pf-dark .pth-next-label,html.pf-dark .pth-next-cta{color:#7C2D12!important}
-.pth-side-learnt{background:#FFF7E6!important;color:#111827!important;border-color:#F59E0B!important}
-.pth-side-learnt :is(h2,h3,p,li,span,a,strong,b){color:#111827!important}
-html.pf-dark .pth-side-learnt{background:#1E293B!important;color:#F2F6FC!important;border-color:#F59E0B!important}
-html.pf-dark .pth-side-learnt :is(h2,h3,p,li,span,a,strong,b){color:#F2F6FC!important}
-
-/* Player64: no space above Next lesson card */
-.pth-sidebar{padding-top:0!important;top:0!important}
-.pth-side-text{padding:0 16px 16px!important}
-.pth-side-text>*:first-child{margin-top:0!important}
-
-/* Player65 seek: the timeline strip stays tappable while controls are
-   auto-hidden, so the first touch drag seeks instead of only revealing
-   controls (or toggling pause on the canvas). Taller touch target.
-   Byte-identical both CSS layers, before locked block. */
-.pth-player.pth-hide-controls .pth-progress{pointer-events:auto}
-.pth-progress{height:24px}
-
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
    assets/studio.css. Supersedes stale pre-redesign locks: 58vh canvas
    height, beat-row hiding, .studio-caption colours (caption class is
-   embedded captions only). Nothing may follow this block. */
+   now .pth-caption). Nothing may follow this block. */
 html body .player .studio-canvas,html body .pf-free-player .studio-canvas{aspect-ratio:16/9!important;width:100%!important;max-width:100%!important;max-height:56.25vw!important;background:#17171B!important;overflow:hidden!important}
 @media(max-width:760px){html body .player .studio-canvas,html body .pf-free-player .studio-canvas{width:100%!important;aspect-ratio:16/9!important;max-height:56.25vw!important}}
 body.pth-native-player .studio-scene-vis table.explorer-table tr.beat-current td,body.pth-native-player .studio-scene-vis table.explorer-table tr.field-active td{background:#FEF3C7!important;color:#111827!important}
+body.pth-native-player .pth-caption{background:rgba(0,0,0,.72)!important;color:#FFFFFF!important}
+body.pth-native-player .player.pth-cap-on .pth-caption{display:block!important}
+body.pth-native-player .pth-caption-text{color:#FFFFFF!important}
 html.pf-dark body{background:#0B1220!important;color:#F2F6FC!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table{background:#fff!important;color:#111827!important}
 html body :is(#pa-help-panel,.studio-canvas) table.explorer-table td{background:#fff!important;color:#111827!important;opacity:1!important}
@@ -3490,3 +3489,4 @@ body .lesson-main .studio-canvas table.explorer-table thead th{position:sticky;t
 html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions,html body :is(#pa-help-panel,.studio-canvas) .studio-audio-actions a{color:#F5C542!important}
 body .course-rail{display:none!important}
 @media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}
+

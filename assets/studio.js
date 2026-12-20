@@ -137,8 +137,10 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekToken: 0, seekBlobUrl: null, seekBlobFile: null,
-            seekFetchFile: null, seekFetchPromise: null};
+            seekFrom: 0, seekVerifyTimer: null, seekGateTimer: null,
+            seekGateActive: false, seekGateMuted: false,
+            seekGateSavedMuted: false, seekGateWantPaused: false,
+            blobSeq: 0, blobUrl: null, blobFile: null, blobFetching: null};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
   st.total = t;
@@ -466,7 +468,7 @@ function studioAudioFileName(sampleId){
      whose last path segment is an opaque id, not the lesson file. The
      cached blob file name is the real file, so failover builds the
      mirror URL from it instead of a bogus id. */
-  if(src.indexOf('blob:') === 0 && st && st.seekBlobFile) return st.seekBlobFile;
+  if(src.indexOf('blob:') === 0 && st && st.blobFile) return st.blobFile;
   var parts = src.split('/');
   return parts[parts.length - 1] || '';
 }
@@ -527,6 +529,182 @@ function studioDisarmAudioLoadTimer(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(st && st.audioLoadTimer){ clearTimeout(st.audioLoadTimer); st.audioLoadTimer = null; }
 }
+/* ---- Background fetch + blob swap (15 Nov 2026, fix round 5) ---- */
+/* Both audio hosts ignore Range requests (verified: a Range request
+   returns the whole file with 200 OK and no Content-Range), so the
+   browser media pipeline cannot fetch the middle of a file and seeks
+   past the downloaded frontier fail no matter what the seek code
+   does: a paused seek resets to 0:00, a playing seek does nothing,
+   while a fully downloaded lesson seeks fine. The fix removes the
+   pipeline's dependence on Range entirely. In parallel with normal
+   progressive playback, the whole MP3 is fetched in the background
+   (the hosts send Access-Control-Allow-Origin *, so the bytes are
+   readable cross-origin); when the fetch completes, the element
+   source swaps to a blob: URL built from those bytes. A blob: URL
+   seeks locally with no network request, so every seek works on
+   every lesson length. The swap is not a scene load: it never goes
+   through studioLoadScene/setSrc, never zeroes the position, never
+   clears a pending seek, never re-arms the load timer and never
+   re-triggers the autoplay attempt. A failed background fetch
+   degrades silently to today's progressive behaviour. The seek
+   verify and the gated seek stay untouched as backstops: after the
+   swap every target reads as buffered, so the gate never waits. */
+/* Cache key for a fetched file: the file name only. The mirror host
+   serves the same file under the same name, so a blob fetched from
+   the primary is the same narration after a failover, and file names
+   are unique per lesson, so the key cannot mistake one lesson for
+   another. Query strings (signed URLs) are stripped. */
+function studioBlobFileKey(url){
+  try {
+    var p = String(url || '').split('?')[0].split('#')[0];
+    return p.split('/').pop() || '';
+  } catch(e){ return ''; }
+}
+/* Start (or reuse) the background full-file fetch for a source URL.
+   Called from setSrc on every scene load, from the failover branch
+   with the mirror URL, and from Retry with the primary URL; every
+   caller assigns the progressive source first. Idempotent: a cached
+   blob swaps in at once, an in-flight fetch owns the swap, and a
+   newer call supersedes an older fetch through the blobSeq token. */
+function studioStartBlobFetch(sampleId, url){
+  return; /* Blob fetch/swap disabled 9 Dec 2026: source swap replayed audio. Progressive playback only. */
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio || !url) return;
+  if(typeof fetch !== 'function') return;
+  if(typeof URL === 'undefined' || !URL.createObjectURL) return;
+  var file = studioBlobFileKey(url);
+  if(!file) return;
+  if(st.blobFile === file && st.blobUrl){
+    studioSwapToBlob(sampleId, st.blobUrl);
+    return;
+  }
+  if(st.blobFetching === file) return;
+  /* A different file: drop the old cached blob. Every caller assigns
+     the new progressive source before calling here, so the element
+     no longer uses the old blob. */
+  if(st.blobUrl){
+    try { URL.revokeObjectURL(st.blobUrl); } catch(e){}
+    st.blobUrl = null;
+    st.blobFile = null;
+  }
+  st.blobSeq = (st.blobSeq || 0) + 1;
+  var mySeq = st.blobSeq;
+  st.blobFetching = file;
+  var settled = false;
+  var finish = function(blob){
+    if(settled) return;
+    settled = true;
+    if(st.blobFetching === file) st.blobFetching = null;
+    if(!blob) return;
+    if(mySeq !== st.blobSeq) return;
+    var blobUrl = null;
+    try { blobUrl = URL.createObjectURL(blob); } catch(e){}
+    if(!blobUrl) return;
+    st.blobUrl = blobUrl;
+    st.blobFile = file;
+    studioSwapToBlob(sampleId, blobUrl);
+  };
+  function fetchOne(u, thenMirror){
+    var p = null;
+    try { p = fetch(u); } catch(e){ p = null; }
+    if(!p || !p.then){
+      if(thenMirror) fetchMirror();
+      else finish(null);
+      return;
+    }
+    p.then(function(res){
+      if(!res || !res.ok) throw new Error('audio fetch failed');
+      return res.blob();
+    }).then(function(blob){
+      if(!blob || !blob.size) throw new Error('audio fetch empty');
+      finish(blob);
+    }).catch(function(){
+      if(thenMirror) fetchMirror();
+      else finish(null);
+    });
+  }
+  function fetchMirror(){
+    /* One retry on the mirror host, then give up silently:
+       progressive playback continues exactly as today. */
+    if(mySeq !== st.blobSeq){ finish(null); return; }
+    fetchOne(AUDIO_FALLBACK_HOST + '/audio/' + file, false);
+  }
+  var isMirror = String(url).indexOf(AUDIO_FALLBACK_HOST) === 0;
+  fetchOne(url, !isMirror);
+}
+/* Swap the element source to a fetched blob, preserving the exact
+   position and paused/playing state. The element itself never
+   changes, so the Listen card displays, the wire script, the
+   timeupdate refresh and every listener keep working from the same
+   clock. The restore runs on whichever of loadedmetadata/canplay
+   fires first, and a newer scene load or a superseding fetch aborts
+   it through the loadSeq/blobUrl guards. */
+function studioSwapToBlob(sampleId, blobUrl){
+  return; /* Disabled: never swap audio source. */
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio || !blobUrl) return;
+  /* Never swap over a shown failure: the error box and Retry own a
+     genuinely failed load. Retry clears the failure and restarts the
+     fetch, so a cached blob still helps on the retry. */
+  if(st.audioFailed) return;
+  var a = st.audio;
+  try { if(a.src === blobUrl) return; } catch(e){}
+  /* Never swap source mid-playback: reloading the element can replay
+     already-heard audio. Defer until pause/ended; progressive playback
+     continues meanwhile. */
+  if(!a.paused && !a.ended){
+    if(st.deferredBlobUrl !== blobUrl){
+      st.deferredBlobUrl = blobUrl;
+      var deferSwap = function(){
+        if(st.deferredBlobUrl !== blobUrl) return;
+        st.deferredBlobUrl = null;
+        if(st.blobUrl === blobUrl) studioSwapToBlob(sampleId, blobUrl);
+      };
+      a.addEventListener('pause', deferSwap, {once: true});
+      a.addEventListener('ended', deferSwap, {once: true});
+    }
+    return;
+  }
+  st.deferredBlobUrl = null;
+  var myLoadSeq = st.loadSeq;
+  var pos = 0;
+  var wasPlaying = false;
+  var wasMuted = false;
+  var rate = 1;
+  try { pos = a.currentTime || 0; } catch(e){}
+  try { wasPlaying = !a.paused; } catch(e){}
+  try { wasMuted = !!a.muted; } catch(e){}
+  try { rate = a.playbackRate || 1; } catch(e){}
+  var restored = false;
+  var restore = function(){
+    if(restored) return;
+    restored = true;
+    var s2 = PA_STUDIOS[sampleId];
+    if(!s2 || !s2.audio) return;
+    if(s2.loadSeq !== myLoadSeq || s2.blobUrl !== blobUrl) return;
+    var a2 = s2.audio;
+    /* A pending seek owns the position: it is the newest user intent,
+       and the seek path settles it from here. Otherwise restore the
+       exact captured position, so the swap is inaudible and the
+       displays, captions and beats do not jump. */
+    var target = pos;
+    if(s2.pendingSeek !== null && isFinite(s2.pendingSeek)) target = s2.pendingSeek;
+    try { a2.muted = wasMuted; } catch(e){}
+    try { a2.playbackRate = rate; } catch(e){}
+    try { a2.currentTime = target; } catch(e){}
+    if(wasPlaying){
+      try {
+        var p = a2.play();
+        if(p && p.catch){ p.catch(function(){}); }
+      } catch(e){}
+    }
+    studioRefresh(sampleId);
+  };
+  a.addEventListener('loadedmetadata', restore, {once: true});
+  a.addEventListener('canplay', restore, {once: true});
+  try { a.src = blobUrl; } catch(e){ return; }
+  try { a.load(); } catch(e){}
+}
 function studioAudioLoaded(sampleId){
   /* First playable data from either host: the load worked, so stop the
      failover timer, clear any earlier failure state, and hide the error
@@ -556,8 +734,14 @@ function studioAudioFailed(sampleId){
     st.audioProgressAt = 0;
     /* A seek verify pending from the old source must not re-assert its
        target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
-    st.seekToken=(st.seekToken||0)+1; st.pendingSeek = null;
+    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
+    st.pendingSeek = null;
+    studioClearSeekGate(sampleId);
     st.audio.src = mirror;
+    /* Fix round 5: the background fetch follows the failover to the
+       mirror host; a blob cached from the primary (same file) swaps
+       in at once. */
+    studioStartBlobFetch(sampleId, mirror);
     if(pos > 1){
       /* Restore the position through the verified seek helper, on
          whichever of loadedmetadata/canplay fires first, and only
@@ -624,6 +808,8 @@ function studioRetryAudio(sampleId){
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
   st.pendingSeek = null;
+  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
+  studioClearSeekGate(sampleId);
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
   if(!primary) return;
@@ -631,6 +817,9 @@ function studioRetryAudio(sampleId){
   try { st.audio.load(); } catch(e){}
   studioArmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, true);
+  /* Fix round 5: restart the background fetch before playing, so a
+     cached blob swaps in before playback starts. */
+  studioStartBlobFetch(sampleId, primary);
   studioPlayAudio(sampleId, true);
 }
 function studioOpenTranscript(sampleId){
@@ -705,7 +894,9 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
     st.pendingSeek = null;
-      studioHideError(sampleId);
+    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
+    studioClearSeekGate(sampleId);
+    studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
        can turn a slow load into a failure. When the resolved target
@@ -733,6 +924,10 @@ function studioLoadScene(sampleId, idx, autoplay){
     }
     audio.currentTime = 0;
     studioArmAudioLoadTimer(sampleId);
+    /* Fix round 5: start the background full-file fetch now, before the
+       autoplay attempt, so a cached blob swaps in before playback
+       starts and a fresh fetch gets the longest possible head start. */
+    studioStartBlobFetch(sampleId, url);
     /* The open-page autoplay attempt: studioInit sets wantAutoplay, and
        this runs once the source is set, whether paAudioUrl answered
        synchronously or not. A refusal here is expected on iOS Safari
@@ -801,8 +996,7 @@ function studioRefresh(sampleId, tOverride){
   if(!st || !st.audio) return;
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
-  var t = (typeof tOverride === 'number') ? tOverride :
-    (st.pendingSeek !== null && isFinite(st.pendingSeek) ? st.pendingSeek : st.audio.currentTime);
+  var t = (typeof tOverride === 'number') ? tOverride : st.audio.currentTime;
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -1418,129 +1612,174 @@ function studioCycleSpeed(sampleId){
   var nxt = PA_SPEEDS[(i + 1) % PA_SPEEDS.length];
   studioSetSpeed(sampleId, nxt);
 }
-/* Cache key for a fetched file: the file name only (unique per lesson,
-   same on primary and mirror hosts, query strings stripped). */
-function studioBlobFileKey(url){
+/* Seek helper (15 Nov 2026, fix round 4): a seek target past the
+   downloaded frontier must never be set directly. Both audio hosts
+   ignore Range requests, so setting currentTime beyond the buffered
+   range restarts the download from the start and the position reads
+   as a reset to 0:00; when paused, the fetch can also stall and
+   freeze the frontier. So a target inside the buffered range seeks
+   immediately with a settled-position verify as backstop, while a
+   target past the frontier waits (gated) until the download reaches
+   it, driving the fetch with muted playback when paused, and only
+   then applies. The polish round clamped to the seekable range,
+   which dragged seeks back toward the start; there is still no
+   seekable clamp, the gate waits for the buffer instead of
+   clamping to it. Setting currentTime before metadata has loaded
+   is silently ignored, so an unready element defers to
+   loadedmetadata/canplay first, then gates. */
+/* Is the target inside (or within half a second of) a downloaded
+   range? The tolerance covers rounding at range ends. */
+function studioSeekBuffered(a, t){
   try {
-    var p = String(url || '').split('?')[0].split('#')[0];
-    return p.split('/').pop() || '';
-  } catch(e){ return ''; }
+    var b = a.buffered;
+    for(var i = 0; i < b.length; i++){
+      if(b.start(i) <= t + 0.5 && b.end(i) >= t - 0.5) return true;
+    }
+  } catch(e){}
+  return false;
 }
-/* Player65 seek: single owner, first drag works.
-   Root cause of the 4/5-tap first seek: every first seek fetched the
-   whole MP3 before moving, the slider snapped back to the old position
-   while that fetch ran, and each extra tap cancelled the in-flight
-   fetch and started a new one. The audio host serves Range (206), so
-   a direct seek lands immediately, paused or playing, at any
-   timestamp. Direct seek first, verify it landed, and only if the
-   browser reset it (a host ignoring Range) fall back to one shared
-   blob fetch that repeat taps reuse instead of restarting. The
-   pending target owns the slider/time/transcript from the first
-   pointerdown until the seek settles, so nothing snaps back. */
-function studioSeekAudio(sampleId,t){
-  var st=PA_STUDIOS[sampleId]; if(!st||!st.audio)return;
-  var a=st.audio;
-  if(!isFinite(t)||t<0)t=0;
-  var dur=a.duration;
-  if(isFinite(dur)&&dur>0&&t>dur-0.05)t=Math.max(0,dur-0.05);
-  var token=(st.seekToken=(st.seekToken||0)+1);
-  st.pendingSeek=t;
-  studioRefresh(sampleId,t);
-  function settle(){
-    if(st.seekToken!==token)return;
-    st.pendingSeek=null;
-    studioRefresh(sampleId);
+/* Tear down a gated-seek wait: stop the poll timer, restore the muted
+   state the gate changed, hide the buffering indicator, and stop the
+   muted fetch-driver playback when the gate started it for a user who
+   was paused. Safe to call when no gate is active. Called when a newer
+   seek supersedes the wait, and when failover, retry or a scene load
+   drops the pending seek, so no stale gate can touch a fresh load. */
+function studioClearSeekGate(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st) return;
+  if(st.seekGateTimer){ clearTimeout(st.seekGateTimer); st.seekGateTimer = null; }
+  if(!st.seekGateActive) return;
+  st.seekGateActive = false;
+  if(st.seekGateMuted && st.audio){
+    try { st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.seekGateSavedMuted; } catch(e){}
   }
-  function apply(){
-    if(st.seekToken!==token)return;
-    var wasPaused=a.paused;
-    try{a.currentTime=t;}catch(e){}
-    if(wasPaused&&!a.paused)a.pause();
-    if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
-    settle();
+  st.seekGateMuted = false;
+  if(st.seekGateWantPaused && st.audio && !st.audio.paused){
+    try { st.audio.pause(); } catch(e){}
   }
-  function blobApply(){
-    if(st.seekToken!==token)return;
-    var file=studioBlobFileKey(st.primaryAudioUrl||a.currentSrc||a.src);
-    function swap(url){
-      if(st.seekToken!==token)return;
-      var wasPaused=a.paused;
-      if(a.src!==url){
-        a.src=url;
-        a.addEventListener('loadedmetadata',function once(){
-          a.removeEventListener('loadedmetadata',once);
-          if(st.seekToken!==token)return;
-          try{a.currentTime=t;}catch(e){}
-          if(wasPaused&&!a.paused)a.pause();
-          if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
-          studioShowLoading(sampleId,false);
-          settle();
-        });
-        try{a.load();}catch(e){}
-      }else{
-        studioShowLoading(sampleId,false);
-        apply();
+  studioShowLoading(sampleId, false);
+}
+/* Arm the settled-position verify after a seek is applied: a seek can
+   take a moment to settle, so re-assert only a SETTLED position behind
+   the target (a lost seek) or, when paused, off the target in either
+   direction. A playing lesson that has advanced past the target must
+   never be yanked back. While the browser reports seeking, the seek is
+   still in flight: re-asserting currentTime then aborts it and
+   restarts the download, so wait instead (up to five extra checks). A
+   newer seek supersedes this one through the pendingSeek token. */
+function studioSeekArmVerify(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  var a = st.audio;
+  if(st.seekVerifyTimer) clearTimeout(st.seekVerifyTimer);
+  var verify = function(left, waits){
+    st.seekVerifyTimer = null;
+    if(st.pendingSeek !== t) return;
+    if(a.seeking){
+      if(waits > 0){
+        st.seekVerifyTimer = setTimeout(function(){ verify(left, waits - 1); }, 1200);
+      } else {
+        st.pendingSeek = null;
       }
+      return;
     }
-    if(st.seekBlobUrl&&st.seekBlobFile===file){swap(st.seekBlobUrl);return;}
-    if(!st.seekFetchPromise||st.seekFetchFile!==file){
-      var src=st.primaryAudioUrl||a.currentSrc||a.src;
-      st.seekFetchFile=file;
-      st.seekFetchPromise=fetch(src).then(function(r){
-        if(!r.ok)throw new Error('seek fetch');
-        return r.blob();
-      }).then(function(blob){
-        if(st.seekBlobUrl)try{URL.revokeObjectURL(st.seekBlobUrl);}catch(e){}
-        st.seekBlobUrl=URL.createObjectURL(blob);
-        st.seekBlobFile=file;
-        return st.seekBlobUrl;
-      });
+    var cur = a.currentTime;
+    var behind = isFinite(cur) && (cur < t - 1.5);
+    var offWhilePaused = isFinite(cur) && a.paused && (Math.abs(cur - t) > 1.5);
+    if((behind || offWhilePaused) && left > 0){
+      try { a.currentTime = t; } catch(e){}
+      studioRefresh(sampleId, t);
+      st.seekVerifyTimer = setTimeout(function(){ verify(left - 1, waits); }, 1800);
+    } else {
+      st.pendingSeek = null;
     }
-    studioShowLoading(sampleId,true);
-    st.seekFetchPromise.then(function(url){
-      if(st.seekToken===token)swap(url);
-    }).catch(function(){
-      st.seekFetchPromise=null;st.seekFetchFile=null;
-      if(st.seekToken!==token)return;
-      studioShowLoading(sampleId,false);
-      apply();
-    });
+  };
+  st.seekVerifyTimer = setTimeout(function(){ verify(2, 5); }, 1200);
+}
+/* Apply a seek whose target is buffered: set the position, refresh the
+   displays, and arm the settled-position verify. */
+function studioSeekApply(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  try { st.audio.currentTime = t; } catch(e){}
+  studioRefresh(sampleId, t);
+  studioSeekArmVerify(sampleId, t);
+}
+/* Gated seek: the target is past the downloaded frontier. Wait for the
+   frontier to pass the target, driving the fetch with muted playback
+   when paused (a paused element's download can stall), then apply the
+   seek and restore the state the user expects: a paused seek ends
+   paused at the target, a playing seek keeps playing from it. After
+   about 20 seconds the seek applies anyway as a last resort, so a
+   stalled download degrades to the old behaviour instead of hanging.
+   A newer seek supersedes the wait through the pendingSeek token. */
+function studioSeekGate(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  var a = st.audio;
+  st.seekGateActive = true;
+  st.seekGateWantPaused = a.paused;
+  st.seekGateSavedMuted = a.muted;
+  /* Mute while the fetch catches up: the narration must not play aloud
+     from the old position while the user waits for the target. */
+  if(!a.muted){
+    try { a.muted = true; } catch(e){}
+    st.seekGateMuted = true;
   }
-  function direct(){
-    if(st.seekToken!==token)return;
-    if(a.src&&a.src.indexOf('blob:')===0){apply();return;}
-    var wasPaused=a.paused;
-    try{a.currentTime=t;}catch(e){}
-    if(wasPaused&&!a.paused)a.pause();
-    /* Verify the browser kept the target. A Range-ignoring host resets
-       a paused seek to 0:00 or ignores a playing one; only then pay
-       for the blob fetch. Playing seeks verify against progress. */
-    var checks=0;
-    (function verify(){
-      if(st.seekToken!==token)return;
-      var pos=a.currentTime||0;
-      var landed=wasPaused?Math.abs(pos-t)<1.5:(pos>=t-1.5&&pos<t+8);
-      if(landed){settle();return;}
-      if(++checks<6&&a.seeking){setTimeout(verify,200);return;}
-      if(checks<3){setTimeout(verify,200);return;}
-      blobApply();
-    })();
+  studioShowLoading(sampleId, true);
+  if(a.paused){
+    try {
+      var p = a.play();
+      if(p && p.catch){ p.catch(function(){}); }
+    } catch(e){}
   }
-  if(a.readyState<1){
-    /* preload=none: metadata may never load while paused. Load once,
-       then seek; the pending target already owns the display. */
-    a.addEventListener('loadedmetadata',function once(){
-      a.removeEventListener('loadedmetadata',once);
-      if(st.seekToken===token)direct();
-    });
-    try{a.load();}catch(e){}
-    /* Metadata that never arrives must not strand the seek. */
-    setTimeout(function(){
-      if(st.seekToken===token&&st.pendingSeek===t&&a.readyState<1)blobApply();
-    },4000);
-    return;
-  }
-  direct();
+  var deadline = Date.now() + 20000;
+  var tick = function(){
+    if(st.pendingSeek !== t || !st.seekGateActive) return;
+    var reached = false;
+    try { reached = studioSeekBuffered(a, t); } catch(e){}
+    if(!reached && Date.now() < deadline){
+      st.seekGateTimer = setTimeout(tick, 400);
+      return;
+    }
+    /* Frontier reached, or last resort after the timeout: tear the
+       gate down (restoring mute and the paused state) and apply. */
+    studioClearSeekGate(sampleId);
+    if(st.pendingSeek !== t) return;
+    studioSeekApply(sampleId, t);
+  };
+  st.seekGateTimer = setTimeout(tick, 400);
+}
+function studioSeekAudio(sampleId, t){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  var a = st.audio;
+  if(!isFinite(t) || t < 0) t = 0;
+  var dur = a.duration;
+  if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
+  /* One pending seek at a time: a newer seek supersedes any gated wait
+     or verify from an earlier one. */
+  studioClearSeekGate(sampleId);
+  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
+  st.pendingSeek = t;
+  var start = function(){
+    if(st.pendingSeek !== t) return;
+    if(studioSeekBuffered(a, t)){ studioSeekApply(sampleId, t); return; }
+    studioSeekGate(sampleId, t);
+  };
+  if(a.readyState >= 1){ start(); return; }
+  var onceMeta = function(){
+    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
+    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
+    start();
+  };
+  var oncePlay = function(){
+    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
+    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
+    start();
+  };
+  a.addEventListener('loadedmetadata', onceMeta);
+  a.addEventListener('canplay', oncePlay);
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -1917,7 +2156,7 @@ function goChapterContents(chid){
 /* PTH NATIVE PLAYER (20 Dec 2026): single controller, built from
    scratch. The V4 and DJ builders and their CSS are deleted. This
    module is the sole owner of lesson layout, top bar, sidebar, tabs,
-   panels, search, seek UI, centre/bottom controls,
+   panels, search, captions, seek UI, centre/bottom controls,
    fullscreen and native MP4 sync. Core studio functions remain the
    sole owner of gating, audio loading/failover, gated seek, scene
    beats and alignment; every button routes through them. */
@@ -1937,9 +2176,12 @@ var ICONS={
  mute:'<path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M22 9l-6 6M16 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  search:'<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20.5 20.5-4.8-4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ cc:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  dots:'<circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/>',
  left:'<path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  right:'<path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ theatre:'<rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>',
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
@@ -1985,11 +2227,9 @@ function build(root){
   var out=[];
   document.querySelectorAll('#pf-beats-'+id+' .pf-beat').forEach(function(li){
    var t=li.querySelector('.pf-beat-title');
-   var clone=li.cloneNode(true);
-   clone.querySelectorAll('.pf-beat-title,[hidden],[data-pf-now-playing],[data-pf-selected]').forEach(function(n){n.remove();});
    out.push({t:parseFloat(li.getAttribute('data-t0')||li.getAttribute('data-pf-seek'))||0,
     t1:parseFloat(li.getAttribute('data-t1'))||0,
-    title:t?t.textContent.trim():'Lesson point',note:clone.textContent.replace(/\s+/g,' ').trim()});
+    title:t?t.textContent.trim():'Lesson point',note:li.textContent.replace(/\s+/g,' ').trim()});
   });
   return out;
  }
@@ -2002,10 +2242,7 @@ function build(root){
  }
  function virt(){
   var s=st();
-  if(s&&audio){
-   if(s.pendingSeek!==null&&isFinite(s.pendingSeek))return (s.starts[s.scene]||0)+s.pendingSeek;
-   return (s.starts[s.scene]||0)+(audio.currentTime||0);
-  }
+  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
   return audio?audio.currentTime||0:0;
  }
  function seekTo(t,play){
@@ -2025,7 +2262,7 @@ function build(root){
     }
    },350);
   }
-  syncAll();setTimeout(syncAll,120);
+  setTimeout(syncAll,120);
  }
  function togglePlay(){
   if(gated())return;
@@ -2064,11 +2301,7 @@ function build(root){
        played on. Drift under 0.75s is left alone. */
     var drift=Math.abs((video.currentTime||0)-(audio.currentTime||0));
     var now=Date.now();
-    /* Let the MP4 play naturally; seeking it on every drift check
-       restarted the remote download (host ignores Range) and the
-       frame never advanced. Seek only on a real audio seek or a
-       large drift with data ready. */
-    if(drift>3&&!video.seeking&&video.readyState>=2&&now-lastVSeek>3000){
+    if(drift>0.75&&!video.seeking&&video.readyState>=1&&now-lastVSeek>2000){
      lastVSeek=now;video.currentTime=audio.currentTime||0;
     }
     if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
@@ -2078,15 +2311,9 @@ function build(root){
     }
    }catch(e){}
   }
-  ['play','pause','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
+  ['play','pause','seeking','seeked','ratechange','loadedmetadata','timeupdate','playing'].forEach(function(ev){
    audio.addEventListener(ev,vsync);
   });
-  audio.addEventListener('seeked',function(){
-   if(video&&video.readyState>=1){lastVSeek=Date.now();try{video.currentTime=audio.currentTime||0;}catch(e){}}
-   else if(video){video.addEventListener('loadedmetadata',function once(){video.removeEventListener('loadedmetadata',once);try{video.currentTime=audio.currentTime||0;}catch(e){}});}
-   vsync();
-  });
-  setInterval(function(){if(audio&&!audio.paused)vsync();},1000);
   function showVideo(){
    if(ready)return;ready=true;
    root.classList.add('pth-has-video');
@@ -2163,37 +2390,13 @@ function build(root){
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
- /* Top-right next lesson details, clickable. Sources/next empty
-    sections deleted; learnt stays in right pane with contrast. */
- var nextTitle='',nextDetail='';
- main.querySelectorAll('h2,h3').forEach(function(h){
-  var ht=(h.textContent||'').trim();
-  if(/^Next lesson$/i.test(ht)){
-   var card=h.closest('.pf-card,.card')||h.nextElementSibling;
-   if(card){var a=card.querySelector('a');if(a){nextTitle=(a.querySelector('b')||a).textContent.trim();if(!nextHref)nextHref=a.getAttribute('href');}nextDetail=card.textContent.replace(/\s+/g,' ').trim();}
-  }
-  if(/^(Sources|Next lesson)$/i.test(ht)){
-   var c2=h.closest('.pf-card,.card');
-   if(c2&&c2!==root)c2.remove();
-   else{var nxt=h.nextElementSibling;h.remove();if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))nxt.remove();}
-  }
- });
- var deadSources=document.getElementById('pf-sources-'+bare); if(deadSources)deadSources.remove();
- if(nextHref){
-  var nextCard=el('a','pth-side-sec pth-side-next');
-  nextCard.href=nextHref;
-  nextCard.innerHTML='<span class="pth-next-label">Next lesson</span><strong></strong><span class="pth-next-detail"></span><span class="pth-next-cta">Continue to the next lesson &rsaquo;</span>';
-  nextCard.querySelector('strong').textContent=nextTitle||'Next lesson';
-  nextCard.querySelector('.pth-next-detail').textContent=nextDetail.replace(nextTitle,'').replace(/Continue to the next lesson\s*›?/,'').trim();
-  sideText.appendChild(nextCard);
- }
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
- ['Overview','Course content','Transcript','Notes'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var p=el('section','pth-panel');
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
@@ -2204,7 +2407,7 @@ function build(root){
  var tabBtns={};
  var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
  tabs.appendChild(searchBtn);
- ['Overview','Course content','Transcript','Notes'].forEach(function(name){
+ ['Overview','Course content','Transcript','Notes','Resources'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
@@ -2233,18 +2436,23 @@ function build(root){
  var noteEditor=document.getElementById('studio-note-editor-'+id);
  Array.prototype.slice.call(root.children).forEach(function(n){
   if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
-  if(n===transcript){panelMap.Transcript.appendChild(n);return;}
-  if(n.classList.contains('transcript-card')){n.remove();return;}
-  if(n.classList.contains('upnext')){n.remove();return;}
+  if(n===transcript||n.classList.contains('transcript-card')){
+   panelMap.Transcript.appendChild(n);return;
+  }
+  if(sources&&(n===sources||n.classList.contains('upnext'))){
+   panelMap.Resources.appendChild(n);return;
+  }
   if(n===noteEditor)return;
   overview.appendChild(n);
  });
  if(transcript&&transcript.parentNode!==panelMap.Transcript)panelMap.Transcript.appendChild(transcript);
  if(transcript&&transcript.tagName==='DETAILS')transcript.open=true;
  root.querySelectorAll('details.studio-transcript:not([id^="studio-transcript-details-"])').forEach(function(n){n.remove();});
- var upnext=document.getElementById('studio-upnext-'+id); if(upnext)upnext.remove();
- /* Right pane: What you will learn, Real-World Example if available, What you have learnt.
-    Course content stays in the tabs. */
+ if(sources&&sources.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(sources);
+ var upnext=document.getElementById('studio-upnext-'+id);
+ if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
+ /* Right pane only: What you will learn, Real-World Example,
+    What you have learnt. Course content stays in the tabs. */
  var sideIcons={
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
   real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
@@ -2252,15 +2460,7 @@ function build(root){
  [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
   var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
   if(!heads.length)return;
-  var h=heads[0];
-  var bodyText=((h.closest('.pf-card,.card')||h.nextElementSibling||h).textContent||'').replace(h.textContent,'').replace(/\s+/g,' ').trim();
-  if(pair[0]==='real'&&(bodyText.length<20||/conceptual|worked examples?[^.]*follow|no (real[- ]world )?example/i.test(bodyText))){
-   var dead=h.closest('.pf-card,.card');
-   if(dead&&dead!==main)dead.remove();
-   else{var dn=h.nextElementSibling;h.remove();if(dn&&(dn.classList.contains('pf-card')||dn.classList.contains('card')))dn.remove();}
-   return;
-  }
-  var sec=el('section','pth-side-sec pth-side-'+pair[0]);
+  var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
   sec.style.animationDelay=(idx*0.12)+'s';
   var badge=el('span','pth-side-icon');badge.setAttribute('aria-hidden','true');badge.innerHTML=sideIcons[pair[0]];
   var card=h.closest('.pf-card,.card');
@@ -2361,7 +2561,7 @@ function build(root){
  searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
  var searchStart=el('div','pth-search-start');
  searchStart.appendChild(el('h2',null,'Start a new search'));
- searchStart.appendChild(el('p',null,'To find captions or lectures'));
+ searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
  var searchOut=el('div','pth-search-results');
  searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
  function runSearch(){
@@ -2406,12 +2606,25 @@ function build(root){
   searchBtn.classList.add('pth-ltab-on');
   setTimeout(function(){searchInput.focus();},60);
  });
- /* ---- transcript timing map ---- */
+ /* ---- transcript + captions: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
  if(transcript){
-  var trSummary=transcript.querySelector('summary');if(trSummary)trSummary.remove();
+  var trBar=el('div','pth-tr-bar');
+  trBar.appendChild(el('span','pth-tr-title','Transcript'));
+  var trExpand=btn('pth-tr-expand','Expand transcript','Expand');
+  trExpand.setAttribute('aria-expanded','false');
+  trExpand.addEventListener('click',function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   if(transcript.tagName==='DETAILS')transcript.open=true;
+   var on=transcript.classList.toggle('pth-tr-expanded');
+   trExpand.textContent=on?'Collapse':'Expand';
+   trExpand.setAttribute('aria-expanded',on?'true':'false');
+   if(trFollow)syncTranscript(true);
+  });
+  trBar.appendChild(trExpand);
+  transcript.insertBefore(trBar,transcript.firstChild);
   trReturn=btn('pth-tr-return','Return to current line','Return to current line');
   trReturn.hidden=true;
   trReturn.addEventListener('click',function(){
@@ -2431,11 +2644,9 @@ function build(root){
   var s=st();
   var bs=beatList.length?beatList:beats();
   if(!bs.length)return;
-  trHost=document.getElementById('studio-transcript-'+id)||transcript;
+  trHost=transcript.querySelector('.transcript')||transcript;
   var scene=s&&s.data&&s.data.scenes&&s.data.scenes[0];
-  var domParas=[].slice.call(trHost.querySelectorAll('p.transcript')).map(function(n){return n.textContent;});
-  var full=String((scene&&scene.transcript)||domParas.join(' ')||trHost.textContent||'').replace(/\s+/g,' ').trim();
-  full=full.replace(/Now playing/g,'').replace(/Selected point/g,'').replace(/\s+/g,' ').trim();
+  var full=String((scene&&scene.transcript)||trHost.textContent||'').replace(/\s+/g,' ').trim();
   if(!full)return;
   trBuilt=true;
   trHost.innerHTML='';trHost.classList.add('pth-tr-host');
@@ -2458,10 +2669,6 @@ function build(root){
     if(na>=0)at=nm.map[na];
    }
    if(at<searchFrom)at=-1;
-   if(at<0&&bs.length>1){
-    var frac=(b.t||0)/Math.max(1,total()||bs[bs.length-1].t1||1);
-    at=Math.max(searchFrom,Math.min(full.length,Math.round(full.length*frac)));
-   }
    starts.push(at>=0?at:searchFrom);
    if(at>=0){
     searchFrom=at+probe.length;
@@ -2470,6 +2677,7 @@ function build(root){
   });
   bs.forEach(function(b,bi){
    var seg=full.slice(starts[bi],bi+1<bs.length?starts[bi+1]:full.length).trim();
+   if(!seg)seg=(b.note||'').trim();
    if(!seg)return;
    var sents=splitSents(seg);
    var chars=sents.reduce(function(a,x){return a+x.length;},0)||1;
@@ -2525,11 +2733,63 @@ function build(root){
   var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
   if(force||paraChanged||off<0||off>70){
    trProgrammatic=true;
-   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-8);
+   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-46);
    setTimeout(function(){trProgrammatic=false;},120);
   }
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
+ /* captions */
+ var caption=el('div','pth-caption');
+ caption.setAttribute('aria-live','polite');
+ var captionText=el('span','pth-caption-text');
+ caption.appendChild(captionText);
+ var capSize=14;
+ try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
+ caption.style.fontSize=capSize+'px';
+ function setCapSize(delta){
+  capSize=Math.max(12,Math.min(22,capSize+delta));
+  caption.style.fontSize=capSize+'px';
+  try{localStorage.setItem('pth-cap-size',String(capSize));}catch(e){}
+ }
+ player.appendChild(caption);
+ var captionsOn=true;
+ try{captionsOn=localStorage.getItem('pth-captions')!=='0';}catch(e){}
+ var capManual=false;
+ ['wheel','touchmove'].forEach(function(ev){
+  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
+ });
+ caption.addEventListener('click',function(ev){ev.stopPropagation();});
+ function syncCaption(){
+  player.classList.toggle('pth-cap-on',captionsOn);
+  if(!captionsOn){captionText.textContent='';return;}
+  if(!trBuilt)buildTranscript();
+  var text='';
+  if(trLines.length){
+   var li=timedIndex(trLines,virt());
+   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
+   var half=text.length/2;
+   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
+   /* Player34: transcript lines carry the beat heading glued to the
+      sentence ("Return after receiptA return happens..."). Drop the
+      heading when it prefixes the caption; keep one clean sentence. */
+   var curB=beatList[syncBeats()];
+   if(curB&&curB.title){
+    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
+    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
+     var rest=text.slice(ttl.length).replace(/^\s+/,'');
+     if(rest&&/^[A-Z]/.test(rest))text=rest;
+    }
+   }
+   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
+  }else if(beatList.length){
+   var cur=syncBeats();
+   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
+  }
+  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
+  if(!capManual&&caption.scrollHeight>caption.clientHeight){
+   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
+  }
+ }
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2556,6 +2816,8 @@ function build(root){
  var timeEl=el('span','pth-time','0:00 / 0:00');
  timeEl.id='studio-time-'+id;
  var spacer=el('span','pth-spacer');
+ var capBtn=btn('pth-ctrl','Captions',icon('cc'));
+ capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
  var muteBtn=btn('pth-ctrl','Mute narration',icon('vol'));
  muteBtn.id='studio-mute-'+id;
  var volWrap=el('span','pth-vol-wrap');
@@ -2563,11 +2825,49 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
+ var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
+ settingsBtn.setAttribute('aria-expanded','false');
+ var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
+ theatreBtn.setAttribute('aria-pressed','false');
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
-    speed, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,fsBtn,backBtn,contBtn]
+    speed, settings, captions, theatre, fullscreen, Previous, Next. */
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,capBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
+ var settingsPop=el('div','pth-settings-pop');
+ settingsPop.hidden=true;
+ settingsPop.setAttribute('role','menu');
+ settingsPop.setAttribute('aria-label','Player settings');
+ player.appendChild(settingsPop);
+ function settingsItem(label,fn){
+  var b=el('button','pth-settings-item',label);b.type='button';
+  b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
+  settingsPop.appendChild(b);return b;
+ }
+ settingsItem('Playback speed',function(){speedBtn.click();});
+ settingsItem('Captions on/off',function(){capBtn.click();});
+ settingsItem('Caption size smaller',function(){setCapSize(-1);});
+ settingsItem('Caption size larger',function(){setCapSize(1);});
+ settingsItem('Transcript',function(){showPanel('Transcript');});
+ settingsItem('Notes',function(){showPanel('Notes');});
+ settingsItem('Files and resources',function(){showPanel('Resources');});
+ settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
+ settingsBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  settingsPop.hidden=!settingsPop.hidden;
+  settingsBtn.setAttribute('aria-expanded',settingsPop.hidden?'false':'true');
+  showControls();
+ });
+ document.addEventListener('click',function(ev){
+  if(!settingsPop.hidden&&!settingsPop.contains(ev.target)){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');}
+ });
+ theatreBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  var on=layout.classList.toggle('pth-theatre');
+  theatreBtn.setAttribute('aria-pressed',on?'true':'false');
+  theatreBtn.title=on?'Exit theatre mode':'Theatre mode';
+  showControls();
+ });
  playBtn.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();});
  backBtn2.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
  fwdBtn.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
@@ -2581,6 +2881,14 @@ function build(root){
   }
   syncAll();
  });
+ capBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();
+  captionsOn=!captionsOn;
+  capBtn.setAttribute('aria-pressed',captionsOn?'true':'false');
+  try{localStorage.setItem('pth-captions',captionsOn?'1':'0');}catch(e){}
+  syncCaption();
+ });
+ window.studioToggleCaptions=function(){capBtn.click();};
  muteBtn.addEventListener('click',function(ev){
   ev.stopPropagation();
   if(gated())return;
@@ -2616,12 +2924,11 @@ function build(root){
  progress.addEventListener('pointerdown',function(ev){
   ev.preventDefault();ev.stopPropagation();dragging=true;
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
-  paintSeek(fracAt(ev));timeEl.textContent=fmt(fracAt(ev)*total())+' / '+fmtTotal(total());showControls();
-  var tot=total();if(tot)seekTo(fracAt(ev)*tot,false);
+  paintSeek(fracAt(ev));
  });
  progress.addEventListener('pointermove',function(ev){
   if(!dragging||!(ev.buttons&1))return;
-  ev.preventDefault();paintSeek(fracAt(ev));timeEl.textContent=fmt(fracAt(ev)*total())+' / '+fmtTotal(total());
+  ev.preventDefault();paintSeek(fracAt(ev));
  });
  function endSeek(ev){
   if(!dragging)return;dragging=false;
@@ -2629,7 +2936,7 @@ function build(root){
   if(tot)seekTo(fracAt(ev)*tot,false);
  }
  progress.addEventListener('pointerup',endSeek);
- progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();showControls();});
+ progress.addEventListener('pointercancel',function(){dragging=false;syncSeek();});
  slider.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
   if(step){ev.preventDefault();seekTo(virt()+step,false);}
@@ -2645,15 +2952,15 @@ function build(root){
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
   togglePlay();showControls();
  });
- /* Player42: taps on bar/centre gaps do nothing. They must
+ /* Player42: taps on bar/caption/centre gaps do nothing. They must
     not fall through to canvas toggle or any navigation. Only real
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
@@ -2665,7 +2972,7 @@ function build(root){
   if(hideTimer)clearTimeout(hideTimer);
   if(audio&&!audio.paused){
    hideTimer=setTimeout(function(){
-    if(audio&&!audio.paused&&!menuOpen&&!dragging){
+    if(audio&&!audio.paused&&!menuOpen){
      player.classList.add('pth-hide-controls');
      centre.classList.remove('pth-show');
     }
@@ -2759,8 +3066,10 @@ function build(root){
  menuItem('Restart lesson',function(){seekTo(0,true);});
  menuItem('Course content',function(){showPanel('Course content');});
  menuItem('Playback speed',function(){speedBtn.click();});
+ menuItem('Captions on/off',function(){capBtn.click();});
  menuItem('Transcript',function(){showPanel('Transcript');});
  menuItem('Notes',function(){showPanel('Notes');});
+ menuItem('Resources',function(){showPanel('Resources');});
  menuItem('Fullscreen',function(){toggleFs();});
  menuBtn.addEventListener('click',function(ev){
   ev.stopPropagation();setMenu(!menuOpen);
@@ -2781,6 +3090,7 @@ function build(root){
   else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
+  else if(ev.key==='c')capBtn.click();
  });
  /* ---- sync ---- */
  function rowWindow(){
@@ -2823,7 +3133,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncTranscript(false);rowWindow();
+  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
@@ -2846,8 +3156,7 @@ function build(root){
   tries++;
   if(st()){
    buildBeats();
-   var sc=st().data&&st().data.scenes&&st().data.scenes[0];
-   if(sc&&sc.transcript){trBuilt=false;trParas=[];trLines=[];buildTranscript();}
+   if(!trBuilt)buildTranscript();
    syncAll();
    clearInterval(poll);
   }else if(tries>40)clearInterval(poll);
