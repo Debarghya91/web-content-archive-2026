@@ -3455,6 +3455,16 @@ html.pf-dark .pth-side-sec{background:#1E293B;border-color:#374151;color:#F2F6FC
  .pth-ctrl.pth-nav-ctrl span{display:inline!important}
 }
 
+
+/* Player68 blob gate: first frame only when loaded, embedded captions
+   clear of controls (video area shrinks above bar while visible). */
+body.pth-native-player .pth-has-video .pth-native-video{opacity:0!important;visibility:hidden!important;transition:height .2s}
+body.pth-native-player .pth-has-video .pth-player.pth-video-ready .pth-native-video{opacity:1!important;visibility:visible!important;height:calc(100% - 72px)!important;left:50%!important;right:auto!important;top:0!important;transform:translateX(-50%)!important;object-position:center center!important}
+body.pth-native-player .pth-has-video .pth-player.pth-video-ready.pth-hide-controls .pth-native-video{height:100%!important}
+html body.pth-native-player .pth-player:fullscreen.pth-video-ready .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-video-ready .pth-native-video{height:min(calc(100vh - 72px),calc(56.25vw - 40px))!important;left:50%!important;top:calc(50% - 36px)!important;transform:translate(-50%,-50%)!important;object-position:center center!important}
+html body.pth-native-player .pth-player:fullscreen .studio-audio-actions,html body.pth-native-player .pth-player.pth-pseudo-fs .studio-audio-actions{display:none!important}
+html body.pth-native-player .pth-player:fullscreen.pth-video-ready.pth-hide-controls .pth-native-video,html body.pth-native-player .pth-player.pth-pseudo-fs.pth-video-ready.pth-hide-controls .pth-native-video{height:min(100vh,56.25vw)!important;top:50%!important}
+
 /* PLAYER/TABLE LOCK 20261219 (owner-ordered guard fix): single final
    locked block, byte-identical at the END of assets/pf-theme.css and
    assets/studio.css. Supersedes stale pre-redesign locks: 58vh canvas

@@ -2162,7 +2162,6 @@ function goChapterContents(chid){
    beats and alignment; every button routes through them. */
 (function(){
 'use strict';
-var VERIFIED_MP4 = new Set('camt053-statement-v1 camt056-cancel-v1 card-e2e-v1 card-four-corner-v1 ch100s1 ch100s2 ch100s3 ch100s4 ch100s5 ch100s6 ch100s7 ch100s8 ch10s1 ch10s10 ch10s11 ch10s12 ch10s2 ch10s3 ch10s4 ch10s5 ch10s6 ch10s7 ch10s8 ch10s9 ch11s1 ch11s10 ch11s11 ch11s12 ch11s2 ch11s3 ch11s4 ch11s5 ch11s6 ch11s7 ch11s8 ch11s9 ch12s1 ch12s2 ch12s3 ch12s4 ch12s5 ch12s6 ch12s7 ch12s8 ch13s1 ch13s10 ch13s11 ch13s12 ch13s13 ch13s2 ch13s3 ch13s4 ch13s5 ch13s6 ch13s7 ch13s8 ch13s9 ch14s1 ch14s2 ch14s3 ch14s4 ch14s5 ch14s6 ch14s7 ch14s8 ch15s1 ch15s2 ch15s3 ch15s4 ch15s5 ch15s6 ch15s7 ch15s8 ch15s9 ch16s1 ch16s2 ch16s3 ch16s4 ch16s5 ch16s6 ch16s7 ch17s1 ch17s10 ch17s11 ch17s2 ch17s3 ch17s4 ch17s5 ch17s6 ch17s7 ch17s8 ch17s9 ch18s1 ch18s2 ch18s3 ch18s4 ch18s5 ch18s6 ch18s7 ch19s1 ch19s10 ch19s2 ch19s3 ch19s4 ch19s5 ch19s6 ch19s7 ch19s8 ch19s9 ch1s2 ch1s3 ch1s4 ch1s5 ch1s6 ch20s1 ch20s2 ch20s3 ch20s4 ch20s5 ch20s6 ch20s7 ch20s8 ch20s9 ch21s1 ch21s2 ch21s3 ch21s4 ch21s6 ch21s7 ch21s8 ch22s1 ch22s2 ch22s4 ch22s5 ch22s6 ch22s7 ch23s1 ch23s2 ch23s3 ch23s4 ch23s5 ch23s6 ch23s7 ch23s8 ch24s1 ch24s2 ch24s3 ch24s4 ch24s5 ch24s6 ch24s7 ch24s8 ch25s1 ch25s2 ch25s3 ch25s4 ch25s5 ch25s6 ch25s7 ch25s8 ch26s1 ch26s2 ch26s4 ch26s5 ch26s6 ch26s7 ch26s8 ch26s9 ch27s1 ch27s10 ch27s11 ch27s12 ch27s2 ch27s3 ch27s4 ch27s5 ch27s6 ch27s7 ch27s8 ch27s9 ch28s1 ch28s2 ch28s3 ch28s5 ch28s6 ch28s7 ch28s8 ch29s1 ch29s2 ch29s3 ch29s4 ch29s5 ch29s6 ch29s7 ch29s8 ch29s9 ch2s2 ch2s3 ch2s4 ch2s5 ch2s6 ch2s7 ch30s1 ch30s2 ch30s3 ch30s4 ch30s5 ch30s6 ch30s7 ch31s1 ch31s2 ch31s3 ch31s4 ch31s5 ch31s6 ch31s7 ch31s8 ch32s1 ch32s2 ch32s3 ch32s4 ch32s5 ch32s6 ch32s7 ch33s1 ch33s10 ch33s11 ch33s12 ch33s2 ch33s3 ch33s4 ch33s5 ch33s6 ch33s7 ch33s8 ch33s9 ch34s1 ch34s2 ch34s3 ch34s4 ch34s5 ch34s6 ch34s8 ch35s1 ch35s2 ch35s3 ch35s4 ch35s5 ch35s6 ch35s7 ch36s1 ch36s2 ch36s3 ch36s4 ch36s5 ch36s6 ch36s7 ch37s1 ch37s2 ch37s3 ch37s4 ch37s5 ch37s6 ch37s7 ch38s1 ch38s2 ch38s3 ch38s4 ch38s5 ch38s6 ch38s7 ch39s1 ch39s10 ch39s11 ch39s12 ch39s13 ch39s2 ch39s3 ch39s4 ch39s5 ch39s6 ch39s7 ch39s8 ch39s9 ch3s2 ch3s3 ch3s4 ch3s6 ch3s7 ch3s8 ch40s1 ch40s2 ch40s3 ch40s4 ch40s5 ch40s6 ch40s7 ch40s8 ch41s1 ch41s2 ch41s3 ch41s4 ch41s5 ch41s6 ch41s7 ch41s8 ch41s9 ch42s1 ch42s2 ch42s3 ch42s4 ch42s5 ch42s6 ch42s7 ch42s8 ch43s1 ch43s2 ch43s3 ch43s4 ch43s5 ch43s6 ch43s7 ch43s8 ch44s1 ch44s2 ch44s3 ch44s4 ch44s5 ch44s6 ch44s7 ch44s8 ch45s1 ch45s2 ch45s3 ch45s4 ch45s5 ch45s6 ch45s7 ch46s1 ch46s2 ch46s3 ch46s4 ch46s5 ch46s6 ch46s7 ch46s8 ch46s9 ch47s1 ch47s10 ch47s11 ch47s12 ch47s2 ch47s3 ch47s4 ch47s5 ch47s6 ch47s7 ch47s8 ch47s9 ch48s1 ch48s10 ch48s2 ch48s3 ch48s4 ch48s5 ch48s6 ch48s7 ch48s8 ch48s9 ch49s1 ch49s2 ch49s3 ch49s4 ch49s5 ch49s6 ch49s7 ch4s2 ch4s4 ch4s5 ch4s7 ch4s8 ch4s9 ch50s1 ch50s2 ch50s3 ch50s4 ch50s5 ch50s6 ch51s1 ch51s2 ch51s3 ch51s4 ch51s5 ch51s6 ch51s7 ch52s1 ch52s10 ch52s2 ch52s3 ch52s4 ch52s5 ch52s6 ch52s7 ch52s8 ch52s9 ch53s1 ch53s2 ch53s3 ch53s4 ch53s5 ch53s6 ch53s7 ch53s8 ch54s1 ch54s10 ch54s11 ch54s12 ch54s13 ch54s14 ch54s15 ch54s16 ch54s17 ch54s18 ch54s2 ch54s3 ch54s4 ch54s5 ch54s6 ch54s7 ch54s8 ch54s9 ch55s1 ch55s2 ch55s3 ch55s4 ch55s5 ch55s6 ch55s7 ch56s1 ch56s2 ch56s3 ch56s4 ch56s5 ch56s6 ch56s7 ch56s8 ch57s1 ch57s2 ch57s3 ch57s4 ch57s5 ch57s6 ch57s7 ch58s1 ch58s2 ch58s3 ch58s4 ch58s5 ch58s6 ch58s7 ch58s8 ch59s1 ch59s2 ch59s3 ch59s4 ch59s5 ch59s6 ch59s7 ch59s8 ch5s1 ch5s10 ch5s11 ch5s12 ch5s13 ch5s14 ch5s15 ch5s16 ch5s17 ch5s18 ch5s19 ch5s2 ch5s3 ch5s4 ch5s5 ch5s6 ch5s7 ch5s8 ch5s9 ch60s1 ch60s10 ch60s2 ch60s3 ch60s4 ch60s5 ch60s6 ch60s7 ch60s8 ch60s9 ch61s1 ch61s2 ch61s3 ch61s4 ch61s5 ch61s6 ch61s7 ch62s1 ch62s2 ch62s3 ch62s4 ch62s5 ch62s6 ch62s7 ch62s8 ch62s9 ch63s1 ch63s2 ch63s3 ch63s4 ch63s5 ch63s6 ch63s7 ch64s1 ch64s2 ch64s3 ch64s4 ch64s5 ch64s6 ch64s7 ch64s8 ch65s1 ch65s2 ch65s3 ch65s4 ch65s5 ch65s6 ch65s7 ch66s1 ch66s2 ch66s3 ch66s4 ch66s5 ch66s6 ch66s7 ch67s1 ch67s2 ch67s3 ch67s4 ch67s5 ch67s6 ch67s7 ch67s8 ch68s1 ch68s10 ch68s2 ch68s3 ch68s4 ch68s5 ch68s6 ch68s7 ch68s8 ch68s9 ch69s1 ch69s2 ch69s3 ch69s4 ch69s5 ch69s6 ch6s1 ch6s10 ch6s11 ch6s12 ch6s2 ch6s3 ch6s4 ch6s5 ch6s6 ch6s7 ch6s8 ch6s9 ch70s1 ch70s2 ch70s3 ch70s4 ch71s1 ch71s2 ch71s3 ch71s4 ch71s5 ch71s6 ch71s7 ch72s1 ch72s3 ch72s6 ch72s7 ch73s1 ch73s10 ch73s11 ch73s12 ch73s13 ch73s14 ch73s15 ch73s16 ch73s17 ch73s18 ch73s2 ch73s4 ch73s5 ch73s6 ch73s7 ch73s8 ch73s9 ch74s1 ch74s10 ch74s11 ch74s12 ch74s13 ch74s14 ch74s15 ch74s16 ch74s17 ch74s18 ch74s2 ch74s3 ch74s4 ch74s5 ch74s6 ch74s7 ch74s8 ch74s9 ch75s1 ch75s10 ch75s2 ch75s3 ch75s4 ch75s5 ch75s6 ch75s7 ch75s8 ch75s9 ch76s1 ch76s2 ch76s3 ch76s4 ch76s5 ch76s6 ch76s7 ch76s8 ch76s9 ch77s1 ch77s10 ch77s2 ch77s3 ch77s4 ch77s5 ch77s6 ch77s7 ch77s8 ch77s9 ch78s1 ch78s2 ch78s3 ch78s4 ch78s5 ch78s6 ch78s7 ch78s8 ch79s1 ch79s3 ch79s4 ch79s5 ch79s6 ch79s7 ch79s8 ch79s9 ch7s1 ch7s2 ch7s3 ch7s4 ch7s5 ch7s6 ch7s7 ch7s8 ch80s1 ch80s2 ch80s3 ch80s5 ch80s6 ch80s7 ch81s1 ch81s2 ch81s3 ch81s4 ch81s5 ch81s6 ch82s1 ch82s2 ch82s3 ch82s4 ch82s5 ch82s6 ch82s7 ch83s1 ch83s2 ch83s3 ch83s4 ch83s5 ch83s6 ch83s7 ch84s1 ch84s2 ch84s3 ch84s4 ch84s6 ch84s7 ch84s8 ch85s1 ch85s2 ch85s3 ch85s4 ch85s5 ch85s6 ch85s7 ch86s1 ch86s2 ch86s3 ch86s4 ch86s5 ch86s6 ch86s7 ch86s8 ch86s9 ch87s1 ch87s2 ch87s3 ch87s4 ch87s5 ch87s6 ch87s7 ch88s1 ch88s2 ch88s3 ch88s4 ch88s5 ch88s6 ch88s7 ch88s8 ch89s1 ch89s2 ch89s3 ch89s4 ch89s6 ch8s1 ch8s11 ch8s12 ch8s13 ch8s14 ch8s2 ch8s3 ch8s4 ch8s5 ch8s6 ch8s7 ch8s8 ch8s9 ch90s1 ch90s2 ch90s3 ch90s4 ch90s5 ch90s6 ch90s7 ch90s8 ch90s9 ch91s1 ch91s2 ch91s3 ch91s4 ch91s5 ch91s6 ch91s7 ch91s8 ch91s9 ch92s1 ch92s10 ch92s2 ch92s3 ch92s4 ch92s5 ch92s6 ch92s7 ch92s8 ch92s9 ch93s1 ch93s2 ch93s4 ch93s5 ch93s6 ch93s7 ch93s8 ch94s1 ch94s10 ch94s2 ch94s3 ch94s4 ch94s5 ch94s6 ch94s7 ch94s8 ch94s9 ch95s1 ch95s2 ch95s3 ch95s4 ch95s5 ch95s6 ch95s7 ch95s8 ch95s9 ch96s1 ch96s2 ch96s3 ch96s4 ch96s5 ch96s6 ch96s7 ch96s8 ch96s9 ch97s1 ch97s2 ch97s3 ch97s4 ch97s5 ch97s6 ch97s7 ch97s8 ch98s1 ch98s2 ch98s3 ch98s4 ch98s5 ch98s6 ch98s7 ch98s8 ch99s1 ch99s2 ch99s3 ch99s4 ch99s5 ch99s6 ch99s7 ch99s8 ch9s1 ch9s2 ch9s3 ch9s4 ch9s5 ch9s6 ch9s7 ch9s8 ch9s9 chargeback-v1 e2e-payment-flow-v4 fx-quotes-v1 mt101-corporate-v1 mt103-pacs008-map-v1 mt103-serial-cover-v1 mt940-statement-v1 nostro-vostro-v1 pacs002-status-v1 pacs004-return-v1 pacs008-transfer-v1 pacs009-cover-v1 pain001-initiation-v1 pain008-debit-v1 recall-return-v1 sct-inst-v1 sdd-core-flow-v1 sepa-sct-v1'.split(' '));
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
 function fmtTotal(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -2245,6 +2244,7 @@ function build(root){
   if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
   return audio?audio.currentTime||0:0;
  }
+ var videoSeekHook=null,mediaGate=null;
  function seekTo(t,play){
   if(gated())return;
   var tot=total();
@@ -2262,10 +2262,12 @@ function build(root){
     }
    },350);
   }
+  if(videoSeekHook)videoSeekHook(t);
   setTimeout(syncAll,120);
  }
  function togglePlay(){
   if(gated())return;
+  if(mediaGate&&!mediaGate.ready()){mediaGate.queue();return;}
   if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
   else if(audio){
    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
@@ -2283,10 +2285,8 @@ function build(root){
     only on play/pause/seek or drift over 1.5s checked once a second,
     never on timeupdate. ---- */
  var video=null;
- if(audio&&VERIFIED_MP4.has(bare)){
-  canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
-  root.classList.add('pth-has-video');
-  root.classList.remove('pth-no-video');
+ if(audio){
+  root.classList.add('pth-no-video');
   video=document.createElement('video');
   video.className='pth-native-video';
   video.muted=true;video.playsInline=true;video.preload='auto';
@@ -2295,30 +2295,55 @@ function build(root){
   video.setAttribute('aria-hidden','true');
   var mp4Url='https://paymentforge-videos.pages.dev/'+bare+'.mp4';
   canvas.insertBefore(video,canvas.firstChild);
+  video.src=mp4Url;video.load();
+  var videoBlobReady=false,audioBlobReady=false,pendingPlay=false,videoFailed=false;
+  function bothReady(){return videoFailed||(videoBlobReady&&audioBlobReady);}
+  function revealVideo(){
+   if(videoFailed)return;
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+   root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
+   player.classList.add('pth-video-ready');
+  }
+  function maybeStart(){
+   if(bothReady()&&pendingPlay){pendingPlay=false;togglePlay();}
+  }
+  mediaGate={ready:bothReady,queue:function(){pendingPlay=true;player.classList.add('pth-media-loading');}};
+  video.addEventListener('loadeddata',function(){revealVideo();vseek(true);});
+  video.addEventListener('error',function(){
+   if(videoBlobReady)return;
+   videoFailed=true;pendingPlay=false;
+   if(video.parentNode)video.remove();
+   root.classList.remove('pth-has-video');root.classList.add('pth-no-video');
+  },true);
   function vtarget(){return virt();}
-  function vseek(){
+  function vseek(force,at){
    if(!video||video.readyState<1)return;
-   var t=vtarget();
+   var t=(at!=null?at:vtarget());
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
-   if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
+   if((force||Math.abs((video.currentTime||0)-t)>0.35)&&!video.seeking){
     try{video.currentTime=t;}catch(e){}
    }
   }
-  function vsync(){
+  function vsync(force){
    if(!video||!audio)return;
    try{
     if(video.playbackRate!==(audio.playbackRate||1))video.playbackRate=audio.playbackRate||1;
-    if(audio.paused){vseek();if(!video.paused)video.pause();}
+    if(audio.paused){vseek(force);if(!video.paused)video.pause();}
     else{
-     if(Math.abs((video.currentTime||0)-vtarget())>1.5)vseek();
+     if(force||Math.abs((video.currentTime||0)-vtarget())>0.5)vseek(force);
      if(video.paused){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
     }
    }catch(e){}
   }
-  ['play','playing','pause','seeked','ratechange'].forEach(function(ev){
-   audio.addEventListener(ev,vsync);
+  videoSeekHook=function(t){vseek(true,t);};
+  ['pause','ratechange'].forEach(function(ev){audio.addEventListener(ev,function(){vsync(true);});});
+  ['seeking','seeked'].forEach(function(ev){audio.addEventListener(ev,function(){vsync(true);});});
+  audio.addEventListener('play',function(){
+   if(!bothReady()){pendingPlay=true;try{audio.pause();}catch(e){}return;}
+   vsync(true);
   });
-  setInterval(vsync,1000);
+  audio.addEventListener('playing',function(){vsync(true);});
+  setInterval(function(){vsync(false);},250);
   video.addEventListener('loadedmetadata',vsync);
   video.addEventListener('canplay',vsync);
   /* Current audio gets the same local-blob treatment: the audio
@@ -2327,7 +2352,9 @@ function build(root){
   var audioBlobFor='';
   function blobAudio(){
    var src=audio.currentSrc||audio.src||'';
-   if(!src||src.indexOf('blob:')===0||src===audioBlobFor)return;
+   if(!src)return;
+   if(src.indexOf('blob:')===0){audioBlobReady=true;maybeStart();return;}
+   if(src===audioBlobFor)return;
    audioBlobFor=src;
    fetch(src).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
     .then(function(b){
@@ -2338,14 +2365,23 @@ function build(root){
       if(!wasPaused){var pp=audio.play();if(pp&&pp.catch)pp.catch(function(){});}vsync();};
      if(audio.readyState>=1)restore();
      else audio.addEventListener('loadedmetadata',restore,{once:true});
-    }).catch(function(){});
+    }).catch(function(){audioBlobReady=true;maybeStart();});
   }
   new MutationObserver(blobAudio).observe(audio,{attributes:true,attributeFilter:['src']});
   audio.addEventListener('loadedmetadata',blobAudio);
   blobAudio();
   fetch(mp4Url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob();})
-   .then(function(b){if(video){video.src=URL.createObjectURL(b);video.load();}})
-   .catch(function(){if(video&&!video.src){video.src=mp4Url;video.load();}});
+   .then(function(b){
+    if(!video||videoFailed)return;
+    var t=virt(),wasPaused=audio.paused;
+    video.src=URL.createObjectURL(b);video.load();
+    var done=function(){videoBlobReady=true;revealVideo();vseek(true,t);
+     if(!wasPaused&&bothReady()){var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});}
+     player.classList.remove('pth-media-loading');maybeStart();};
+    if(video.readyState>=1)done();
+    else video.addEventListener('loadedmetadata',done,{once:true});
+   })
+   .catch(function(){videoBlobReady=true;player.classList.remove('pth-media-loading');maybeStart();});
  }else{
   root.classList.add('pth-no-video');
  }
