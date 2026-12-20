@@ -137,9 +137,7 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekFrom: 0, seekVerifyTimer: null, seekGateTimer: null,
-            seekGateActive: false, seekGateMuted: false,
-            seekGateSavedMuted: false, seekGateWantPaused: false,
+            seekFrom: 0, seekToken: 0, seekBlobUrl: null, seekBlobFile: null,
             blobSeq: 0, blobUrl: null, blobFile: null, blobFetching: null};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
@@ -734,9 +732,7 @@ function studioAudioFailed(sampleId){
     st.audioProgressAt = 0;
     /* A seek verify pending from the old source must not re-assert its
        target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
-    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
-    st.pendingSeek = null;
-    studioClearSeekGate(sampleId);
+    st.seekToken=(st.seekToken||0)+1; st.pendingSeek = null;
     st.audio.src = mirror;
     /* Fix round 5: the background fetch follows the failover to the
        mirror host; a blob cached from the primary (same file) swaps
@@ -808,7 +804,6 @@ function studioRetryAudio(sampleId){
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
   st.pendingSeek = null;
-  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   studioClearSeekGate(sampleId);
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
@@ -894,7 +889,6 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
     st.pendingSeek = null;
-    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
     studioClearSeekGate(sampleId);
     studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
@@ -1612,174 +1606,57 @@ function studioCycleSpeed(sampleId){
   var nxt = PA_SPEEDS[(i + 1) % PA_SPEEDS.length];
   studioSetSpeed(sampleId, nxt);
 }
-/* Seek helper (15 Nov 2026, fix round 4): a seek target past the
-   downloaded frontier must never be set directly. Both audio hosts
-   ignore Range requests, so setting currentTime beyond the buffered
-   range restarts the download from the start and the position reads
-   as a reset to 0:00; when paused, the fetch can also stall and
-   freeze the frontier. So a target inside the buffered range seeks
-   immediately with a settled-position verify as backstop, while a
-   target past the frontier waits (gated) until the download reaches
-   it, driving the fetch with muted playback when paused, and only
-   then applies. The polish round clamped to the seekable range,
-   which dragged seeks back toward the start; there is still no
-   seekable clamp, the gate waits for the buffer instead of
-   clamping to it. Setting currentTime before metadata has loaded
-   is silently ignored, so an unready element defers to
-   loadedmetadata/canplay first, then gates. */
-/* Is the target inside (or within half a second of) a downloaded
-   range? The tolerance covers rounding at range ends. */
-function studioSeekBuffered(a, t){
-  try {
-    var b = a.buffered;
-    for(var i = 0; i < b.length; i++){
-      if(b.start(i) <= t + 0.5 && b.end(i) >= t - 0.5) return true;
-    }
-  } catch(e){}
+/* Player62 clean seek: single owner. Buffered targets seek directly.
+   Audio hosts ignore Range, so an unbuffered target fetches the MP3
+   once, swaps to a local blob, then seeks to the exact timestamp.
+   No gated muted playback, no verify timers, no competing handlers. */
+function studioSeekBuffered(a,t){
+  if(a.src&&a.src.indexOf('blob:')===0)return true;
+  try{var b=a.buffered;for(var i=0;i<b.length;i++){if(b.start(i)<=t+0.5&&b.end(i)>=t-0.5)return true;}}catch(e){}
   return false;
 }
-/* Tear down a gated-seek wait: stop the poll timer, restore the muted
-   state the gate changed, hide the buffering indicator, and stop the
-   muted fetch-driver playback when the gate started it for a user who
-   was paused. Safe to call when no gate is active. Called when a newer
-   seek supersedes the wait, and when failover, retry or a scene load
-   drops the pending seek, so no stale gate can touch a fresh load. */
-function studioClearSeekGate(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st) return;
-  if(st.seekGateTimer){ clearTimeout(st.seekGateTimer); st.seekGateTimer = null; }
-  if(!st.seekGateActive) return;
-  st.seekGateActive = false;
-  if(st.seekGateMuted && st.audio){
-    try { st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.seekGateSavedMuted; } catch(e){}
+function studioSeekAudio(sampleId,t){
+  var st=PA_STUDIOS[sampleId]; if(!st||!st.audio)return;
+  var a=st.audio;
+  if(!isFinite(t)||t<0)t=0;
+  var dur=a.duration;
+  if(isFinite(dur)&&dur>0&&t>dur-0.05)t=Math.max(0,dur-0.05);
+  var token=(st.seekToken=(st.seekToken||0)+1);
+  st.pendingSeek=t;
+  var wasPaused=a.paused;
+  function apply(){
+    if(st.seekToken!==token)return;
+    try{a.currentTime=t;}catch(e){}
+    studioRefresh(sampleId,t);
+    if(!wasPaused&&a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){});}
+    if(wasPaused&&!a.paused)a.pause();
+    st.pendingSeek=null;
   }
-  st.seekGateMuted = false;
-  if(st.seekGateWantPaused && st.audio && !st.audio.paused){
-    try { st.audio.pause(); } catch(e){}
+  if(a.readyState<1){
+    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);studioSeekAudio(sampleId,t);});
+    return;
   }
-  studioShowLoading(sampleId, false);
-}
-/* Arm the settled-position verify after a seek is applied: a seek can
-   take a moment to settle, so re-assert only a SETTLED position behind
-   the target (a lost seek) or, when paused, off the target in either
-   direction. A playing lesson that has advanced past the target must
-   never be yanked back. While the browser reports seeking, the seek is
-   still in flight: re-asserting currentTime then aborts it and
-   restarts the download, so wait instead (up to five extra checks). A
-   newer seek supersedes this one through the pendingSeek token. */
-function studioSeekArmVerify(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  var a = st.audio;
-  if(st.seekVerifyTimer) clearTimeout(st.seekVerifyTimer);
-  var verify = function(left, waits){
-    st.seekVerifyTimer = null;
-    if(st.pendingSeek !== t) return;
-    if(a.seeking){
-      if(waits > 0){
-        st.seekVerifyTimer = setTimeout(function(){ verify(left, waits - 1); }, 1200);
-      } else {
-        st.pendingSeek = null;
-      }
-      return;
-    }
-    var cur = a.currentTime;
-    var behind = isFinite(cur) && (cur < t - 1.5);
-    var offWhilePaused = isFinite(cur) && a.paused && (Math.abs(cur - t) > 1.5);
-    if((behind || offWhilePaused) && left > 0){
-      try { a.currentTime = t; } catch(e){}
-      studioRefresh(sampleId, t);
-      st.seekVerifyTimer = setTimeout(function(){ verify(left - 1, waits); }, 1800);
-    } else {
-      st.pendingSeek = null;
-    }
-  };
-  st.seekVerifyTimer = setTimeout(function(){ verify(2, 5); }, 1200);
-}
-/* Apply a seek whose target is buffered: set the position, refresh the
-   displays, and arm the settled-position verify. */
-function studioSeekApply(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  try { st.audio.currentTime = t; } catch(e){}
-  studioRefresh(sampleId, t);
-  studioSeekArmVerify(sampleId, t);
-}
-/* Gated seek: the target is past the downloaded frontier. Wait for the
-   frontier to pass the target, driving the fetch with muted playback
-   when paused (a paused element's download can stall), then apply the
-   seek and restore the state the user expects: a paused seek ends
-   paused at the target, a playing seek keeps playing from it. After
-   about 20 seconds the seek applies anyway as a last resort, so a
-   stalled download degrades to the old behaviour instead of hanging.
-   A newer seek supersedes the wait through the pendingSeek token. */
-function studioSeekGate(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  var a = st.audio;
-  st.seekGateActive = true;
-  st.seekGateWantPaused = a.paused;
-  st.seekGateSavedMuted = a.muted;
-  /* Mute while the fetch catches up: the narration must not play aloud
-     from the old position while the user waits for the target. */
-  if(!a.muted){
-    try { a.muted = true; } catch(e){}
-    st.seekGateMuted = true;
+  if(studioSeekBuffered(a,t)){apply();return;}
+  var file=studioBlobFileKey(a.currentSrc||a.src);
+  if(st.seekBlobUrl&&st.seekBlobFile===file){
+    a.src=st.seekBlobUrl;
+    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);apply();});
+    a.load(); return;
   }
-  studioShowLoading(sampleId, true);
-  if(a.paused){
-    try {
-      var p = a.play();
-      if(p && p.catch){ p.catch(function(){}); }
-    } catch(e){}
-  }
-  var deadline = Date.now() + 20000;
-  var tick = function(){
-    if(st.pendingSeek !== t || !st.seekGateActive) return;
-    var reached = false;
-    try { reached = studioSeekBuffered(a, t); } catch(e){}
-    if(!reached && Date.now() < deadline){
-      st.seekGateTimer = setTimeout(tick, 400);
-      return;
-    }
-    /* Frontier reached, or last resort after the timeout: tear the
-       gate down (restoring mute and the paused state) and apply. */
-    studioClearSeekGate(sampleId);
-    if(st.pendingSeek !== t) return;
-    studioSeekApply(sampleId, t);
-  };
-  st.seekGateTimer = setTimeout(tick, 400);
-}
-function studioSeekAudio(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  var a = st.audio;
-  if(!isFinite(t) || t < 0) t = 0;
-  var dur = a.duration;
-  if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
-  /* One pending seek at a time: a newer seek supersedes any gated wait
-     or verify from an earlier one. */
-  studioClearSeekGate(sampleId);
-  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
-  st.pendingSeek = t;
-  var start = function(){
-    if(st.pendingSeek !== t) return;
-    if(studioSeekBuffered(a, t)){ studioSeekApply(sampleId, t); return; }
-    studioSeekGate(sampleId, t);
-  };
-  if(a.readyState >= 1){ start(); return; }
-  var onceMeta = function(){
-    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
-    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
-    start();
-  };
-  var oncePlay = function(){
-    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
-    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
-    start();
-  };
-  a.addEventListener('loadedmetadata', onceMeta);
-  a.addEventListener('canplay', oncePlay);
+  studioShowLoading(sampleId,true);
+  var src=a.currentSrc||a.src;
+  fetch(src).then(function(r){if(!r.ok)throw new Error('seek fetch');return r.blob();})
+  .then(function(blob){
+    if(st.seekToken!==token)return;
+    if(st.seekBlobUrl)try{URL.revokeObjectURL(st.seekBlobUrl);}catch(e){}
+    st.seekBlobUrl=URL.createObjectURL(blob); st.seekBlobFile=file;
+    a.src=st.seekBlobUrl;
+    a.addEventListener('loadedmetadata',function once(){a.removeEventListener('loadedmetadata',once);studioShowLoading(sampleId,false);apply();});
+    a.load();
+  }).catch(function(){
+    if(st.seekToken!==token)return;
+    studioShowLoading(sampleId,false); apply();
+  });
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -2156,7 +2033,7 @@ function goChapterContents(chid){
 /* PTH NATIVE PLAYER (20 Dec 2026): single controller, built from
    scratch. The V4 and DJ builders and their CSS are deleted. This
    module is the sole owner of lesson layout, top bar, sidebar, tabs,
-   panels, search, captions, seek UI, centre/bottom controls,
+   panels, search, seek UI, centre/bottom controls,
    fullscreen and native MP4 sync. Core studio functions remain the
    sole owner of gating, audio loading/failover, gated seek, scene
    beats and alignment; every button routes through them. */
@@ -2387,6 +2264,15 @@ function build(root){
  contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
+ /* Delete empty learnt/sources/next sections (owner order). */
+ main.querySelectorAll('h2,h3').forEach(function(h){
+  if(/^(What you have learnt|Sources|Next lesson)$/i.test((h.textContent||'').trim())){
+   var card=h.closest('.pf-card,.card');
+   if(card&&card!==root)card.remove();
+   else{var nxt=h.nextElementSibling;h.remove();if(nxt&&(nxt.classList.contains('pf-card')||nxt.classList.contains('card')))nxt.remove();}
+  }
+ });
+ var deadSources=document.getElementById('pf-sources-'+bare); if(deadSources)deadSources.remove();
  /* ---- tabs + panels ---- */
  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
  var panels=el('div','pth-panels');
@@ -2448,12 +2334,11 @@ function build(root){
  var upnext=document.getElementById('studio-upnext-'+id);
  if(upnext&&upnext.parentNode!==panelMap.Resources)panelMap.Resources.appendChild(upnext);
  /* Right pane only: What you will learn, Real-World Example,
-    What you have learnt. Course content stays in the tabs. */
+    Course content stays in the tabs. */
  var sideIcons={
   learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
-  real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>',
-  learnt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16.5 9"/></svg>'};
- [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i],['learnt',/^What you have learnt/i]].forEach(function(pair,idx){
+  real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>'};
+ [['learn',/^What you will learn/i],['real',/^Real[- ]World Example/i]].forEach(function(pair,idx){
   var heads=[].slice.call(main.querySelectorAll('h2,h3')).filter(function(h){return pair[1].test((h.textContent||'').trim())&&!sidebar.contains(h);});
   if(!heads.length)return;
   var h=heads[0],sec=el('section','pth-side-sec pth-side-'+pair[0]);
@@ -2602,7 +2487,7 @@ function build(root){
   searchBtn.classList.add('pth-ltab-on');
   setTimeout(function(){searchInput.focus();},60);
  });
- /* ---- transcript + captions: one timing map ---- */
+ /* ---- transcript timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
  var trFollow=true,trProgrammatic=false,trReturn=null,lastPara=-1,lastLine=-1;
  var trHost=null;
@@ -2721,52 +2606,6 @@ function build(root){
   }
  }
  window.studioOpenTranscript=function(){showPanel('Transcript');};
- /* captions */
- var caption=el('div','pth-caption');
- caption.setAttribute('aria-live','polite');
- var captionText=el('span','pth-caption-text');
- caption.appendChild(captionText);
- var capSize=14;
- try{capSize=Math.max(12,Math.min(22,parseInt(localStorage.getItem('pth-cap-size')||'14',10)||14));}catch(e){}
- caption.style.fontSize=capSize+'px';
- player.appendChild(caption);
- var captionsOn=true;
- var capManual=false;
- ['wheel','touchmove'].forEach(function(ev){
-  caption.addEventListener(ev,function(){capManual=true;},{passive:true});
- });
- caption.addEventListener('click',function(ev){ev.stopPropagation();});
- function syncCaption(){
-  player.classList.toggle('pth-cap-on',captionsOn);
-  if(!captionsOn){captionText.textContent='';return;}
-  if(!trBuilt)buildTranscript();
-  var text='';
-  if(trLines.length){
-   var li=timedIndex(trLines,virt());
-   text=(trLines[li].textContent||'').replace(/\s+/g,' ').trim();
-   var half=text.length/2;
-   if(text.length>20 && text.slice(0,Math.floor(half)).trim()===text.slice(Math.ceil(half)).trim()) text=text.slice(0,Math.floor(half)).trim();
-   /* Player34: transcript lines carry the beat heading glued to the
-      sentence ("Return after receiptA return happens..."). Drop the
-      heading when it prefixes the caption; keep one clean sentence. */
-   var curB=beatList[syncBeats()];
-   if(curB&&curB.title){
-    var ttl=String(curB.title).replace(/\s+/g,' ').trim();
-    if(ttl&&text.indexOf(ttl)===0&&text.length>ttl.length){
-     var rest=text.slice(ttl.length).replace(/^\s+/,'');
-     if(rest&&/^[A-Z]/.test(rest))text=rest;
-    }
-   }
-   text=text.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([.!?])([A-Z])/g,'$1 $2').replace(/,([^ ])/g,', $1');
-  }else if(beatList.length){
-   var cur=syncBeats();
-   text=(beatList[cur].note||beatList[cur].title||'').replace(/\s+/g,' ').trim();
-  }
-  if(captionText.textContent!==text){captionText.textContent=text;capManual=false;}
-  if(!capManual&&caption.scrollHeight>caption.clientHeight){
-   caption.scrollTop=caption.scrollHeight-caption.clientHeight;
-  }
- }
  /* ---- controls: one fresh bar, every button wired here ---- */
  var loading=document.getElementById('studio-loading-'+id);
  var errorBox=document.getElementById('studio-error-'+id);
@@ -2853,11 +2692,11 @@ function build(root){
  progress.addEventListener('pointerdown',function(ev){
   ev.preventDefault();ev.stopPropagation();dragging=true;
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
-  paintSeek(fracAt(ev));
+  paintSeek(fracAt(ev));timeEl.textContent=fmt(fracAt(ev)*total())+' / '+fmtTotal(total());showControls();
  });
  progress.addEventListener('pointermove',function(ev){
   if(!dragging||!(ev.buttons&1))return;
-  ev.preventDefault();paintSeek(fracAt(ev));
+  ev.preventDefault();paintSeek(fracAt(ev));timeEl.textContent=fmt(fracAt(ev)*total())+' / '+fmtTotal(total());
  });
  function endSeek(ev){
   if(!dragging)return;dragging=false;
@@ -2881,15 +2720,15 @@ function build(root){
  cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
  cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-caption,.pth-centre'))return;
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
   togglePlay();showControls();
  });
- /* Player42: taps on bar/caption/centre gaps do nothing. They must
+ /* Player42: taps on bar/centre gaps do nothing. They must
     not fall through to canvas toggle or any navigation. Only real
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-caption,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
@@ -3060,7 +2899,7 @@ function build(root){
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
   progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncCaption();syncTranscript(false);rowWindow();
+  syncBeats();syncSeek();syncTranscript(false);rowWindow();
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
