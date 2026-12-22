@@ -223,6 +223,15 @@ def main():
                     ">Payments Training Hub</a>"):
         if _needle not in pricing:
             fails.append(f"pricing.html: Christmas wording lock missing: {_needle}")
+    # No discount-code UI at checkout (owner rule 23 Dec 2026):
+    # referral UI stays, discount input/Apply/status must not return.
+    _payment = open(os.path.join(ROOT, "payment.html"), errors="ignore").read()
+    for _bad in ("pa-promo-code", "pa-promo-apply", "pa-promo-status",
+                 "Enter discount code", "Discount or referral code"):
+        if _bad in _payment:
+            fails.append(f"payment.html: discount-code UI returned: {_bad}")
+    if "pa-referral-code" not in _payment:
+        fails.append("payment.html: referral code UI missing")
     # Nav placement lock (owner rule 23 Dec 2026): side panel order
     # Home, Pricing, Courses, Free Lessons; Resources after Practice.
     for _needle in ('data-drawer="home"', 'data-drawer="pricing"',

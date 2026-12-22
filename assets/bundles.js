@@ -925,7 +925,6 @@ function paLoadCashfreeSdk(callback){
 }
 function paReferralCode(){var el=document.getElementById('pa-referral-code');return el?String(el.value||'').trim().toUpperCase():'';}
 function paUseCredit(){var el=document.getElementById('pa-use-credit');return !!(el&&el.checked);}
-(function(){try{var pm=/[?&]promo=([A-Za-z0-9]{3,20})/.exec(window.location.search||'');if(pm){var piv=setInterval(function(){var el=document.getElementById('pa-promo-code');if(el){el.value=pm[1].toUpperCase();clearInterval(piv);}},300);setTimeout(function(){clearInterval(piv);},5000);}}catch(e){}})();
 (function(){try{var m=/[?&]ref=([A-Za-z0-9]{8})/.exec(window.location.search||'');if(m){var iv=setInterval(function(){var el=document.getElementById('pa-referral-code');if(el){el.value=m[1].toUpperCase();clearInterval(iv);}},300);setTimeout(function(){clearInterval(iv);},5000);}}catch(e){}})();
 function paPromoCode(){
   var el = document.getElementById('pa-promo-code');
