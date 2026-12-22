@@ -18,6 +18,16 @@ export async function onRequest(context) {
     url.hostname = "www.paymentstraininghub.com";
     url.protocol = "https:";
     url.port = "";
+  }
+  // Canonical clean URLs: /lessons/ch64s1.html -> /lessons/ch64s1 (GSC showed
+  // .html duplicates splitting impressions). Query preserved.
+  if (url.pathname.endsWith(".html")) {
+    url.pathname = url.pathname === "/index.html"
+      ? "/"
+      : url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+    return Response.redirect(url.toString(), 301);
+  }
+  if (DUPLICATE_HOSTS.has(host)) {
     return Response.redirect(url.toString(), 301);
   }
   const response = await context.next();
