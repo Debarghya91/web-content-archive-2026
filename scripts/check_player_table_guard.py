@@ -194,10 +194,21 @@ def main():
     # page presentation (owner rule 23 Dec 2026); no separate
     # duplicate pricing reel/cards elsewhere.
     for _needle in ("pth-home2", "Which one should you buy", "pth-card pth-best",
-                    "Replay the price", "pricing-reel.css", "pricing-reel.js",
+                    "pricing-reel.css", "pricing-reel.js",
                     "Certificates of Completion", "30 questions", "score 24"):
         if _needle not in pricing:
             fails.append(f"pricing.html: pricing/certificate lock missing: {_needle}")
+    # No cha-ching audio or replay-price-drop button (owner rule
+    # 23 Dec 2026): neither the sound trigger nor the button may return.
+    _pricing_js = open(os.path.join(ROOT, "assets/pricing-reel.js"),
+                       errors="ignore").read()
+    _pricing_css = open(os.path.join(ROOT, "assets/pricing-reel.css"),
+                        errors="ignore").read()
+    for _bad in ("chaChing", "cha-ching", "unlockAudio", "coin()",
+                 "pf-pr-replay", "pth-replay-home",
+                 "Again! Replay the price drop"):
+        if _bad in pricing or _bad in _pricing_js or _bad in _pricing_css:
+            fails.append(f"pricing: removed sound/replay returned: {_bad}")
     # Nav placement lock (owner rule 23 Dec 2026): side panel order
     # Home, Pricing, Courses, Free Lessons; Resources after Practice.
     for _needle in ('data-drawer="home"', 'data-drawer="pricing"',
