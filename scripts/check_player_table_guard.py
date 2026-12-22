@@ -209,6 +209,20 @@ def main():
                  "Again! Replay the price drop"):
         if _bad in pricing or _bad in _pricing_js or _bad in _pricing_css:
             fails.append(f"pricing: removed sound/replay returned: {_bad}")
+    # Pricing Christmas wording/header/USD lock (owner rule
+    # 23 Dec 2026): no FIRSTLAUNCH25 or launch-offer wording, no
+    # top search on Pricing, full brand name, no duplicate Career
+    # Vault price box, Career Vault USD $24.99 only (no $15.99).
+    for _bad in ("FIRSTLAUNCH25", "launch offer", "launch code",
+                 "assets/site-search.js", "$15.99",
+                 "Career Vault price:"):
+        if _bad in pricing:
+            fails.append(f"pricing.html: Christmas wording lock broken: {_bad}")
+    for _needle in ("Christmas offer", "$24.99",
+                    "data-pth-pricing-header-lock",
+                    ">Payments Training Hub</a>"):
+        if _needle not in pricing:
+            fails.append(f"pricing.html: Christmas wording lock missing: {_needle}")
     # Nav placement lock (owner rule 23 Dec 2026): side panel order
     # Home, Pricing, Courses, Free Lessons; Resources after Practice.
     for _needle in ('data-drawer="home"', 'data-drawer="pricing"',
