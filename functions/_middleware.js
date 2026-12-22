@@ -3,7 +3,8 @@
 // middleware carries the redirect. Covers .in hosts, apex .com, and the
 // production pages.dev duplicate (paymentforge.pages.dev), which was
 // ranking above the real domain and splitting SEO authority. Preview
-// deployment subdomains are untouched. Path and query are preserved.
+// deployment subdomains get X-Robots-Tag noindex so they never enter the
+// index. Path and query are preserved.
 const DUPLICATE_HOSTS = new Set([
   "www.paymentstraininghub.in",
   "paymentstraininghub.in",
@@ -12,11 +13,22 @@ const DUPLICATE_HOSTS = new Set([
 ]);
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (DUPLICATE_HOSTS.has(url.hostname.toLowerCase())) {
+  const host = url.hostname.toLowerCase();
+  if (DUPLICATE_HOSTS.has(host)) {
     url.hostname = "www.paymentstraininghub.com";
     url.protocol = "https:";
     url.port = "";
     return Response.redirect(url.toString(), 301);
   }
-  return context.next();
+  const response = await context.next();
+  if (host.endsWith(".pages.dev")) {
+    const headers = new Headers(response.headers);
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+  return response;
 }
