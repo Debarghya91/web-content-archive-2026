@@ -8,3 +8,8 @@ else if(/free-lessons/.test(href))fire('free_lessons_click',{link_url:href});
 else if(/\/assets\/templates\//.test(href))fire('template_download',{link_url:href});
 else if(/cheat-sheet\.pdf/.test(href))fire('cheatsheet_download',{link_url:href});
 else if(/^https?:\/\//.test(href)&&href.indexOf('paymentstraininghub.com')===-1)fire('outbound_click',{link_url:href});},true);})();
+
+/* AI referral + matrix events (23 Dec 2026) */
+(function(){try{var r=document.referrer||'';
+var src=/chatgpt\.com/.test(r)?'chatgpt':/perplexity\.ai/.test(r)?'perplexity':/google\./.test(r)?'google':/microsoft\.com|bing\.com/.test(r)?'microsoft':'';
+if(src&&typeof gtag==='function')gtag('event','ai_referral',{source:src,page:location.pathname});}catch(e){}})();
