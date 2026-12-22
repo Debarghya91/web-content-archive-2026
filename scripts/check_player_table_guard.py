@@ -190,7 +190,10 @@ def main():
         fails.append("index.html: View Pricing link missing")
     if 'href="pricing">View Pricing for course access</a>' not in courses:
         fails.append("courses.html: View Pricing link missing")
-    for _needle in ("pf-pricing-reel", "pf-pricing-card", "Compare every feature",
+    # Original homepage pricing presentation is the single Pricing
+    # page presentation (owner rule 23 Dec 2026); no separate
+    # duplicate pricing reel/cards elsewhere.
+    for _needle in ("pth-home2", "Which one should you buy", "pth-card pth-best",
                     "Replay the price", "pricing-reel.css", "pricing-reel.js",
                     "Certificates of Completion", "30 questions", "score 24"):
         if _needle not in pricing:
