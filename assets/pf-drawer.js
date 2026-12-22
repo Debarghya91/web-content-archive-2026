@@ -169,7 +169,7 @@ function ensurePricingRow(){
   }
   row.setAttribute('href', href);
   row.removeAttribute('hidden');
-  row.style.display = '';
+  row.style.setProperty('display','flex','important');
   row.style.visibility = 'visible';
   row.style.opacity = '1';
   if(home.nextSibling !== row) home.parentNode.insertBefore(row, home.nextSibling);
