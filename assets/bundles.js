@@ -1280,7 +1280,7 @@ function paBuyPromptResolve(href){
 function paBuyPromptStyles(){
   if(document.getElementById('pa-buy-prompt-styles')) return;
   var css = [
-    '.pa-buy-prompt-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,16,36,0.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}',
+    '.pa-buy-prompt-overlay{position:fixed;inset:0;z-index:100002;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,16,36,0.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}',
     '.pa-buy-prompt-card{background:#ffffff;color:#0b1b30;border-radius:14px;padding:24px;max-width:420px;width:100%;box-shadow:0 18px 48px rgba(0,0,0,0.35);text-align:center;}',
     '.pa-buy-prompt-card h2{margin:0 0 10px;font-size:22px;line-height:1.3;color:#0b1b30;}',
     '.pa-buy-prompt-card p{margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155;}',

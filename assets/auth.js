@@ -1812,14 +1812,14 @@ document.addEventListener('DOMContentLoaded',function(){
           wrap.id='pth-aio-popup';
           wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label',offer.title);
           wrap.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);backdrop-filter:blur(3px);font-family:Inter,system-ui,sans-serif';
-          wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:1px solid #d9dee3;border-radius:16px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
+          wrap.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:2px solid #c8102e;border-radius:16px;padding:24px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
             +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
-            +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">'+offer.badge+'</div>'
+            +'<img src="/assets/pth-logo-christmas.svg?v=20261223wreath2" alt="Payments Training Hub Christmas logo" width="84" height="84" style="display:block;width:84px;height:84px;margin:0 auto 10px"><div style="display:inline-block;color:#ffffff;background:#c8102e;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">🎄 CHRISTMAS OFFER · '+offer.badge+'</div>'
             +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">'+offer.title+'</h2>'
             +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155!important">'+offer.body+'</p>'
             +'<div style="margin:0 0 4px"><s style="color:#64748b!important;font-size:15px">'+offer.was+'</s> <span style="color:#0f2a44!important;font-size:34px;font-weight:900">'+offer.price+'</span></div>'
             +'<p style="margin:0 0 20px;font-size:12.5px;color:#475569!important">'+offer.note+'</p>'
-            +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:#0056d2;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">'+offer.cta+'</a>'
+            +'<a data-pth-cta href="'+offer.href+'" style="display:block;background:linear-gradient(90deg,#c8102e,#e63950);color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">'+offer.cta+'</a>'
             +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#0056d2!important;font-size:14px;font-weight:700;cursor:pointer;padding:6px 12px">Maybe later</button>'
             +'</div>';
           var close=function(){ stamp(); wrap.remove(); document.removeEventListener('keydown',onKey); };
@@ -1827,7 +1827,7 @@ document.addEventListener('DOMContentLoaded',function(){
           wrap.addEventListener('click',function(e){ if(e.target===wrap) close(); });
           wrap.querySelectorAll('[data-pth-close]').forEach(function(b){ b.addEventListener('click',close); });
           var cta=wrap.querySelector('[data-pth-cta]');
-          if(cta) cta.addEventListener('click',stamp);
+          if(cta) cta.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();stamp();wrap.remove();window.location.assign(offer.href);});
           document.addEventListener('keydown',onKey);
           document.body.appendChild(wrap);
         }catch(e){}
@@ -1902,20 +1902,20 @@ document.addEventListener('DOMContentLoaded',function(){try{
         stamp();
         var w=document.createElement('div');w.id='pth-aio-popup';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Get All-in-One Access');
         w.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);font-family:Inter,system-ui,sans-serif';
-        w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:1px solid #d9dee3;border-radius:16px;padding:30px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
+        w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:2px solid #c8102e;border-radius:16px;padding:24px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
         +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
-        +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">CERTIFICATE INCLUDED</div>'
+        +'<img src="/assets/pth-logo-christmas.svg?v=20261223wreath2" alt="Payments Training Hub Christmas logo" width="84" height="84" style="display:block;width:84px;height:84px;margin:0 auto 10px"><div style="display:inline-block;color:#ffffff;background:#c8102e;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">🎄 CHRISTMAS OFFER · CERTIFICATE INCLUDED</div>'
         +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">Get All-in-One Access</h2>'
         +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155!important">Integrated Course + Career Vault + every smaller course together. Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.</p>'
         +'<div style="margin:0 0 4px"><s style="color:#64748b!important;font-size:15px">'+was+'</s> <span style="color:#0f2a44!important;font-size:34px;font-weight:900">'+price+'</span></div>'
         +'<p style="margin:0 0 20px;font-size:12.5px;color:#475569!important">One payment \u00B7 1 year access</p>'
-        +'<a data-pth-cta href="/payment?bundle=all-in-one" style="display:block;background:#0056d2;color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">Get All-in-One Access</a>'
+        +'<a data-pth-cta href="/signin?next=%2Fpayment%3Fbundle%3Dall-in-one" style="display:block;background:linear-gradient(90deg,#c8102e,#e63950);color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">Get All-in-One Access</a>'
         +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#0056d2!important;font-size:14px;font-weight:700;cursor:pointer;padding:6px 12px">Maybe later</button></div>';
         var close=function(){stamp();w.remove();document.removeEventListener('keydown',onKey);};
         var onKey=function(e){if(e.key==='Escape')close();};
         w.addEventListener('click',function(e){if(e.target===w)close();});
         w.querySelectorAll('[data-pth-close]').forEach(function(b){b.addEventListener('click',close);});
-        var cta=w.querySelector('[data-pth-cta]');if(cta)cta.addEventListener('click',stamp);
+        var cta=w.querySelector('[data-pth-cta]');if(cta)cta.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();stamp();w.remove();window.location.assign('/signin?next='+encodeURIComponent('/payment?bundle=all-in-one'));});
         document.addEventListener('keydown',onKey);document.body.appendChild(w);
       };
       if(!client){show();return;}
