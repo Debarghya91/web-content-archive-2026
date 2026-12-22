@@ -110,6 +110,8 @@ function activeKeys(){
   if(file === 'ba-studio.html') return {drawer:'baStudio', tab:''};
   if(file === 'signin.html') return {drawer:'profile', tab:''};
   if(file === 'pricing.html') return {drawer:'pricing', tab:''};
+  if(file === 'free-lessons.html') return {drawer:'freeLessons', tab:''};
+  if(file === 'reference.html' || path.indexOf('/reference/') !== -1) return {drawer:'reference', tab:''};
   if(file === 'payment.html' || file === 'my-purchases.html') return {drawer:'myPurchases', tab:''};
   if(file === 'career-vault.html' || file === 'career-vault') return {drawer:'careerVault', tab:''};
   if(file === 'support.html' || file === 'contact.html') return {drawer:'helpAndSupport', tab:''};
@@ -328,7 +330,7 @@ function initLearnerCorner(){
 function init(){
   drawer = $('#pfDrawer');
   scrim = $('#pfDrawerScrim');
-  var names={helpAndSupport:'Help & Support',learn:'Courses & Free Lessons',practice:'Tests & Practice',communityChallenge:'Community',profile:'Profile & Settings'};
+  var names={helpAndSupport:'Help & Support',learn:'Courses',freeLessons:'Free Lessons',practice:'Practice',reference:'Resources',communityChallenge:'Community',profile:'Profile & Settings'};
   Object.keys(names).forEach(function(k){var el=document.querySelector('[data-drawer="'+k+'"]');if(el){var t=el.querySelector('.pf-drawer-title')||el;if(t===el){}else t.textContent=names[k];}});
   /* Interview Prep row replaced by Career Vault with a NEW sign
      (13 Dec 2026), including on any stale cached page markup. */

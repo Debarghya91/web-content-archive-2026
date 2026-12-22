@@ -174,49 +174,38 @@ def main():
         fails.append("assets/bundles.js: owned cache read outside paOwnedCache() signed-in check")
     if "Hide side panel while playing" in bundles:
         fails.append("assets/bundles.js: hide-side-panel option returned")
-    # Pricing visibility lock (owner rule 16 Dec 2026): nothing
-    # invisible in homepage pricing panels; one main Buy per panel
-    # at the bottom; individual smaller-course Buy buttons stay.
+    # Pricing placement lock (owner rule 23 Dec 2026): pricing
+    # graphics, animation, cards and comparison table live only on
+    # the separate Pricing page. Home and Courses link to Pricing;
+    # they must not carry the pricing reel or price-drop animation.
     home = open(os.path.join(ROOT, "index.html"), errors="ignore").read()
-    for needle in ("PRICING COURSERA STANDARD + VISIBILITY LOCK",
-                   "#pth-home2 .pth-grid>.pth-card{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;height:auto!important",
-                   "background:#ffffff!important;border:1px solid #d9dee3!important",
-                   "background:#0056d2!important;color:#ffffff!important",
-                   ".pth-included-panels{clear:both!important;margin:18px 0 24px!important;position:relative!important;z-index:0!important}",
-                   ".pth-included-panel{box-sizing:border-box!important;clear:both!important;margin-top:0!important;scroll-margin-top:96px!important;background:#ffffff!important;color:#1f1f1f!important",
-                   ".pth-included-panel .pf-small-buy a{background:#ffffff!important;color:#0056d2!important;border:1px solid #0056d2!important",
-                   "html.pa-buyer .pth-details-toggle,html.pa-buyer .pth-included-panels{display:none!important}",
-                   "html.pf-dark #pth-home2 .pth-grid>.pth-card,html.pf-dark .pth-included-panel{background:#1c2733!important"):
-        if needle not in home:
-            fails.append(f"index.html: pricing visibility lock missing: {needle[:80]}")
-    _pb = home[home.index("PRICING COURSERA STANDARD"):home.index("</style>", home.index("PRICING COURSERA STANDARD"))]
-    for _neon in ("#f5c542", "#22d3ee", "#ffe08a", "#ffd970", "#fca5a5", "height:100%"):
-        if _neon in _pb:
-            fails.append(f"index.html: neon/overlap pricing style returned: {_neon}")
-    for label in ("Buy Career Vault", "Buy All-in-One"):
-        if home.count(label) != 1:
-            fails.append(f"index.html: exactly one main {label} required, found {home.count(label)}")
-    if home.count(">Buy</a>") != 10:
-        fails.append(f"index.html: 10 smaller-course Buy buttons required, found {home.count('>Buy</a>')}")
-    # Certificate highlight lock (16 Dec 2026): certificates must
-    # stay prominent in Integrated/All-in-One cards and panels
-    # and in the course/test area, readable light and dark.
-    for needle in ("CERTIFICATE HIGHLIGHT LOCK",
-                   ".pf-cert-strip{display:flex!important",
-                   "background:#e8f1fc!important;border:1px solid #b9d2f2!important;border-left:4px solid #0056d2!important",
-                   "html.pf-dark .pf-cert-strip{background:#243a52!important",
-                   "Verifiable certificate included",
-                   "3 Certification Assessments",
-                   "30 questions",
-                   "60 minutes",
-                   "pass 24",
-                   "Certificates are included with this access",
-                   "No separate certificate charge",
-                   "Earn a verifiable certificate, included with Integrated and All-in-One"):
-        if needle not in home:
-            fails.append(f"index.html: certificate highlight lock missing: {needle[:80]}")
-    if home.count('class="pf-cert-strip"') != 4:
-        fails.append(f"index.html: 4 certificate strips required, found {home.count(chr(34)+'pf-cert-strip'+chr(34))}")
+    courses = open(os.path.join(ROOT, "courses.html"), errors="ignore").read()
+    pricing = open(os.path.join(ROOT, "pricing.html"), errors="ignore").read()
+    for _name, _page in (("index.html", home), ("courses.html", courses)):
+        for _bad in ("pricing-reel", "pf-pricing-reel", "Replay the price",
+                     "Which one should you buy", "Compare every feature"):
+            if _bad in _page:
+                fails.append(f"{_name}: pricing graphic/animation returned: {_bad}")
+    if 'href="pricing">View Pricing</a>' not in home:
+        fails.append("index.html: View Pricing link missing")
+    if 'href="pricing">View Pricing for course access</a>' not in courses:
+        fails.append("courses.html: View Pricing link missing")
+    for _needle in ("pf-pricing-reel", "pf-pricing-card", "Compare every feature",
+                    "Replay the price", "pricing-reel.css", "pricing-reel.js",
+                    "Certificates of Completion", "30 questions", "score 24"):
+        if _needle not in pricing:
+            fails.append(f"pricing.html: pricing/certificate lock missing: {_needle}")
+    # Nav placement lock (owner rule 23 Dec 2026): side panel order
+    # Home, Pricing, Courses, Free Lessons; Resources after Practice.
+    for _needle in ('data-drawer="home"', 'data-drawer="pricing"',
+                    'data-drawer="learn"', 'data-drawer="freeLessons"',
+                    'data-drawer="practice"', 'data-drawer="reference"'):
+        if _needle not in home:
+            fails.append(f"index.html: drawer lock missing: {_needle}")
+    _order = [home.index(f'data-drawer="{k}"') for k in
+              ("home", "pricing", "learn", "freeLessons", "practice", "reference")]
+    if _order != sorted(_order):
+        fails.append("index.html: drawer order must be Home, Pricing, Courses, Free Lessons, Practice, Resources")
     # Learner corner contrast lock (16 Dec 2026): Resume/Path/
     # Progress labels dark navy on light box, never white-on-light.
     drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
