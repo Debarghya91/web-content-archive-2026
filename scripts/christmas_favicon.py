@@ -5,10 +5,10 @@ from pathlib import Path
 from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
-VER = "20261223wreath3"
+VER = "20261223wreath4"
 SOURCE = ROOT / "assets" / "pth-logo-christmas-1024.png"
 LINKS = (
-    f'<link rel="icon" href="/favicon.ico?v={VER}" sizes="any">'
+    f'<link rel="icon" href="/assets/favicon-christmas.ico?v={VER}" sizes="any">'
     f'<link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-christmas-512.png?v={VER}">'
     f'<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-christmas.png?v={VER}">'
 )
@@ -44,7 +44,7 @@ def main() -> None:
         ROOT / "assets" / "apple-touch-icon-christmas.png", optimize=True
     )
     logo.save(
-        ROOT / "favicon.ico",
+        ROOT / "assets" / "favicon-christmas.ico",
         format="ICO",
         sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
     )
