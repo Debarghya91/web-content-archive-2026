@@ -145,6 +145,36 @@ function markActive(){
    time so the row lands on my-purchases.html from every depth until the
    next full rebuild reaches all pages. Idempotent: pages whose markup
    already carries the right relative link get the same value back. */
+/* Pricing row lock (23 Dec 2026): Pricing is always immediately after
+   Home and before Courses in the side panel, signed in or out, desktop
+   or mobile. Runtime enforcement also repairs stale cached page markup
+   that predates the baked-in Pricing row. */
+function ensurePricingRow(){
+  if(!drawer) return;
+  var home = drawer.querySelector('a[data-drawer="home"]');
+  if(!home || !home.parentNode) return;
+  var row = drawer.querySelector('a[data-drawer="pricing"]');
+  var path = '';
+  try{ path = window.location.pathname || ''; }catch(e){ path = ''; }
+  var parts = path.split('/').filter(function(p){ return p !== ''; });
+  if(parts.length && parts[parts.length - 1].indexOf('.') !== -1) parts.pop();
+  var href = '';
+  for(var i = 0; i < parts.length; i++) href += '../';
+  href += 'pricing';
+  if(!row){
+    row = document.createElement('a');
+    row.className = 'pf-drawer-row';
+    row.setAttribute('data-drawer','pricing');
+    row.innerHTML = '<span class="pf-drawer-icon"><svg class="pf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.59 13.41 11 3H4v7l9.59 9.59a2 2 0 0 0 2.82 0l4.18-4.18a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><span class="pf-drawer-row-text"><span class="pf-drawer-title">Pricing</span><span class="pf-drawer-sub">Course prices and access</span></span><span class="pf-drawer-chev"><svg class="pf-ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></span>';
+  }
+  row.setAttribute('href', href);
+  row.removeAttribute('hidden');
+  row.style.display = '';
+  row.style.visibility = 'visible';
+  row.style.opacity = '1';
+  if(home.nextSibling !== row) home.parentNode.insertBefore(row, home.nextSibling);
+}
+
 function repointPurchasesRow(){
   var row = null;
   try{ row = document.querySelector('a[data-drawer="myPurchases"]'); }catch(e){ row = null; }
@@ -343,6 +373,7 @@ function init(){
     var cvSub=cvRow.querySelector('.pf-drawer-sub');
     if(cvSub) cvSub.textContent='Company interview guides and questions';
   }
+  ensurePricingRow();
   markActive();
   repointPurchasesRow();
   initLearnerCorner();
