@@ -1734,11 +1734,11 @@ document.addEventListener('DOMContentLoaded',function(){try{
    once every 3 days per user per browser; dismissing (X, Later,
    backdrop, Escape) or clicking the CTA restarts the 3-day timer.
    Never on lesson pages, checkout/payment, sign-in or Career Vault.
-   Never for All-in-One owners. Career Vault owners get the Rs 2,500 / $30 upgrade.
-   Full-price Integrated buyers (₹2,999 / $35.99 recorded) get the
-   ₹800 / $10 upgrade; other Integrated buyers get Career Vault
-   ₹1,299 / $15.99; registered non-buyers get All-in-One
-   ₹3,799 / $45.99. Fail-closed on price: no recorded full amount,
+   Never for All-in-One owners. Career Vault owners get the Rs 1,900 / $30 upgrade.
+   Full-price Integrated buyers (₹2,899, or previous full price
+   ₹2,999, / $35.99 recorded) get the ₹800 / $10 upgrade; other
+   Integrated buyers get Career Vault ₹1,799 / $15.99; registered
+   non-buyers get All-in-One ₹3,699 / $45.99. Fail-closed on price: no recorded full amount,
    no ₹800 offer. */
 document.addEventListener('DOMContentLoaded',function(){
   var path=location.pathname||'';
@@ -1764,7 +1764,7 @@ document.addEventListener('DOMContentLoaded',function(){
         var cur=String(r.currency||'').toUpperCase();
         var minor=Number(r.amount_minor);
         var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
-        return ((minor===379900||minor===359900)&&(!cur||cur==='INR'))||(minor===4599&&cur==='USD')||((amt===3799||amt===3599)&&(!cur||cur==='INR'))||(amt===45.99&&cur==='USD');
+        return ((minor===369900||minor===379900||minor===359900)&&(!cur||cur==='INR'))||(minor===4599&&cur==='USD')||((amt===3699||amt===3799||amt===3599)&&(!cur||cur==='INR'))||(amt===45.99&&cur==='USD');
       });
       var cachedAllInOne=false;
       try{var oc=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');cachedAllInOne=!!(oc&&(oc.isAdmin||(oc.owned&&(oc.owned['all-in-one']||oc.owned['all-in-one-upgrade']||oc.owned['career-vault']))));}catch(e){}
@@ -1775,9 +1775,9 @@ document.addEventListener('DOMContentLoaded',function(){
         if(!/integrated/.test(rowId(r))) return false;
         var cur=String(r.currency||'').toUpperCase();
         var minor=Number(r.amount_minor);
-        if(minor>0) return (minor===299900&&(!cur||cur==='INR'))||(minor===3599&&cur==='USD');
+        if(minor>0) return ((minor===289900||minor===299900)&&(!cur||cur==='INR'))||(minor===3599&&cur==='USD');
         var amt=Number(r.amount_paid!=null?r.amount_paid:(r.amount!=null?r.amount:(r.price_paid!=null?r.price_paid:r.price)));
-        return (amt===2999&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
+        return ((amt===2899||amt===2999)&&(!cur||cur==='INR'))||(amt===35.99&&cur==='USD');
       });
       var el=document.getElementById('pth-upgrade');
       var upgradeOk=!alreadyVault&&fullPrice;
@@ -1797,10 +1797,10 @@ document.addEventListener('DOMContentLoaded',function(){
       var money=function(inr,usd){ return cur==='USD'?('$'+usd):('\u20B9'+inr); };
       var cert=' Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.';
       var offer;
-      if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,299','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
-      else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,299','15.99'),was:money('1,999','24.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
-      else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('2,500','30.00'),was:money('3,799','45.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-from-vault'};
-      else offer={badge:'CERTIFICATE INCLUDED',title:'Get All-in-One Access',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,799','45.99'),was:money('6,798','82.99'),note:'One payment \u00B7 1 year access',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
+      if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,799','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
+      else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,799','15.99'),was:money('1,999','24.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
+      else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('1,900','30.00'),was:money('3,699','45.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-from-vault'};
+      else offer={badge:'CERTIFICATE INCLUDED',title:'Get All-in-One Access',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,699','45.99'),was:money('6,998','82.98'),note:'One payment \u00B7 1 year access',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
       setTimeout(function(){
         try{
           if(document.getElementById('pth-aio-popup')) return;
@@ -1897,7 +1897,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
       var show=function(){
         if(document.getElementById('pth-aio-popup')||document.querySelector('[role="dialog"]:not([hidden])'))return;
         var cur='INR';try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';cur=(tz==='Asia/Kolkata'||tz==='Asia/Calcutta'||/-IN\b/i.test(navigator.language||''))?'INR':'USD';}catch(e){}
-        var price=cur==='USD'?'$45.99':'\u20B93,799',was=cur==='USD'?'$82.99':'\u20B96,798';
+        var price=cur==='USD'?'$45.99':'\u20B93,699',was=cur==='USD'?'$82.98':'\u20B96,998';
         var stamp=function(){try{localStorage.setItem(key,String(Date.now()));}catch(e){}};
         stamp();
         var w=document.createElement('div');w.id='pth-aio-popup';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Get All-in-One Access');
