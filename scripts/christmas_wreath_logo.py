@@ -3,7 +3,8 @@
 import math, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-VER = "20261223wreath1"
+VER = "20261223wreath2"
+CSS_VER = "20261223logo2"
 ASSET = ROOT / "assets" / "pth-logo-christmas.svg"
 INDEX = ROOT / "index.html"
 
@@ -41,24 +42,48 @@ def build_svg() -> str:
             'aria-label="Payments Training Hub Christmas logo">' + "".join(leaves) + badge
             + "".join(berries) + "".join(lights) + bow + "</svg>\n")
 
+CSS_BLOCK = f"""
+/* Christmas logo enlarged + visible sitewide 23 Dec 2026 */
+#pfDrawer .pf-drawer-brand::before{{width:72px!important;height:72px!important;border-radius:0!important;background-image:url("pth-logo-christmas.svg?v={VER}")!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}}
+body:not(.pf-home) .pf-topbar-app .pf-topbar-word{{display:flex!important;align-items:center!important;gap:10px!important}}
+body:not(.pf-home) .pf-topbar-app .pf-topbar-word::before{{content:"";flex:0 0 auto;width:52px;height:52px;background:url("pth-logo-christmas.svg?v={VER}") center/contain no-repeat}}
+.pth-logo svg{{width:72px;height:72px}}
+"""
+
 def main():
     ASSET.write_text(build_svg())
     html = INDEX.read_text()
-    img = f'<img src="assets/pth-logo-christmas.svg?v={VER}" alt="" width="44" height="44">'
-    # Replace inline badge SVG inside every homepage header logo mark (drawer/topbar/topnav).
+    img = f'<img src="assets/pth-logo-christmas.svg?v={VER}" alt="" width="64" height="64">'
     pat = re.compile(r'(<span class="pf-home-logo-mark" aria-hidden="true">)(?:<svg.*?</svg>|<img[^>]*>)(</span>)', re.S)
     html2, n = pat.subn(r"\g<1>" + img + r"\g<2>", html)
-    # CSS: size the img like the svg it replaced.
     html2 = html2.replace("body.pf-home .pf-home-logo-mark svg{display:block;width:100%;height:100%}",
                           "body.pf-home .pf-home-logo-mark svg,body.pf-home .pf-home-logo-mark img{display:block;width:100%;height:100%}")
-    for a,b in [("width:36px;height:36px","width:42px;height:42px"),
-                (".pf-topnav-word .pf-home-logo-mark{width:42px;height:42px}",".pf-topnav-word .pf-home-logo-mark{width:48px;height:48px}"),
-                ("#pfDrawer .pf-home-logo-mark{width:44px;height:44px}","#pfDrawer .pf-home-logo-mark{width:50px;height:50px}"),
-                (".pf-topbar-word .pf-home-logo-mark{width:34px;height:34px}",".pf-topbar-word .pf-home-logo-mark{width:38px;height:38px}")]:
-        html2=html2.replace(a,b)
+    # Enlarged homepage marks: base 56, topnav 64, drawer 72, topbar 52.
+    for sel, px in [(r"(body\.pf-home \.pf-home-logo-mark\{[^}]*?width:)\d+px(;height:)\d+px", 56),
+                    (r"(\.pf-topnav-word \.pf-home-logo-mark\{width:)\d+px(;height:)\d+px", 64),
+                    (r"(#pfDrawer \.pf-home-logo-mark\{width:)\d+px(;height:)\d+px", 72),
+                    (r"(\.pf-topbar-word \.pf-home-logo-mark\{width:)\d+px(;height:)\d+px", 52)]:
+        html2 = re.sub(sel, rf"\g<1>{px}px\g<2>{px}px", html2)
     if html2 != html:
         INDEX.write_text(html2)
-    print(f"asset={ASSET.name} header_marks={n} changed={html2 != html}")
+    # Sitewide: pf-theme.css logo block + uniform cache bump + Christmas favicon.
+    theme = ROOT / "assets" / "pf-theme.css"
+    css = theme.read_text()
+    css2 = css.replace(CSS_BLOCK.strip() + "\n", "").replace(CSS_BLOCK, "")
+    # Insert before the guard-locked tail block (nothing may follow it).
+    anchor = "html body .player .studio-canvas,html body .pf-free-player .studio-canvas{aspect-ratio:16/9!important"
+    i = css2.rfind(anchor)
+    css2 = css2[:i] + CSS_BLOCK.strip() + "\n" + css2[i:] if i >= 0 else css2.rstrip() + "\n" + CSS_BLOCK
+    if css2 != css:
+        theme.write_text(css2)
+    changed = 0
+    for f in ROOT.rglob("*.html"):
+        t = f.read_text(errors="ignore")
+        t2 = re.sub(r"pf-theme\.css\?v=[A-Za-z0-9_-]+", f"pf-theme.css?v={CSS_VER}", t)
+        t2 = re.sub(r"((?:\.\./)*assets/)pth-logo\.svg\?v=[A-Za-z0-9_-]+", rf"\g<1>pth-logo-christmas.svg?v={VER}", t2)
+        if t2 != t:
+            f.write_text(t2); changed += 1
+    print(f"asset={ASSET.name} header_marks={n} homepage_changed={html2 != html} css_changed={css2 != css} pages_cache_bumped={changed}")
 
 if __name__ == "__main__":
     main()
