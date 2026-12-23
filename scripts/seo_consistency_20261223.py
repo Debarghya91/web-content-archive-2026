@@ -77,7 +77,7 @@ PER_FILE = {
          "(with Career Vault at ₹1,799)."),
     ],
     "pricing.html": [
-        ("Save ₹3,299 $82.98", "Save ₹3,299 vs regular price $82.98"),
+        ("Save ₹3,299</span>", "Save ₹3,299 vs regular price</span>"),
         ("vs regular price vs regular price", "vs regular price"),
     ],
 }
