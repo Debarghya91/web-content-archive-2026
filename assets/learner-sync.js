@@ -252,10 +252,10 @@
     var knownDone = {};
     Object.keys(done).forEach(function (id) { if (lessonById[id]) knownDone[id] = true; });
     var chapterById = {};
-    (data.chapters || []).forEach(function (c) { chapterById[c.id] = c; });
+    (data.modules || data.chapters || []).forEach(function (c) { chapterById[c.id] = c; });
     var lessonsTotal = data.totals.lessons;
     var lessonsDoneCount = Object.keys(knownDone).length;
-    var chapterRows = (data.chapters || []).map(function (c) {
+    var chapterRows = (data.modules || data.chapters || []).map(function (c) {
       var n = 0;
       (data.lessonOrder || []).forEach(function (l) { if (l.ch === c.id && knownDone[l.id]) n++; });
       return { id: c.id, title: c.title, done: n, total: c.lessons,
@@ -264,7 +264,7 @@
     var chapterDoneCount = chapterRows.filter(function (c) { return c.complete; }).length;
     var courseRows = (data.courses || []).map(function (course) {
       var total = 0, n = 0;
-      (course.chapters || []).forEach(function (cid) {
+      (course.modules || course.chapters || []).forEach(function (cid) {
         var ch = chapterById[cid];
         if (!ch) return;
         total += ch.lessons;
@@ -308,7 +308,7 @@
       if (course.done > 0 && !course.complete) {
         var next = null;
         (data.lessonOrder || []).some(function (l) {
-          if ((course.chapters || []).indexOf(l.ch) !== -1 && !knownDone[l.id]) {
+          if ((course.modules || course.chapters || []).indexOf(l.ch) !== -1 && !knownDone[l.id]) {
             next = { id: l.id, heading: l.heading, url: l.url, chapterTitle: course.title };
             return true;
           }

@@ -196,7 +196,7 @@
     });
 
     var chapterById = {};
-    (data.chapters || []).forEach(function (c) { chapterById[c.id] = c; });
+    (data.modules || data.chapters || []).forEach(function (c) { chapterById[c.id] = c; });
     var lessonById = {};
     (data.lessonOrder || []).forEach(function (l) { lessonById[l.id] = l; });
     var testById = {};
@@ -210,7 +210,7 @@
     var lessonsDoneCount = Object.keys(knownDone).length;
 
     var chapterDoneCount = 0;
-    var chapterRows = (data.chapters || []).map(function (c) {
+    var chapterRows = (data.modules || data.chapters || []).map(function (c) {
       var n = 0;
       (data.lessonOrder || []).forEach(function (l) {
         if (l.ch === c.id && knownDone[l.id]) n++;
