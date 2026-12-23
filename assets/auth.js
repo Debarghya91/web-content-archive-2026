@@ -1857,7 +1857,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
     +'<button type="button" data-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#ffffff;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
     +'<div style="display:inline-block;color:#0056d2;background:#e8f1fc;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">FREE TO START</div>'
     +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#ffffff!important">Watch the free video lessons</h2>'
-    +'<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#e2e8f0!important">Start with free lessons on SWIFT, ISO 20022, clearing and investigations. Free sign-in unlocks the full free set.</p>'
+    +'<p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#e2e8f0!important">Start with free lessons on SWIFT, ISO 20022, clearing and investigations. The first 4 lessons are open now; free sign-in unlocks the remaining 4.</p>'
     +'<a href="/free-lessons" style="display:block;background:linear-gradient(90deg,#f5c542,#ffe08a);color:#0b1b35;font-weight:900;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:14px">Watch free lessons</a>'
     +'<button type="button" data-close style="margin-top:12px;background:transparent;border:0;color:#cbd5e1!important;font-size:14px;font-weight:600;cursor:pointer;padding:6px 12px">Later</button></div>';
     var close=function(){w.remove();document.removeEventListener('keydown',onKey)};
