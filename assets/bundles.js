@@ -1862,7 +1862,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
   panel.appendChild(h);
   var p1 = document.createElement('p');
   if(part){
-    p1.textContent = 'This lesson is part of ' + part.name + '. Buying the course unlocks all ' + part.lessons + ' lessons in ' + part.chapters + ' modules, with full text and audio narration, for 1 year.';
+    p1.textContent = 'This lesson is part of ' + part.name + '. Buying the course unlocks all ' + part.lessons + ' lessons in ' + (part.modules||part.chapters) + ' modules, with full text and audio narration, for 1 year.';
   } else {
     p1.textContent = 'This lesson is part of a course. Buying the course unlocks the full lesson, with full text and audio narration, for 1 year.';
   }
@@ -1881,7 +1881,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     panel.appendChild(price);
   }
   var p2 = document.createElement('p');
-  p2.appendChild(document.createTextNode('Want the whole library? ' + integ.name + ' unlocks all ' + integ.chapters + ' modules and ' + integ.lessons + ' lessons' + (isBuyer ? '. ' : ' for ')));
+  p2.appendChild(document.createTextNode('Want the whole library? ' + integ.name + ' unlocks all ' + (integ.modules||integ.chapters) + ' modules and ' + integ.lessons + ' lessons' + (isBuyer ? '. ' : ' for ')));
   if(!isBuyer){
     var struck2 = document.createElement('s');
     struck2.textContent = '₹' + Number(integ.list).toLocaleString('en-IN');

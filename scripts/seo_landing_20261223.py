@@ -2,7 +2,7 @@ import re, json, pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
 # 1 fix undefined
 b=R/'assets/bundles.js'; s=b.read_text()
-s=s.replace("part.chapters + ' modules'","(part.modules||part.chapters) + ' modules'").replace("integ.chapters + ' modules'","(integ.modules||integ.chapters) + ' modules'")
+s=s.replace("part.chapters + ' modules","(part.modules||part.chapters) + ' modules'").replace("integ.chapters + ' modules","(integ.modules||integ.chapters) + ' modules'")
 b.write_text(s)
 # cache bust
 n=0
