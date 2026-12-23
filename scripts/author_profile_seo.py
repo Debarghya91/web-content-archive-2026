@@ -58,8 +58,11 @@ for name in PAGES:
     s = re.sub(r'<script type="application/ld\+json" data-pf-author-schema>.*?</script>', '', s, flags=re.S)
     s = re.sub(r'<h2 class="pf-section-header">About the author</h2>\s*<div class="pf-card"><p>This [^<]*?is written by.*?</div>', '', s, flags=re.S)
     s = re.sub(r'<div class="lesson-box"><h2>About the author</h2>.*?</div>', '', s, flags=re.S)
-    # insert block before </main> (fallback footer)
-    if '</main>' in s: s = s.replace('</main>', BLOCK+'</main>',1)
+    # insert block before </main> (fallback footer); founder page carries the
+    # full profile itself, so no duplicate card there (23 Dec 2026)
+    if name == 'founder.html':
+        pass
+    elif '</main>' in s: s = s.replace('</main>', BLOCK+'</main>',1)
     elif '<footer' in s: s = s.replace('<footer', BLOCK+'<footer',1)
     # schema before </head>
     if '</head>' in s: s = s.replace('</head>', SCRIPT+'</head>',1)
