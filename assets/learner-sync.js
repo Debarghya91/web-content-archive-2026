@@ -451,6 +451,64 @@
       });
     }).catch(function () { renderSignInPrompt(container); });
   }
+  /* Homepage: signed-in learners who have started learning see the
+     dashboard's Progress by course table immediately after the
+     Christmas offer. Signed-out and signed-in non-started learners
+     keep the existing first-session panel unchanged. */
+  function hasLocalStarted() {
+    var course = readLocal("payments-academy-progress-v1") || {};
+    if (Object.keys(course.lessons || {}).some(function (id) { return course.lessons[id]; })) return true;
+    var free = readLocal("pth-free-progress-v1") || {};
+    return ["started", "completed"].some(function (kind) {
+      return Object.keys(free[kind] || {}).some(function (id) { return free[kind][id]; });
+    });
+  }
+  function expandHomepageData(data) {
+    data.modules = (data.modules || []).map(function (m) {
+      return Array.isArray(m) ? { id: m[0], title: m[0], lessons: m[1], url: "" } : m;
+    });
+    data.lessonOrder = (data.lessonOrder || []).map(function (l) {
+      return Array.isArray(l) ? { id: l[0], ch: l[1], heading: l[0], url: "" } : l;
+    });
+    return data;
+  }
+  function renderHomepageProgress(container, merged) {
+    var h = '<section class="pth-home-course-progress" aria-label="Progress by course">' +
+      '<h2>Progress by course</h2><div class="pth-home-course-progress-scroll">' +
+      '<table><thead><tr><th>Course</th><th>Lessons</th><th>Progress</th></tr></thead><tbody>';
+    merged.courseRows.forEach(function (c) {
+      h += '<tr><td><a href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
+        (c.complete ? ' <span class="pth-home-course-complete">Complete</span>' : '') +
+        '</td><td>' + c.done + ' / ' + c.total + '</td><td>' + bar(c.done, c.total) + '</td></tr>';
+    });
+    h += '</tbody></table></div></section>';
+    container.innerHTML = h;
+    container.hidden = false;
+    try { document.documentElement.classList.add("pth-home-started"); } catch (e) {}
+  }
+  function initHomepageProgress(containerId, dataUrl) {
+    var container = document.getElementById(containerId);
+    if (!container) return;
+    function leaveUnchanged() {
+      container.hidden = true;
+      container.innerHTML = "";
+      try { document.documentElement.classList.remove("pth-home-started"); } catch (e) {}
+    }
+    getUser().then(function (user) {
+      if (!user) { leaveUnchanged(); return; }
+      return fetchCloud(user).then(function (cloud) {
+        var cloudStarted = !!(cloud && ((cloud.lessons || []).length || (cloud.results || []).length));
+        if (!cloudStarted && !hasLocalStarted()) { leaveUnchanged(); return; }
+        return fetch(dataUrl, { credentials: "same-origin" }).then(function (res) {
+          if (!res.ok) throw new Error("progress data unavailable");
+          return res.json();
+        }).then(function (data) {
+          var merged = mergeProgress(cloud || { lessons: [], results: [], certificates: [] }, expandHomepageData(data));
+          renderHomepageProgress(container, merged);
+        });
+      });
+    }).catch(leaveUnchanged);
+  }
   function syncNow() {
     var container = document.getElementById("pa-cloud-dashboard");
     if (!container) return;
@@ -462,6 +520,7 @@
 
   root.PALearnerSync = {
     initDashboard: initDashboard,
+    initHomepageProgress: initHomepageProgress,
     syncNow: syncNow,
     recordLesson: recordLesson,
     recordResult: recordResult,
