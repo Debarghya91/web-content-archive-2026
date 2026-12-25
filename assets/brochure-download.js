@@ -35,12 +35,22 @@
     button.textContent = "Preparing brochure...";
     setStatus(button, "");
     try {
-      var response = await fetch("/api/brochure", {
-        headers: { Authorization: "Bearer " + token, Accept: "application/pdf" },
-        cache: "no-store",
-      });
+      var controller = new AbortController();
+      var timer = window.setTimeout(function () { controller.abort(); }, 20000);
+      var response;
+      try {
+        response = await fetch("/api/brochure", {
+          headers: { Authorization: "Bearer " + token, Accept: "application/pdf" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+      } finally { window.clearTimeout(timer); }
       if (response.status === 401) {
         window.location.assign(signInUrl());
+        return;
+      }
+      if (response.status === 429) {
+        setStatus(button, "Too many download attempts just now. Please wait a minute and try again.");
         return;
       }
       if (response.status === 403) {

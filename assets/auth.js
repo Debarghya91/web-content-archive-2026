@@ -1661,6 +1661,7 @@ document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
     var name=(session.user.user_metadata&&(session.user.user_metadata.full_name||session.user.user_metadata.name))||'';
+    name=String(name).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});
     if(!name){ var e=session.user.email||''; name=e.split('@')[0].replace(/[._+].*$/,''); name=name?name.charAt(0).toUpperCase()+name.slice(1):'there'; }
     var owned=document.getElementById('pa-owned-banner');
     if(owned){ owned.innerHTML='Welcome back, '+name+'. Your Integrated Course is ready. <a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>'; return; }
