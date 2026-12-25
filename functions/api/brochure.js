@@ -1,4 +1,4 @@
-import { BROCHURE_PDF_BASE64 } from "../_brochure-data.js";
+import { BROCHURE_PDF_CIPHERTEXT_BASE64, BROCHURE_PDF_IV_BASE64 } from "../_brochure-data.js";
 
 const DEFAULT_SUPABASE_URL = "https://eofsotgclhwsdwvbbtib.supabase.co";
 const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU";
@@ -14,11 +14,28 @@ function json(status, code, message) {
   });
 }
 
-function pdfBytes() {
-  const binary = atob(BROCHURE_PDF_BASE64);
+function base64Bytes(value) {
+  const binary = atob(value);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return bytes;
+}
+
+async function pdfBytes(env) {
+  if (!env.BROCHURE_DECRYPTION_KEY) throw new Error("brochure key unavailable");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    base64Bytes(env.BROCHURE_DECRYPTION_KEY),
+    { name: "AES-GCM" },
+    false,
+    ["decrypt"],
+  );
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: base64Bytes(BROCHURE_PDF_IV_BASE64) },
+    key,
+    base64Bytes(BROCHURE_PDF_CIPHERTEXT_BASE64),
+  );
+  return new Uint8Array(plaintext);
 }
 
 export async function onRequestGet(context) {
@@ -58,7 +75,13 @@ export async function onRequestGet(context) {
     return json(403, "email_verification_required", "Verify your email address before downloading the brochure.");
   }
 
-  return new Response(pdfBytes(), {
+  let brochure;
+  try {
+    brochure = await pdfBytes(context.env);
+  } catch {
+    return json(503, "brochure_unavailable", "The brochure could not be prepared. Please try again.");
+  }
+  return new Response(brochure, {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
