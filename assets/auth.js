@@ -1956,16 +1956,28 @@ document.addEventListener('DOMContentLoaded',function(){try{
       note.id='pth-media-upgrade-note';
       note.setAttribute('role','status');
       note.setAttribute('aria-label','Video and audio upgrade update');
-      note.style.cssText='box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;width:min(1120px,calc(100% - 32px));margin:14px auto;padding:13px 16px;background:#0b1b35;color:#ffffff;border:1px solid #c9a326;border-radius:12px;box-shadow:0 8px 24px rgba(11,27,53,.16);font-family:Inter,system-ui,sans-serif';
+      note.style.cssText='box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;width:'+(isLesson?'100%':'min(1120px,calc(100% - 32px))')+';margin:'+(isLesson?'10px 0 14px':'14px auto')+';padding:13px 16px;background:#0b1b35;color:#ffffff;border:1px solid #c9a326;border-radius:12px;box-shadow:0 8px 24px rgba(11,27,53,.16);font-family:Inter,system-ui,sans-serif';
       note.innerHTML='<div style="min-width:0"><strong style="display:block;color:#f6d365;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 3px">Upgrade in progress</strong><span style="display:block;color:#ffffff;font-size:14.5px;line-height:1.5">We are building newer versions of our videos and audios for you. The upgrade is expected by <strong style="color:#ffffff">1 January 2027</strong>. Your current lessons remain available meanwhile.</span></div><button type="button" aria-label="Close upgrade note" style="flex:0 0 auto;background:transparent;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#ffffff;width:30px;height:30px;font-size:19px;line-height:1;cursor:pointer">&times;</button>';
       note.querySelector('button').addEventListener('click',function(){
         try{localStorage.setItem(state.key,'1');}catch(e){}
         note.remove();
       });
-      var main=document.querySelector('main');
-      if(main&&main.firstChild)main.insertBefore(note,main.firstChild);
-      else if(main)main.appendChild(note);
-      else document.body.insertBefore(note,document.body.firstChild);
+      var placed=false;
+      if(isLesson){
+        var headings=document.querySelectorAll('.learn-card h2,h2');
+        for(var i=0;i<headings.length;i++){
+          if(/what you will learn/i.test(headings[i].textContent||'')){
+            headings[i].parentNode.insertBefore(note,headings[i].nextSibling);
+            placed=true;break;
+          }
+        }
+      }
+      if(!placed){
+        var main=document.querySelector('main');
+        if(main&&main.firstChild)main.insertBefore(note,main.firstChild);
+        else if(main)main.appendChild(note);
+        else document.body.insertBefore(note,document.body.firstChild);
+      }
     }).catch(function(){});
   });
 }catch(e){}});
