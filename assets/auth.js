@@ -1929,7 +1929,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
 document.addEventListener('DOMContentLoaded',function(){try{
   var path=(location.pathname||'/').replace(/\/+$/,'')||'/';
   var isHome=(path==='/'||path==='/index'||path==='/index.html');
-  var isLesson=/^\/lessons\/[^/]+$/.test(path);
+  var isLesson=/^\/lessons\/[^/]+$/.test(path)||path==='/watch'||path==='/watch.html';
   if(!isHome&&!isLesson)return;
   paAuthLoadClient(function(client){
     if(!client)return;
@@ -1962,21 +1962,38 @@ document.addEventListener('DOMContentLoaded',function(){try{
         try{localStorage.setItem(state.key,'1');}catch(e){}
         note.remove();
       });
-      var placed=false;
-      if(isLesson){
-        var headings=document.querySelectorAll('.learn-card h2,h2');
-        for(var i=0;i<headings.length;i++){
-          if(/what you will learn/i.test(headings[i].textContent||'')){
-            headings[i].parentNode.insertBefore(note,headings[i].nextSibling);
-            placed=true;break;
+      var place=function(){
+        if(document.getElementById('pth-media-upgrade-note'))return true;
+        if(isLesson){
+          var headings=document.querySelectorAll('.learn-card h2,.pth-side-sec h2,.pth-sidebar h2,h2,h3');
+          for(var i=0;i<headings.length;i++){
+            if(/what you will learn/i.test(headings[i].textContent||'')){
+              headings[i].parentNode.insertBefore(note,headings[i].nextSibling);
+              return true;
+            }
           }
+          var side=document.querySelector('.pth-side-text,.pth-sidebar,.learn-card');
+          if(side){side.insertBefore(note,side.firstChild);return true;}
+          return false;
         }
-      }
-      if(!placed){
         var main=document.querySelector('main');
         if(main&&main.firstChild)main.insertBefore(note,main.firstChild);
         else if(main)main.appendChild(note);
         else document.body.insertBefore(note,document.body.firstChild);
+        return true;
+      };
+      if(!place()){
+        var tries=0,timer=setInterval(function(){
+          tries++;
+          if(place()||tries>=60){
+            clearInterval(timer);
+            if(!document.getElementById('pth-media-upgrade-note')){
+              var main=document.querySelector('main');
+              if(main)main.insertBefore(note,main.firstChild);
+              else document.body.insertBefore(note,document.body.firstChild);
+            }
+          }
+        },250);
       }
     }).catch(function(){});
   });
