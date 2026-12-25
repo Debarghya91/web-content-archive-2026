@@ -1923,3 +1923,49 @@ document.addEventListener('DOMContentLoaded',function(){try{
     });
   },7000);
 }catch(e){}});
+
+/* Paid-user media upgrade note (25 Dec 2026): homepage and lesson pages
+   only, active unexpired purchase or admin only, closeable per user. */
+document.addEventListener('DOMContentLoaded',function(){try{
+  var path=(location.pathname||'/').replace(/\/+$/,'')||'/';
+  var isHome=(path==='/'||path==='/index'||path==='/index.html');
+  var isLesson=/^\/lessons\/[^/]+$/.test(path);
+  if(!isHome&&!isLesson)return;
+  paAuthLoadClient(function(client){
+    if(!client)return;
+    client.auth.getSession().then(function(res){
+      var user=res.data&&res.data.session&&res.data.session.user;
+      if(!user)return null;
+      var key='pthMediaUpgradeNoteClosed20270101:'+user.id;
+      try{if(localStorage.getItem(key))return null;}catch(e){}
+      var isAdmin=!!(user.app_metadata&&user.app_metadata.is_admin);
+      if(isAdmin)return {user:user,key:key,paid:true};
+      return client.from('user_purchases').select('status,expires_at').eq('user_id',user.id).then(function(q){
+        if(!q||q.error||!q.data)return null;
+        var paid=q.data.some(function(r){
+          var st=String(r.status||'').toLowerCase();
+          if(/cancel|refund|revok|expired|failed/.test(st))return false;
+          if(r.expires_at&&Date.parse(r.expires_at)<=Date.now())return false;
+          return true;
+        });
+        return paid?{user:user,key:key,paid:true}:null;
+      });
+    }).then(function(state){
+      if(!state||!state.paid||document.getElementById('pth-media-upgrade-note'))return;
+      var note=document.createElement('section');
+      note.id='pth-media-upgrade-note';
+      note.setAttribute('role','status');
+      note.setAttribute('aria-label','Video and audio upgrade update');
+      note.style.cssText='box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;width:min(1120px,calc(100% - 32px));margin:14px auto;padding:13px 16px;background:#0b1b35;color:#ffffff;border:1px solid #c9a326;border-radius:12px;box-shadow:0 8px 24px rgba(11,27,53,.16);font-family:Inter,system-ui,sans-serif';
+      note.innerHTML='<div style="min-width:0"><strong style="display:block;color:#f6d365;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 3px">Upgrade in progress</strong><span style="display:block;color:#ffffff;font-size:14.5px;line-height:1.5">We are building newer versions of our videos and audios for you. The upgrade is expected by <strong style="color:#ffffff">1 January 2027</strong>. Your current lessons remain available meanwhile.</span></div><button type="button" aria-label="Close upgrade note" style="flex:0 0 auto;background:transparent;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#ffffff;width:30px;height:30px;font-size:19px;line-height:1;cursor:pointer">&times;</button>';
+      note.querySelector('button').addEventListener('click',function(){
+        try{localStorage.setItem(state.key,'1');}catch(e){}
+        note.remove();
+      });
+      var main=document.querySelector('main');
+      if(main&&main.firstChild)main.insertBefore(note,main.firstChild);
+      else if(main)main.appendChild(note);
+      else document.body.insertBefore(note,document.body.firstChild);
+    }).catch(function(){});
+  });
+}catch(e){}});
