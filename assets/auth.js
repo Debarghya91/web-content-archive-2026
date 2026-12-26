@@ -1942,6 +1942,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
       var email=String(user.email||'').toLowerCase();
       var isAdmin=!!(user.app_metadata&&user.app_metadata.is_admin)||email==='debarghya.official2026@gmail.com'||email==='debarghya.official2021@gmail.com';
       if(isAdmin)return {user:user,key:key,paid:true};
+      try{var oc=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');if(oc&&(oc.isAdmin||(oc.owned&&Object.keys(oc.owned).some(function(k){return !!oc.owned[k];}))))return {user:user,key:key,paid:true};}catch(e){}
       return client.from('user_purchases').select('status,expires_at').eq('user_id',user.id).then(function(q){
         if(!q||q.error||!q.data)return null;
         var paid=q.data.some(function(r){
