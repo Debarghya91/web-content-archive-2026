@@ -1937,9 +1937,10 @@ document.addEventListener('DOMContentLoaded',function(){try{
     client.auth.getSession().then(function(res){
       var user=res.data&&res.data.session&&res.data.session.user;
       if(!user)return null;
-      var key='pthMediaUpgradeNoteClosed20270101:'+user.id;
+      var key='pthMediaUpgradeNoteClosed20270101v2:'+user.id;
       try{if(localStorage.getItem(key))return null;}catch(e){}
-      var isAdmin=!!(user.app_metadata&&user.app_metadata.is_admin);
+      var email=String(user.email||'').toLowerCase();
+      var isAdmin=!!(user.app_metadata&&user.app_metadata.is_admin)||email==='debarghya.official2026@gmail.com'||email==='debarghya.official2021@gmail.com';
       if(isAdmin)return {user:user,key:key,paid:true};
       return client.from('user_purchases').select('status,expires_at').eq('user_id',user.id).then(function(q){
         if(!q||q.error||!q.data)return null;
