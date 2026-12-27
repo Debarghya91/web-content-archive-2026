@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227embedded2';
+var MEDIA_CACHE_BUST = '20261227seekplay1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -325,6 +325,7 @@ function studioPlayAudio(sampleId, fromUser){
      Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5){
     st.audioPlayWanted = true;
     studioShowLoading(sampleId, true);
+    studioSeekBlobAudio(sampleId);
     return;
   }
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
@@ -1315,13 +1316,9 @@ function studioTogglePlay(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
   var a = st.audio;
-  if(a.paused && st.audioPlayWanted && st.pendingSeek != null &&
-     Math.abs((a.currentTime || 0) - st.pendingSeek) > 1.5){
-    st.wantAutoplay = false; st.audioPlayWanted = false;
-    st.pauseGen = (st.pauseGen || 0) + 1;
-    studioShowLoading(sampleId, false);
-    return;
-  }
+  /* Play is idempotent while a committed seek loads (27 Dec 2026):
+     repeated play presses keep the play intent, never cancel it.
+     Only a pause while actually playing pauses. */
   if(a.paused){
     studioTryPlay(sampleId, true);
   } else {
@@ -1499,6 +1496,23 @@ function studioNativeSeekOK(){
   var ua = navigator.userAgent || '';
   return /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
 }
+function studioFetchMediaBlob(src){
+  var opts = {};
+  var timer = null;
+  if(typeof AbortController !== 'undefined'){
+    var ctl = new AbortController();
+    opts.signal = ctl.signal;
+    timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 30000);
+  }
+  return fetch(src, opts).then(function(r){
+    if(timer) clearTimeout(timer);
+    if(!r.ok) throw new Error('media ' + r.status);
+    return r.blob();
+  }, function(e){
+    if(timer) clearTimeout(timer);
+    throw e;
+  });
+}
 function studioSeekBlobAudio(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || st.audioBlobReady || st.audioBlobFetching) return;
@@ -1508,13 +1522,10 @@ function studioSeekBlobAudio(sampleId){
   if(Date.now() - st.audioBlobFailedAt < 15000){ studioSeekApply(sampleId, st.pendingSeek || 0); return; }
   st.audioBlobFetching = true;
   studioShowLoading(sampleId, true);
-  (st.blobPromise || fetch(src).then(function(r){
-    if(!r.ok) throw new Error('media ' + r.status);
-    return r.blob();
-  })).then(function(b){
+  (st.blobPromise || studioFetchMediaBlob(src)).then(function(b){
     var wasPlaying = !a.paused, pauseGenAtSwap = st.pauseGen || 0, rate = a.playbackRate || 1;
     var vol = a.volume, muted = a.muted;
-    st.audioBlobReady = true; st.audioBlobFetching = false;
+    st.audioBlobReady = true; st.audioBlobFetching = false; st.audioBlobRetried = false;
     a.src = URL.createObjectURL(b);
     a.addEventListener('loadedmetadata', function h(){
       a.removeEventListener('loadedmetadata', h);
@@ -1524,15 +1535,21 @@ function studioSeekBlobAudio(sampleId){
       /* Paused stays paused: a pause pressed after the fetch resolved
          wins over the captured wasPlaying. Play only if still playing
          or no pause happened since the swap. */
-      if(st.audioPlayWanted || !a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
+      if(st.audioPlayWanted || !a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ st.audioPlayWanted = false; var p = a.play(); if(p && p.catch) p.catch(function(){ studioShowPlayOverlay(sampleId, true); }); }
       else a.pause();
     });
     a.load();
   }).catch(function(){
-    st.audioBlobFetching = false; st.audioBlobFailedAt = Date.now();
+    st.audioBlobFetching = false; st.blobPromise = null;
+    if(!st.audioBlobRetried){
+      st.audioBlobRetried = true;
+      studioSeekBlobAudio(sampleId);
+      return;
+    }
+    st.audioBlobFailedAt = Date.now();
     studioShowLoading(sampleId, false);
     if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
-    if(st.audioPlayWanted){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
+    if(st.audioPlayWanted){ st.audioPlayWanted = false; var p = a.play(); if(p && p.catch) p.catch(function(){ studioShowPlayOverlay(sampleId, true); }); }
   });
 }
 /* Prefetch the seekable blob during drag preview only (no src swap,
@@ -1543,10 +1560,7 @@ function studioPrefetchSeekBlob(sampleId){
   if(!st || !st.audio || st.audioBlobReady || st.blobPromise || studioNativeSeekOK()) return;
   var src = st.audio.currentSrc || st.audio.src || '';
   if(!src || src.indexOf('blob:') === 0) return;
-  st.blobPromise = fetch(src).then(function(r){
-    if(!r.ok) throw new Error('media ' + r.status);
-    return r.blob();
-  });
+  st.blobPromise = studioFetchMediaBlob(src);
   st.blobPromise.catch(function(){ st.blobPromise = null; });
 }
 function studioSeekAudio(sampleId, t){
