@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227seekfix1';
+var MEDIA_CACHE_BUST = '20261227embedded1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -147,7 +147,7 @@ function studioInit(sampleId){
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
             seekVerifyTimer: null,
             audioBlobReady: false, audioBlobFetching: false,
-            audioBlobFailedAt: 0};
+            audioBlobFailedAt: 0, embedded: root.classList.contains('pth-embedded-voice')};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
   st.total = t;
@@ -549,6 +549,7 @@ function studioAudioFailed(sampleId){
   if(!st || !st.audio || st.audioFailed || st.audioBlobFetching) return;
   studioDisarmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, false);
+  if(st.embedded){ st.audioFailed = true; studioShowAudioError(sampleId); return; }
   if(!st.audioFailedOver){
     /* First failure: switch silently to the mirror host and retry. The
        learner sees only a brief loading state. Resume from the same
@@ -1504,10 +1505,10 @@ function studioSeekBlobAudio(sampleId){
   if(Date.now() - st.audioBlobFailedAt < 15000){ studioSeekApply(sampleId, st.pendingSeek || 0); return; }
   st.audioBlobFetching = true;
   studioShowLoading(sampleId, true);
-  fetch(src).then(function(r){
-    if(!r.ok) throw new Error('mp3 ' + r.status);
+  (st.blobPromise || fetch(src).then(function(r){
+    if(!r.ok) throw new Error('media ' + r.status);
     return r.blob();
-  }).then(function(b){
+  })).then(function(b){
     var wasPlaying = !a.paused, pauseGenAtSwap = st.pauseGen || 0, rate = a.playbackRate || 1;
     var vol = a.volume, muted = a.muted;
     st.audioBlobReady = true; st.audioBlobFetching = false;
@@ -1529,6 +1530,20 @@ function studioSeekBlobAudio(sampleId){
     studioShowLoading(sampleId, false);
     if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
   });
+}
+/* Prefetch the seekable blob during drag preview only (no src swap,
+   no position change) so the commit on release is not delayed by a
+   full-file fetch. One fetch, reused by the single seek owner. */
+function studioPrefetchSeekBlob(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio || st.audioBlobReady || st.blobPromise || studioNativeSeekOK()) return;
+  var src = st.audio.currentSrc || st.audio.src || '';
+  if(!src || src.indexOf('blob:') === 0) return;
+  st.blobPromise = fetch(src).then(function(r){
+    if(!r.ok) throw new Error('media ' + r.status);
+    return r.blob();
+  });
+  st.blobPromise.catch(function(){ st.blobPromise = null; });
 }
 function studioSeekAudio(sampleId, t){
   var st = PA_STUDIOS[sampleId];
@@ -1982,6 +1997,7 @@ function build(root){
  document.body.classList.add('pth-native-player');
  var bare=id.replace(/^studio-/,'');
  var audio=document.getElementById('studio-audio-'+id);
+ var embedded=root.classList.contains('pth-embedded-voice');
  var h1=main.querySelector('h1');
  var title=h1?h1.textContent.trim():'Lesson';
  var moduleLabel='';
@@ -2058,7 +2074,7 @@ function build(root){
    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
    else audio.pause();
   }
-  if(wasPlaying&&video&&!video.paused)video.pause(); /* pause picture now, not on next sync */
+  if(wasPlaying&&video&&video!==audio&&!video.paused)video.pause(); /* pause picture now, not on next sync */
   syncAll();setTimeout(syncAll,120);
  }
  /* ---- CURRENT VIDEO ONLY (20 Dec 2026, owner order): the MP4 with
@@ -2071,7 +2087,20 @@ function build(root){
     progressive seek, sync on play/pause/seek and drift checks only
     while playing, visible and on screen. ---- */
  var video=null;
- if(audio){
+ if(embedded&&audio){
+  /* MP4 embedded voice only (27 Dec 2026): the video element IS the
+     media clock. No external MP3, no second element, no sync loop.
+     Same one toggle/seek/syncAll owner as every other lesson; only
+     the media source differs during transition. Seek preview starts
+     the blob prefetch so scene/caption are not delayed on release. */
+  video=audio;
+  canvas.insertBefore(video,canvas.firstChild);
+  root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
+  player.classList.add('pth-video-ready');
+  canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+  root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
+  videoSeekHook=function(){ if(typeof studioPrefetchSeekBlob==='function')studioPrefetchSeekBlob(id); };
+ }else if(audio){
   root.classList.add('pth-no-video');
   video=document.createElement('video');
   video.className='pth-native-video';
