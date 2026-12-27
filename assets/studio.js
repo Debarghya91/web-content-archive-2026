@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227searchov1';
+var MEDIA_CACHE_BUST = '20261227mcqmarks1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -1949,7 +1949,7 @@ function mcqData(){
  if(!mcqDataPromise){
   var src='';
   document.querySelectorAll('script[src*="studio.js"]').forEach(function(n){src=n.getAttribute('src')||src;});
-  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227searchov1');
+  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227mcqmarks1');
   mcqDataPromise=fetch(url).then(function(r){
    if(!r.ok)throw new Error('mcqs '+r.status);
    return r.json();
@@ -1994,18 +1994,21 @@ function renderMcqs(panel,lid){
     b.removeAttribute('title');
     b.appendChild(el('span','pth-mcq-letter','ABCD'[oi]));
     b.appendChild(el('span','pth-mcq-text',opt));
+    var mark=el('span','pth-mcq-mark','');mark.setAttribute('aria-hidden','true');
+    b.appendChild(mark);
     b.addEventListener('click',function(){
      if(answered.hasOwnProperty(qi))return;
      var right=oi===q.answer;
      answered[qi]=right;
      card.querySelectorAll('.pth-mcq-opt').forEach(function(n,ni){
       n.disabled=true;
-      if(ni===q.answer)n.classList.add('pth-mcq-right');
-      else if(ni===oi)n.classList.add('pth-mcq-wrong');
+      var m=n.querySelector('.pth-mcq-mark');
+      if(ni===q.answer){n.classList.add('pth-mcq-right');if(m)m.textContent='\u2705';}
+      else if(ni===oi){n.classList.add('pth-mcq-wrong');if(m)m.textContent='\u274c';}
      });
      fb.hidden=false;
      fb.innerHTML='';
-     fb.appendChild(el('p','pth-mcq-verdict',right?'Correct.':'Not quite. The correct answer is '+'ABCD'[q.answer]+'.'));
+     fb.appendChild(el('p','pth-mcq-verdict',right?'\u2705 Correct.':'\u274c Not quite. The correct answer is '+'ABCD'[q.answer]+'.'));
      if(q.why)fb.appendChild(el('p','pth-mcq-why',q.why));
      updateScore();
     });
