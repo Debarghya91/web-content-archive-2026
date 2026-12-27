@@ -544,7 +544,7 @@ function studioAudioLoaded(sampleId){
 }
 function studioAudioFailed(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || st.audioFailed) return;
+  if(!st || !st.audio || st.audioFailed || st.audioBlobFetching) return;
   studioDisarmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, false);
   if(!st.audioFailedOver){
@@ -2120,7 +2120,7 @@ function build(root){
   }
   /* Player76: progressive streaming only, first frame and play
      immediately, no background full-file download ever. */
-  ['loadeddata','canplay','playing'].forEach(function(ev){
+  ['loadedmetadata','loadeddata','canplay','playing'].forEach(function(ev){
    video.addEventListener(ev,function(){revealVideo();});
   });
   video.addEventListener('loadeddata',function(){vseek(true);});
@@ -2693,11 +2693,17 @@ function build(root){
  if(audio&&audio.parentNode!==player)player.appendChild(audio);
  var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
- var slider=document.createElement('input');
- slider.type='range';slider.min='0';slider.max='1000';slider.value='0';
- slider.id='studio-slider-'+id;
- slider.setAttribute('aria-label','Lesson timeline');
- progress.appendChild(slider);
+ progress.setAttribute('data-testid','video-progress-bar');
+ var rail=el('span','pth-progress-rail');
+ var track=el('span','pth-progress-track');
+ var thumb=el('span','pth-progress-thumb');
+ thumb.id='studio-slider-'+id;thumb.tabIndex=0;
+ thumb.setAttribute('role','slider');
+ thumb.setAttribute('aria-label','Video Progress');
+ thumb.setAttribute('aria-orientation','horizontal');
+ thumb.setAttribute('aria-valuemin','0');
+ thumb.setAttribute('aria-valuenow','0');
+ progress.appendChild(rail);progress.appendChild(track);progress.appendChild(thumb);
  bar.appendChild(progress);
  var row=el('div','pth-ctrl-row');
  bar.appendChild(row);
@@ -2786,31 +2792,37 @@ function build(root){
   syncAll();
  });
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
- /* seek */
- var dragging=false;
+ /* Seek: ONE state machine, Coursera model (27 Dec 2026).
+    idle -> dragging (preview only, playback sync cannot repaint)
+    -> committing (currentTime set once on release, sync loop
+    paints the commit target until playback reaches it, never
+    resets it) -> idle. Paused stays paused: commit never plays. */
+ var seekState='idle',dragPointerId=null,commitTarget=null,commitAt=0;
  function paintSeek(frac){
   frac=Math.max(0,Math.min(1,frac));
-  slider.value=Math.round(frac*1000);
-  slider.style.setProperty('--pth-seek',(frac*100)+'%');
+  var pct=(frac*100)+'%';
+  progress.style.setProperty('--pth-seek',pct);
+  progress.style.setProperty('--progress-bar-hover-progress',pct);
+  track.style.width=pct;thumb.style.left=pct;
+  var tot=total();
+  thumb.setAttribute('aria-valuemax',String(Math.round(tot||0)));
+  thumb.setAttribute('aria-valuenow',String(Math.round(frac*(tot||0))));
  }
  function syncSeek(){
-  var tot=total(),s=st(),show=virt();
-  if(s&&s.pendingSeek!=null&&Math.abs(show-((s.starts[s.scene]||0)+s.pendingSeek))>1.5)
-   show=(s.starts[s.scene]||0)+s.pendingSeek;
-  if(!dragging&&tot)paintSeek(show/tot);
-  if(!dragging)timeEl.textContent=fmt(show)+' / '+fmtTotal(tot);
+  var tot=total(),show=virt();
+  if(seekState==='dragging')return;
+  if(seekState==='committing'){
+   if(Math.abs(show-commitTarget)<=1.5||Date.now()-commitAt>20000){
+    seekState='idle';commitTarget=null;
+   }else show=commitTarget;
+  }
+  if(tot)paintSeek(show/tot);
+  timeEl.textContent=fmt(show)+' / '+fmtTotal(tot);
  }
  function fracAt(ev){
   var r=progress.getBoundingClientRect();
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
- /* Chrome seek drag (26 Dec 2026): the native range thumb fought the
-    custom handler in Chrome (preventDefault + capture to the parent
-    cancelled the drag; Safari tolerated it). The slider is now visual
-    only (pointer-events:none in CSS); the progress track owns the
-    whole drag, with window move/up fallback so leaving the track
-    mid-drag still tracks and releases cleanly. */
- var dragPointerId=null;
  function dragPaint(ev){
   var frac=fracAt(ev);paintSeek(frac);
   var tot=total();
@@ -2819,35 +2831,38 @@ function build(root){
  progress.addEventListener('pointerdown',function(ev){
   if(ev.button!==undefined&&ev.button!==0)return;
   ev.preventDefault();ev.stopPropagation();
-  dragging=true;dragPointerId=ev.pointerId;
+  seekState='dragging';dragPointerId=ev.pointerId;
   player.classList.remove('pth-hide-controls');
   try{progress.setPointerCapture(ev.pointerId);}catch(e){}
   dragPaint(ev);
  });
  function dragMove(ev){
-  if(!dragging||ev.pointerId!==dragPointerId)return;
+  if(seekState!=='dragging'||ev.pointerId!==dragPointerId)return;
   ev.preventDefault();dragPaint(ev);
  }
  progress.addEventListener('pointermove',dragMove);
  window.addEventListener('pointermove',dragMove);
  function endSeek(ev){
-  if(!dragging||ev.pointerId!==dragPointerId)return;
-  dragging=false;dragPointerId=null;
+  if(seekState!=='dragging'||ev.pointerId!==dragPointerId)return;
+  dragPointerId=null;
   var tot=total();
-  if(tot)seekTo(fracAt(ev)*tot,false);
+  seekState='committing';commitTarget=tot?fracAt(ev)*tot:0;commitAt=Date.now();
+  if(tot)seekTo(commitTarget,false);
   syncSeek();showControls();
  }
  progress.addEventListener('pointerup',endSeek);
  window.addEventListener('pointerup',endSeek);
  function cancelSeek(ev){
   if(ev.pointerId!==dragPointerId)return;
-  dragging=false;dragPointerId=null;syncSeek();
+  seekState='idle';dragPointerId=null;syncSeek();
  }
  progress.addEventListener('pointercancel',cancelSeek);
  window.addEventListener('pointercancel',cancelSeek);
- slider.addEventListener('keydown',function(ev){
+ thumb.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
-  if(step){ev.preventDefault();seekTo(virt()+step,false);}
+  if(step){ev.preventDefault();seekState='committing';
+   commitTarget=Math.max(0,virt()+step);commitAt=Date.now();
+   seekTo(commitTarget,false);syncSeek();}
  });
  /* centre controls */
  var centre=el('div','pth-centre');
@@ -2880,7 +2895,7 @@ function build(root){
   if(hideTimer)clearTimeout(hideTimer);
   if(audio&&!audio.paused){
    hideTimer=setTimeout(function(){
-    if(audio&&!audio.paused&&!menuOpen&&!dragging){
+    if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
      player.classList.add('pth-hide-controls');
      centre.classList.remove('pth-show');
     }
@@ -2891,7 +2906,7 @@ function build(root){
   player.addEventListener(ev,showControls,{passive:true});
  });
  player.addEventListener('mouseleave',function(){
-  if(audio&&!audio.paused&&!menuOpen&&!dragging){
+  if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
    player.classList.add('pth-hide-controls');
    centre.classList.remove('pth-show');
   }
