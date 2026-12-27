@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227cvfix1';
+var MEDIA_CACHE_BUST = '20261227embedded91';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -1966,7 +1966,7 @@ function mcqData(){
  if(!mcqDataPromise){
   var src='';
   document.querySelectorAll('script[src*="studio.js"]').forEach(function(n){src=n.getAttribute('src')||src;});
-  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227cvfix1');
+  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227embedded91');
   mcqDataPromise=fetch(url).then(function(r){
    if(!r.ok)throw new Error('mcqs '+r.status);
    return r.json();
