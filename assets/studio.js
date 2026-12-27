@@ -813,7 +813,7 @@ function studioRefresh(sampleId, tOverride){
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
   var t = (typeof tOverride === 'number') ? tOverride :
-    (st.pendingSeek != null ? st.pendingSeek : st.audio.currentTime);
+    (st.pendingSeek != null ? st.pendingSeek : (st.scrubPreview != null ? st.scrubPreview : st.audio.currentTime));
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -2835,10 +2835,19 @@ function build(root){
   var r=progress.getBoundingClientRect();
   return r.width?Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)):0;
  }
+ var lastScrubAt=0;
  function dragPaint(ev){
   var frac=fracAt(ev);paintSeek(frac);
   var tot=total();
-  if(tot)timeEl.textContent=fmt(frac*tot)+' / '+fmtTotal(tot);
+  if(!tot)return;
+  var target=frac*tot;
+  timeEl.textContent=fmt(target)+' / '+fmtTotal(tot);
+  /* Coursera live scrub: scene/caption/frame preview during drag,
+     audio untouched until release commits this same target. */
+  var s=st();
+  if(s){s.scrubPreview=Math.max(0,target-(s.starts[s.scene]||0));studioRefresh(id,s.scrubPreview);}
+  var now=Date.now();
+  if(videoSeekHook&&now-lastScrubAt>150){lastScrubAt=now;videoSeekHook(target);}
  }
  progress.addEventListener('pointerdown',function(ev){
   if(ev.button!==undefined&&ev.button!==0)return;
@@ -2859,6 +2868,7 @@ function build(root){
   dragPointerId=null;
   var tot=total();
   seekState='committing';commitFrom=virt();commitTarget=tot?fracAt(ev)*tot:0;commitAt=Date.now();
+  var ss=st();if(ss)ss.scrubPreview=null;
   if(tot)seekTo(commitTarget,false);
   syncSeek();showControls();
  }
@@ -2866,7 +2876,11 @@ function build(root){
  window.addEventListener('pointerup',endSeek);
  function cancelSeek(ev){
   if(ev.pointerId!==dragPointerId)return;
-  seekState='idle';dragPointerId=null;syncSeek();
+  seekState='idle';dragPointerId=null;
+  var s=st();
+  if(s){s.scrubPreview=null;studioRefresh(id);}
+  if(videoSeekHook)videoSeekHook(virt());
+  syncSeek();
  }
  progress.addEventListener('pointercancel',cancelSeek);
  window.addEventListener('pointercancel',cancelSeek);
