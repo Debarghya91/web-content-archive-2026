@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227seekdrag2';
+var MEDIA_CACHE_BUST = '20261227controls1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -260,7 +260,7 @@ function studioInit(sampleId){
       }, 3000);
     }
   }
-  if(player){
+  if(player && !pfLessonPlayer){
     player.addEventListener('mousemove', showControls);
     player.addEventListener('mouseenter', showControls);
     player.addEventListener('click', showControls);
@@ -270,11 +270,13 @@ function studioInit(sampleId){
     });
     player.addEventListener('touchstart', showControls, {passive: true});
   }
-  audio.addEventListener('play', showControls);
-  audio.addEventListener('pause', function(){
-    if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
-    if(player) player.classList.add('show-controls');
-  });
+  if(!pfLessonPlayer){
+    audio.addEventListener('play', showControls);
+    audio.addEventListener('pause', function(){
+      if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; }
+      if(player) player.classList.add('show-controls');
+    });
+  }
   showControls();
   studioRenderMarkers(sampleId);
   studioLoadScene(sampleId, 0, false);
@@ -2743,7 +2745,6 @@ function build(root){
   b.addEventListener('click',function(ev){ev.stopPropagation();settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');fn();});
   settingsPop.appendChild(b);return b;
  }
- settingsItem('Playback speed',function(){speedBtn.click();});
  settingsItem('Transcript',function(){showPanel('Transcript');});
  settingsItem('Notes',function(){showPanel('Notes');});
  settingsItem('Save note',function(){showPanel('Notes');saveBtn.click();});
