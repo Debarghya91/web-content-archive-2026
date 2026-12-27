@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227pause1';
+var MEDIA_CACHE_BUST = '20261227seekfix1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -812,7 +812,8 @@ function studioRefresh(sampleId, tOverride){
   if(!st || !st.audio) return;
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
-  var t = (typeof tOverride === 'number') ? tOverride : st.audio.currentTime;
+  var t = (typeof tOverride === 'number') ? tOverride :
+    (st.pendingSeek != null ? st.pendingSeek : st.audio.currentTime);
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -1450,17 +1451,6 @@ function studioCycleSpeed(sampleId){
    clamping to it. Setting currentTime before metadata has loaded
    is silently ignored, so an unready element defers to
    loadedmetadata/canplay first, then gates. */
-/* Is the target inside (or within half a second of) a downloaded
-   range? The tolerance covers rounding at range ends. */
-function studioSeekBuffered(a, t){
-  try {
-    var b = a.buffered;
-    for(var i = 0; i < b.length; i++){
-      if(b.start(i) <= t + 0.5 && b.end(i) >= t - 0.5) return true;
-    }
-  } catch(e){}
-  return false;
-}
 /* Arm the settled-position verify after a seek is applied: a seek can
    take a moment to settle, so re-assert only a SETTLED position behind
    the target (a lost seek) or, when paused, off the target in either
@@ -1545,7 +1535,7 @@ function studioSeekBlobAudio(sampleId){
       /* Paused stays paused: a pause pressed after the fetch resolved
          wins over the captured wasPlaying. Play only if still playing
          or no pause happened since the swap. */
-      if(!a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
+      if(st.audioPlayWanted || !a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
       else a.pause();
     });
     a.load();
@@ -1566,9 +1556,10 @@ function studioSeekAudio(sampleId, t){
      or verify from an earlier one. */
   if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   st.pendingSeek = t;
+  studioRefresh(sampleId, t); /* scene/caption move to commit target now */
   var start = function(){
     if(st.pendingSeek !== t) return;
-    if(st.audioBlobReady || studioNativeSeekOK() || studioSeekBuffered(a, t)){
+    if(st.audioBlobReady || studioNativeSeekOK()){
       studioSeekApply(sampleId, t); return;
     }
     studioSeekBlobAudio(sampleId);
@@ -2046,7 +2037,7 @@ function build(root){
  }
  function virt(){
   var s=st();
-  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0);
+  if(s&&audio)return (s.starts[s.scene]||0)+(s.pendingSeek!=null?s.pendingSeek:(audio.currentTime||0));
   return audio?audio.currentTime||0:0;
  }
  var videoSeekHook=null,pthVideoFailed=false,pthCaptionEl=null;
@@ -2180,7 +2171,7 @@ function build(root){
      iOS keep native seek, which already works there, so mobile
      Safari behaviour is unchanged. */
   var nativeSeekOK=studioNativeSeekOK();
-  var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0;
+  var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0,pendingVideoAt=null;
   function bufferedEnd(){
    try{
     var b=video.buffered,end=0;
@@ -2207,7 +2198,8 @@ function build(root){
     video.src=URL.createObjectURL(b);
     video.addEventListener('loadedmetadata',function h(){
      video.removeEventListener('loadedmetadata',h);
-     applyVideoSeek(vtarget());
+     applyVideoSeek(pendingVideoAt!=null?pendingVideoAt*computeScale():vtarget());
+     pendingVideoAt=null;
      if(audio&&!audio.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}
      else video.pause(); /* paused stays paused after blob swap */
     });
@@ -2217,7 +2209,9 @@ function build(root){
    });
   }
   function vseek(force,at){
-   if(!video||video.readyState<1)return;
+   if(!video)return;
+   if(at!=null)pendingVideoAt=at;
+   if(video.readyState<1){ if(at!=null&&!nativeSeekOK)fetchBlobSeek(); return; }
    var t=(at!=null?at*computeScale():vtarget());
    var drift=t-(video.currentTime||0);
    if(nativeSeekOK||videoBlobReady){
@@ -2235,7 +2229,7 @@ function build(root){
     var lift=(audio.paused||Math.abs(drift)<=0.5)?1:(drift>0?1.08:0.94);
     var wantRate=(audio.playbackRate||1)*computeScale()*lift;
     if(Math.abs(video.playbackRate-wantRate)>0.0001)video.playbackRate=wantRate;
-    if(audio.paused){if(Math.abs(drift)>2.5)vseek(true);if(!video.paused)video.pause();}
+    if(audio.paused){if(Math.abs(drift)>0.35)vseek(true);if(!video.paused)video.pause();}
     else{
      if(Math.abs(drift)>2.5)vseek(false);
      /* Player80: never gate play() on readyState. Chrome sits at
@@ -2814,7 +2808,7 @@ function build(root){
     -> committing (currentTime set once on release, sync loop
     paints the commit target until playback reaches it, never
     resets it) -> idle. Paused stays paused: commit never plays. */
- var seekState='idle',dragPointerId=null,commitTarget=null,commitAt=0;
+ var seekState='idle',dragPointerId=null,commitTarget=null,commitFrom=0,commitAt=0;
  function paintSeek(frac){
   frac=Math.max(0,Math.min(1,frac));
   var pct=(frac*100)+'%';
@@ -2829,7 +2823,8 @@ function build(root){
   var tot=total(),show=virt();
   if(seekState==='dragging')return;
   if(seekState==='committing'){
-   if(Math.abs(show-commitTarget)<=1.5||Date.now()-commitAt>20000){
+   var reached=commitTarget>=commitFrom?show>=commitTarget-1.5:show<=commitTarget+1.5;
+   if(reached||Date.now()-commitAt>20000){
     seekState='idle';commitTarget=null;
    }else show=commitTarget;
   }
@@ -2863,7 +2858,7 @@ function build(root){
   if(seekState!=='dragging'||ev.pointerId!==dragPointerId)return;
   dragPointerId=null;
   var tot=total();
-  seekState='committing';commitTarget=tot?fracAt(ev)*tot:0;commitAt=Date.now();
+  seekState='committing';commitFrom=virt();commitTarget=tot?fracAt(ev)*tot:0;commitAt=Date.now();
   if(tot)seekTo(commitTarget,false);
   syncSeek();showControls();
  }
@@ -2877,7 +2872,7 @@ function build(root){
  window.addEventListener('pointercancel',cancelSeek);
  thumb.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
-  if(step){ev.preventDefault();seekState='committing';
+  if(step){ev.preventDefault();seekState='committing';commitFrom=virt();
    commitTarget=Math.max(0,virt()+step);commitAt=Date.now();
    seekTo(commitTarget,false);syncSeek();}
  });
