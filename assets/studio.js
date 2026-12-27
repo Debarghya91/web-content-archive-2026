@@ -145,7 +145,7 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekFrom: 0, seekVerifyTimer: null,
+            seekVerifyTimer: null,
             audioBlobReady: false, audioBlobFetching: false,
             audioBlobFailedAt: 0};
   var t = 0;
@@ -1436,21 +1436,6 @@ function studioCycleSpeed(sampleId){
   var nxt = PA_SPEEDS[(i + 1) % PA_SPEEDS.length];
   studioSetSpeed(sampleId, nxt);
 }
-/* Seek helper (15 Nov 2026, fix round 4): a seek target past the
-   downloaded frontier must never be set directly. Both audio hosts
-   ignore Range requests, so setting currentTime beyond the buffered
-   range restarts the download from the start and the position reads
-   as a reset to 0:00; when paused, the fetch can also stall and
-   freeze the frontier. So a target inside the buffered range seeks
-   immediately with a settled-position verify as backstop, while a
-   target past the frontier waits (gated) until the download reaches
-   it, driving the fetch with muted playback when paused, and only
-   then applies. The polish round clamped to the seekable range,
-   which dragged seeks back toward the start; there is still no
-   seekable clamp, the gate waits for the buffer instead of
-   clamping to it. Setting currentTime before metadata has loaded
-   is silently ignored, so an unready element defers to
-   loadedmetadata/canplay first, then gates. */
 /* Arm the settled-position verify after a seek is applied: a seek can
    take a moment to settle, so re-assert only a SETTLED position behind
    the target (a lost seek) or, when paused, off the target in either
@@ -2172,13 +2157,6 @@ function build(root){
      Safari behaviour is unchanged. */
   var nativeSeekOK=studioNativeSeekOK();
   var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0,pendingVideoAt=null;
-  function bufferedEnd(){
-   try{
-    var b=video.buffered,end=0;
-    for(var i=0;i<b.length;i++){if(b.start(i)<=video.currentTime+0.5)end=Math.max(end,b.end(i));}
-    return end;
-   }catch(e){return 0;}
-  }
   function applyVideoSeek(t){
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
    if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
