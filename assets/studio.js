@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227click1';
+var MEDIA_CACHE_BUST = '20261227mcqs1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -1939,6 +1939,95 @@ function splitSents(txt){
  var m=p.match(/[^.!?]+[.!?]+["']?\s*/g)||[p];
  return m.map(function(x){return x.replace(/\u0001/g,'.').trim();}).filter(Boolean);
 }
+
+/* ---- MCQs tab (27 Dec 2026): 2-3 tricky applied questions per lesson,
+   transcript-based, only inside the MCQs tab. Questions live in one
+   lazy-loaded JSON, fetched on first open of the tab, never on page
+   load. One renderer for player lessons and plain lessons. ---- */
+var mcqDataPromise=null;
+function mcqData(){
+ if(!mcqDataPromise){
+  var src='';
+  document.querySelectorAll('script[src*="studio.js"]').forEach(function(n){src=n.getAttribute('src')||src;});
+  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227mcqs1');
+  mcqDataPromise=fetch(url).then(function(r){
+   if(!r.ok)throw new Error('mcqs '+r.status);
+   return r.json();
+  });
+ }
+ return mcqDataPromise;
+}
+function renderMcqs(panel,lid){
+ if(panel.dataset.mcqBuilt)return;
+ panel.dataset.mcqBuilt='1';
+ panel.appendChild(el('h2','pth-mcq-title','MCQs'));
+ panel.appendChild(el('p','pth-mcq-intro','Tricky applied questions from this lesson. Pick an answer to see why.'));
+ var host=el('div','pth-mcq-host');
+ host.appendChild(el('p','pth-mcq-loading','Loading questions...'));
+ panel.appendChild(host);
+ mcqData().then(function(data){
+  var qs=(data&&data[lid])||[];
+  host.innerHTML='';
+  if(!qs.length){host.appendChild(el('p',null,'No questions for this lesson yet.'));return;}
+  var answered={},score=el('p','pth-mcq-score','');
+  function updateScore(){
+   var done=Object.keys(answered).length;
+   if(!done){score.textContent='';return;}
+   var right=Object.keys(answered).filter(function(k){return answered[k];}).length;
+   score.textContent='Score: '+right+' of '+qs.length+(done===qs.length?(right===qs.length?'. All correct.':'. Review the explanations and try again.'):'');
+   if(done===qs.length){
+    try{
+     var raw=localStorage.getItem('payments-academy-progress-v1');
+     var prog=raw?JSON.parse(raw):{};
+     if(!prog.quiz)prog.quiz={};
+     prog.quiz[lid]=(right===qs.length);
+     localStorage.setItem('payments-academy-progress-v1',JSON.stringify(prog));
+    }catch(e){}
+   }
+  }
+  qs.forEach(function(q,qi){
+   var card=el('section','pth-mcq-card');
+   card.appendChild(el('h3','pth-mcq-q',(qi+1)+'. '+q.q));
+   var fb=el('div','pth-mcq-fb');fb.hidden=true;
+   q.options.forEach(function(opt,oi){
+    var b=btn('pth-mcq-opt','Option '+'ABCD'[oi],null);
+    b.removeAttribute('title');
+    b.appendChild(el('span','pth-mcq-letter','ABCD'[oi]));
+    b.appendChild(el('span','pth-mcq-text',opt));
+    b.addEventListener('click',function(){
+     if(answered.hasOwnProperty(qi))return;
+     var right=oi===q.answer;
+     answered[qi]=right;
+     card.querySelectorAll('.pth-mcq-opt').forEach(function(n,ni){
+      n.disabled=true;
+      if(ni===q.answer)n.classList.add('pth-mcq-right');
+      else if(ni===oi)n.classList.add('pth-mcq-wrong');
+     });
+     fb.hidden=false;
+     fb.innerHTML='';
+     fb.appendChild(el('p','pth-mcq-verdict',right?'Correct.':'Not quite. The correct answer is '+'ABCD'[q.answer]+'.'));
+     if(q.why)fb.appendChild(el('p','pth-mcq-why',q.why));
+     updateScore();
+    });
+    card.appendChild(b);
+   });
+   card.appendChild(fb);
+   host.appendChild(card);
+  });
+  host.appendChild(score);
+  var again=btn('pth-save-note pth-mcq-again','Try again','Try again');
+  again.addEventListener('click',function(){
+   delete panel.dataset.mcqBuilt;
+   panel.innerHTML='';
+   renderMcqs(panel,lid);
+  });
+  host.appendChild(again);
+ }).catch(function(){
+  host.innerHTML='';
+  host.appendChild(el('p',null,'Questions could not be loaded. Check your connection and reopen this tab.'));
+  delete panel.dataset.mcqBuilt;
+ });
+}
 function build(root){
  if(root.dataset.pthNative)return;
  var id=(root.id||'').replace(/^studio-/,'');
@@ -2253,7 +2342,7 @@ function build(root){
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
  var panelMap={};
- ['Overview','Course','Transcript','Notes'].forEach(function(name){
+ ['Overview','Course','Transcript','Notes','MCQs'].forEach(function(name){
   var p=el('section','pth-panel');
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
@@ -2264,7 +2353,7 @@ function build(root){
  var tabBtns={};
  var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
  tabs.appendChild(searchBtn);
- ['Overview','Course','Transcript','Notes'].forEach(function(name){
+ ['Overview','Course','Transcript','Notes','MCQs'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
   b.setAttribute('role','tab');
@@ -2282,6 +2371,15 @@ function build(root){
    tabBtns[k].setAttribute('aria-selected',k===name?'true':'false');
   });
   if(name==='Transcript')setTimeout(function(){syncTranscript(true);},60);
+  if(name==='MCQs'){
+   if(gated()){
+    if(!panelMap.MCQs.dataset.mcqBuilt){
+     panelMap.MCQs.dataset.mcqBuilt='1';
+     panelMap.MCQs.appendChild(el('h2','pth-mcq-title','MCQs'));
+     panelMap.MCQs.appendChild(el('p',null,'Sign in with access to this lesson to open its MCQs.'));
+    }
+   }else renderMcqs(panelMap.MCQs,bare);
+  }
  }
  /* move existing lesson content into exactly one panel each */
  var overview=panelMap.Overview;
@@ -3019,6 +3117,34 @@ function init(){
     from lesson pages entirely (20 Dec 2026). */
  document.querySelectorAll('.lesson-main .studio[id^="studio-"]').forEach(function(r){
   try{ build(r); }catch(e){ if(window.console)console.error('pth build failed',e); }
+ });
+ /* Plain lessons (ch101-104, no player): same MCQs tab after Notes. */
+ document.querySelectorAll('.lesson-main').forEach(function(main){
+  if(main.querySelector('.studio[id^="studio-"]')||main.dataset.pthMcq)return;
+  var noteEditor=main.querySelector('.note-editor[id^="studio-note-editor-"]');
+  if(!noteEditor)return;
+  main.dataset.pthMcq='1';
+  var lid=noteEditor.id.replace('studio-note-editor-studio-','');
+  var tabs=el('div','pth-ltabs');tabs.setAttribute('role','tablist');
+  var mcqPanel=el('section','pth-panel pth-mcq-plain');mcqPanel.hidden=true;
+  var notesBtn=btn('pth-ltab pth-ltab-on','Notes','Notes');notesBtn.removeAttribute('title');
+  var mcqBtn=btn('pth-ltab','MCQs','MCQs');mcqBtn.removeAttribute('title');
+  notesBtn.setAttribute('role','tab');mcqBtn.setAttribute('role','tab');
+  function plainShow(name){
+   notesBtn.classList.toggle('pth-ltab-on',name==='Notes');
+   mcqBtn.classList.toggle('pth-ltab-on',name==='MCQs');
+   notesBtn.setAttribute('aria-selected',name==='Notes'?'true':'false');
+   mcqBtn.setAttribute('aria-selected',name==='MCQs'?'true':'false');
+   noteEditor.style.display=name==='Notes'?'':'none';
+   mcqPanel.hidden=name!=='MCQs';
+   if(name==='MCQs')renderMcqs(mcqPanel,lid);
+  }
+  notesBtn.addEventListener('click',function(){plainShow('Notes');});
+  mcqBtn.addEventListener('click',function(){plainShow('MCQs');});
+  tabs.appendChild(notesBtn);tabs.appendChild(mcqBtn);
+  noteEditor.parentNode.insertBefore(tabs,noteEditor);
+  noteEditor.parentNode.insertBefore(mcqPanel,noteEditor.nextSibling);
+  window.pfToggleNote=function(){plainShow('Notes');};
  });
  /* zero-flash shell deleted: main paints immediately */
 }
