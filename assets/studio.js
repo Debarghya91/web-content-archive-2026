@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261221player84mobilelearn';
+var MEDIA_CACHE_BUST = '20261227seekdrag2';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -145,9 +145,9 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
             wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekFrom: 0, seekVerifyTimer: null, seekGateTimer: null,
-            seekGateActive: false, seekGateMuted: false,
-            seekGateSavedMuted: false, seekGateWantPaused: false};
+            seekFrom: 0, seekVerifyTimer: null,
+            audioBlobReady: false, audioBlobFetching: false,
+            audioBlobFailedAt: 0};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
   st.total = t;
@@ -562,7 +562,6 @@ function studioAudioFailed(sampleId){
        target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
     if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
     st.pendingSeek = null;
-    studioClearSeekGate(sampleId);
     st.audio.src = mirror;
     if(pos > 1){
       /* Restore the position through the verified seek helper, on
@@ -631,7 +630,6 @@ function studioRetryAudio(sampleId){
   st.audioProgressAt = 0;
   st.pendingSeek = null;
   if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
-  studioClearSeekGate(sampleId);
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
   if(!primary) return;
@@ -715,7 +713,6 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioProgressAt = 0;
     st.pendingSeek = null;
     if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
-    studioClearSeekGate(sampleId);
     studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
@@ -1454,27 +1451,6 @@ function studioSeekBuffered(a, t){
   } catch(e){}
   return false;
 }
-/* Tear down a gated-seek wait: stop the poll timer, restore the muted
-   state the gate changed, hide the buffering indicator, and stop the
-   muted fetch-driver playback when the gate started it for a user who
-   was paused. Safe to call when no gate is active. Called when a newer
-   seek supersedes the wait, and when failover, retry or a scene load
-   drops the pending seek, so no stale gate can touch a fresh load. */
-function studioClearSeekGate(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st) return;
-  if(st.seekGateTimer){ clearTimeout(st.seekGateTimer); st.seekGateTimer = null; }
-  if(!st.seekGateActive) return;
-  st.seekGateActive = false;
-  if(st.seekGateMuted && st.audio){
-    try { st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.seekGateSavedMuted; } catch(e){}
-  }
-  st.seekGateMuted = false;
-  if(st.seekGateWantPaused && st.audio && !st.audio.paused){
-    try { st.audio.pause(); } catch(e){}
-  }
-  studioShowLoading(sampleId, false);
-}
 /* Arm the settled-position verify after a seek is applied: a seek can
    take a moment to settle, so re-assert only a SETTLED position behind
    the target (a lost seek) or, when paused, off the target in either
@@ -1521,50 +1497,50 @@ function studioSeekApply(sampleId, t){
   studioRefresh(sampleId, t);
   studioSeekArmVerify(sampleId, t);
 }
-/* Gated seek: the target is past the downloaded frontier. Wait for the
-   frontier to pass the target, driving the fetch with muted playback
-   when paused (a paused element's download can stall), then apply the
-   seek and restore the state the user expects: a paused seek ends
-   paused at the target, a playing seek keeps playing from it. After
-   about 20 seconds the seek applies anyway as a last resort, so a
-   stalled download degrades to the old behaviour instead of hanging.
-   A newer seek supersedes the wait through the pendingSeek token. */
-function studioSeekGate(sampleId, t){
+/* Single seek owner (27 Dec 2026, Coursera reference pattern):
+   one drag handler, one seek path. Both media hosts ignore Range
+   (200 full file), so Chrome cannot seek the progressive MP3 past
+   the downloaded frontier and the old gated wait snapped the bar
+   back to the old time for up to 20 seconds. First far seek in a
+   non-Safari browser fetches the MP3 once, swaps to a blob URL
+   (fully seekable, same proven route as the MP4), then seeks to
+   the exact target. Safari/iOS keep native seek. No second drag
+   or seek handler exists. */
+function studioNativeSeekOK(){
+  var ua = navigator.userAgent || '';
+  return /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+}
+function studioSeekBlobAudio(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
+  if(!st || !st.audio || st.audioBlobReady || st.audioBlobFetching) return;
   var a = st.audio;
-  st.seekGateActive = true;
-  st.seekGateWantPaused = a.paused;
-  st.seekGateSavedMuted = a.muted;
-  /* Mute while the fetch catches up: the narration must not play aloud
-     from the old position while the user waits for the target. */
-  if(!a.muted){
-    try { a.muted = true; } catch(e){}
-    st.seekGateMuted = true;
-  }
+  var src = a.currentSrc || a.src || '';
+  if(!src || src.indexOf('blob:') === 0){ st.audioBlobReady = true; return; }
+  if(Date.now() - st.audioBlobFailedAt < 15000){ studioSeekApply(sampleId, st.pendingSeek || 0); return; }
+  st.audioBlobFetching = true;
   studioShowLoading(sampleId, true);
-  if(a.paused){
-    try {
-      var p = a.play();
-      if(p && p.catch){ p.catch(function(){}); }
-    } catch(e){}
-  }
-  var deadline = Date.now() + 20000;
-  var tick = function(){
-    if(st.pendingSeek !== t || !st.seekGateActive) return;
-    var reached = false;
-    try { reached = studioSeekBuffered(a, t); } catch(e){}
-    if(!reached && Date.now() < deadline){
-      st.seekGateTimer = setTimeout(tick, 400);
-      return;
-    }
-    /* Frontier reached, or last resort after the timeout: tear the
-       gate down (restoring mute and the paused state) and apply. */
-    studioClearSeekGate(sampleId);
-    if(st.pendingSeek !== t) return;
-    studioSeekApply(sampleId, t);
-  };
-  st.seekGateTimer = setTimeout(tick, 400);
+  fetch(src).then(function(r){
+    if(!r.ok) throw new Error('mp3 ' + r.status);
+    return r.blob();
+  }).then(function(b){
+    var wasPlaying = !a.paused, rate = a.playbackRate || 1;
+    var vol = a.volume, muted = a.muted;
+    st.audioBlobReady = true; st.audioBlobFetching = false;
+    a.src = URL.createObjectURL(b);
+    a.addEventListener('loadedmetadata', function h(){
+      a.removeEventListener('loadedmetadata', h);
+      try { a.playbackRate = rate; a.volume = vol; a.muted = muted; } catch(e){}
+      studioShowLoading(sampleId, false);
+      if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
+      if(wasPlaying){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
+      else a.pause();
+    });
+    a.load();
+  }).catch(function(){
+    st.audioBlobFetching = false; st.audioBlobFailedAt = Date.now();
+    studioShowLoading(sampleId, false);
+    if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
+  });
 }
 function studioSeekAudio(sampleId, t){
   var st = PA_STUDIOS[sampleId];
@@ -1575,13 +1551,14 @@ function studioSeekAudio(sampleId, t){
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
   /* One pending seek at a time: a newer seek supersedes any gated wait
      or verify from an earlier one. */
-  studioClearSeekGate(sampleId);
   if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   st.pendingSeek = t;
   var start = function(){
     if(st.pendingSeek !== t) return;
-    if(studioSeekBuffered(a, t)){ studioSeekApply(sampleId, t); return; }
-    studioSeekGate(sampleId, t);
+    if(st.audioBlobReady || studioNativeSeekOK() || studioSeekBuffered(a, t)){
+      studioSeekApply(sampleId, t); return;
+    }
+    studioSeekBlobAudio(sampleId);
   };
   if(a.readyState >= 1){ start(); return; }
   var onceMeta = function(){
@@ -1974,7 +1951,7 @@ function goChapterContents(chid){
    module is the sole owner of lesson layout, top bar, sidebar, tabs,
    panels, search, captions, seek UI, centre/bottom controls,
    fullscreen and native MP4 sync. Core studio functions remain the
-   sole owner of gating, audio loading/failover, gated seek, scene
+   sole owner of gating, audio loading/failover, seek, scene
    beats and alignment; every button routes through them. */
 (function(){
 'use strict';
@@ -2183,8 +2160,7 @@ function build(root){
      happens, never the old every-tab double download. Safari and
      iOS keep native seek, which already works there, so mobile
      Safari behaviour is unchanged. */
-  var ua=navigator.userAgent||'';
-  var nativeSeekOK=/iP(hone|ad|od)/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+  var nativeSeekOK=studioNativeSeekOK();
   var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0;
   function bufferedEnd(){
    try{
@@ -2818,9 +2794,11 @@ function build(root){
   slider.style.setProperty('--pth-seek',(frac*100)+'%');
  }
  function syncSeek(){
-  var tot=total();
-  if(!dragging&&tot)paintSeek(virt()/tot);
-  timeEl.textContent=fmt(virt())+' / '+fmtTotal(tot);
+  var tot=total(),s=st(),show=virt();
+  if(s&&s.pendingSeek!=null&&Math.abs(show-((s.starts[s.scene]||0)+s.pendingSeek))>1.5)
+   show=(s.starts[s.scene]||0)+s.pendingSeek;
+  if(!dragging&&tot)paintSeek(show/tot);
+  if(!dragging)timeEl.textContent=fmt(show)+' / '+fmtTotal(tot);
  }
  function fracAt(ev){
   var r=progress.getBoundingClientRect();
@@ -2857,7 +2835,7 @@ function build(root){
   dragging=false;dragPointerId=null;
   var tot=total();
   if(tot)seekTo(fracAt(ev)*tot,false);
-  showControls();
+  syncSeek();showControls();
  }
  progress.addEventListener('pointerup',endSeek);
  window.addEventListener('pointerup',endSeek);
