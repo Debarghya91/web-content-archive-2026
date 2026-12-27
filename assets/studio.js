@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227embedded1';
+var MEDIA_CACHE_BUST = '20261227seekowner1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -142,8 +142,8 @@ function studioInit(sampleId){
   if(audio.__studioBound) return; /* handlers registered once only */
   audio.__studioBound = sampleId;
   var st = {data: data, audio: audio, scene: 0, beat: -1, captions: false,
-            total: 0, starts: [], doneScenes: {}, seenStages: {}, endTimer: null,
-            wantAutoplay: true, visualTimer: null, visualT: 0, visualMode: false,
+            total: 0, starts: [], doneScenes: {}, seenStages: {},
+            wantAutoplay: true,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
             seekVerifyTimer: null,
             audioBlobReady: false, audioBlobFetching: false,
@@ -180,7 +180,7 @@ function studioInit(sampleId){
     });
     studioSetPlayLabel(sampleId); studioDisarmAutoplayRetry(sampleId);
   });
-  audio.addEventListener('pause', function(){ studioSetPlayLabel(sampleId); studioStopVisual(sampleId); });
+  audio.addEventListener('pause', function(){ studioSetPlayLabel(sampleId); });
   /* First-play buffering: show a loading state until the audio can
      actually play, so a slow connection does not look like a dead
      player. 'waiting' covers stalls mid-lesson; 'playing' is the proof
@@ -230,7 +230,10 @@ function studioInit(sampleId){
   /* After any seek completes, re-sync the display from the real audio
      position, so a seek the browser applied late (or not at all) cannot
      leave the timeline showing a stale time. */
-  audio.addEventListener('seeked', function(){ studioRefresh(sampleId); });
+  audio.addEventListener('seeked', function(){
+    if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5) st.pendingSeek = null;
+    studioRefresh(sampleId);
+  });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
      hides after 3s of stillness; moving the mouse brings it back.
@@ -313,6 +316,17 @@ function studioStartPending(){
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
+  /* Coursera single owner: a committed seek owns the position until
+     it lands. Play pressed while the seekable blob is still loading
+     records intent only; playing the old position here advanced the
+     captions while the timer held the commit target. The blob swap
+     applies the target first, then plays. Paused stays paused. */
+  if(st.pendingSeek != null && !studioNativeSeekOK() &&
+     Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5){
+    st.audioPlayWanted = true;
+    studioShowLoading(sampleId, true);
+    return;
+  }
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -421,12 +435,6 @@ function studioCancelAutoplay(sampleId){
     if(a && a.pause) a.pause();
   } catch(e){}
 }
-function studioStopVisual(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st) return;
-  if(st.visualTimer){ clearInterval(st.visualTimer); st.visualTimer = null; }
-  st.visualMode = false;
-}
 function studioTryPlay(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
@@ -434,7 +442,6 @@ function studioTryPlay(sampleId, fromUser){
   /* Start the narration from the audio position (0 after a blocked
      autoplay). Never jump to a visual clock: the visuals no longer run
      ahead of the audio, so there is nothing to catch up to. */
-  studioStopVisual(sampleId);
   st.audio.muted = (typeof soundMuted !== 'undefined') ? soundMuted : st.audio.muted;
   /* A user-initiated play is a play the failover must resume after a
      host switch, so the mirror picks up where the primary stopped. */
@@ -649,10 +656,6 @@ function studioOpenTranscript(sampleId){
     d.scrollIntoView({behavior: 'smooth', block: 'nearest'});
   }
 }
-function studioClearEndTimer(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(st && st.endTimer){ clearTimeout(st.endTimer); st.endTimer = null; }
-}
 function studioHideUpNext(sampleId){
   var u = document.getElementById('studio-upnext-' + sampleId);
   if(u) u.style.display = 'none';
@@ -667,7 +670,6 @@ function studioShowUpNext(sampleId){
 function studioReplayLesson(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  studioClearEndTimer(sampleId);
   studioHideUpNext(sampleId);
   studioLoadScene(sampleId, 0, true);
 }
@@ -692,10 +694,8 @@ function studioLoadScene(sampleId, idx, autoplay){
      an earlier scene load can never reset a newer scene or position. */
   st.loadSeq = (st.loadSeq || 0) + 1;
   var mySeq = st.loadSeq;
-  studioStopVisual(sampleId);
   var scene = st.data.scenes[idx];
   st.scene = idx; st.beat = -1; st.seenStages = {};
-  studioClearEndTimer(sampleId);
   studioHideUpNext(sampleId);
   var audio = st.audio;
   var wasPlaying = !audio.paused;
@@ -1243,7 +1243,6 @@ function studioSceneEnded(sampleId){
        1 second. If this is the final lesson there is no next lesson, so
        the end state simply stays visible. */
     studioShowUpNext(sampleId);
-    studioClearEndTimer(sampleId);
     /* Player42 tap fix: NO auto-advance. A tap that ends/pauses
        audio must never refresh into the next lesson; only the
        labelled Next button in the bottom bar navigates. */
@@ -1316,8 +1315,14 @@ function studioTogglePlay(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
   var a = st.audio;
+  if(a.paused && st.audioPlayWanted && st.pendingSeek != null &&
+     Math.abs((a.currentTime || 0) - st.pendingSeek) > 1.5){
+    st.wantAutoplay = false; st.audioPlayWanted = false;
+    st.pauseGen = (st.pauseGen || 0) + 1;
+    studioShowLoading(sampleId, false);
+    return;
+  }
   if(a.paused){
-    studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
     /* Pause is the single play intent (27 Dec 2026): clear every flag
@@ -1333,7 +1338,6 @@ function studioTogglePlay(sampleId){
 function studioReplayScene(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  studioClearEndTimer(sampleId);
   studioHideUpNext(sampleId);
   st.audio.currentTime = 0;
   studioTryPlay(sampleId, true);
@@ -1379,7 +1383,6 @@ function studioStepBeat(sampleId, dir){
   var target = cur + dir;
   if(target < 0 || target >= beats.length) return;
   var t = beats[target].t0 || 0;
-  studioClearEndTimer(sampleId);
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t + 0.01);
 }
@@ -1529,6 +1532,7 @@ function studioSeekBlobAudio(sampleId){
     st.audioBlobFetching = false; st.audioBlobFailedAt = Date.now();
     studioShowLoading(sampleId, false);
     if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
+    if(st.audioPlayWanted){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
   });
 }
 /* Prefetch the seekable blob during drag preview only (no src swap,
@@ -1557,26 +1561,14 @@ function studioSeekAudio(sampleId, t){
   if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   st.pendingSeek = t;
   studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  var start = function(){
-    if(st.pendingSeek !== t) return;
-    if(st.audioBlobReady || studioNativeSeekOK()){
-      studioSeekApply(sampleId, t); return;
-    }
-    studioSeekBlobAudio(sampleId);
-  };
-  if(a.readyState >= 1){ start(); return; }
-  var onceMeta = function(){
-    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
-    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
-    start();
-  };
-  var oncePlay = function(){
-    try { a.removeEventListener('canplay', oncePlay); } catch(e){}
-    try { a.removeEventListener('loadedmetadata', onceMeta); } catch(e){}
-    start();
-  };
-  a.addEventListener('loadedmetadata', onceMeta);
-  a.addEventListener('canplay', oncePlay);
+  /* Commit once, immediately (Coursera owner): preview was separate
+     during drag, this release target is the only seek. Never wait
+     for loadedmetadata: preload=none means a first paused seek has
+     readyState 0 and no load in flight, so waiting delayed the
+     scene/caption until play. The blob fetch (prefetched during
+     drag) or native seek applies this exact target. */
+  if(st.audioBlobReady || studioNativeSeekOK()) studioSeekApply(sampleId, t);
+  else studioSeekBlobAudio(sampleId);
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -1598,7 +1590,6 @@ function studioSkip(sampleId, secs){
   /* Stop a fraction short of the end: seeking to exactly the duration
      fires 'ended' and auto-advances, which reads as a reset. */
   if(cap && t > cap - 0.05) t = Math.max(0, cap - 0.05);
-  studioClearEndTimer(sampleId);
   studioHideUpNext(sampleId);
   studioSeekAudio(sampleId, t);
 }
@@ -2099,7 +2090,6 @@ function build(root){
   player.classList.add('pth-video-ready');
   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
   root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
-  videoSeekHook=function(){ if(typeof studioPrefetchSeekBlob==='function')studioPrefetchSeekBlob(id); };
  }else if(audio){
   root.classList.add('pth-no-video');
   video=document.createElement('video');
@@ -2854,7 +2844,9 @@ function build(root){
   var s=st();
   if(s){s.scrubPreview=Math.max(0,target-(s.starts[s.scene]||0));studioRefresh(id,s.scrubPreview);}
   var now=Date.now();
-  if(videoSeekHook&&now-lastScrubAt>150){lastScrubAt=now;videoSeekHook(target);}
+  if(now-lastScrubAt>150){lastScrubAt=now;
+   if(typeof studioPrefetchSeekBlob==='function')studioPrefetchSeekBlob(id);
+   if(videoSeekHook)videoSeekHook(target);}
  }
  progress.addEventListener('pointerdown',function(ev){
   if(ev.button!==undefined&&ev.button!==0)return;
