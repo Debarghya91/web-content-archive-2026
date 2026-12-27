@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227range1';
+var MEDIA_CACHE_BUST = '20261227click1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -2615,7 +2615,12 @@ function build(root){
  var errorBox=document.getElementById('studio-error-'+id);
  if(loading)player.appendChild(loading);
  if(errorBox)player.appendChild(errorBox);
- if(audio&&audio.parentNode!==player)player.appendChild(audio);
+ /* Embedded: the video element is the media clock and stays in
+    the canvas, so clicking the video toggles play/pause through
+    the one canvas handler, exactly like external lessons. Moving
+    it to the player took it out of the canvas and click-to-stop
+    silently did nothing while playing (27 Dec 2026). */
+ if(audio&&!embedded&&audio.parentNode!==player)player.appendChild(audio);
  var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
  progress.setAttribute('data-testid','video-progress-bar');
