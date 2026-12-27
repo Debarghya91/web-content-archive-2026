@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227seekplay1';
+var MEDIA_CACHE_BUST = '20261227seekplay2';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -316,18 +316,23 @@ function studioStartPending(){
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
-  /* Coursera single owner: a committed seek owns the position until
-     it lands. Play pressed while the seekable blob is still loading
-     records intent only; playing the old position here advanced the
-     captions while the timer held the commit target. The blob swap
-     applies the target first, then plays. Paused stays paused. */
+  /* Coursera single owner (27 Dec 2026): play() is immediate, never
+     gated on a pending seek. Gating play on the full-file blob load
+     made ch11s3 play-after-paused-seek fail for as long as the
+     18 MB fetch took. The media element is the clock: playback
+     starts now, and if a committed seek is still loading its
+     seekable blob, the swap lands on the exact target and keeps
+     playing from there. One owner, no intent gate. */
   if(st.pendingSeek != null && !studioNativeSeekOK() &&
      Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5){
     st.audioPlayWanted = true;
-    studioShowLoading(sampleId, true);
     studioSeekBlobAudio(sampleId);
-    return;
   }
+  /* Embedded MP4 seek needs the seekable blob (host ignores Range),
+     so start that one fetch at first play instead of at drag time:
+     by the time a paused seek commits, the blob is ready and the
+     frame, caption and play land on target at once. */
+  if(st.embedded) studioPrefetchSeekBlob(sampleId);
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -346,6 +351,20 @@ function studioPlayAudio(sampleId, fromUser){
          always sets audio.error, so nothing real is missed. */
       if(st.audio && st.audio.error && st.audio.readyState < 2){
         studioAudioFailed(sampleId);
+        return;
+      }
+      /* A seek interrupting play() rejects with AbortError: that is
+         not a failure. Keep the play intent, retry once the seek
+         settles, and let the blob swap play on landing. */
+      if(fromUser && st.pendingSeek != null){
+        st.audioPlayWanted = true;
+        setTimeout(function(){
+          if(st.audioPlayWanted && st.audio && st.audio.paused && !st.audioBlobFetching){
+            st.audioPlayWanted = false;
+            var p2 = st.audio.play();
+            if(p2 && p2.catch) p2.catch(function(){ studioShowPlayOverlay(sampleId, true); });
+          }
+        }, 700);
         return;
       }
       if(fromUser){
@@ -1453,9 +1472,19 @@ function studioSeekArmVerify(sampleId, t){
   var verify = function(left, waits){
     st.seekVerifyTimer = null;
     if(st.pendingSeek !== t) return;
+    /* While the seekable blob loads, the swap owns landing this
+       target: never clear the token or re-assert currentTime, which
+       would restart the progressive download and lose the seek. */
+    if(st.audioBlobFetching){
+      st.seekVerifyTimer = setTimeout(function(){ verify(left, waits); }, 1200);
+      return;
+    }
     if(a.seeking){
       if(waits > 0){
         st.seekVerifyTimer = setTimeout(function(){ verify(left, waits - 1); }, 1200);
+      } else if(!st.audioBlobReady && !studioNativeSeekOK()){
+        studioSeekBlobAudio(sampleId);
+        st.seekVerifyTimer = setTimeout(function(){ verify(left, 5); }, 1200);
       } else {
         st.pendingSeek = null;
       }
@@ -1582,7 +1611,16 @@ function studioSeekAudio(sampleId, t){
      scene/caption until play. The blob fetch (prefetched during
      drag) or native seek applies this exact target. */
   if(st.audioBlobReady || studioNativeSeekOK()) studioSeekApply(sampleId, t);
-  else studioSeekBlobAudio(sampleId);
+  else {
+    /* Native preview now so the paused frame/caption move to the
+       commit target immediately where the browser can scan the
+       progressive file; the blob swap then lands the exact target
+       and the verify token (pendingSeek) is never cleared by the
+       preview. Play is never gated on either path. */
+    if(a.readyState >= 1){ try { a.currentTime = t; } catch(e){} }
+    studioSeekArmVerify(sampleId, t);
+    studioSeekBlobAudio(sampleId);
+  }
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -2814,12 +2852,12 @@ function build(root){
   syncAll();
  });
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
- /* Seek: ONE state machine, Coursera model (27 Dec 2026).
-    idle -> dragging (preview only, playback sync cannot repaint)
-    -> committing (currentTime set once on release, sync loop
-    paints the commit target until playback reaches it, never
-    resets it) -> idle. Paused stays paused: commit never plays. */
- var seekState='idle',dragPointerId=null,commitTarget=null,commitFrom=0,commitAt=0;
+ /* Seek: ONE owner, Coursera model (27 Dec 2026). Dragging is
+    preview only; release commits once through seekTo, and virt()
+    (pendingSeek token in the single seek owner) paints the commit
+    target until the media clock reaches it. No second
+    state or timer owner. Paused stays paused: commit never plays. */
+ var seekState='idle',dragPointerId=null;
  function paintSeek(frac){
   frac=Math.max(0,Math.min(1,frac));
   var pct=(frac*100)+'%';
@@ -2833,12 +2871,6 @@ function build(root){
  function syncSeek(){
   var tot=total(),show=virt();
   if(seekState==='dragging')return;
-  if(seekState==='committing'){
-   var reached=commitTarget>=commitFrom?show>=commitTarget-1.5:show<=commitTarget+1.5;
-   if(reached||Date.now()-commitAt>20000){
-    seekState='idle';commitTarget=null;
-   }else show=commitTarget;
-  }
   if(tot)paintSeek(show/tot);
   timeEl.textContent=fmt(show)+' / '+fmtTotal(tot);
  }
@@ -2880,9 +2912,9 @@ function build(root){
   if(seekState!=='dragging'||ev.pointerId!==dragPointerId)return;
   dragPointerId=null;
   var tot=total();
-  seekState='committing';commitFrom=virt();commitTarget=tot?fracAt(ev)*tot:0;commitAt=Date.now();
+  seekState='idle';
   var ss=st();if(ss)ss.scrubPreview=null;
-  if(tot)seekTo(commitTarget,false);
+  if(tot)seekTo(fracAt(ev)*tot,false);
   syncSeek();showControls();
  }
  progress.addEventListener('pointerup',endSeek);
@@ -2899,9 +2931,8 @@ function build(root){
  window.addEventListener('pointercancel',cancelSeek);
  thumb.addEventListener('keydown',function(ev){
   var step=ev.key==='ArrowRight'?10:ev.key==='ArrowLeft'?-10:0;
-  if(step){ev.preventDefault();seekState='committing';commitFrom=virt();
-   commitTarget=Math.max(0,virt()+step);commitAt=Date.now();
-   seekTo(commitTarget,false);syncSeek();}
+  if(step){ev.preventDefault();
+   seekTo(Math.max(0,virt()+step),false);syncSeek();}
  });
  /* centre controls */
  var centre=el('div','pth-centre');
