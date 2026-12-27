@@ -2087,13 +2087,13 @@ function build(root){
      to mute or hide. muted stays only for autoplay policy. */
   video.muted=true;video.defaultMuted=true;video.volume=0;
   video.setAttribute('muted','');
-  /* Player80: preload=metadata deadlocks in Chrome: it loads only
-     metadata (readyState 1), loadeddata never fires, the navy
-     no-video layer stays up and the picture never moves, while
-     Safari preloads further and works. preload=auto plus an
-     unconditional muted play() on audio play breaks the deadlock
-     on every browser. */
-  video.playsInline=true;video.preload='auto';
+  /* Lazy load (27 Dec 2026): preload=none, no MP4 download on
+     page load. First play starts progressive streaming; first
+     far seek fetches the seekable blob once (media host ignores
+     Range, proven 200 full file, so blob is the only Chrome
+     seek route). Unconditional muted play() on audio play
+     breaks the old Chrome metadata deadlock. */
+  video.playsInline=true;video.preload='none';
   video.addEventListener('volumechange',function(){
    if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
   });
@@ -2112,7 +2112,7 @@ function build(root){
    root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
   }
   canvas.insertBefore(video,canvas.firstChild);
-  video.src=mp4Url;video.load();
+  video.src=mp4Url;
   var videoFailed=false;
   function revealVideo(){
    if(videoFailed)return;
