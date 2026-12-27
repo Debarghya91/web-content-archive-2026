@@ -2755,6 +2755,9 @@ function build(root){
   if(s){s.scrubPreview=Math.max(0,target-(s.starts[s.scene]||0));studioRefresh(id,s.scrubPreview);}
   var now=Date.now();
   if(now-lastScrubAt>150){lastScrubAt=now;
+   /* Coursera exact: drag live-scrubs the one media element frame;
+      release commits the same target. Embedded MP4 is that element. */
+   if(embedded&&audio&&audio.readyState>=1){try{audio.currentTime=target;}catch(e){}}
    if(videoSeekHook)videoSeekHook(target);}
  }
  progress.addEventListener('pointerdown',function(ev){
