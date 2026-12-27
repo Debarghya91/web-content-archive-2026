@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227controls1';
+var MEDIA_CACHE_BUST = '20261227pause1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -698,6 +698,7 @@ function studioLoadScene(sampleId, idx, autoplay){
   studioHideUpNext(sampleId);
   var audio = st.audio;
   var wasPlaying = !audio.paused;
+  var pauseGenAtLoad = st.pauseGen || 0;
   var setSrc = function(url){
     url = studioCacheBust(url);
     /* Stale-load guard: if a newer scene load has started, this
@@ -751,7 +752,7 @@ function studioLoadScene(sampleId, idx, autoplay){
       st.wantAutoplay = false;
       st.audioPlayWanted = true;
       studioPlayAudio(sampleId, false);
-    } else if(autoplay || wasPlaying) {
+    } else if(autoplay || (wasPlaying && (st.pauseGen || 0) === pauseGenAtLoad)) {
       studioPlayAudio(sampleId, true);
     }
   };
@@ -1317,6 +1318,13 @@ function studioTogglePlay(sampleId){
     studioClearEndTimer(sampleId);
     studioTryPlay(sampleId, true);
   } else {
+    /* Pause is the single play intent (27 Dec 2026): clear every flag
+       an async path could use to restart playback after this pause
+       (failover wantPlay, autoplay retry, scene-load callback), then
+       pause. Async handlers re-check intent at execution time. */
+    st.wantAutoplay = false; st.audioPlayWanted = false;
+    st.pauseGen = (st.pauseGen || 0) + 1;
+    studioDisarmAutoplayRetry(sampleId);
     a.pause();
   }
 }
@@ -1525,7 +1533,7 @@ function studioSeekBlobAudio(sampleId){
     if(!r.ok) throw new Error('mp3 ' + r.status);
     return r.blob();
   }).then(function(b){
-    var wasPlaying = !a.paused, rate = a.playbackRate || 1;
+    var wasPlaying = !a.paused, pauseGenAtSwap = st.pauseGen || 0, rate = a.playbackRate || 1;
     var vol = a.volume, muted = a.muted;
     st.audioBlobReady = true; st.audioBlobFetching = false;
     a.src = URL.createObjectURL(b);
@@ -1534,7 +1542,10 @@ function studioSeekBlobAudio(sampleId){
       try { a.playbackRate = rate; a.volume = vol; a.muted = muted; } catch(e){}
       studioShowLoading(sampleId, false);
       if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
-      if(wasPlaying){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
+      /* Paused stays paused: a pause pressed after the fetch resolved
+         wins over the captured wasPlaying. Play only if still playing
+         or no pause happened since the swap. */
+      if(!a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
       else a.pause();
     });
     a.load();
@@ -2039,6 +2050,7 @@ function build(root){
   return audio?audio.currentTime||0:0;
  }
  var videoSeekHook=null,pthVideoFailed=false,pthCaptionEl=null;
+ var playToggleGen=0; /* every user toggle cancels pending seek-play timers */
  function seekTo(t,play){
   if(gated())return;
   var tot=total();
@@ -2049,7 +2061,9 @@ function build(root){
    try{audio.currentTime=t;}catch(e){}
   }
   if(play&&audio&&audio.paused){
+   var genAtSeek=playToggleGen;
    setTimeout(function(){
+    if(genAtSeek!==playToggleGen)return; /* user toggled since: pause wins */
     if(audio.paused&&!gated()){
      if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
      else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
@@ -2061,11 +2075,14 @@ function build(root){
  }
  function togglePlay(){
   if(gated())return;
+  playToggleGen++;
+  var wasPlaying=!!(audio&&!audio.paused);
   if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
   else if(audio){
    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
    else audio.pause();
   }
+  if(wasPlaying&&video&&!video.paused)video.pause(); /* pause picture now, not on next sync */
   syncAll();setTimeout(syncAll,120);
  }
  /* ---- CURRENT VIDEO ONLY (20 Dec 2026, owner order): the MP4 with
@@ -2186,14 +2203,13 @@ function build(root){
     if(!r.ok)throw new Error('mp4 '+r.status);
     return r.blob();
    }).then(function(b){
-    var wasPlaying=audio&&!audio.paused;
     videoBlobReady=true;videoBlobFetching=false;
     video.src=URL.createObjectURL(b);
     video.addEventListener('loadedmetadata',function h(){
      video.removeEventListener('loadedmetadata',h);
      applyVideoSeek(vtarget());
-     if(wasPlaying||(audio&&!audio.paused)){var p=video.play();if(p&&p.catch)p.catch(function(){});}
-     else video.pause();
+     if(audio&&!audio.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}
+     else video.pause(); /* paused stays paused after blob swap */
     });
     video.load();
    }).catch(function(){
@@ -2219,7 +2235,7 @@ function build(root){
     var lift=(audio.paused||Math.abs(drift)<=0.5)?1:(drift>0?1.08:0.94);
     var wantRate=(audio.playbackRate||1)*computeScale()*lift;
     if(Math.abs(video.playbackRate-wantRate)>0.0001)video.playbackRate=wantRate;
-    if(audio.paused){if(Math.abs(drift)>2.5)vseek(true);if(!video.paused&&!videoBlobFetching)video.pause();}
+    if(audio.paused){if(Math.abs(drift)>2.5)vseek(true);if(!video.paused)video.pause();}
     else{
      if(Math.abs(drift)>2.5)vseek(false);
      /* Player80: never gate play() on readyState. Chrome sits at
@@ -2892,7 +2908,10 @@ function build(root){
  var hideTimer=null;
  function showControls(){
   player.classList.remove('pth-hide-controls');
-  centre.classList.add('pth-show');
+  /* Coursera single controls: centre buttons only while paused.
+     While playing they never cover the lesson text on mousemove. */
+  if(audio&&audio.paused)centre.classList.add('pth-show');
+  else centre.classList.remove('pth-show');
   if(hideTimer)clearTimeout(hideTimer);
   if(audio&&!audio.paused){
    hideTimer=setTimeout(function(){
@@ -3004,9 +3023,12 @@ function build(root){
   }
   var tag=(ev.target&&ev.target.tagName)||'';
   if(/INPUT|TEXTAREA|SELECT/.test(tag)||ev.target.isContentEditable)return;
+  var onButton=ev.target&&ev.target.closest&&ev.target.closest('button');
+  var onThumb=ev.target&&ev.target.closest&&ev.target.closest('.pth-progress');
+  if(ev.key===' '&&onButton)return; /* native button activation, no double toggle */
   if(ev.key===' '||ev.key==='k'){ev.preventDefault();togglePlay();}
-  else if(ev.key==='ArrowRight')seekTo(virt()+10,false);
-  else if(ev.key==='ArrowLeft')seekTo(virt()-10,false);
+  else if(ev.key==='ArrowRight'&&!onThumb)seekTo(virt()+10,false);
+  else if(ev.key==='ArrowLeft'&&!onThumb)seekTo(virt()-10,false);
   else if(ev.key==='f')toggleFs();
   else if(ev.key==='m')muteBtn.click();
  });
@@ -3037,7 +3059,7 @@ function build(root){
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');
-  }
+  }else centre.classList.remove('pth-show');
  }
  if(audio){
   ['timeupdate','seeked','seeking','loadedmetadata','durationchange','ratechange','volumechange']
