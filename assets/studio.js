@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227mcqs1';
+var MEDIA_CACHE_BUST = '20261227searchov1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -1949,7 +1949,7 @@ function mcqData(){
  if(!mcqDataPromise){
   var src='';
   document.querySelectorAll('script[src*="studio.js"]').forEach(function(n){src=n.getAttribute('src')||src;});
-  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227mcqs1');
+  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227searchov1');
   mcqDataPromise=fetch(url).then(function(r){
    if(!r.ok)throw new Error('mcqs '+r.status);
    return r.json();
@@ -2347,12 +2347,11 @@ function build(root){
   p.dataset.panel=name;p.hidden=name!=='Overview';
   panels.appendChild(p);panelMap[name]=p;
  });
+ /* Search lives at the top of Overview, no Search tab. Overview
+    content is appended after this, so search stays first. */
  var searchPanel=el('section','pth-search');
- searchPanel.hidden=true;
- panels.insertAdjacentElement('beforebegin',searchPanel);
+ panelMap.Overview.appendChild(searchPanel);
  var tabBtns={};
- var searchBtn=btn('pth-ltab pth-search-btn','Search lesson',icon('search'));
- tabs.appendChild(searchBtn);
  ['Overview','Course','Transcript','Notes','MCQs'].forEach(function(name){
   var b=btn('pth-ltab'+(name==='Overview'?' pth-ltab-on':''),name,name);
   b.removeAttribute('title');
@@ -2363,8 +2362,6 @@ function build(root){
  var activePanel='Overview';
  function showPanel(name){
   activePanel=name;layout.dataset.panel=name;
-  searchPanel.hidden=true;panels.hidden=false;
-  searchBtn.classList.remove('pth-ltab-on');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -2390,7 +2387,7 @@ function build(root){
  var transcript=document.getElementById('studio-transcript-details-'+id);
  var noteEditor=document.getElementById('studio-note-editor-'+id);
  Array.prototype.slice.call(root.children).forEach(function(n){
-  if(n===player||n===tabs||n===panels||n===searchPanel||n.tagName==='SCRIPT')return;
+  if(n===player||n===tabs||n===panels||n.tagName==='SCRIPT')return;
   if(n===transcript||n.classList.contains('transcript-card')){
    /* Cosmetic after S2: delete Transcript and full text heading,
       Mark lesson complete card and Show transcript toggle. Only
@@ -2540,15 +2537,11 @@ function build(root){
  var searchGo=btn('pth-search-go','Search',icon('search'));
  var searchClose=btn('pth-search-close','Close search',icon('x'));
  searchHead.appendChild(searchInput);searchHead.appendChild(searchGo);searchHead.appendChild(searchClose);
- var searchStart=el('div','pth-search-start');
- searchStart.appendChild(el('h2',null,'Start a new search'));
- searchStart.appendChild(el('p',null,'To find captions, lectures or resources'));
  var searchOut=el('div','pth-search-results');
- searchPanel.appendChild(searchHead);searchPanel.appendChild(searchStart);searchPanel.appendChild(searchOut);
+ searchPanel.appendChild(searchHead);searchPanel.appendChild(searchOut);
  function runSearch(){
   var q=searchInput.value.trim().toLowerCase();
   searchOut.innerHTML='';
-  searchStart.hidden=q.length>0;
   if(!q)return;
   var items=[];
   beatList.forEach(function(b){items.push({txt:(b.title+' '+(b.note||'')).trim(),t:b.t});});
@@ -2580,13 +2573,8 @@ function build(root){
  searchInput.addEventListener('input',runSearch);
  searchInput.addEventListener('keydown',function(ev){ev.stopPropagation();});
  searchGo.addEventListener('click',function(){runSearch();searchInput.focus();});
- searchClose.addEventListener('click',function(){showPanel(activePanel);searchBtn.focus();});
- searchBtn.addEventListener('click',function(){
-  layout.dataset.panel='Search';
-  panels.hidden=true;searchPanel.hidden=false;
-  Object.keys(tabBtns).forEach(function(k){tabBtns[k].classList.remove('pth-ltab-on');});
-  searchBtn.classList.add('pth-ltab-on');
-  setTimeout(function(){searchInput.focus();},60);
+ searchClose.addEventListener('click',function(){
+  searchInput.value='';runSearch();searchInput.focus();
  });
  /* ---- transcript + captions: one timing map ---- */
  var trParas=[],trLines=[],trBuilt=false;
