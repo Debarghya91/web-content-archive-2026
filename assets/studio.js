@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227seekplay2';
+var MEDIA_CACHE_BUST = '20261227embedded3';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -568,15 +568,89 @@ function studioAudioLoaded(sampleId){
      even though the audio is ready (15 Nov 2026, polish round). */
   studioDisarmAudioLoadTimer(sampleId);
   var st = PA_STUDIOS[sampleId];
-  if(st) st.audioFailed = false;
+  if(st){ st.audioFailed = false; st.embeddedRetryCount = 0; }
   studioHideError(sampleId);
+}
+/* Embedded MP4 voice only (27 Dec 2026): the MP4 is the lesson.
+   There is no external narration, no audio host and no mirror, so
+   an embedded load failure must never reach the external-audio
+   failover or its error box. Retry the MP4 itself, preserving
+   position and play intent; only after repeated MP4 failures show
+   a video error with a video retry. */
+function studioEmbeddedVideoRetry(sampleId, manual){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio || !st.embedded) return;
+  if(manual) st.embeddedRetryCount = 0;
+  if((st.embeddedRetryCount || 0) >= 2){
+    st.audioFailed = true;
+    studioShowLoading(sampleId, false);
+    studioShowEmbeddedVideoError(sampleId);
+    return;
+  }
+  st.embeddedRetryCount = (st.embeddedRetryCount || 0) + 1;
+  var wantPlay = st.wantAutoplay || !st.audio.paused || !!st.audioPlayWanted || !!manual;
+  var pos = st.pendingSeek != null ? st.pendingSeek : (st.audio.currentTime || 0);
+  var primary = st.primaryAudioUrl || ((st.data.scenes[st.scene] || {}).audio || '');
+  if(!primary || primary.indexOf('.mp4') === -1){
+    st.audioFailed = true;
+    studioShowEmbeddedVideoError(sampleId);
+    return;
+  }
+  st.audioFailed = false;
+  st.audioFailedOver = false;
+  st.audioLoadKicked = false;
+  st.audioProgressAt = 0;
+  st.audioBlobReady = false;
+  st.blobPromise = null;
+  studioHideError(sampleId);
+  st.audio.src = studioCacheBust(primary.split('?')[0]);
+  if(pos > 1){
+    var restored = false;
+    var restore = function(){
+      if(restored) return;
+      restored = true;
+      if(st.audio && st.audio.currentTime < 1) studioSeekAudio(sampleId, pos);
+    };
+    st.audio.addEventListener('loadedmetadata', restore, {once: true});
+    st.audio.addEventListener('canplay', restore, {once: true});
+  }
+  try { st.audio.load(); } catch(e){}
+  studioArmAudioLoadTimer(sampleId);
+  studioShowLoading(sampleId, true);
+  if(wantPlay){ st.audioPlayWanted = true; studioPlayAudio(sampleId, false); }
+}
+function studioShowEmbeddedVideoError(sampleId){
+  var e = document.getElementById('studio-error-' + sampleId);
+  if(!e) return;
+  e.innerHTML = '';
+  var t = document.createElement('span');
+  t.className = 'studio-error-title';
+  t.textContent = 'Video could not be loaded';
+  e.appendChild(t);
+  e.appendChild(document.createTextNode('The lesson video did not load. You can still read the full lesson below.'));
+  var row = document.createElement('span');
+  row.className = 'studio-error-actions';
+  var retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'studio-btn';
+  retry.textContent = 'Retry video';
+  retry.setAttribute('onclick', "studioEmbeddedVideoRetry('" + sampleId + "', true)");
+  row.appendChild(retry);
+  var tr = document.createElement('a');
+  tr.href = '#studio-transcript-details-' + sampleId;
+  tr.textContent = 'Read the transcript';
+  tr.setAttribute('onclick', "studioOpenTranscript('" + sampleId + "');return false;");
+  row.appendChild(tr);
+  e.appendChild(row);
+  e.style.display = 'block';
+  studioShowPlayOverlay(sampleId, false);
 }
 function studioAudioFailed(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || st.audioFailed || st.audioBlobFetching) return;
   studioDisarmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, false);
-  if(st.embedded){ st.audioFailed = true; studioShowAudioError(sampleId); return; }
+  if(st.embedded){ studioEmbeddedVideoRetry(sampleId, false); return; }
   if(!st.audioFailedOver){
     /* First failure: switch silently to the mirror host and retry. The
        learner sees only a brief loading state. Resume from the same
@@ -623,9 +697,12 @@ function studioAudioFailed(sampleId){
   studioShowAudioError(sampleId);
 }
 function studioShowAudioError(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  /* Embedded lessons have no external audio: this box is deleted
+     for them, whatever stale signal arrives. */
+  if(st && st.embedded){ studioShowEmbeddedVideoError(sampleId); return; }
   var e = document.getElementById('studio-error-' + sampleId);
   if(!e) return;
-  var st = PA_STUDIOS[sampleId];
   e.innerHTML = '';
   var t = document.createElement('span');
   t.className = 'studio-error-title';
@@ -652,6 +729,7 @@ function studioShowAudioError(sampleId){
 function studioRetryAudio(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
+  if(st.embedded){ studioEmbeddedVideoRetry(sampleId, true); return; }
   /* Start over from the primary host: the failover chain runs again
      (primary, then mirror) if the problem is still there. */
   st.audioFailed = false;
