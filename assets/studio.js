@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227mcqmarks1';
+var MEDIA_CACHE_BUST = '20261227mcqbody1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -1945,11 +1945,28 @@ function splitSents(txt){
    lazy-loaded JSON, fetched on first open of the tab, never on page
    load. One renderer for player lessons and plain lessons. ---- */
 var mcqDataPromise=null;
+/* MCQs tab shows questions only: the lesson body below the panel is
+   duplicate content there, so hide every lesson-main child except
+   the kept tab/player nodes while MCQs is open, restore exactly
+   (inline display preserved) on any other tab. */
+function mcqHideBody(main,keep,hide){
+ if(!main)return;
+ Array.prototype.slice.call(main.children).forEach(function(n){
+  if(keep.indexOf(n)>=0||n.tagName==='SCRIPT')return;
+  if(hide){
+   if(n.dataset.pthMcqPrevDisplay==null)n.dataset.pthMcqPrevDisplay=n.style.display||'';
+   n.style.display='none';
+  }else if(n.dataset.pthMcqPrevDisplay!=null){
+   n.style.display=n.dataset.pthMcqPrevDisplay;
+   delete n.dataset.pthMcqPrevDisplay;
+  }
+ });
+}
 function mcqData(){
  if(!mcqDataPromise){
   var src='';
   document.querySelectorAll('script[src*="studio.js"]').forEach(function(n){src=n.getAttribute('src')||src;});
-  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227mcqmarks1');
+  var url=src.replace(/studio\.js(\?.*)?$/,'lesson-mcqs.json?v=20261227mcqbody1');
   mcqDataPromise=fetch(url).then(function(r){
    if(!r.ok)throw new Error('mcqs '+r.status);
    return r.json();
@@ -2365,6 +2382,7 @@ function build(root){
  var activePanel='Overview';
  function showPanel(name){
   activePanel=name;layout.dataset.panel=name;
+  mcqHideBody(main,[layout],name==='MCQs');
   Object.keys(panelMap).forEach(function(k){panelMap[k].hidden=k!==name;});
   Object.keys(tabBtns).forEach(function(k){
    tabBtns[k].classList.toggle('pth-ltab-on',k===name);
@@ -3128,6 +3146,7 @@ function init(){
    mcqBtn.setAttribute('aria-selected',name==='MCQs'?'true':'false');
    noteEditor.style.display=name==='Notes'?'':'none';
    mcqPanel.hidden=name!=='MCQs';
+   mcqHideBody(main,[tabs,mcqPanel,noteEditor,main.querySelector('.pf-topbar-card')],name==='MCQs');
    if(name==='MCQs')renderMcqs(mcqPanel,lid);
   }
   notesBtn.addEventListener('click',function(){plainShow('Notes');});
