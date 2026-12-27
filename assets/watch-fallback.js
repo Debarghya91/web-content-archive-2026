@@ -270,7 +270,7 @@ function loadLesson(){
       player.addEventListener('seeked',syncBeat);
       syncBeat();
     }
-    var mp4=(html.match(/https:\/\/paymentforge-videos\.pages\.dev\/[A-Za-z0-9._\/-]+\.mp4/)||[])[0];
+    var mp4=(html.match(/\/media\/[A-Za-z0-9._-]+\.mp4/)||[])[0];
     if(mp4){
       var d=document.getElementById('diagram');d.src=mp4;
       /* Portrait infographic MP4s render tiny and unreadable in a

@@ -22,7 +22,7 @@ var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
    MP4/MP3 files. Bump this together with the HTML ?v= cache. */
-var MEDIA_CACHE_BUST = '20261227embedded3';
+var MEDIA_CACHE_BUST = '20261227range1';
 function studioCacheBust(url){
   if(!url || url.indexOf('?') !== -1) return url;
   return url + '?v=' + MEDIA_CACHE_BUST;
@@ -145,9 +145,7 @@ function studioInit(sampleId){
             total: 0, starts: [], doneScenes: {}, seenStages: {},
             wantAutoplay: true,
             audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
-            seekVerifyTimer: null,
-            audioBlobReady: false, audioBlobFetching: false,
-            audioBlobFailedAt: 0, embedded: root.classList.contains('pth-embedded-voice')};
+            embedded: root.classList.contains('pth-embedded-voice')};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
   st.total = t;
@@ -317,22 +315,10 @@ function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
   /* Coursera single owner (27 Dec 2026): play() is immediate, never
-     gated on a pending seek. Gating play on the full-file blob load
-     made ch11s3 play-after-paused-seek fail for as long as the
-     18 MB fetch took. The media element is the clock: playback
-     starts now, and if a committed seek is still loading its
-     seekable blob, the swap lands on the exact target and keeps
-     playing from there. One owner, no intent gate. */
-  if(st.pendingSeek != null && !studioNativeSeekOK() &&
-     Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5){
-    st.audioPlayWanted = true;
-    studioSeekBlobAudio(sampleId);
-  }
-  /* Embedded MP4 seek needs the seekable blob (host ignores Range),
-     so start that one fetch at first play instead of at drag time:
-     by the time a paused seek commits, the blob is ready and the
-     frame, caption and play land on target at once. */
-  if(st.embedded) studioPrefetchSeekBlob(sampleId);
+     gated on a pending seek. Lesson media is served with Range
+     (www /media proxy for MP4, www audio-voice for MP3), so the
+     one media element seeks natively and play simply plays it at
+     its current time. No blob fetch, no intent gate. */
   if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -354,12 +340,12 @@ function studioPlayAudio(sampleId, fromUser){
         return;
       }
       /* A seek interrupting play() rejects with AbortError: that is
-         not a failure. Keep the play intent, retry once the seek
-         settles, and let the blob swap play on landing. */
+         not a failure. Keep the play intent and retry once the
+         seek settles. */
       if(fromUser && st.pendingSeek != null){
         st.audioPlayWanted = true;
         setTimeout(function(){
-          if(st.audioPlayWanted && st.audio && st.audio.paused && !st.audioBlobFetching){
+          if(st.audioPlayWanted && st.audio && st.audio.paused){
             st.audioPlayWanted = false;
             var p2 = st.audio.play();
             if(p2 && p2.catch) p2.catch(function(){ studioShowPlayOverlay(sampleId, true); });
@@ -600,8 +586,6 @@ function studioEmbeddedVideoRetry(sampleId, manual){
   st.audioFailedOver = false;
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
-  st.audioBlobReady = false;
-  st.blobPromise = null;
   studioHideError(sampleId);
   st.audio.src = studioCacheBust(primary.split('?')[0]);
   if(pos > 1){
@@ -647,7 +631,7 @@ function studioShowEmbeddedVideoError(sampleId){
 }
 function studioAudioFailed(sampleId){
   var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || st.audioFailed || st.audioBlobFetching) return;
+  if(!st || !st.audio || st.audioFailed) return;
   studioDisarmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, false);
   if(st.embedded){ studioEmbeddedVideoRetry(sampleId, false); return; }
@@ -664,7 +648,6 @@ function studioAudioFailed(sampleId){
     st.audioProgressAt = 0;
     /* A seek verify pending from the old source must not re-assert its
        target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
-    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
     st.pendingSeek = null;
     st.audio.src = mirror;
     if(pos > 1){
@@ -737,7 +720,6 @@ function studioRetryAudio(sampleId){
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
   st.pendingSeek = null;
-  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
   if(!primary) return;
@@ -814,7 +796,6 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
     st.pendingSeek = null;
-    if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
     studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
@@ -1534,142 +1515,14 @@ function studioCycleSpeed(sampleId){
   var nxt = PA_SPEEDS[(i + 1) % PA_SPEEDS.length];
   studioSetSpeed(sampleId, nxt);
 }
-/* Arm the settled-position verify after a seek is applied: a seek can
-   take a moment to settle, so re-assert only a SETTLED position behind
-   the target (a lost seek) or, when paused, off the target in either
-   direction. A playing lesson that has advanced past the target must
-   never be yanked back. While the browser reports seeking, the seek is
-   still in flight: re-asserting currentTime then aborts it and
-   restarts the download, so wait instead (up to five extra checks). A
-   newer seek supersedes this one through the pendingSeek token. */
-function studioSeekArmVerify(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  var a = st.audio;
-  if(st.seekVerifyTimer) clearTimeout(st.seekVerifyTimer);
-  var verify = function(left, waits){
-    st.seekVerifyTimer = null;
-    if(st.pendingSeek !== t) return;
-    /* While the seekable blob loads, the swap owns landing this
-       target: never clear the token or re-assert currentTime, which
-       would restart the progressive download and lose the seek. */
-    if(st.audioBlobFetching){
-      st.seekVerifyTimer = setTimeout(function(){ verify(left, waits); }, 1200);
-      return;
-    }
-    if(a.seeking){
-      if(waits > 0){
-        st.seekVerifyTimer = setTimeout(function(){ verify(left, waits - 1); }, 1200);
-      } else if(!st.audioBlobReady && !studioNativeSeekOK()){
-        studioSeekBlobAudio(sampleId);
-        st.seekVerifyTimer = setTimeout(function(){ verify(left, 5); }, 1200);
-      } else {
-        st.pendingSeek = null;
-      }
-      return;
-    }
-    var cur = a.currentTime;
-    var behind = isFinite(cur) && (cur < t - 1.5);
-    var offWhilePaused = isFinite(cur) && a.paused && (Math.abs(cur - t) > 1.5);
-    if((behind || offWhilePaused) && left > 0){
-      try { a.currentTime = t; } catch(e){}
-      studioRefresh(sampleId, t);
-      st.seekVerifyTimer = setTimeout(function(){ verify(left - 1, waits); }, 1800);
-    } else {
-      st.pendingSeek = null;
-    }
-  };
-  st.seekVerifyTimer = setTimeout(function(){ verify(2, 5); }, 1200);
-}
-/* Apply a seek whose target is buffered: set the position, refresh the
-   displays, and arm the settled-position verify. */
-function studioSeekApply(sampleId, t){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  try { st.audio.currentTime = t; } catch(e){}
-  studioRefresh(sampleId, t);
-  studioSeekArmVerify(sampleId, t);
-}
 /* Single seek owner (27 Dec 2026, Coursera reference pattern):
-   one drag handler, one seek path. Both media hosts ignore Range
-   (200 full file), so Chrome cannot seek the progressive MP3 past
-   the downloaded frontier and the old gated wait snapped the bar
-   back to the old time for up to 20 seconds. First far seek in a
-   non-Safari browser fetches the MP3 once, swaps to a blob URL
-   (fully seekable, same proven route as the MP4), then seeks to
-   the exact target. Safari/iOS keep native seek. No second drag
-   or seek handler exists. */
-function studioNativeSeekOK(){
-  var ua = navigator.userAgent || '';
-  return /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
-}
-function studioFetchMediaBlob(src){
-  var opts = {};
-  var timer = null;
-  if(typeof AbortController !== 'undefined'){
-    var ctl = new AbortController();
-    opts.signal = ctl.signal;
-    timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 30000);
-  }
-  return fetch(src, opts).then(function(r){
-    if(timer) clearTimeout(timer);
-    if(!r.ok) throw new Error('media ' + r.status);
-    return r.blob();
-  }, function(e){
-    if(timer) clearTimeout(timer);
-    throw e;
-  });
-}
-function studioSeekBlobAudio(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || st.audioBlobReady || st.audioBlobFetching) return;
-  var a = st.audio;
-  var src = a.currentSrc || a.src || '';
-  if(!src || src.indexOf('blob:') === 0){ st.audioBlobReady = true; return; }
-  if(Date.now() - st.audioBlobFailedAt < 15000){ studioSeekApply(sampleId, st.pendingSeek || 0); return; }
-  st.audioBlobFetching = true;
-  studioShowLoading(sampleId, true);
-  (st.blobPromise || studioFetchMediaBlob(src)).then(function(b){
-    var wasPlaying = !a.paused, pauseGenAtSwap = st.pauseGen || 0, rate = a.playbackRate || 1;
-    var vol = a.volume, muted = a.muted;
-    st.audioBlobReady = true; st.audioBlobFetching = false; st.audioBlobRetried = false;
-    a.src = URL.createObjectURL(b);
-    a.addEventListener('loadedmetadata', function h(){
-      a.removeEventListener('loadedmetadata', h);
-      try { a.playbackRate = rate; a.volume = vol; a.muted = muted; } catch(e){}
-      studioShowLoading(sampleId, false);
-      if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
-      /* Paused stays paused: a pause pressed after the fetch resolved
-         wins over the captured wasPlaying. Play only if still playing
-         or no pause happened since the swap. */
-      if(st.audioPlayWanted || !a.paused || (wasPlaying && (st.pauseGen || 0) === pauseGenAtSwap)){ st.audioPlayWanted = false; var p = a.play(); if(p && p.catch) p.catch(function(){ studioShowPlayOverlay(sampleId, true); }); }
-      else a.pause();
-    });
-    a.load();
-  }).catch(function(){
-    st.audioBlobFetching = false; st.blobPromise = null;
-    if(!st.audioBlobRetried){
-      st.audioBlobRetried = true;
-      studioSeekBlobAudio(sampleId);
-      return;
-    }
-    st.audioBlobFailedAt = Date.now();
-    studioShowLoading(sampleId, false);
-    if(st.pendingSeek != null) studioSeekApply(sampleId, st.pendingSeek);
-    if(st.audioPlayWanted){ st.audioPlayWanted = false; var p = a.play(); if(p && p.catch) p.catch(function(){ studioShowPlayOverlay(sampleId, true); }); }
-  });
-}
-/* Prefetch the seekable blob during drag preview only (no src swap,
-   no position change) so the commit on release is not delayed by a
-   full-file fetch. One fetch, reused by the single seek owner. */
-function studioPrefetchSeekBlob(sampleId){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio || st.audioBlobReady || st.blobPromise || studioNativeSeekOK()) return;
-  var src = st.audio.currentSrc || st.audio.src || '';
-  if(!src || src.indexOf('blob:') === 0) return;
-  st.blobPromise = studioFetchMediaBlob(src);
-  st.blobPromise.catch(function(){ st.blobPromise = null; });
-}
+   one drag handler, one seek path, native currentTime on the one
+   media element. Lesson MP4s come from the www /media Range proxy
+   and MP3s from www audio-voice, both proven 206, so Chrome seeks
+   natively: paused frame/caption land on target, play advances
+   from target, pause stays paused. The old blob fetch, native
+   preview seek on a Range-less host, verify timers and play gate
+   are deleted, not dormant. */
 function studioSeekAudio(sampleId, t){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -1677,28 +1530,9 @@ function studioSeekAudio(sampleId, t){
   if(!isFinite(t) || t < 0) t = 0;
   var dur = a.duration;
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
-  /* One pending seek at a time: a newer seek supersedes any gated wait
-     or verify from an earlier one. */
-  if(st.seekVerifyTimer){ clearTimeout(st.seekVerifyTimer); st.seekVerifyTimer = null; }
   st.pendingSeek = t;
   studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  /* Commit once, immediately (Coursera owner): preview was separate
-     during drag, this release target is the only seek. Never wait
-     for loadedmetadata: preload=none means a first paused seek has
-     readyState 0 and no load in flight, so waiting delayed the
-     scene/caption until play. The blob fetch (prefetched during
-     drag) or native seek applies this exact target. */
-  if(st.audioBlobReady || studioNativeSeekOK()) studioSeekApply(sampleId, t);
-  else {
-    /* Native preview now so the paused frame/caption move to the
-       commit target immediately where the browser can scan the
-       progressive file; the blob swap then lands the exact target
-       and the verify token (pendingSeek) is never cleared by the
-       preview. Play is never gated on either path. */
-    if(a.readyState >= 1){ try { a.currentTime = t; } catch(e){} }
-    studioSeekArmVerify(sampleId, t);
-    studioSeekBlobAudio(sampleId);
-  }
+  try { a.currentTime = t; } catch(e){}
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -2212,8 +2046,7 @@ function build(root){
   /* MP4 embedded voice only (27 Dec 2026): the video element IS the
      media clock. No external MP3, no second element, no sync loop.
      Same one toggle/seek/syncAll owner as every other lesson; only
-     the media source differs during transition. Seek preview starts
-     the blob prefetch so scene/caption are not delayed on release. */
+     the media source differs during transition. */
   video=audio;
   canvas.insertBefore(video,canvas.firstChild);
   root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
@@ -2230,11 +2063,10 @@ function build(root){
   video.muted=true;video.defaultMuted=true;video.volume=0;
   video.setAttribute('muted','');
   /* Lazy load (27 Dec 2026): preload=none, no MP4 download on
-     page load. First play starts progressive streaming; first
-     far seek fetches the seekable blob once (media host ignores
-     Range, proven 200 full file, so blob is the only Chrome
-     seek route). Unconditional muted play() on audio play
-     breaks the old Chrome metadata deadlock. */
+     page load. First play starts progressive streaming from the
+     www /media Range proxy, so seeks are native. Unconditional
+     muted play() on audio play breaks the old Chrome metadata
+     deadlock. */
   video.playsInline=true;video.preload='none';
   video.addEventListener('volumechange',function(){
    if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
@@ -2242,7 +2074,7 @@ function build(root){
   video.setAttribute('playsinline','');
   video.setAttribute('disablepictureinpicture','');
   video.setAttribute('aria-hidden','true');
-  var mp4Url=studioCacheBust('https://paymentforge-videos.pages.dev/'+bare+'.mp4');
+  var mp4Url=studioCacheBust('/media/'+bare+'.mp4');
   /* Player69: lessons marked pth-current-video have a replacement
      MP4 and their old scene/table/caption HTML is deleted from the
      page itself, so nothing old can flash on refresh or Next.
@@ -2289,65 +2121,20 @@ function build(root){
    return vscale;
   }
   function vtarget(){return virt()*computeScale();}
-  /* Player81 (21 Dec 2026, after S2): the MP4 host ignores Range
-     (200 full file, no Accept-Ranges). Proven in headless Chrome
-     on ch47s4: ANY currentTime seek on the progressive URL, even
-     inside the buffered range, resets the picture to 0:00 or
-     deadlocks in seeking forever, so the scene never changes at
-     2:13/3:00 while Safari (which scans the 200 response) works.
-     Universal rule: never seek the progressive src in Chrome.
-     Small drift is corrected by playback rate only. The first
-     real seek (user seek, or drift over 2.5s) fetches the MP4
-     once, swaps to a blob URL (fully seekable, proven seek to
-     133/180/47), and seeks to the live audio position; every
-     later seek is instant. This is one fetch only when a seek
-     happens, never the old every-tab double download. Safari and
-     iOS keep native seek, which already works there, so mobile
-     Safari behaviour is unchanged. */
-  var nativeSeekOK=studioNativeSeekOK();
-  var videoBlobReady=false,videoBlobFetching=false,videoBlobFailedAt=0,pendingVideoAt=null;
+  /* Native seek only (27 Dec 2026): the MP4 comes from the www
+     /media Range proxy (206), so currentTime seeks work in Chrome
+     exactly as in Safari. The old progressive-host blob fetch is
+     deleted. Small drift still uses rate lift in vsync. */
   function applyVideoSeek(t){
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
    if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
     try{video.currentTime=t;}catch(e){}
    }
   }
-  function fetchBlobSeek(){
-   if(videoBlobReady||videoBlobFetching||nativeSeekOK||videoFailed)return;
-   if(Date.now()-videoBlobFailedAt<15000)return;
-   if(typeof fetch!=='function'||typeof URL==='undefined'||!URL.createObjectURL)return;
-   videoBlobFetching=true;
-   fetch(mp4Url).then(function(r){
-    if(!r.ok)throw new Error('mp4 '+r.status);
-    return r.blob();
-   }).then(function(b){
-    videoBlobReady=true;videoBlobFetching=false;
-    video.src=URL.createObjectURL(b);
-    video.addEventListener('loadedmetadata',function h(){
-     video.removeEventListener('loadedmetadata',h);
-     applyVideoSeek(pendingVideoAt!=null?pendingVideoAt*computeScale():vtarget());
-     pendingVideoAt=null;
-     if(audio&&!audio.paused){var p=video.play();if(p&&p.catch)p.catch(function(){});}
-     else video.pause(); /* paused stays paused after blob swap */
-    });
-    video.load();
-   }).catch(function(){
-    videoBlobFetching=false;videoBlobFailedAt=Date.now();
-   });
-  }
   function vseek(force,at){
-   if(!video)return;
-   if(at!=null)pendingVideoAt=at;
-   if(video.readyState<1){ if(at!=null&&!nativeSeekOK)fetchBlobSeek(); return; }
+   if(!video||video.readyState<1)return;
    var t=(at!=null?at*computeScale():vtarget());
-   var drift=t-(video.currentTime||0);
-   if(nativeSeekOK||videoBlobReady){
-    if(force||Math.abs(drift)>0.35)applyVideoSeek(t);
-    return;
-   }
-   /* Progressive Chrome: no currentTime seek ever. A real seek
-      loads the seekable blob once; small drift uses rate lift. */
-   if(at!=null||Math.abs(drift)>2.5)fetchBlobSeek();
+   if(force||Math.abs(t-(video.currentTime||0))>0.35)applyVideoSeek(t);
   }
   function vsync(force){
    if(!video||!audio)return;
@@ -2371,8 +2158,7 @@ function build(root){
      if(video.currentTime!==vsync._vt){vsync._vt=video.currentTime;vsync._vtAt=now;}
      else if(now-(vsync._vtAt||now)>2000&&!document.hidden){
       vsync._vtAt=now;
-      if(video.seeking&&!nativeSeekOK&&!videoBlobReady)fetchBlobSeek();
-      if(video.networkState===3&&!videoBlobFetching){try{video.load();}catch(e){}}
+      if(video.networkState===3){try{video.load();}catch(e){}}
       var pr2=video.play();if(pr2&&pr2.catch)pr2.catch(function(){});
      }
     }
@@ -2969,7 +2755,6 @@ function build(root){
   if(s){s.scrubPreview=Math.max(0,target-(s.starts[s.scene]||0));studioRefresh(id,s.scrubPreview);}
   var now=Date.now();
   if(now-lastScrubAt>150){lastScrubAt=now;
-   if(typeof studioPrefetchSeekBlob==='function')studioPrefetchSeekBlob(id);
    if(videoSeekHook)videoSeekHook(target);}
  }
  progress.addEventListener('pointerdown',function(ev){
