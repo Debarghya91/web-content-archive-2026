@@ -371,7 +371,7 @@ function init(){
     var cvTitle=cvRow.querySelector('.pf-drawer-title');
     if(cvTitle) cvTitle.innerHTML='Career Vault';
     var cvSub=cvRow.querySelector('.pf-drawer-sub');
-    if(cvSub) cvSub.textContent='Company interview guides and questions';
+    if(cvSub) cvSub.textContent='Interview guides and questions';
   }
   ensurePricingRow();
   markActive();
@@ -385,7 +385,7 @@ function init(){
   if(scrim) scrim.addEventListener('click', function(){ closeDrawer(true); });
   $all('.pf-drawer-row').forEach(function(row){
     if(row.tagName === 'A'){
-      row.addEventListener('click', function(){ closeDrawer(false); });
+      row.addEventListener('click', function(){ if(!isDesktop()||isPlayerPage()) closeDrawer(false); });
     }
   });
   document.addEventListener('keydown', function(ev){
