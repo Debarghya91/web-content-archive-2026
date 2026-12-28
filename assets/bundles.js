@@ -1983,7 +1983,7 @@ function paGateBadgeLessonLinks(state){
     a.setAttribute('data-pa-gate', locked ? 'locked' : 'free');
     if(locked){
       a.setAttribute('data-pa-locked-lesson', lessonId);
-      a.setAttribute('href', '/#pricing');
+      a.setAttribute('href', '/pricing');
       a.setAttribute('aria-label', 'Locked lesson. See Pro Pack (All-in-One Access) pricing.');
     }
     var s = document.createElement('span');

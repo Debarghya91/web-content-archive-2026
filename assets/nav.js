@@ -79,7 +79,7 @@ function enrolBundle(bid){ if(typeof pauseAllAudio === "function") pauseAllAudio
     var panel=document.createElement('aside');
     panel.className='course-rail pth-lesson-panel';
     panel.setAttribute('aria-label','Course panel');
-    var links=[['Home','../'],['Pricing','../#pricing'],['Courses','../courses'],['Free Lessons','../free-lessons'],['Career Vault','../career-vault'],['Resources','../reference'],['My Progress','../dashboard'],['My Purchases','../my-purchases'],['Help','../support']];
+    var links=[['Home','../'],['Pricing','../pricing'],['Courses','../courses'],['Free Lessons','../free-lessons'],['Career Vault','../career-vault'],['Resources','../reference'],['My Progress','../dashboard'],['My Purchases','../my-purchases'],['Help','../support']];
     var html='<div class="pth-lesson-panel-title">Payments Training Hub</div>';
     if(mod) html+='<a class="pth-lesson-panel-mod" href="'+mod.getAttribute('href')+'">Back to module</a>';
     html+='<nav>'+links.map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join('')+'</nav>';

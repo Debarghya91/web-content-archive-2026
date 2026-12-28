@@ -195,7 +195,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)stopO
 })();
 
 
-(function(){var r=document.querySelector('.pth-home2');if(!r)return;r.querySelectorAll('[data-pth-tab]').forEach(function(b){b.onclick=function(){r.querySelectorAll('[data-pth-tab]').forEach(function(x){x.classList.toggle('on',x===b)});r.querySelectorAll('[data-pth-pane]').forEach(function(p){p.hidden=p.dataset.pthPane!==b.dataset.pthTab})}});
+(function(){var r=document.querySelector('.pth-audience');if(!r)return;r.querySelectorAll('[data-pth-tab]').forEach(function(b){b.onclick=function(){r.querySelectorAll('[data-pth-tab]').forEach(function(x){x.classList.toggle('on',x===b)});r.querySelectorAll('[data-pth-pane]').forEach(function(p){p.hidden=p.dataset.pthPane!==b.dataset.pthTab})}});
 })();
 
 /* Nothing downloadable (14 Dec 2026 owner rule): strip download
