@@ -453,7 +453,7 @@
   }
   /* Homepage: signed-in learners who have started learning see the
      dashboard's Progress by course table immediately after the
-     Christmas offer. Signed-out and signed-in non-started learners
+     Current pricing. Signed-out and signed-in non-started learners
      keep the existing first-session panel unchanged. */
   function hasLocalStarted() {
     var course = readLocal("payments-academy-progress-v1") || {};
