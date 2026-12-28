@@ -1725,21 +1725,21 @@ document.addEventListener('DOMContentLoaded',function(){try{
  st.textContent='#pa-offer-banner{position:relative;background:linear-gradient(90deg,#0b1b35,#142d55 60%,#3a2c07);color:#eef3fb;font:600 14px/1.45 Inter,system-ui,sans-serif;text-align:center;padding:11px 48px 11px 16px;border-bottom:1px solid rgba(245,197,66,.55)}#pa-offer-banner s{color:#f87171}#pa-offer-banner b{color:#f5c542}#pa-offer-banner a{color:#f5c542;font-weight:900;text-decoration:none;margin-left:8px}#pa-offer-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#eef3fb;font-size:20px;line-height:1;cursor:pointer;padding:6px}';
  document.head.appendChild(st);
  var d=document.createElement('div');d.id='pa-offer-banner';d.setAttribute('role','region');d.setAttribute('aria-label','Limited offer');
- d.innerHTML='\u265B <b>All-in-One</b>: Integrated Course + Career Vault together, best value. <a href="/#pth-home2">See All-in-One</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
+ d.innerHTML='\u265B <b>Pro Pack</b>: Integrated Course + Career Vault together, best value. <a href="/#pth-home2">See Pro Pack</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
  document.body.insertBefore(d,document.body.firstChild);
  document.getElementById('pa-offer-close').addEventListener('click',function(){try{sessionStorage.setItem('pa-offer-dismissed','1')}catch(e){} d.remove();});
 }catch(e){}});
 
-/* All-in-One popup + upgrade banner (11 Dec 2026, owner order).
+/* Pro Pack popup + upgrade banner (11 Dec 2026, owner order).
    Popup: signed-in registered users and existing buyers only, at most
    once every 3 days per user per browser; dismissing (X, Later,
    backdrop, Escape) or clicking the CTA restarts the 3-day timer.
    Never on lesson pages, checkout/payment, sign-in or Career Vault.
-   Never for All-in-One owners. Career Vault owners get the Rs 2,500 / $30 upgrade.
+   Never for Pro Pack owners. Career Vault owners get the Rs 2,500 / $30 upgrade.
    Full-price Integrated buyers (₹2,977, or previous full price
    ₹2,999, / $36.99 recorded) get the ₹800 / $10 upgrade; other
    Integrated buyers get Career Vault ₹1,277 / $15.99; registered
-   non-buyers get All-in-One ₹3,777 / $46.99. Fail-closed on price: no recorded full amount,
+   non-buyers get Pro Pack ₹3,777 / $46.99. Fail-closed on price: no recorded full amount,
    no ₹800 offer. */
 document.addEventListener('DOMContentLoaded',function(){
   var path=location.pathname||'';
@@ -1787,7 +1787,7 @@ document.addEventListener('DOMContentLoaded',function(){
         if(upgradeOk){ el.hidden=false; el.style.setProperty('display','flex','important'); el.removeAttribute('aria-hidden'); }
         else { el.hidden=true; el.style.setProperty('display','none','important'); }
       }
-      if(!popupAllowed||alreadyVault) return;
+      var hasMT=rows.some(function(r){return /mt-mx-pack/.test(rowId(r));});var isAdminUser=!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin);if(!popupAllowed||hasMT||isAdminUser) return;if(alreadyVault&&hasMT) return;
       var key='pthAllInOnePopupAt:'+currentUser.id;
       var last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
       if(Date.now()-last<3*864e5) return;
@@ -1798,10 +1798,11 @@ document.addEventListener('DOMContentLoaded',function(){
       var money=function(inr,usd){ return cur==='USD'?('$'+usd):('\u20B9'+inr); };
       var cert=' Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.';
       var offer;
-      if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,277','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-upgrade'};
-      else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,277','15.99'),was:money('1,999','15.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
-      else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your All-in-One',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('2,500','30.00'),was:money('3,777','46.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to All-in-One',href:'/payment?bundle=all-in-one-from-vault'};
-      else offer={badge:'CERTIFICATE INCLUDED',title:'Get All-in-One Access',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,777','46.99'),was:money('6,998','82.98'),note:'One payment \u00B7 1 year access',cta:'Get All-in-One Access',href:'/payment?bundle=all-in-one'};
+      if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,277','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to Pro Pack',href:'/payment?bundle=all-in-one-upgrade'};
+      else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,277','15.99'),was:money('1,999','15.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
+      else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('2,500','30.00'),was:money('3,777','46.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to Pro Pack',href:'/payment?bundle=all-in-one-from-vault'};
+      else if(alreadyVault) offer={badge:'REFERENCE PACK \u00B7 PDF DOWNLOAD',title:'Add the MT to MX Mapping Pack',body:'A separate password-locked PDF reference pack for MT to MX field mapping. It is not course access and downloads after purchase.',price:money('1,377','16.99'),was:money('3,999','16.99'),note:'Separate download \u00B7 unique password after purchase',cta:'Buy Now',href:'/payment?bundle=mt-mx-pack'};
+      else offer={badge:'CERTIFICATE INCLUDED',title:'Get Pro Pack (All-in-One Access)',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,777','46.99'),was:money('6,998','82.98'),note:'One payment \u00B7 1 year access',cta:'Get Pro Pack (All-in-One Access)',href:'/payment?bundle=all-in-one'};
       setTimeout(function(){
         try{
           if(document.getElementById('pth-aio-popup')) return;
@@ -1883,8 +1884,8 @@ document.addEventListener('DOMContentLoaded',function(){try{
   });
 }catch(e){}});
 
-/* All-in-One certificate popup, signed-out visitors: after 7s,
-   dismissible, at most once in 3 days, full All-in-One amount in
+/* Pro Pack certificate popup, signed-out visitors: after 7s,
+   dismissible, at most once in 3 days, full Pro Pack amount in
    visitor currency. Signed-in flow above handles account segments. */
 document.addEventListener('DOMContentLoaded',function(){try{
   if(/(\/lessons?\/|lesson|payment|checkout|signin|signup|career-vault)/i.test(location.pathname))return;
@@ -1901,16 +1902,16 @@ document.addEventListener('DOMContentLoaded',function(){try{
         var price=cur==='USD'?'$46.99':'\u20B93,777',was=cur==='USD'?'$82.98':'\u20B96,998';
         var stamp=function(){try{localStorage.setItem(key,String(Date.now()));}catch(e){}};
         stamp();
-        var w=document.createElement('div');w.id='pth-aio-popup';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Get All-in-One Access');
+        var w=document.createElement('div');w.id='pth-aio-popup';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Get Pro Pack (All-in-One Access)');
         w.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,12,28,.72);font-family:Inter,system-ui,sans-serif';
         w.innerHTML='<div style="position:relative;width:100%;max-width:440px;background:#ffffff;color:#1f1f1f;border:2px solid #c8102e;border-radius:16px;padding:24px 28px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:center">'
         +'<button type="button" data-pth-close aria-label="Close" style="position:absolute;top:10px;right:14px;background:transparent;border:0;color:#334155;font-size:26px;line-height:1;cursor:pointer;padding:6px">&times;</button>'
         +'<img src="/assets/pth-logo.svg?v=20261228price1" alt="Payments Training Hub logo" width="84" height="84" style="display:block;width:84px;height:84px;margin:0 auto 10px"><div style="display:inline-block;color:#ffffff;background:#c8102e;font-size:11px;font-weight:900;letter-spacing:.14em;padding:6px 14px;border-radius:999px">CERTIFICATE INCLUDED</div>'
-        +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">Get All-in-One Access</h2>'
+        +'<h2 style="margin:16px 0 10px;font-size:28px;line-height:1.15;color:#0f2a44!important">Get Pro Pack (All-in-One Access)</h2>'
         +'<p style="margin:0 0 18px;font-size:15px;line-height:1.55;color:#334155!important">Integrated Course + Career Vault + every smaller course together. Verifiable certificate included: pass any of the 3 Certification Assessments (30 questions, 60 minutes, pass 24) and add your certificate to LinkedIn.</p>'
         +'<div style="margin:0 0 4px"><s style="color:#64748b!important;font-size:15px">'+was+'</s> <span style="color:#0f2a44!important;font-size:34px;font-weight:900">'+price+'</span></div>'
         +'<p style="margin:0 0 20px;font-size:12.5px;color:#475569!important">One payment \u00B7 1 year access</p>'
-        +'<a data-pth-cta href="/signin?next=%2Fpayment%3Fbundle%3Dall-in-one" style="display:block;background:linear-gradient(90deg,#c8102e,#e63950);color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">Get All-in-One Access</a>'
+        +'<a data-pth-cta href="/signin?next=%2Fpayment%3Fbundle%3Dall-in-one" style="display:block;background:linear-gradient(90deg,#c8102e,#e63950);color:#ffffff;font-weight:800;font-size:16px;text-decoration:none;padding:15px 20px;border-radius:8px">Get Pro Pack (All-in-One Access)</a>'
         +'<button type="button" data-pth-close style="margin-top:12px;background:transparent;border:0;color:#0056d2!important;font-size:14px;font-weight:700;cursor:pointer;padding:6px 12px">Maybe later</button></div>';
         var close=function(){stamp();w.remove();document.removeEventListener('keydown',onKey);};
         var onKey=function(e){if(e.key==='Escape')close();};

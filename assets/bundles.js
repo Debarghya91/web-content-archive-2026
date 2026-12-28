@@ -103,7 +103,7 @@ function paBundleOwned(bid){
   if(set[bid]) return true;
   if((set['all-in-one'] || set['all-in-one-upgrade']) && (bid === 'career-vault' || bid === 'all-in-one' || bid === 'all-in-one-upgrade' || bid === 'all-in-one-from-vault')) return true;
   /* No double-pay: Career Vault owners already have what the upgrade
-     adds; Integrated + Career Vault together already is All-in-One. */
+     adds; Integrated + Career Vault together already is Pro Pack. */
   if(set['career-vault'] && (bid === 'career-vault' || bid === 'all-in-one-upgrade')) return true;
   if(set.integrated && set['career-vault'] && bid === 'all-in-one') return true;
   if(set['all-in-one'] && bid !== 'career-vault' && String(bid).indexOf('mba-') !== 0) return true;
@@ -112,7 +112,7 @@ function paBundleOwned(bid){
 }
 function paBundleOpenUrl(bid){
   var map = (typeof PA_BUNDLE_URL !== 'undefined' && PA_BUNDLE_URL) || {};
-  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','all-in-one':'career-vault','all-in-one-upgrade':'career-vault','all-in-one-from-vault':'career-vault'};
+  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','all-in-one':'career-vault','all-in-one-upgrade':'career-vault','all-in-one-from-vault':'career-vault','mt-mx-pack':'mt-to-mx-mapping-pack'};
   var u = map[bid] || extra[bid] || 'courses';
   var url = u.charAt(0) === '/' ? u : '/' + u;
   /* Open must never reload the page the learner is already on
@@ -181,7 +181,7 @@ function paPremiumFeeling(){
     b.classList.add('pa-premium-banner');
     if(!b.querySelector('.pa-premium-crown'))b.insertAdjacentHTML('afterbegin','<span class="pa-premium-crown" aria-hidden="true">♛</span><b>Premium Member</b> · ');
   });
-  if(!document.querySelector('.pa-premium-badge')){
+  if(document.querySelector('.pth-premium-pill')){document.querySelectorAll('.pa-premium-badge').forEach(function(x){x.remove();});}else if(!document.querySelector('.pa-premium-badge')){
     var target=null;
     document.querySelectorAll('header a:not(#pfDrawer a),nav a:not(#pfDrawer a)').forEach(function(a){var t=(a.textContent||'').trim();if(!target&&/^(Dashboard|My purchases|Account|Profile)$/i.test(t))target=a;});
     if(target){var badge=document.createElement('span');badge.className='pa-premium-badge';badge.innerHTML='♛ Premium';target.parentNode.insertBefore(badge,target.nextSibling);}
@@ -204,7 +204,7 @@ function paRefreshOwnedUI(){
         a.dataset.paOrigText = a.textContent;
       }
       a.href = paBundleOpenUrl(bid);
-      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'All-in-One','all-in-one-upgrade':'All-in-One','all-in-one-from-vault':'All-in-One'};
+      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'Pro Pack','all-in-one-upgrade':'Pro Pack','all-in-one-from-vault':'Pro Pack','mt-mx-pack':'MT to MX Mapping Pack'};
       var label='Open '+(names[bid]||'course');
       a.textContent = label;
       a.classList.add('pa-owned-link');
@@ -219,7 +219,7 @@ function paRefreshOwnedUI(){
   });
   if(typeof paCartRefreshButtons === 'function') paCartRefreshButtons();
   if(paBundleOwned('integrated')){
-    var fe=document.getElementById('flagshipEyebrow'); if(fe) fe.textContent='Your programme \u00b7 All-in-one access';
+    var fe=document.getElementById('flagshipEyebrow'); if(fe) fe.textContent='Your programme \u00b7 Pro Pack access';
     var fh=document.getElementById('flagshipHeading'); if(fh) fh.textContent='Your Integrated Course';
     var fo=document.getElementById('flagshipOfferLabel'); if(fo) fo.textContent='Included in your access';
     var fp=document.getElementById('flagshipPrice'); if(fp) fp.style.display='none';
@@ -1369,9 +1369,9 @@ function paBuyPromptGuard(href){
 /* ===== Smaller-course pricing first, once per session (19 Dec 2026) =====
    Sole owner of smaller-course buy routing. First smaller-course buy in a
    browser session goes clearly to Pricing with that course selected, so the
-   buyer can compare it with Integrated and All-in-One before checkout.
+   buyer can compare it with Integrated and Pro Pack before checkout.
    Pricing itself marks the session as seen; later smaller buys go direct.
-   Integrated and All-in-One are unchanged. Owned links become Open and are
+   Integrated and Pro Pack are unchanged. Owned links become Open and are
    never intercepted. */
 var PA_PRICING_SEEN_KEY = 'pth-pricing-seen-v1';
 var PA_SMALLER_BUNDLES = {
@@ -1416,7 +1416,7 @@ function paShowSelectedPricingCourse(){
   h.textContent = 'Before checkout: compare ' + PA_SMALLER_BUNDLES[bid] + ' with the full programme';
   h.style.cssText = 'margin:0 0 8px;color:#172337;font-size:22px;line-height:1.3';
   var p = document.createElement('p');
-  p.textContent = 'You selected a smaller course. Please check exactly what it includes against the Integrated Course and All-in-One on this pricing page. When you are sure, use the highlighted Buy button for ' + PA_SMALLER_BUNDLES[bid] + ' below and checkout will open next. You will not be sent back here again in this session.';
+  p.textContent = 'You selected a smaller course. Please check exactly what it includes against the Integrated Course and Pro Pack on this pricing page. When you are sure, use the highlighted Buy button for ' + PA_SMALLER_BUNDLES[bid] + ' below and checkout will open next. You will not be sent back here again in this session.';
   p.style.cssText = 'margin:0;color:#334155;font-size:15px;line-height:1.6';
   box.appendChild(h); box.appendChild(p);
   main.insertBefore(box,main.firstChild);
@@ -1622,7 +1622,7 @@ function paGateApplyShortUnit(state){
     practice: ['Included in Practice Experiences', 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
     investigation: ['Included in the Investigation Lab', 'Investigation cases are included with the Investigation Lab, Practice Experiences and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
     capstone: ['Included in Capstone Case Studies', 'These case studies are included with Capstone Case Studies and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and All-in-One. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=career-vault', 'Get Career Vault'],
+    vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and Pro Pack. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=career-vault', 'Get Career Vault'],
     tests: ['Included for course owners', 'Tests and certificates are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
     tools: ['Included for course owners', 'Practice tools, labs and simulators are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course']
   };
@@ -1900,7 +1900,7 @@ function paGateLockPanel(lessonId, chapterId, partId, state, main){
     var buy = document.createElement('a');
     buy.className = 'pa-gate-buy';
     buy.href = '/payment?bundle=all-in-one';
-    buy.textContent = 'Get All-in-One';
+    buy.textContent = 'Get Pro Pack';
     panel.appendChild(buy);
   }
   var foot = document.createElement('p');
