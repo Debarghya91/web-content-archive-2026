@@ -1223,6 +1223,8 @@ function paResetPasswordSubmit(){
    product names match content/bundles.json; an unknown product id
    is shown as stored, never dropped. */
 var PA_PURCHASE_PRODUCT_NAMES = {
+  'mt-mx-pack': 'MT to MX Mapping Pack',
+  'com.paymentstraininghub.app.mt-mx-pack': 'MT to MX Mapping Pack',
   'com.paymentstraininghub.app.part-1': 'Part 1: Foundations of Money and Payments',
   'com.paymentstraininghub.app.part-2': 'Part 2: How Payments Move',
   'com.paymentstraininghub.app.part-3': 'Part 3: Messages: SWIFT MT, ISO 20022 and Standards',
@@ -1270,6 +1272,8 @@ var PA_PURCHASE_PRODUCT_NAMES = {
 };
 var PA_PURCHASE_STORE_NAMES = {
   'payu': 'PayU',
+  'cashfree': 'Cashfree',
+  'owner': 'Owner access',
   'paypal': 'PayPal',
   'apple': 'Apple',
   'play': 'Google Play',
@@ -1311,19 +1315,45 @@ function paPurchasesInit(){
     if(content) content.style.display = 'block';
     paSignupShowError('paPurchasesError', 'UNKNOWN_ERROR');
   }
-  paAuthLoadClient(function(client){
-    if(!client){ showError(); return; }
-    client.auth.getSession().then(function(res){
-      var user = res.data && res.data.session && res.data.session.user;
-      if(!user){ showSignedOut(); return null; }
-      return client.from('user_purchases')
-        .select('product_id, store, purchased_at, expires_at, status')
-        .eq('user_id', user.id)
-        .order('purchased_at', { ascending: false });
-    }).then(function(resp){
+  var purchasesUser = null;
+  function purchasesViaClient(){
+    return new Promise(function(resolve){
+      paAuthLoadClient(function(client){
+        if(!client){ resolve(null); return; }
+        client.auth.getSession().then(function(res){
+          var user = res.data && res.data.session && res.data.session.user;
+          if(!user){ resolve({signedOut:true}); return null; }
+          purchasesUser = user;
+          return client.from('user_purchases')
+            .select('product_id, store, purchased_at, expires_at, status')
+            .eq('user_id', user.id)
+            .order('purchased_at', { ascending: false });
+        }).then(function(resp){ resolve(resp || null); }).catch(function(){ resolve(null); });
+      });
+    });
+  }
+  function purchasesDirect(){
+    var sess = (typeof paStoredSession === 'function') ? paStoredSession() : null;
+    if(!sess || !sess.access_token || !sess.user) return Promise.resolve(null);
+    purchasesUser = sess.user;
+    var cfg = (typeof PA_AUTH_CONFIG !== 'undefined' && PA_AUTH_CONFIG) || {};
+    var base = cfg.supabaseUrl || 'https://eofsotgclhwsdwvbbtib.supabase.co';
+    var key = cfg.supabaseAnonKey || 'sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
+    return fetch(base + '/rest/v1/user_purchases?select=product_id,store,purchased_at,expires_at,status&user_id=eq.' + encodeURIComponent(sess.user.id) + '&order=purchased_at.desc',
+      {headers:{'apikey':key,'Authorization':'Bearer '+sess.access_token}})
+      .then(function(r){ if(!r.ok) throw new Error('rest '+r.status); return r.json(); })
+      .then(function(data){ return {data:data, error:null}; })
+      .catch(function(){ return null; });
+  }
+  purchasesDirect().then(function(resp){ return resp || purchasesViaClient(); }).then(function(resp){
+      if(resp && resp.signedOut){ showSignedOut(); return; }
       if(!resp) return;
       if(resp.error){ showError(); return; }
       var rawList = resp.data || [];
+      if(purchasesUser && typeof paIsOwnerUser === 'function' && paIsOwnerUser(purchasesUser)
+         && !rawList.some(function(r){ return /mt-mx-pack/.test(String(r && r.product_id || '')); })){
+        rawList = rawList.concat([{product_id:'mt-mx-pack', store:'owner', purchased_at:'', expires_at:null, status:'active'}]);
+      }
       var byProduct = {}, order = [];
       rawList.forEach(function(row){
         var key = paPurchasesProductName(row && row.product_id).toLowerCase().replace(/\(renewal\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -1360,7 +1390,6 @@ function paPurchasesInit(){
       if(rows) rows.innerHTML = h;
       if(table) table.style.display = 'table';
     }).catch(function(){ showError(); });
-  });
 }
 /* ===== Welcome popup (owner addition, 13 Nov 2026) ===== */
 /* Armed at registration only, shown once on the first signed-in
@@ -1787,7 +1816,7 @@ document.addEventListener('DOMContentLoaded',function(){
         if(upgradeOk){ el.hidden=false; el.style.setProperty('display','flex','important'); el.removeAttribute('aria-hidden'); }
         else { el.hidden=true; el.style.setProperty('display','none','important'); }
       }
-      var hasMT=rows.some(function(r){return /mt-mx-pack/.test(rowId(r));});var isAdminUser=!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin);if(!popupAllowed||hasMT||isAdminUser) return;if(alreadyVault&&hasMT) return;
+      var hasMT=rows.some(function(r){return /mt-mx-pack/.test(rowId(r));});var isAdminUser=(typeof paIsOwnerUser==='function')?paIsOwnerUser(currentUser):!!(currentUser.app_metadata&&currentUser.app_metadata.is_admin);if(!popupAllowed||hasMT||isAdminUser) return;if(alreadyVault&&hasMT) return;
       var key='pthAllInOnePopupAt:'+currentUser.id;
       var last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
       if(Date.now()-last<3*864e5) return;

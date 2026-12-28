@@ -77,6 +77,24 @@ function paHasInvestigationLabAccess(){
    buttons and no Owned state. Merge both: admin owns everything,
    Integrated owns every bundle except the separate MBA products. */
 var PA_OWNED_GATE_REQUESTED = false;
+/* Owner accounts (28 Dec 2026): Debarghya's own sign-ins are admin
+   everywhere, matching mt-mx-pack-download. is_admin flag alone left
+   signed-in owner seeing Buy Now for MT pack and locked UI. */
+var PA_OWNER_EMAILS = ['debarghya.092008@gmail.com','debarghya.official2021@gmail.com','debarghya.official2026@gmail.com','debarghya.official2026+pthproof2@gmail.com'];
+function paIsOwnerUser(user){
+  if(!user) return false;
+  if(user.app_metadata && user.app_metadata.is_admin === true) return true;
+  return PA_OWNER_EMAILS.indexOf(String(user.email||'').toLowerCase()) !== -1;
+}
+function paStoredSession(){
+  try{
+    var raw = (typeof paAuthStorage !== 'undefined' && paAuthStorage.getItem)
+      ? paAuthStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')
+      : localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    if(!raw) raw = sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
 function paSignedInStored(){
   try{return !!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||!!sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');}catch(e){return false;}
 }
@@ -249,7 +267,7 @@ function paRequestOwnedState(){
   if(typeof paGateState !== 'function') return;
   /* Signed-out visitors have no purchases; do not load Supabase for them. */
   try {
-    var raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+    var raw = localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token') || sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
     if(!raw && document.cookie.indexOf('pth_auth_sb_eofsotgclhwsdwvbbtib_auth_token_n=') === -1) return;
   } catch(e){}
   PA_OWNED_GATE_REQUESTED = true;
@@ -1720,12 +1738,10 @@ function paGateState(){
     function directCheck(next){
       if(directTried || finished){ next(); return; }
       directTried = true;
-      var sess = null;
-      try { sess = JSON.parse(localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token') || 'null'); } catch(e){}
+      var sess = paStoredSession();
       if(!sess || !sess.access_token || !sess.user || !sess.user.id || typeof fetch !== 'function'){ next(); return; }
       sawUser = true;
-      var meta = sess.user.app_metadata || {};
-      if(meta.is_admin === true){ done(true, {}, true); return; }
+      if(paIsOwnerUser(sess.user)){ done(true, {'mt-mx-pack':true}, true); return; }
       var cfg = (typeof PA_AUTH_CONFIG !== 'undefined' && PA_AUTH_CONFIG) || {};
       var base = cfg.supabaseUrl || 'https://eofsotgclhwsdwvbbtib.supabase.co';
       var key = cfg.supabaseAnonKey || 'sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU';
@@ -1773,8 +1789,7 @@ function paGateState(){
           if(!user){ try{ var raw=paAuthStorage.getItem(PA_AUTH_TOKEN_KEY); var parsed=raw?JSON.parse(raw):null; user=parsed&&parsed.user; }catch(e){} }
           if(!user){ done(false, {}, false); return; }
           sawUser = true;
-          var meta = user.app_metadata || {};
-          if(meta.is_admin === true){ done(true, {}, true); return; }
+          if(paIsOwnerUser(user)){ done(true, {'mt-mx-pack':true}, true); return; }
           return client.from('user_purchases')
             .select('product_id, expires_at, status')
             .eq('user_id', user.id)
