@@ -51,19 +51,20 @@ async function fetchJson(url, token) {
 }
 
 export async function entitlementForRequest(request) {
-  const denied = { signedIn: false, isAdmin: false, owned: new Set(), userId: null };
+  const denied = { signedIn: false, isAdmin: false, emailVerified: false, owned: new Set(), userId: null };
   const session = sessionFromCookies(request);
   if (!session) return denied;
   try {
     const user = await fetchJson(SUPABASE_URL + "/auth/v1/user", session.access_token);
     if (!user || user.id !== session.user.id) return denied;
     const isAdmin = !!(user.app_metadata && user.app_metadata.is_admin === true);
-    if (isAdmin) return { signedIn: true, isAdmin: true, owned: new Set(), userId: user.id };
+    const emailVerified = !!(user.email_confirmed_at || user.confirmed_at);
+    if (isAdmin) return { signedIn: true, isAdmin: true, emailVerified, owned: new Set(), userId: user.id };
     const rows = await fetchJson(
       SUPABASE_URL + "/rest/v1/user_purchases?select=product_id,expires_at,status&user_id=eq." + encodeURIComponent(user.id),
       session.access_token
     );
-    if (!Array.isArray(rows)) return { signedIn: true, isAdmin: false, owned: new Set(), userId: user.id };
+    if (!Array.isArray(rows)) return { signedIn: true, isAdmin: false, emailVerified, owned: new Set(), userId: user.id };
     const owned = new Set();
     const now = Date.now();
     for (const row of rows) {
@@ -75,7 +76,7 @@ export async function entitlementForRequest(request) {
         .toLowerCase();
       if (pid) owned.add(pid);
     }
-    return { signedIn: true, isAdmin: false, owned, userId: user.id };
+    return { signedIn: true, isAdmin: false, emailVerified, owned, userId: user.id };
   } catch (_) {
     return denied;
   }
@@ -94,6 +95,19 @@ export function canReadLesson(entitlement, lessonId) {
       owned.has("all-in-one-upgrade") || owned.has("all-in-one-from-vault")) return true;
   const group = CHAPTER_GROUP[chapterOf(lessonId)];
   return !!(group && owned.has(group));
+}
+
+// Free 8 (28 Dec 2026 list): first 4 play with no sign-in, next 4 after
+// free sign-in with a verified email. Media only; the paid lesson page,
+// overview and transcript for these IDs stay behind the purchase gate.
+export const FREE_OPEN_LESSONS = new Set(["ch6s1", "ch4s4", "ch16s2", "ch4s7"]);
+export const FREE_SIGNIN_LESSONS = new Set(["ch4s5", "ch3s3", "ch6s2", "ch26s8"]);
+
+export function canPlayMedia(entitlement, lessonId) {
+  if (FREE_OPEN_LESSONS.has(lessonId)) return true;
+  if (FREE_SIGNIN_LESSONS.has(lessonId) && entitlement &&
+      (entitlement.isAdmin || (entitlement.signedIn && entitlement.emailVerified))) return true;
+  return canReadLesson(entitlement, lessonId);
 }
 
 export function canReadCareerVault(entitlement) {
