@@ -11,7 +11,7 @@
 // The full file is cached at the edge keyed by the versioned URL
 // (?v=cache-bust), so a replaced video gets a fresh key and repeat
 // seeks never re-fetch upstream. Only lesson MP4 names are proxied.
-import { entitlementForRequest, canReadLesson, deniedResponse, privateHeaders } from "../_entitlement.js";
+import { entitlementForRequest, canPlayMedia, FREE_OPEN_LESSONS, deniedResponse, privateHeaders } from "../_entitlement.js";
 const UPSTREAM = "https://paymentforge-videos.pages.dev/";
 
 export async function onRequest(context) {
@@ -24,8 +24,12 @@ export async function onRequest(context) {
     return new Response("Method not allowed", { status: 405 });
   }
   const lessonId = file.replace(/\.mp4$/i, "");
-  const entitlement = await entitlementForRequest(request);
-  if (!canReadLesson(entitlement, lessonId)) return deniedResponse(entitlement, "media");
+  // Open free lessons play signed-out; sign-in free lessons need a
+  // verified free account; everything else needs purchase entitlement.
+  const entitlement = FREE_OPEN_LESSONS.has(lessonId)
+    ? null
+    : await entitlementForRequest(request);
+  if (!canPlayMedia(entitlement, lessonId)) return deniedResponse(entitlement, "media");
 
   const cache = caches.default;
   const cacheKey = new Request(request.url, { method: "GET" });
