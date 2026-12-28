@@ -8,12 +8,12 @@
   var FREE=[
     ['iso-swift-intro','ISO 20022 and SWIFT, without the confusion'],
     ['payment-lifecycle','Where does a payment actually go after you press send?'],
-    ['screening','Accepted by the bank, but still not completed. Why?'],
+    ['ch16s2','Rejects: stopped before the money moves'],
     ['investigation','Beneficiary says: money has not arrived. Now what?'],
-    ['payment-apis','API returned success. So why is there no settlement?'],
     ['clearing-settlement','Clearing is not settlement'],
     ['correspondent-banking','How does a bank pay into a country where it has no branch?'],
     ['iso20022-vs-swift','ISO 20022 vs SWIFT, answered properly']];
+    ['payment-apis','API returned success. So why is there no settlement?'],
   function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
   function free(){var p=read(FREE_KEY);p.started=p.started||{};p.completed=p.completed||{};return p}
   function save(p){try{localStorage.setItem(FREE_KEY,JSON.stringify(p))}catch(e){}}
@@ -56,7 +56,7 @@
       badge.classList.toggle('done',!!p.completed[id]);});
   }
   function idOf(v){var src=v.getAttribute('data-fl-src')||v.currentSrc||'';
-    var m=src.match(/free-videos\/([a-z0-9-]+)\.mp4/i);return m?m[1]:'';}
+    var m=src.match(/(?:free-videos|media)\/([a-z0-9-]+)\.mp4/i);return m?m[1]:'';}
   function mark(id,kind){if(!id)return;var p=free();p[kind][id]=Date.now();p.last=id;save(p);render();
     try{document.dispatchEvent(new CustomEvent('pth:progress',{detail:{id:id,kind:kind}}))}catch(e){}}
   function wireVideos(){document.querySelectorAll('video[data-fl-src]').forEach(function(v){
