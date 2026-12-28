@@ -369,7 +369,7 @@ function init(){
     cvRow.setAttribute('data-drawer','careerVault');
     cvRow.href=cvRow.href.replace(/interview-prep(\.html)?$/,'career-vault');
     var cvTitle=cvRow.querySelector('.pf-drawer-title');
-    if(cvTitle) cvTitle.innerHTML='Career Vault <span class="pf-new-sign">NEW</span>';
+    if(cvTitle) cvTitle.innerHTML='Career Vault';
     var cvSub=cvRow.querySelector('.pf-drawer-sub');
     if(cvSub) cvSub.textContent='Company interview guides and questions';
   }
