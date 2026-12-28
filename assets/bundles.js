@@ -505,6 +505,9 @@ function paCheckoutBundleId(){
   var m = /[?&]bundle=([^&#]*)/.exec(window.location.search || '');
   var bid = '';
   try { bid = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : ''; } catch(e){ bid = m ? m[1] : ''; }
+  if(!bid && /[?&]cashfree_return=1/.test(window.location.search || '')){
+    try { bid = sessionStorage.getItem('pth-last-bundle') || ''; } catch(e){ bid = ''; }
+  }
   return paCheckoutBundle(bid) ? bid : '';
 }
 function paPayuReady(){
@@ -557,6 +560,7 @@ function paRenderCheckoutSummary(){
   var bid = paCheckoutBundleId();
   var picker = document.getElementById('pa-bundle-picker');
   PA_SELECTED_BUNDLE = bid || null;
+  if(bid){ try{ sessionStorage.setItem('pth-last-bundle', bid); }catch(e){} }
   box.innerHTML = '';
   var h = document.createElement('h3');
   h.textContent = 'Order summary';
@@ -1033,7 +1037,7 @@ function paCashfreeReturnNotice(){
   try{
     var m = /[?&]cashfree_return=1/.exec(window.location.search || '');
     if(!m) return;
-    paCheckoutStatus('Payment received by Cashfree. Access is granted after the payment is verified, usually within a few minutes. Check My Purchases or your dashboard.');
+    paCheckoutStatus('You have returned from Cashfree. If your payment completed, access unlocks after verification, usually within a few minutes; check My Purchases. If you cancelled or did not pay, nothing was charged, no access is granted, and your selected course is still below so you can try again.');
   }catch(e){}
 }
 var paPaypalSdkLoading = false;
