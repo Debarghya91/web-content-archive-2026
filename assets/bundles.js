@@ -1044,7 +1044,7 @@ function paLoadPaypalSdk(callback){
   var s = document.createElement('script');
   s.src = 'https://www.paypal.com/sdk/js?client-id='
     + encodeURIComponent(PA_CHECKOUT_CONFIG.paypal_client_id)
-    + '&currency=USD&intent=capture';
+    + '&currency=USD&intent=capture&disable-funding=card,credit,paylater';
   s.onload = function(){ paPaypalSdkLoading = false; callback(); };
   s.onerror = function(){
     paPaypalSdkLoading = false;
@@ -1112,6 +1112,32 @@ function paRenderPaypalButtons(bid){
 }
 var PA_UPI_PRODUCT_PREFIX = 'com.paymentstraininghub.app.';
 function paUpiProductId(bid){ return PA_UPI_PRODUCT_PREFIX + bid; }
+
+/* Small-course upsell, shown once per session (28 Dec 2026 owner order):
+   a smaller course must not go straight to checkout without one clear
+   offer of the larger course that already includes it. */
+function paSmallCourseUpsellOnce(){
+  var SMALL={'group-1':1,'group-2':1,'group-3':1,'group-4':1,'group-5':1,'studio':1,'simulator':1,'investigation-lab':1,'practice':1,'interview':1};
+  var bid=paCheckoutBundleId();
+  if(!bid||!SMALL[bid])return;
+  try{if(sessionStorage.getItem('pth-upsell-'+bid))return;sessionStorage.setItem('pth-upsell-'+bid,'1');}catch(e){}
+  var b=paCheckoutBundle(bid); if(!b)return;
+  var grid=document.querySelector('.pth-ck-grid'); if(!grid)return;
+  var box=document.createElement('div');
+  box.id='pth-small-upsell';
+  box.setAttribute('style','background:#fff;color:#1f1f1f;border:2px solid #f5c542;border-radius:14px;padding:18px 20px;margin:0 0 18px;font:400 14px/1.55 Inter,sans-serif');
+  box.innerHTML='<p style="margin:0 0 4px;color:#8a5a00;font:700 11px Manrope,sans-serif;letter-spacing:.12em">BEFORE YOU PAY</p>'
+    +'<h2 style="margin:0 0 8px;color:#1f1f1f;font:800 20px/1.3 Manrope,sans-serif">This course is already included in the Integrated Course</h2>'
+    +'<p style="margin:0 0 10px;color:#374151">You selected <b>'+b.name+'</b> for \u20b9'+Number(b.price_inr).toLocaleString('en-IN')+'. The Integrated Course (\u20b92,977) includes this course plus every other smaller course, 103 modules, cases, tests and Interview Ready for a full year. Pro Pack (\u20b93,777) adds Career Vault as well.</p>'
+    +'<p style="margin:0;display:flex;gap:10px;flex-wrap:wrap">'
+    +'<a href="payment?bundle=all-in-one" style="background:#0056d2;color:#fff;font:700 14px Manrope,sans-serif;padding:11px 18px;border-radius:10px;text-decoration:none">Get Pro Pack \u2014 \u20b93,777</a>'
+    +'<a href="payment?bundle=integrated" style="background:#04122e;color:#fff;font:700 14px Manrope,sans-serif;padding:11px 18px;border-radius:10px;text-decoration:none">Get Integrated \u2014 \u20b92,977</a>'
+    +'<button type="button" id="pth-upsell-continue" style="background:#fff;color:#1f1f1f;border:1px solid #9ca3af;font:700 14px Manrope,sans-serif;padding:11px 18px;border-radius:10px;cursor:pointer">Continue with '+b.name+'</button></p>';
+  grid.parentNode.insertBefore(box,grid);
+  var btn=document.getElementById('pth-upsell-continue');
+  if(btn)btn.addEventListener('click',function(){box.style.display='none';});
+  box.scrollIntoView({block:'start'});
+}
 function paInitCheckout(){
   /* P0 fix 13 Nov 2026: the gate must name the id payment_html
      actually puts on the checkout section (id="payment"). It
@@ -1120,6 +1146,7 @@ function paInitCheckout(){
      never initialised. id="payment" stays: enrolBundle scrolls
      to it and the homepage stylesheet styles it. */
   if(!document.getElementById('payment')) return;
+  paSmallCourseUpsellOnce();
   paCashfreeReturnNotice();
   /* Cart (19 Nov 2026): the cart section lives on this page, and the
      "Add to cart" buttons are wired here too, so a reload always
