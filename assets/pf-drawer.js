@@ -194,6 +194,7 @@ var DARK_MODE_KEY = 'pf.appearance.darkMode';
 var LARGER_TEXT_KEY = 'pf.appearance.largerText';
 function applyDarkMode(on){
   try{
+    if(document.body&&document.body.classList.contains('pth-checkout-page')){on=false;}
     if(document.documentElement){document.documentElement.classList.toggle('pf-dark', !!on);document.documentElement.style.colorScheme=on?'dark':'light';}
   }catch(e){ /* ignore */ }
 }
