@@ -1684,12 +1684,13 @@ document.addEventListener('DOMContentLoaded',function(){
   st.textContent='#pf-support-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9998;display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;background:linear-gradient(135deg,#f6c453,#e8a020);color:#0a1f44;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(232,160,32,.55),0 0 0 3px rgba(246,196,83,.35);border:2px solid #fff3d6;transition:transform .18s ease,box-shadow .18s ease}'
     +'#pf-support-float:hover,#pf-support-float:focus-visible{transform:translateY(-2px);box-shadow:0 14px 34px rgba(232,160,32,.65),0 0 0 5px rgba(246,196,83,.45);outline:none}'
     +'@media(max-width:760px){#pf-support-float{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:12px 17px;font-size:14px}}'
-    +'@media(prefers-reduced-motion:reduce){#pf-support-float{transition:none}}';
+    +'@media(prefers-reduced-motion:reduce){#pf-support-float{transition:none}}'
+    +'body.pf-home #pf-support-float,body.pf-pricing #pf-support-float{padding:10px 14px;font-size:13px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}';
   document.head.appendChild(st);
   var a=document.createElement('a');
   a.id='pf-support-float'; a.href='/support';
   a.setAttribute('aria-label','Need help? Open Help and Support');
-  a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
+  var compact=/^\/(pricing\/?)?$/.test(location.pathname);a.title='Need help?';a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span>'+(compact?'':' Need help?');
   document.body.appendChild(a);
 });
 
