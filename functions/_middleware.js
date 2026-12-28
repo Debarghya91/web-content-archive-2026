@@ -10,6 +10,15 @@
 // most 200 STATIC rules in _redirects and silently drops the rest (proven
 // live 25 Dec 2026), so the 925 alias -> canonical lesson rules cannot
 // live in _redirects. Keep _redirects well under 200 static rules.
+import {
+  entitlementForRequest,
+  canReadLesson,
+  canReadCareerVault,
+  hasAnyCourse,
+  privateHeaders,
+  deniedResponse,
+} from "./_entitlement.js";
+
 const DUPLICATE_HOSTS = new Set([
   "www.paymentstraininghub.in",
   "paymentstraininghub.in",
@@ -943,6 +952,160 @@ const LESSON_ALIASES = {
 "/lessons/zelle-bank-owned-instant-person-to-person-payments": "/lessons/ch92s9",
 "/lessons/zero-balancing-sweeping-every-account-to-zero-each-day": "/lessons/ch76s4"
 };
+const FREE_OPEN = new Set(["iso-swift-intro", "payment-lifecycle", "rejects", "investigation"]);
+const FREE_SIGNIN = new Set(["payment-apis", "clearing-settlement", "correspondent-banking", "iso20022-vs-swift"]);
+const PAID_DATA = new Set([
+  "/assets/agendas.json",
+  "/assets/lesson-mcqs.json",
+  "/assets/lesson-search-index.json",
+  "/assets/search-index.json",
+  "/assets/search-index-compact.json",
+  "/assets/search-index-lite.json",
+  "/assets/book-catalogue.json",
+  "/assets/career-vault-data.json",
+  "/assets/situations-index.json",
+]);
+
+function redirectPrivate(location) {
+  return new Response(null, { status: 302, headers: privateHeaders({ Location: location }) });
+}
+
+function jsonPrivate(data) {
+  return new Response(JSON.stringify(data), {
+    status: 200,
+    headers: privateHeaders({ "Content-Type": "application/json; charset=utf-8" }),
+  });
+}
+
+async function filteredPaidData(context, entitlement, pathname) {
+  if (pathname === "/assets/career-vault-data.json" && !canReadCareerVault(entitlement)) {
+    return deniedResponse(entitlement, "career-vault");
+  }
+  if (pathname === "/assets/lesson-mcqs.json" && !hasAnyCourse(entitlement)) {
+    return deniedResponse(entitlement, "mcqs");
+  }
+  if (pathname === "/assets/situations-index.json" &&
+      !(entitlement.isAdmin || entitlement.owned.has("practice") ||
+        entitlement.owned.has("integrated") || entitlement.owned.has("all-in-one"))) {
+    return deniedResponse(entitlement, "situations");
+  }
+  const response = await context.next();
+  if (!response.ok) return response;
+  let data;
+  try { data = await response.clone().json(); } catch (_) { return response; }
+
+  if (pathname === "/assets/lesson-mcqs.json") {
+    const out = {};
+    for (const [lessonId, value] of Object.entries(data || {})) {
+      if (canReadLesson(entitlement, lessonId)) out[lessonId] = value;
+    }
+    return jsonPrivate(out);
+  }
+  if (pathname === "/assets/agendas.json") {
+    const lessons = {};
+    for (const [lessonId, value] of Object.entries((data && data.lessons) || {})) {
+      if (canReadLesson(entitlement, lessonId)) lessons[lessonId] = value;
+    }
+    const cases = (entitlement.isAdmin || entitlement.owned.has("practice") ||
+      entitlement.owned.has("integrated") || entitlement.owned.has("all-in-one"))
+      ? (data.cases || {}) : {};
+    return jsonPrivate({ ...data, lessons, cases });
+  }
+  if (pathname.includes("search-index")) {
+    const entries = ((data && data.entries) || []).map((entry) => {
+      const lessonId = entry && entry.id;
+      if (/^ch\d+s\d+$/.test(String(lessonId || "")) && !canReadLesson(entitlement, lessonId)) {
+        const { text, ...safe } = entry;
+        return safe;
+      }
+      if (entry && entry.type === "situation" &&
+          !(entitlement.isAdmin || entitlement.owned.has("practice") ||
+            entitlement.owned.has("integrated") || entitlement.owned.has("all-in-one"))) {
+        const { text, ...safe } = entry;
+        return safe;
+      }
+      return entry;
+    });
+    return jsonPrivate({ ...data, entries });
+  }
+  if (pathname === "/assets/book-catalogue.json") {
+    const modules = {};
+    for (const [chapterId, mod] of Object.entries((data && data.modules) || {})) {
+      const firstLesson = Object.keys((mod && mod.lessons) || {})[0] || (chapterId + "s1");
+      modules[chapterId] = canReadLesson(entitlement, firstLesson)
+        ? mod
+        : { ...mod, agenda: "" };
+    }
+    return jsonPrivate({ ...data, modules });
+  }
+  // Career Vault and situations were entitlement-checked above. Serve the
+  // asset with private/noindex headers rather than its public cache headers.
+  return new Response(response.body, {
+    status: response.status,
+    headers: privateHeaders({ "Content-Type": response.headers.get("Content-Type") || "application/json" }),
+  });
+}
+
+async function paidGate(context, url) {
+  const pathname = url.pathname.replace(/\/$/, "") || "/";
+  const lesson = /^\/lessons\/(ch\d+s\d+)$/.exec(pathname);
+  const audio = /^\/(audio|audio-voice)\/(ch\d+s\d+)\.mp3$/.exec(pathname);
+  const freeLesson = /^\/free-lesson\/([a-z0-9-]+)$/.exec(pathname);
+  const freeVideo = /^\/free-videos\/([a-z0-9-]+)\.mp4$/.exec(pathname);
+  const isPaidData = PAID_DATA.has(pathname);
+  if (!lesson && !audio && !freeLesson && !freeVideo && !isPaidData) return null;
+
+  if (freeLesson && FREE_OPEN.has(freeLesson[1])) return null;
+  if (freeVideo && (FREE_OPEN.has(freeVideo[1]) || ["welcome", "trailer", "cta"].includes(freeVideo[1]))) return null;
+  if (freeLesson && freeLesson[1] === "screening") return redirectPrivate("/free-lessons");
+
+  const entitlement = await entitlementForRequest(context.request);
+
+  if (freeLesson || freeVideo) {
+    const slug = (freeLesson || freeVideo)[1];
+    if (FREE_SIGNIN.has(slug) && !entitlement.signedIn) {
+      if (freeVideo) return deniedResponse(entitlement, "free-lesson");
+      return redirectPrivate("/signin?next=" + encodeURIComponent(pathname));
+    }
+    if (!FREE_OPEN.has(slug) && !FREE_SIGNIN.has(slug) && freeLesson) {
+      return redirectPrivate("/free-lessons");
+    }
+    return null;
+  }
+
+  if (isPaidData) return filteredPaidData(context, entitlement, pathname);
+
+  const lessonId = (lesson || audio)[lesson ? 1 : 2];
+  if (canReadLesson(entitlement, lessonId)) {
+    if (audio && audio[1] === "audio") {
+      const upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
+        headers: context.request.headers.get("Range")
+          ? { Range: context.request.headers.get("Range") }
+          : {},
+      });
+      const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
+      for (const name of ["Content-Length", "Content-Range", "ETag"]) {
+        const value = upstream.headers.get(name);
+        if (value) headers[name] = value;
+      }
+      return new Response(context.request.method === "HEAD" ? null : upstream.body, {
+        status: upstream.status,
+        headers,
+      });
+    }
+    const response = await context.next();
+    const headers = new Headers(response.headers);
+    for (const [name, value] of Object.entries(privateHeaders())) headers.set(name, value);
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+
+  if (audio) return deniedResponse(entitlement, "media");
+  if (!entitlement.signedIn) {
+    return redirectPrivate("/signin?next=" + encodeURIComponent(pathname));
+  }
+  return redirectPrivate("/#pricing");
+}
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
   const host = url.hostname.toLowerCase();
@@ -974,6 +1137,8 @@ export async function onRequest(context) {
   if (duplicateHost || pathChanged) {
     return Response.redirect(url.toString(), 301);
   }
+  const gated = await paidGate(context, url);
+  if (gated) return gated;
   const response = await context.next();
   if (host.endsWith(".pages.dev")) {
     const headers = new Headers(response.headers);

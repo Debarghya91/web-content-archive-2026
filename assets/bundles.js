@@ -1973,12 +1973,17 @@ function paGateBadgeLessonLinks(state){
     }
     if(!lessonId) continue;
     var ch = paGateChapterOf(lessonId);
-    if(!ch || !PA_LESSON_GATE.first[ch]) continue;
+    if(!ch) continue;
     var locked = !paGateCanRead(lessonId, state);
     var badge = null, cls = null;
     if(locked){ badge = 'Locked'; cls = 'pa-gate-locked'; }
     else continue;
     a.setAttribute('data-pa-gate', locked ? 'locked' : 'free');
+    if(locked){
+      a.setAttribute('data-pa-locked-lesson', lessonId);
+      a.setAttribute('href', '/#pricing');
+      a.setAttribute('aria-label', 'Locked lesson. See Pro Pack (All-in-One Access) pricing.');
+    }
     var s = document.createElement('span');
     s.className = 'pa-gate-badge ' + cls;
     s.textContent = badge;

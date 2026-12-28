@@ -11,6 +11,7 @@
 // The full file is cached at the edge keyed by the versioned URL
 // (?v=cache-bust), so a replaced video gets a fresh key and repeat
 // seeks never re-fetch upstream. Only lesson MP4 names are proxied.
+import { entitlementForRequest, canReadLesson, deniedResponse, privateHeaders } from "../_entitlement.js";
 const UPSTREAM = "https://paymentforge-videos.pages.dev/";
 
 export async function onRequest(context) {
@@ -22,6 +23,9 @@ export async function onRequest(context) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Method not allowed", { status: 405 });
   }
+  const lessonId = file.replace(/\.mp4$/i, "");
+  const entitlement = await entitlementForRequest(request);
+  if (!canReadLesson(entitlement, lessonId)) return deniedResponse(entitlement, "media");
 
   const cache = caches.default;
   const cacheKey = new Request(request.url, { method: "GET" });
@@ -33,7 +37,7 @@ export async function onRequest(context) {
     }
     const headers = new Headers();
     headers.set("Content-Type", "video/mp4");
-    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headers.set("Cache-Control", "private, no-store, max-age=0");
     const etag = upstream.headers.get("ETag");
     if (etag) headers.set("ETag", etag);
     full = new Response(upstream.body, { status: 200, headers });
@@ -42,11 +46,10 @@ export async function onRequest(context) {
 
   const buf = await full.arrayBuffer();
   const total = buf.byteLength;
-  const baseHeaders = {
+  const baseHeaders = privateHeaders({
     "Content-Type": "video/mp4",
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=31536000, immutable",
-  };
+  });
   const etag = full.headers.get("ETag");
   if (etag) baseHeaders["ETag"] = etag;
 

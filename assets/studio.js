@@ -17,7 +17,7 @@ var PA_STUDIO_PENDING = {};
    load error or an 8-second load timeout it switches the audio source to
    AUDIO_FALLBACK_HOST + '/audio/<lesson>.mp3' and retries automatically.
    Only when both hosts fail does the error box appear. */
-var AUDIO_FALLBACK_HOST = 'https://paymentforge-audio-backup.pages.dev';
+var AUDIO_FALLBACK_HOST = '';
 var AUDIO_LOAD_TIMEOUT_MS = 8000;
 /* Player79 cache burst (21 Dec 2026, after S2): one version appended
    to every player media URL so desktop Chrome cannot reuse stale
@@ -490,7 +490,7 @@ function studioAudioFileName(sampleId){
   return parts[parts.length - 1] || '';
 }
 function studioFallbackAudioUrl(sampleId){
-  return studioCacheBust(AUDIO_FALLBACK_HOST + '/audio/' + studioAudioFileName(sampleId).split('?')[0]);
+  return studioCacheBust(AUDIO_FALLBACK_HOST + '/audio-voice/' + studioAudioFileName(sampleId).split('?')[0]);
 }
 function studioArmAudioLoadTimer(sampleId){
   var st = PA_STUDIOS[sampleId];
