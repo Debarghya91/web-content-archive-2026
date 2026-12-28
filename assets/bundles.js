@@ -248,19 +248,6 @@ function paRefreshOwnedUI(){
     var fa=document.getElementById('flagshipAccess'); if(fa) fa.textContent='Your Integrated Course is ready whenever you are.';
     var fc=document.getElementById('flagshipCta'); if(fc) fc.textContent='Continue learning \u2192';
   }
-  if(paBundleOwned('integrated') && !document.getElementById('pa-owned-banner')){
-    var welcome=document.getElementById('pa-welcome');
-    var link='<a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>';
-    if(welcome){
-      var m=(welcome.textContent||'').match(/Welcome back, ([^.]+)\./);
-      welcome.innerHTML='Welcome back'+(m?', '+m[1]:'')+'. Your Integrated Course is ready. '+link;
-    } else {
-      var b=document.createElement('div'); b.id='pa-owned-banner';
-      b.style.cssText='background:#F7F9FC;color:#172337;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;padding:12px 18px;margin:0 auto 14px;font-size:13px;font-weight:550;box-shadow:0 1px 2px rgba(11,23,42,.04)';
-      b.innerHTML='Your Integrated Course is ready. '+link;
-      var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
-    }
-  }
 }
 function paRequestOwnedState(){
   if(PA_GATE_RESOLVED_STATE || PA_OWNED_GATE_REQUESTED) return;

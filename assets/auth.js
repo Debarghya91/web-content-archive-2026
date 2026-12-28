@@ -1686,6 +1686,7 @@ document.addEventListener('DOMContentLoaded',function(){
   a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
   document.body.appendChild(a);
 });
+
 document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
@@ -1693,12 +1694,13 @@ document.addEventListener('DOMContentLoaded',function(){
     name=String(name).replace(/[<>&"']/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];});
     if(!name){ var e=session.user.email||''; name=e.split('@')[0].replace(/[._+].*$/,''); name=name?name.charAt(0).toUpperCase()+name.slice(1):'there'; }
     var owned=document.getElementById('pa-owned-banner');
-    if(owned){ owned.innerHTML='Welcome back, '+name+'. Your Integrated Course is ready. <a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>'; return; }
+    var last=null;try{last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null')}catch(e){} var cont=last&&last.url?'<a href="'+last.url+'" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue lesson: '+(last.title||'last lesson')+'</a>':'<a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700">Continue learning</a>';
+    if(owned){ owned.innerHTML='Welcome back, '+name+'. '+cont; return; } if(false){ owned.innerHTML='x <a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>'; return; }
     var b=document.createElement('div'); b.id='pa-welcome';
     b.style.cssText='background:#F7F9FC;color:#172337;border:1px solid #DCE3EC;border-left:3px solid #C9A326;border-radius:10px;padding:12px 18px;margin:0 auto 14px;font-size:13px;font-weight:550;box-shadow:0 1px 2px rgba(11,23,42,.04)';
     var cachedOwned=false;try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');cachedOwned=!!(c&&(c.isAdmin||(c.owned&&c.owned.integrated)));}catch(e){}
-    if(cachedOwned){b.innerHTML='Welcome back, '+name+'. Your Integrated Course is ready. <a href="/courses/bundle-the-integrated-course" style="color:#8A6D1F;font-weight:700;text-decoration:underline;text-underline-offset:3px">Continue learning</a>';}
-    else{b.textContent='Welcome back, '+name+'. Continue learning where you left off.';}
+    if(cachedOwned){b.innerHTML='Welcome back, '+name+'. '+cont;}
+    else{b.innerHTML='Welcome back, '+name+'. '+cont;}
     var main=document.querySelector('main')||document.body; main.insertBefore(b,main.firstChild);
   }).catch(function(){});
 });
@@ -1745,19 +1747,6 @@ document.addEventListener('DOMContentLoaded',function(){try{
  if(h1&&h1.parentNode)h1.parentNode.insertBefore(d,h1.nextSibling);else main.insertBefore(d,main.firstChild);
 }catch(e){}});
 
-/* Professional top notification bar for non-buyers, dismissible, no scrolling */
-document.addEventListener('DOMContentLoaded',function(){try{
- if(sessionStorage.getItem('pa-offer-dismissed')==='1')return;
- var c=null;try{c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null')}catch(e){}
- if(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).some(function(k){return !!c.owned[k];}))))return;
- var st=document.createElement('style');
- st.textContent='#pa-offer-banner{position:relative;background:linear-gradient(90deg,#0b1b35,#142d55 60%,#3a2c07);color:#eef3fb;font:600 14px/1.45 Inter,system-ui,sans-serif;text-align:center;padding:11px 48px 11px 16px;border-bottom:1px solid rgba(245,197,66,.55)}#pa-offer-banner s{color:#f87171}#pa-offer-banner b{color:#f5c542}#pa-offer-banner a{color:#f5c542;font-weight:900;text-decoration:none;margin-left:8px}#pa-offer-close{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:#eef3fb;font-size:20px;line-height:1;cursor:pointer;padding:6px}';
- document.head.appendChild(st);
- var d=document.createElement('div');d.id='pa-offer-banner';d.setAttribute('role','region');d.setAttribute('aria-label','Limited offer');
- d.innerHTML='\u265B <b>Pro Pack</b>: Integrated Course + Career Vault together, best value. <a href="/#pth-home2">See Pro Pack</a><button id="pa-offer-close" aria-label="Dismiss offer">&times;</button>';
- document.body.insertBefore(d,document.body.firstChild);
- document.getElementById('pa-offer-close').addEventListener('click',function(){try{sessionStorage.setItem('pa-offer-dismissed','1')}catch(e){} d.remove();});
-}catch(e){}});
 
 /* Pro Pack popup + upgrade banner (11 Dec 2026, owner order).
    Popup: signed-in registered users and existing buyers only, at most
