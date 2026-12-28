@@ -500,8 +500,14 @@ function paAuthCurrentSession(){
     paAuthLoadClient(function(client){
       if(!client){ resolve(null); return; }
       client.auth.getSession().then(function(res){
-        resolve(res.data && res.data.session ? res.data.session : null);
-      }).catch(function(){ resolve(null); });
+        var sess=res.data && res.data.session ? res.data.session : null;
+        if(sess){resolve(sess);return;}
+        try{var raw=paAuthStorage.getItem(PA_AUTH_TOKEN_KEY);if(raw){var stored=JSON.parse(raw);if(stored&&stored.user&&(stored.access_token||stored.refresh_token)){resolve(stored);return;}}}catch(e){}
+        resolve(null);
+      }).catch(function(){
+        try{var raw=paAuthStorage.getItem(PA_AUTH_TOKEN_KEY);if(raw){var stored=JSON.parse(raw);if(stored&&stored.user){resolve(stored);return;}}}catch(e){}
+        resolve(null);
+      });
     });
   });
 }

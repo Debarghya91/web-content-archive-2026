@@ -1150,23 +1150,23 @@
       try { box.innerHTML = profileHTML(summary, profile, session || null); } catch (e) {}
     }
     try {
-      if (typeof root.paAuthCurrentSession === "function") {
+      if ((typeof root.paAuthValidatedSession === "function" || typeof root.paAuthCurrentSession === "function")) {
         var settled = false;
         var timer = setTimeout(function () {
           if (!settled) { finish(null); }
         }, 8000);
-        root.paAuthCurrentSession().then(function (s) {
+        (root.paAuthValidatedSession||root.paAuthCurrentSession).call(root).then(function (s) {
           if (settled) return;
           if (!s) {
             /* A stored token with no session yet means the auth
                client is still catching up; check once more before
                settling on Guest. */
             var hasToken = false;
-            try { hasToken = !!root.localStorage.getItem("sb-eofsotgclhwsdwvbbtib-auth-token"); } catch (e) {}
+            try { hasToken = !!root.localStorage.getItem("sb-eofsotgclhwsdwvbbtib-auth-token") || /sb-eofsotgclhwsdwvbbtib-auth-token/.test(document.cookie||"") || document.documentElement.classList.contains("pth-signed-in"); } catch (e) {}
             if (hasToken) {
               setTimeout(function () {
                 if (settled) return;
-                root.paAuthCurrentSession().then(function (s2) {
+                (root.paAuthValidatedSession||root.paAuthCurrentSession).call(root).then(function (s2) {
                   if (settled) return;
                   settled = true;
                   try { clearTimeout(timer); } catch (e) {}
