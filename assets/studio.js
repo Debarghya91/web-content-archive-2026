@@ -1940,7 +1940,7 @@ function splitSents(txt){
  return m.map(function(x){return x.replace(/\u0001/g,'.').trim();}).filter(Boolean);
 }
 
-/* ---- MCQs tab (27 Dec 2026): 2-3 tricky applied questions per lesson,
+/* ---- MCQs tab (27 Dec 2026): 2-3 questions per lesson,
    transcript-based, only inside the MCQs tab. Questions live in one
    lazy-loaded JSON, fetched on first open of the tab, never on page
    load. One renderer for player lessons and plain lessons. ---- */
@@ -1978,7 +1978,7 @@ function renderMcqs(panel,lid){
  if(panel.dataset.mcqBuilt)return;
  panel.dataset.mcqBuilt='1';
  panel.appendChild(el('h2','pth-mcq-title','MCQs'));
- panel.appendChild(el('p','pth-mcq-intro','Tricky applied questions from this lesson. Pick an answer to see why.'));
+ panel.appendChild(el('p','pth-mcq-intro','Questions from this lesson. Pick an answer to see why.'));
  var host=el('div','pth-mcq-host');
  host.appendChild(el('p','pth-mcq-loading','Loading questions...'));
  panel.appendChild(host);
