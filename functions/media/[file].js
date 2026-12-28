@@ -15,7 +15,7 @@ import { entitlementForRequest, canPlayMedia, FREE_OPEN_LESSONS, deniedResponse,
 const UPSTREAM = "https://paymentforge-videos.pages.dev/";
 
 export async function onRequest(context) {
-  const { request, params, waitUntil } = context;
+  const { request, params, waitUntil, env } = context;
   const file = String(params.file || "");
   if (!/^[a-z0-9-]+\.mp4$/i.test(file)) {
     return new Response("Not found", { status: 404 });
@@ -35,7 +35,7 @@ export async function onRequest(context) {
   const cacheKey = new Request(request.url, { method: "GET" });
   let full = await cache.match(cacheKey);
   if (!full) {
-    const upstream = await fetch(UPSTREAM + file);
+    const upstream = await fetch(UPSTREAM + file, { headers: env && env.MEDIA_ORIGIN_SECRET ? { "X-Media-Origin-Secret": env.MEDIA_ORIGIN_SECRET } : {} });
     if (!upstream.ok) {
       return new Response("Video not found", { status: upstream.status === 404 ? 404 : 502 });
     }

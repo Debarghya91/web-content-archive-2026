@@ -1080,10 +1080,11 @@ async function paidGate(context, url) {
   // Audio follows free-media rules; the lesson page itself stays paid-gated.
   if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
     if (audio && audio[1] === "audio") {
+      const upstreamHeaders = {};
+      if (context.request.headers.get("Range")) upstreamHeaders.Range = context.request.headers.get("Range");
+      if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
       const upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
-        headers: context.request.headers.get("Range")
-          ? { Range: context.request.headers.get("Range") }
-          : {},
+        headers: upstreamHeaders,
       });
       const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
       for (const name of ["Content-Length", "Content-Range", "ETag"]) {
