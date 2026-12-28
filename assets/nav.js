@@ -79,7 +79,7 @@ function enrolBundle(bid){ if(typeof pauseAllAudio === "function") pauseAllAudio
     var panel=document.createElement('aside');
     panel.className='course-rail pth-lesson-panel';
     panel.setAttribute('aria-label','Course panel');
-    var links=[['Home','../'],['Pricing','../pricing'],['Courses','../courses'],['Free Lessons','../free-lessons'],['Career Vault','../career-vault'],['Resources','../reference'],['My Progress','../dashboard'],['My Purchases','../my-purchases'],['Help','../support']];
+    var links=[['Home','../'],['Pricing','../#pricing'],['Courses','../courses'],['Free Lessons','../free-lessons'],['Career Vault','../career-vault'],['Resources','../reference'],['My Progress','../dashboard'],['My Purchases','../my-purchases'],['Help','../support']];
     var html='<div class="pth-lesson-panel-title">Payments Training Hub</div>';
     if(mod) html+='<a class="pth-lesson-panel-mod" href="'+mod.getAttribute('href')+'">Back to module</a>';
     html+='<nav>'+links.map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join('')+'</nav>';
@@ -87,3 +87,8 @@ function enrolBundle(bid){ if(typeof pauseAllAudio === "function") pauseAllAudio
     shell.insertBefore(panel,shell.firstChild);
   }catch(e){}
 })();
+
+/* Prefetch same-site pages on hover/touch so left pane and content render instantly */
+(function(){var seen={};function pf(a){try{var u=new URL(a.href,location.href);if(u.origin!==location.origin||seen[u.href])return;seen[u.href]=1;var l=document.createElement('link');l.rel='prefetch';l.href=u.href;document.head.appendChild(l);}catch(e){}}
+document.addEventListener('mouseover',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a)pf(a)},{passive:true});
+document.addEventListener('touchstart',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(a)pf(a)},{passive:true});})();
