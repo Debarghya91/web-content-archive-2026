@@ -650,7 +650,7 @@ function paRenderCheckoutSummary(){
     line('Total to pay','₹'+nowP.toLocaleString('en-IN'),'total');
     box.appendChild(lines);
     var pn=document.createElement('p'); pn.className='pth-co-terms';
-    pn.textContent='No extra charges at payment. A discount code, if you apply one, is confirmed before the payment page opens.';
+    pn.textContent='No extra charges at payment.';
     box.appendChild(pn);
   }
   var p3=document.createElement('p');
