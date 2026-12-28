@@ -80,8 +80,19 @@ html.pf-dark .lesson-byline a{color:#E5E7EB}
 <p>The Integrated course already teaches MT to MX migration through lessons, the <a href="/guides/mt-to-mx-migration">MT to MX Migration guide</a>, <a href="/guides/mt-mx-field-mapping">MT to MX Field Mapping</a> and the <a href="/reference/mt-iso-mapping">MT to ISO 20022 Mapping Reference</a>. This pack is the separate desk reference beside that teaching, not a replacement for it.</p>
 <h2>Price and access</h2>
 <p><strong>₹1,377</strong> <s>₹3,999</s>, one separate purchase. After purchase, your PDFs are password-locked with a unique password generated for you, shown only in your account download area.</p>
-<p><button type="button" class="pth-btn" disabled aria-disabled="true">Checkout opening shortly</button></p>
-<p>Checkout for this pack is being connected. The pack files are not public downloads.</p>
+<p><a class="pth-btn" href="/payment?bundle=mt-mx-pack">Buy Now ₹1,377</a></p>
+<div id="mtPackDownload" hidden><p><button type="button" class="pth-btn" id="mtPackDownloadBtn">Download your password-locked pack</button></p><p id="mtPackPassword"></p></div>
+<script>
+(function(){var t=null;try{t=JSON.parse(localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||'null')}catch(e){}
+var tok=t&&t.access_token;if(!tok)return;var box=document.getElementById('mtPackDownload');box.hidden=false;
+document.getElementById('mtPackDownloadBtn').addEventListener('click',function(){var b=this;b.disabled=true;b.textContent='Preparing your locked pack...';
+fetch('https://eofsotgclhwsdwvbbtib.supabase.co/functions/v1/mt-mx-pack-download',{method:'POST',headers:{'Authorization':'Bearer '+tok,'apikey':'sb_publishable_4d5gOEpkTOMp7NadcV9ErA_Ujcc2ahU','Content-Type':'application/json'},body:'{}'})
+.then(function(r){return r.json()}).then(function(d){if(!d.entitled){b.textContent='Purchase required to download';return;}
+document.getElementById('mtPackPassword').textContent='Your unique pack password: '+d.password+' (keep it safe, it opens your PDFs)';
+var bin=atob(d.zipBase64),arr=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([arr],{type:'application/zip'}));a.download=d.filename;a.click();b.textContent='Download your password-locked pack';b.disabled=false;})
+.catch(function(){b.textContent='Download failed, try again';b.disabled=false;});});})();
+</script>
 <h2>Questions</h2>
 <h3>Is MT to MX migration already in the Integrated course?</h3>
 <p>Yes. The course teaches MT to MX migration and CBPR+ in depth. This Reference Pack adds the complete field-by-field conversion library as downloadable PDFs.</p>
