@@ -56,7 +56,7 @@
       debtor: "Halcyon Trading Ltd",
       creditor: creditor,
       iban: "GB29 NWBK 6016 1331 9268 " + ("00" + (10 + n)).slice(-2),
-      bic: "NWBKGB2L",
+      bic: "BANKGB2L",
       sources: sources,
       resolution: resolution
     };

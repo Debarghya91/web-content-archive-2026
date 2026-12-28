@@ -77,14 +77,14 @@ function paHasInvestigationLabAccess(){
    buttons and no Owned state. Merge both: admin owns everything,
    Integrated owns every bundle except the separate MBA products. */
 var PA_OWNED_GATE_REQUESTED = false;
-/* Owner accounts (28 Dec 2026): Debarghya's own sign-ins are admin
-   everywhere, matching mt-mx-pack-download. is_admin flag alone left
-   signed-in owner seeing Buy Now for MT pack and locked UI. */
-var PA_OWNER_EMAILS = ['debarghya.092008@gmail.com','debarghya.official2021@gmail.com','debarghya.official2026@gmail.com','debarghya.official2026+pthproof2@gmail.com'];
+/* Owner accounts: admin flag, or owner sign-in matched by hash so
+   personal addresses are not shipped in public JS. */
+var PA_OWNER_HASHES = [1964829614, 1858486797, 1420879242, 948384347];
+function paOwnerHash(s){var h=5381;s=String(s||'').toLowerCase();for(var i=0;i<s.length;i++){h=((h*33)^s.charCodeAt(i))>>>0}return h}
 function paIsOwnerUser(user){
   if(!user) return false;
   if(user.app_metadata && user.app_metadata.is_admin === true) return true;
-  return PA_OWNER_EMAILS.indexOf(String(user.email||'').toLowerCase()) !== -1;
+  return PA_OWNER_HASHES.indexOf(paOwnerHash(user.email)) !== -1;
 }
 function paStoredSession(){
   try{

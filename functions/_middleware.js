@@ -94,7 +94,7 @@ const LESSON_ALIASES = {
 "/lessons/bank-of-america-and-wells-fargo": "/lessons/ch37s3",
 "/lessons/bank-to-bank-pacs-002-pacs-003-pacs-004-pacs-008-pacs-009-in-depth": "/lessons/ch39s3",
 "/lessons/banking-as-a-service-in-practice-the-api-layer-ledgering-and-control": "/lessons/ch85s2",
-"/lessons/barclays-and-natwest": "/lessons/ch37s5",
+"/lessons/barclays-and-northgate-bank": "/lessons/ch37s5",
 "/lessons/batching-and-clearing-files": "/lessons/ch21s4",
 "/lessons/bbps-how-bharat-bill-payment-works": "/lessons/ch33s3",
 "/lessons/bcbs-intraday-liquidity-monitoring-tools": "/lessons/ch19s9",
@@ -373,7 +373,7 @@ const LESSON_ALIASES = {
 "/lessons/how-the-three-systems-differ": "/lessons/ch12s5",
 "/lessons/how-to-read-a-real-mt103-worked-example": "/lessons/ch5s7",
 "/lessons/how-upi-fednow-faster-payments-and-sepa-instant-do-it-differently": "/lessons/ch46s6",
-"/lessons/hsbc-and-standard-chartered": "/lessons/ch37s2",
+"/lessons/harbourgate-bank-and-standard-chartered": "/lessons/ch37s2",
 "/lessons/hub-components-what-a-hub-is-and-what-it-contains": "/lessons/ch48s1",
 "/lessons/hub-operations-running-a-hub-day-to-day": "/lessons/ch48s10",
 "/lessons/hub-operations-running-a-payment-hub-day-to-day": "/lessons/ch48s9",
@@ -979,7 +979,7 @@ function jsonPrivate(data) {
 }
 
 async function filteredPaidData(context, entitlement, pathname) {
-  if (pathname === "/assets/career-vault-data.json" && !canReadCareerVault(entitlement)) {
+  if ((pathname === "/assets/career-vault-data.json" || pathname.startsWith("/assets/career-vault/")) && !canReadCareerVault(entitlement)) {
     return deniedResponse(entitlement, "career-vault");
   }
   if (pathname === "/assets/lesson-mcqs.json" && !hasAnyCourse(entitlement)) {
@@ -1053,7 +1053,7 @@ async function paidGate(context, url) {
   const audio = /^\/(audio|audio-voice)\/(ch\d+s\d+)\.mp3$/.exec(pathname);
   const freeLesson = /^\/free-lesson\/([a-z0-9-]+)$/.exec(pathname);
   const freeVideo = /^\/free-videos\/([a-z0-9-]+)\.mp4$/.exec(pathname);
-  const isPaidData = PAID_DATA.has(pathname);
+  const isPaidData = PAID_DATA.has(pathname) || /^\/assets\/career-vault\/[a-z0-9-]+\.json$/.test(pathname);
   if (!lesson && !audio && !freeLesson && !freeVideo && !isPaidData) return null;
 
   if (freeLesson && FREE_OPEN.has(freeLesson[1])) return null;

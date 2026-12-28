@@ -151,13 +151,13 @@
         F("pmt-mtd", "PmtInf.PmtMtd", "Payment method", "code", true, "TRF"),
         F("reqd-exctn-dt", "PmtInf.ReqdExctnDt", "Requested execution date", "date", true, "2026-11-09"),
         F("dbtr-nm", "PmtInf.Dbtr.Nm", "Debtor name", "text", true, "Meridian Trading Ltd"),
-        F("dbtr-iban", "PmtInf.DbtrAcct.Id.IBAN", "Debtor account IBAN", "iban", true, "GB29NWBK60161331926819"),
-        F("dbtr-bic", "PmtInf.DbtrAgt.FinInstnId.BIC", "Debtor agent BIC", "bic", true, "NWBKGB2L"),
+        F("dbtr-iban", "PmtInf.DbtrAcct.Id.IBAN", "Debtor account IBAN", "iban", true, "GB09BANK12345631926819"),
+        F("dbtr-bic", "PmtInf.DbtrAgt.FinInstnId.BIC", "Debtor agent BIC", "bic", true, "BANKGB2L"),
         F("end-to-end-id", "PmtInf.CdtTrfTxInf.PmtId.EndToEndId", "End to end identification", "text", true, "MERIDIAN-2026-1106-0147", {maxLen: 35}),
         F("instd-amt", "PmtInf.CdtTrfTxInf.Amt.InstdAmt", "Instructed amount", "amount", true, "25000.00", {ccy: "EUR"}),
-        F("cdtr-bic", "PmtInf.CdtTrfTxInf.CdtrAgt.FinInstnId.BIC", "Creditor agent BIC", "bic", true, "DEUTDEFF"),
+        F("cdtr-bic", "PmtInf.CdtTrfTxInf.CdtrAgt.FinInstnId.BIC", "Creditor agent BIC", "bic", true, "BANKDEFF"),
         F("cdtr-nm", "PmtInf.CdtTrfTxInf.Cdtr.Nm", "Creditor name", "text", true, "Tan and Lee Supplies Pte Ltd"),
-        F("cdtr-iban", "PmtInf.CdtTrfTxInf.CdtrAcct.Id.IBAN", "Creditor account IBAN", "iban", true, "DE89370400440532013000"),
+        F("cdtr-iban", "PmtInf.CdtTrfTxInf.CdtrAcct.Id.IBAN", "Creditor account IBAN", "iban", true, "DE65123456780532013000"),
         F("rmt-inf", "PmtInf.CdtTrfTxInf.RmtInf.Ustrd", "Remittance information (unstructured)", "text", false, "Invoice INV-2026-0841, machinery parts")
       ]
     },
@@ -177,11 +177,11 @@
         F("intr-bk-sttlm-amt", "CdtTrfTxInf.IntrBkSttlmAmt", "Interbank settlement amount", "amount", true, "25000.00", {ccy: "EUR"}),
         F("instd-amt", "CdtTrfTxInf.InstdAmt", "Instructed amount", "amount", false, "25000.00", {ccy: "EUR"}),
         F("dbtr-nm", "CdtTrfTxInf.Dbtr.Nm", "Debtor name", "text", true, "Meridian Trading Ltd"),
-        F("dbtr-iban", "CdtTrfTxInf.DbtrAcct.Id.IBAN", "Debtor account IBAN", "iban", true, "GB29NWBK60161331926819"),
-        F("dbtr-bic", "CdtTrfTxInf.DbtrAgt.FinInstnId.BIC", "Debtor agent BIC", "bic", true, "NWBKGB2L"),
-        F("cdtr-bic", "CdtTrfTxInf.CdtrAgt.FinInstnId.BIC", "Creditor agent BIC", "bic", true, "DEUTDEFF"),
+        F("dbtr-iban", "CdtTrfTxInf.DbtrAcct.Id.IBAN", "Debtor account IBAN", "iban", true, "GB09BANK12345631926819"),
+        F("dbtr-bic", "CdtTrfTxInf.DbtrAgt.FinInstnId.BIC", "Debtor agent BIC", "bic", true, "BANKGB2L"),
+        F("cdtr-bic", "CdtTrfTxInf.CdtrAgt.FinInstnId.BIC", "Creditor agent BIC", "bic", true, "BANKDEFF"),
         F("cdtr-nm", "CdtTrfTxInf.Cdtr.Nm", "Creditor name", "text", true, "Tan and Lee Supplies Pte Ltd"),
-        F("cdtr-iban", "CdtTrfTxInf.CdtrAcct.Id.IBAN", "Creditor account IBAN", "iban", true, "DE89370400440532013000"),
+        F("cdtr-iban", "CdtTrfTxInf.CdtrAcct.Id.IBAN", "Creditor account IBAN", "iban", true, "DE65123456780532013000"),
         F("chrg-br", "CdtTrfTxInf.ChrgBr", "Charge bearer", "code", false, "SHAR"),
         F("rmt-inf", "CdtTrfTxInf.RmtInf.Ustrd", "Remittance information (unstructured)", "text", false, "Invoice INV-2026-0841, machinery parts")
       ]
@@ -214,7 +214,7 @@
         F("rtrd-intr-bk-sttlm-amt", "TxInf.RtrdIntrBkSttlmAmt", "Returned interbank settlement amount", "amount", true, "25000.00", {ccy: "EUR"}),
         F("rtrd-instd-amt", "TxInf.RtrdInstdAmt", "Returned instructed amount", "amount", false, "25000.00", {ccy: "EUR"}),
         F("rsn-cd", "TxInf.RtrRsnInf.Rsn.Cd", "Return reason code", "code", true, "AC04"),
-        F("rtrd-dbtr-iban", "TxInf.RtrdDbtrAcct.Id.IBAN", "Returned debtor account IBAN", "iban", false, "GB29NWBK60161331926819")
+        F("rtrd-dbtr-iban", "TxInf.RtrdDbtrAcct.Id.IBAN", "Returned debtor account IBAN", "iban", false, "GB09BANK12345631926819")
       ]
     },
     pain002: {
@@ -243,7 +243,7 @@
         F("cre-dttm", "GrpHdr.CreDtTm", "Creation date and time", "datetime", true, "2026-11-06T18:00:00"),
         F("stmt-id", "Stmt.Id", "Statement identification", "text", true, "STMT-2026-1106-001", {maxLen: 35}),
         F("stmt-cre-dttm", "Stmt.CreDtTm", "Statement creation date and time", "datetime", true, "2026-11-06T18:00:00"),
-        F("acct-iban", "Stmt.Acct.Id.IBAN", "Account IBAN", "iban", true, "GB29NWBK60161331926819"),
+        F("acct-iban", "Stmt.Acct.Id.IBAN", "Account IBAN", "iban", true, "GB09BANK12345631926819"),
         F("bal-cd", "Stmt.Bal.Tp.CdOrPrtry.Cd", "Balance type code", "code", true, "OPBD"),
         F("bal-amt", "Stmt.Bal.Amt", "Balance amount", "amount", true, "152000.00", {ccy: "GBP"}),
         F("ntry-amt", "Stmt.Ntry.Amt", "Entry amount", "amount", true, "25000.00", {ccy: "EUR"}),
@@ -262,7 +262,7 @@
         F("cre-dttm", "GrpHdr.CreDtTm", "Creation date and time", "datetime", true, "2026-11-06T09:20:00"),
         F("ntfctn-id", "Ntfctn.Id", "Notification identification", "text", true, "NTFCTN-2026-1106-001", {maxLen: 35}),
         F("ntfctn-cre-dttm", "Ntfctn.CreDtTm", "Notification creation date and time", "datetime", true, "2026-11-06T09:20:00"),
-        F("acct-iban", "Ntfctn.Acct.Id.IBAN", "Account IBAN", "iban", true, "DE89370400440532013000"),
+        F("acct-iban", "Ntfctn.Acct.Id.IBAN", "Account IBAN", "iban", true, "DE65123456780532013000"),
         F("ntry-amt", "Ntfctn.Ntry.Amt", "Entry amount", "amount", true, "25000.00", {ccy: "EUR"}),
         F("ntry-cdt-dbt", "Ntfctn.Ntry.CdtDbtInd", "Credit or debit indicator", "code", true, "CRDT"),
         F("ntry-sts", "Ntfctn.Ntry.Sts", "Entry status", "code", true, "BOOK"),

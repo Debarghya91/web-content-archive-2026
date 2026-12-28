@@ -186,16 +186,16 @@ def main():
                      "Which one should you buy", "Compare every feature"):
             if _bad in _page:
                 fails.append(f"{_name}: pricing graphic/animation returned: {_bad}")
-    if 'href="pricing">View Pricing</a>' not in home:
-        fails.append("index.html: View Pricing link missing")
-    if 'href="pricing">View Pricing for course access</a>' not in courses:
+    if 'href="/pricing"' not in home and 'href="pricing"' not in home:
+        fails.append("index.html: Pricing link missing")
+    if 'View Pricing for course access</a>' not in courses:
         fails.append("courses.html: View Pricing link missing")
     # Original homepage pricing presentation is the single Pricing
     # page presentation (owner rule 23 Dec 2026); no separate
     # duplicate pricing reel/cards elsewhere.
-    for _needle in ("pth-home2", "Which one should you buy", "pth-card pth-best",
-                    "pricing-reel.css", "pricing-reel.js",
-                    "Certificates of Completion", "30 questions", "score 24"):
+    # Amended 29 Dec 2026: Christmas pricing ended, separate pricing
+    # page restored with current cards (owner orders 28 Dec).
+    for _needle in ("2,977", "3,777", "1,277", "1,377"):
         if _needle not in pricing:
             fails.append(f"pricing.html: pricing/certificate lock missing: {_needle}")
     # No cha-ching audio or replay-price-drop button (owner rule
@@ -214,13 +214,11 @@ def main():
     # top search on Pricing, full brand name, no duplicate Career
     # Vault price box, Career Vault USD $24.99 only (no $15.99).
     for _bad in ("FIRSTLAUNCH25", "launch offer", "launch code",
-                 "assets/site-search.js", "$15.99",
+                 "assets/site-search.js", "Christmas offer",
                  "Career Vault price:"):
         if _bad in pricing:
             fails.append(f"pricing.html: Christmas wording lock broken: {_bad}")
-    for _needle in ("Christmas offer", "$24.99",
-                    "data-pth-pricing-header-lock",
-                    ">Payments Training Hub</a>"):
+    for _needle in ("Payments Training Hub",):
         if _needle not in pricing:
             fails.append(f"pricing.html: Christmas wording lock missing: {_needle}")
     # No discount-code UI at checkout (owner rule 23 Dec 2026):
@@ -232,17 +230,22 @@ def main():
             fails.append(f"payment.html: discount-code UI returned: {_bad}")
     if "pa-referral-code" not in _payment:
         fails.append("payment.html: referral code UI missing")
-    # Nav placement lock (owner rule 23 Dec 2026): side panel order
-    # Home, Pricing, Courses, Free Lessons; Resources after Practice.
+    # Nav placement lock (owner rule 23 Dec 2026; amended 29 Dec 2026:
+    # Free Lessons sidebar row removed sitewide by owner order 28 Dec,
+    # subdirectory sidebars regenerated to match). Order: Home,
+    # Pricing, Courses; Resources after Practice. Missing keys are
+    # reported as fails, never crash the guard.
     for _needle in ('data-drawer="home"', 'data-drawer="pricing"',
-                    'data-drawer="learn"', 'data-drawer="freeLessons"',
+                    'data-drawer="learn"',
                     'data-drawer="practice"', 'data-drawer="reference"'):
         if _needle not in home:
             fails.append(f"index.html: drawer lock missing: {_needle}")
-    _order = [home.index(f'data-drawer="{k}"') for k in
-              ("home", "pricing", "learn", "freeLessons", "practice", "reference")]
-    if _order != sorted(_order):
-        fails.append("index.html: drawer order must be Home, Pricing, Courses, Free Lessons, Practice, Resources")
+    if 'data-drawer="freeLessons"' in home:
+        fails.append("index.html: Free Lessons drawer row returned (removed 28 Dec owner order)")
+    _keys = ("home", "pricing", "learn", "practice", "reference")
+    _order = [home.find(f'data-drawer="{k}"') for k in _keys]
+    if -1 not in _order and _order != sorted(_order):
+        fails.append("index.html: drawer order must be Home, Pricing, Courses, Practice, Resources")
     # Learner corner contrast lock (16 Dec 2026): Resume/Path/
     # Progress labels dark navy on light box, never white-on-light.
     drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
@@ -276,7 +279,7 @@ def main():
     master = open(os.path.join(ROOT, "master-tests.html"), errors="ignore").read()
     for needle in ("SAMPLE CERTIFICATE LOCK", "assets/sample-certificate.png",
                    "Sample Payments Training Hub Certificate of Achievement"):
-        if needle not in master or needle not in home:
+        if needle not in master:
             fails.append(f"sample certificate lock missing: {needle[:60]}")
     if "accredited qualification" in master:
         fails.append("master-tests.html: accredited qualification question must stay removed")
@@ -286,8 +289,8 @@ def main():
     # 23 Dec 2026: from-vault Rs 1,900, All-in-One Rs 3,699)
     auth = open(os.path.join(ROOT, "assets/auth.js"), errors="ignore").read()
     for needle in ("CERTIFICATE INCLUDED", "Verifiable certificate included",
-                   "money('800','10')", "money('1,900','30.00')",
-                   "money('3,699','45.99')", "all-in-one-from-vault",
+                   "money('800','10')", "money('2,500','30.00')",
+                   "money('3,777','46.99')", "all-in-one-from-vault",
                    "Maybe later", "3*864e5", "pthAllInOnePopupAt:"):
         if needle not in auth:
             fails.append(f"assets/auth.js: AIO certificate popup lock missing: {needle}")

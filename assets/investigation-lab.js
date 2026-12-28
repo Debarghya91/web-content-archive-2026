@@ -99,7 +99,7 @@
       logs: [
         "09:30:11 INFO  OPS-GW  instruction received  EndToEndId=BRACKEN-2026-1106-0202",
         "09:30:12 INFO  VALID   format and fields OK",
-        "09:30:13 ERROR ACCT    debtor account closed  acct=GB29NWBK60161331926819  status=CLOSED",
+        "09:30:13 ERROR ACCT    debtor account closed  acct=GB09BANK12345631926819  status=CLOSED",
         "09:30:13 ERROR ACCT    debit refused  reason=AC04  closed account",
         "09:30:13 INFO  OPS     status=RJCT  debit=not posted  onward instruction=not sent",
         "09:30:13 INFO  OPS     case opened  case=ACC-2026-2207  action=debtor contact required"
@@ -160,7 +160,7 @@
       logs: [
         "10:05:22 INFO  OPS-GW  pacs.008 received  EndToEndId=HARLAND-2026-1106-0203",
         "10:05:25 INFO  VALID   all checks passed",
-        "10:05:26 INFO  LEDGER  debit posted  acct=GB29NWBK60161331926819  USD 63900.00  held in settlement account",
+        "10:05:26 INFO  LEDGER  debit posted  acct=GB09BANK12345631926819  USD 63900.00  held in settlement account",
         "10:05:29 WARN  SCREEN  possible match  list=consolidated sanctions  score=81  field=creditor name",
         "10:05:29 WARN  SCREEN  match type=name similarity only  confirmed=false",
         "10:05:30 INFO  OPS     status=ACSP  hold=SCREENING_REVIEW  onward instruction=not sent",

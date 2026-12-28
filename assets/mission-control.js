@@ -44,7 +44,7 @@
       logs: [
         "09:02:11 INFO  OPS-GW  pacs.008 received  EndToEndId=MERIDIAN-2026-1106-0147",
         "09:02:14 INFO  VALID   all checks passed  amount=USD 48250.00",
-        "09:02:19 INFO  LEDGER  debit posted  acct=GB29NWBK60161331926819  USD 48250.00",
+        "09:02:19 INFO  LEDGER  debit posted  acct=GB09BANK12345631926819  USD 48250.00",
         "09:02:22 WARN  SCREEN  possible match  list=consolidated sanctions  score=87  field=creditor name",
         "09:02:22 WARN  SCREEN  match type=name similarity only  confirmed=false",
         "09:02:23 INFO  OPS     status=ACSP  hold=SCREENING_REVIEW  onward instruction=not sent",
