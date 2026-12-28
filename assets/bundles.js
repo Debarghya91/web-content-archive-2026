@@ -106,11 +106,14 @@ function paBundleOwned(bid){
      adds; Integrated + Career Vault together already is Pro Pack. */
   if(set['career-vault'] && (bid === 'career-vault' || bid === 'all-in-one-upgrade')) return true;
   if(set.integrated && set['career-vault'] && bid === 'all-in-one') return true;
+  /* MT pack is separate: never included in Integrated or Pro Pack. */
+  if(bid === 'mt-mx-pack') return false;
   if(set['all-in-one'] && bid !== 'career-vault' && String(bid).indexOf('mba-') !== 0) return true;
   if(set.integrated && String(bid).indexOf('mba-') !== 0 && ['career-vault','all-in-one','all-in-one-upgrade'].indexOf(bid) === -1) return true;
   return false;
 }
 function paBundleOpenUrl(bid){
+  if(bid === 'mt-mx-pack') return '/mt-to-mx-mapping-pack#mtPackDownload';
   var map = (typeof PA_BUNDLE_URL !== 'undefined' && PA_BUNDLE_URL) || {};
   var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','all-in-one':'career-vault','all-in-one-upgrade':'career-vault','all-in-one-from-vault':'career-vault','mt-mx-pack':'mt-to-mx-mapping-pack'};
   var u = map[bid] || extra[bid] || 'courses';
@@ -205,7 +208,7 @@ function paRefreshOwnedUI(){
       }
       a.href = paBundleOpenUrl(bid);
       var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'Pro Pack','all-in-one-upgrade':'Pro Pack','all-in-one-from-vault':'Pro Pack','mt-mx-pack':'MT to MX Mapping Pack'};
-      var label='Open '+(names[bid]||'course');
+      var label=bid==='mt-mx-pack'?'Download MT to MX Mapping Pack':'Open '+(names[bid]||'course');
       a.textContent = label;
       a.classList.add('pa-owned-link');
       a.setAttribute('aria-label', label);
