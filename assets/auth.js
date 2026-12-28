@@ -1229,8 +1229,8 @@ function paResetPasswordSubmit(){
    product names match content/bundles.json; an unknown product id
    is shown as stored, never dropped. */
 var PA_PURCHASE_PRODUCT_NAMES = {
-  'mt-mx-pack': 'MT to MX Mapping Pack',
-  'com.paymentstraininghub.app.mt-mx-pack': 'MT to MX Mapping Pack',
+  'mt-mx-pack': 'ISO 20022 Transformation Pack',
+  'com.paymentstraininghub.app.mt-mx-pack': 'ISO 20022 Transformation Pack',
   'com.paymentstraininghub.app.part-1': 'Part 1: Foundations of Money and Payments',
   'com.paymentstraininghub.app.part-2': 'Part 2: How Payments Move',
   'com.paymentstraininghub.app.part-3': 'Part 3: Messages: SWIFT MT, ISO 20022 and Standards',
@@ -1826,7 +1826,7 @@ document.addEventListener('DOMContentLoaded',function(){
       if(upgradeOk) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have the Integrated Course. Add Career Vault interview preparation for the extra amount below.'+cert,price:money('800','10'),was:money('1,277','15.99'),note:'Extra to upgrade \u00B7 1 year access',cta:'Upgrade to Pro Pack',href:'/payment?bundle=all-in-one-upgrade'};
       else if(hasIntegrated&&!hasVault) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have the Integrated Course. Add Career Vault interview preparation.'+cert,price:money('1,277','15.99'),was:money('1,999','15.99'),note:'Extra to add Career Vault \u00B7 1 year access',cta:'Add Career Vault',href:'/payment?bundle=career-vault'};
       else if(hasVault&&!hasIntegrated) offer={badge:'CERTIFICATE INCLUDED',title:'Complete your Pro Pack',body:'You already have Career Vault. Add the Integrated Course and every smaller course for the extra amount below.'+cert,price:money('2,500','30.00'),was:money('3,777','46.99'),note:'Extra to upgrade from Career Vault \u00B7 1 year access',cta:'Upgrade to Pro Pack',href:'/payment?bundle=all-in-one-from-vault'};
-      else if(alreadyVault) offer={badge:'REFERENCE PACK \u00B7 PDF DOWNLOAD',title:'Add the MT to MX Mapping Pack',body:'A separate password-locked PDF reference pack for MT to MX field mapping. It is not course access and downloads after purchase.',price:money('1,377','16.99'),was:money('3,999','16.99'),note:'Separate download \u00B7 unique password after purchase',cta:'Buy Now',href:'/payment?bundle=mt-mx-pack'};
+      else if(alreadyVault) offer={badge:'REFERENCE PACK \u00B7 PDF DOWNLOAD',title:'Add the ISO 20022 Transformation Pack',body:'A separate password-locked PDF reference pack for MT to MX field mapping. It is not course access and downloads after purchase.',price:money('1,377','16.99'),was:money('3,999','16.99'),note:'Separate download \u00B7 unique password after purchase',cta:'Buy Now',href:'/payment?bundle=mt-mx-pack'};
       else offer={badge:'CERTIFICATE INCLUDED',title:'Get Pro Pack (All-in-One Access)',body:'Integrated Course + Career Vault + every smaller course together: master payments, then win the interview.'+cert,price:money('3,777','46.99'),was:money('6,998','82.98'),note:'One payment \u00B7 1 year access',cta:'Get Pro Pack (All-in-One Access)',href:'/payment?bundle=all-in-one'};
       setTimeout(function(){
         try{

@@ -225,8 +225,8 @@ function paRefreshOwnedUI(){
         a.dataset.paOrigText = a.textContent;
       }
       a.href = paBundleOpenUrl(bid);
-      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'Pro Pack','all-in-one-upgrade':'Pro Pack','all-in-one-from-vault':'Pro Pack','mt-mx-pack':'MT to MX Mapping Pack'};
-      var label=bid==='mt-mx-pack'?'Download MT to MX Mapping Pack':'Open '+(names[bid]||'course');
+      var names={'integrated':'Integrated Course','interview':'Interview Ready','test-series':'Test Series','mba-test-series':'MBA Test Series','mba-integrated':'MBA Integrated','studio':'BA/PO Studio','simulator':'Payment Simulator','investigation-lab':'Investigation Lab','practice':'Practice Experiences','capstone':'Capstone Case Studies','group-1':'Group 1','group-2':'Group 2','group-3':'Group 3','group-4':'Group 4','group-5':'Group 5','career-vault':'Career Vault','all-in-one':'Pro Pack','all-in-one-upgrade':'Pro Pack','all-in-one-from-vault':'Pro Pack','mt-mx-pack':'ISO 20022 Transformation Pack'};
+      var label=bid==='mt-mx-pack'?'Download ISO 20022 Transformation Pack':'Open '+(names[bid]||'course');
       a.textContent = label;
       a.classList.add('pa-owned-link');
       a.setAttribute('aria-label', label);
