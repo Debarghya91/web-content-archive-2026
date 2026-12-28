@@ -13,6 +13,7 @@
 import {
   entitlementForRequest,
   canReadLesson,
+  canPlayMedia,
   canReadCareerVault,
   hasAnyCourse,
   privateHeaders,
@@ -1076,7 +1077,8 @@ async function paidGate(context, url) {
   if (isPaidData) return filteredPaidData(context, entitlement, pathname);
 
   const lessonId = (lesson || audio)[lesson ? 1 : 2];
-  if (canReadLesson(entitlement, lessonId)) {
+  // Audio follows free-media rules; the lesson page itself stays paid-gated.
+  if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
     if (audio && audio[1] === "audio") {
       const upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
         headers: context.request.headers.get("Range")
