@@ -66,3 +66,24 @@ function enrolBundle(bid){ if(typeof pauseAllAudio === "function") pauseAllAudio
       body.textContent = "Complete " + k + " item" + (k > 1 ? "s" : "") + " today to stay at a good pace!"; }
   }
 })();
+
+/* Lesson left panel (28 Dec 2026): lessons only. Homepage/pricing use
+   top tabs with no panel; inside a lesson the course panel stays. */
+(function(){
+  try{
+    if(location.pathname.indexOf('/lessons/')<0) return;
+    var shell=document.querySelector('.lesson-shell');
+    if(!shell||document.querySelector('.pth-lesson-panel')) return;
+    var crumbs=document.querySelectorAll('.crumbs a');
+    var mod=crumbs.length>1?crumbs[crumbs.length-1]:null;
+    var panel=document.createElement('aside');
+    panel.className='course-rail pth-lesson-panel';
+    panel.setAttribute('aria-label','Course panel');
+    var links=[['Home','../'],['Pricing','../pricing'],['Courses','../courses'],['Free Lessons','../free-lessons'],['Career Vault','../career-vault'],['Resources','../reference'],['My Progress','../dashboard'],['My Purchases','../my-purchases'],['Help','../support']];
+    var html='<div class="pth-lesson-panel-title">Payments Training Hub</div>';
+    if(mod) html+='<a class="pth-lesson-panel-mod" href="'+mod.getAttribute('href')+'">Back to module</a>';
+    html+='<nav>'+links.map(function(l){return '<a href="'+l[1]+'">'+l[0]+'</a>'}).join('')+'</nav>';
+    panel.innerHTML=html;
+    shell.insertBefore(panel,shell.firstChild);
+  }catch(e){}
+})();
