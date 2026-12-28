@@ -1106,7 +1106,7 @@ async function paidGate(context, url) {
   if (!entitlement.signedIn) {
     return redirectPrivate("/signin?next=" + encodeURIComponent(pathname));
   }
-  return redirectPrivate("/#pricing");
+  return redirectPrivate("/pricing");
 }
 
 export async function onRequest(context) {
