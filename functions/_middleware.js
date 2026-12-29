@@ -1203,14 +1203,28 @@ export async function onRequest(context) {
   const gated = await paidGate(context, url);
   if (gated) return gated;
   const response = await context.next();
+  const headers = new Headers(response.headers);
+  let headersChanged = false;
   if (host.endsWith(".pages.dev")) {
-    const headers = new Headers(response.headers);
     headers.set("X-Robots-Tag", "noindex, nofollow");
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
+    headersChanged = true;
   }
-  return response;
+  // Versioned static assets are immutable: HTML carries ?v=<cache burst>,
+  // so a new release is a new URL. Unversioned assets keep _headers rules.
+  // Paid media/audio never reaches here (paidGate returns private no-store).
+  if (response.status === 200 && url.pathname.startsWith("/assets/") &&
+      url.searchParams.has("v") &&
+      /\.(?:js|css|woff2|woff|ttf|otf|png|jpe?g|webp|svg|gif|ico)$/i.test(url.pathname)) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    headersChanged = true;
+  } else if ((headers.get("content-type") || "").includes("text/html")) {
+    headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+    headersChanged = true;
+  }
+  if (!headersChanged) return response;
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
