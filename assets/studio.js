@@ -186,7 +186,14 @@ function studioInit(sampleId){
      refresh from the real audio position. */
   audio.addEventListener('waiting', function(){ studioShowLoading(sampleId, true); });
   audio.addEventListener('canplay', function(){ studioShowLoading(sampleId, false); });
-  audio.addEventListener('playing', function(){ studioShowLoading(sampleId, false); studioRefresh(sampleId); studioSetPlayLabel(sampleId); });
+  audio.addEventListener('playing', function(){
+    /* Real playback at a settled position supersedes any seek token
+       whose seeked event never arrived (seek set before metadata on
+       a preload=none element). Without this the stale token kept
+       the display pinned to the seek target (30 Dec 2026). */
+    if(!audio.seeking) st.pendingSeek = null;
+    studioShowLoading(sampleId, false); studioRefresh(sampleId); studioSetPlayLabel(sampleId);
+  });
   /* Audio failover (10 Nov 2026): a load error, or no playable data
      within AUDIO_LOAD_TIMEOUT_MS, switches the source to the mirror host
      automatically. 'loadeddata'/'canplay' from either host clears the
@@ -229,7 +236,12 @@ function studioInit(sampleId){
      position, so a seek the browser applied late (or not at all) cannot
      leave the timeline showing a stale time. */
   audio.addEventListener('seeked', function(){
-    if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5) st.pendingSeek = null;
+    /* A seeked event means the seek settled at the element's real
+       position, wherever that is. Clear the token unconditionally:
+       keeping it when the landing position differs from the target
+       left a stale token that froze the display clock at the seek
+       target while playback advanced underneath (30 Dec 2026). */
+    st.pendingSeek = null;
     studioRefresh(sampleId);
     if(st.audioPlayWanted && audio.paused){
       st.audioPlayWanted = false;
@@ -323,8 +335,14 @@ function studioPlayAudio(sampleId, fromUser){
      gated on a pending seek. Lesson media is served with Range
      (www /media proxy for MP4, www audio-voice for MP3), so the
      one media element seeks natively and play simply plays it at
-     its current time. No blob fetch, no intent gate. */
-  if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
+     its current time. No blob fetch, no intent gate.
+     Never call load() here (30 Dec 2026): on a preload=none MP3
+     lesson a seek before metadata sets the element's official
+     position while readyState is still 0, and load() reinitialises
+     the element and discards that position, so play restarted from
+     0 under a display pinned to the seek target. play() itself
+     starts the load and honours the official position. */
+  if(!st.audio.currentSrc && !st.audio.src){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
@@ -348,18 +366,21 @@ function studioPlayAudio(sampleId, fromUser){
          not a failure. Keep the play intent and retry once the
          seek settles. */
       if(fromUser && st.pendingSeek != null){
+        /* One owner for seek-then-play: if the seek is still in
+           flight, the seeked handler replays because audioPlayWanted
+           is set (a user pause clears it, so pause still wins). If
+           the seek already settled, replay once now. The old timed
+           retry loop is deleted: it replayed blindly while the real
+           fault was load() discarding the seek position. */
         st.audioPlayWanted = true;
-        var seekPlayAttempts = 0;
-        var retrySeekPlay = function(){
-          if(!st.audioPlayWanted || !st.audio || !st.audio.paused) return;
-          seekPlayAttempts++;
+        if(!st.audio.seeking){
+          st.pendingSeek = null;
           var p2 = st.audio.play();
           if(p2 && p2.catch) p2.catch(function(){
-            if(st.audioPlayWanted && seekPlayAttempts < 8) setTimeout(retrySeekPlay, 700);
-            else { st.audioPlayWanted = false; studioShowPlayOverlay(sampleId, true); }
+            st.audioPlayWanted = false;
+            studioShowPlayOverlay(sampleId, true);
           });
-        };
-        setTimeout(retrySeekPlay, 700);
+        }
         return;
       }
       if(fromUser){
@@ -531,8 +552,10 @@ function studioArmAudioLoadTimer(sampleId){
     }
     /* Nothing arrived and no metadata: the browser may never have
        started the fetch (deferred preload of a paused element). Kick
-       it once with load() before giving up on this host. */
-    if(!s2.audioLoadKicked){
+       it once with load() before giving up on this host, but never
+       when a seek position is pending: load() discards the official
+       position a pre-metadata seek set (30 Dec 2026). */
+    if(!s2.audioLoadKicked && s2.pendingSeek == null && !(s2.audio.currentTime > 0)){
       s2.audioLoadKicked = true;
       try { s2.audio.load(); } catch(e){}
       studioArmAudioLoadTimer(sampleId);
@@ -901,8 +924,13 @@ function studioRefresh(sampleId, tOverride){
   if(!st || !st.audio) return;
   var scene = st.data.scenes[st.scene];
   if(!scene) return;
+  /* The element clock is the only display clock: during a seek its
+     currentTime already reports the target (official position), and
+     after settling it reports real playback. Painting pendingSeek
+     instead froze captions/time at the target when the token was
+     never cleared (30 Dec 2026). */
   var t = (typeof tOverride === 'number') ? tOverride :
-    (st.pendingSeek != null ? st.pendingSeek : (st.scrubPreview != null ? st.scrubPreview : st.audio.currentTime));
+    (st.scrubPreview != null ? st.scrubPreview : st.audio.currentTime);
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -2113,7 +2141,7 @@ function build(root){
  }
  function virt(){
   var s=st();
-  if(s&&audio)return (s.starts[s.scene]||0)+(s.pendingSeek!=null?s.pendingSeek:(audio.currentTime||0));
+  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0); /* element clock only, never the seek token */
   return audio?audio.currentTime||0:0;
  }
  var videoSeekHook=null,pthVideoFailed=false,pthCaptionEl=null;
@@ -2845,8 +2873,8 @@ function build(root){
  vol.addEventListener('click',function(ev){ev.stopPropagation();});
  /* Seek: ONE owner, Coursera model (27 Dec 2026). Dragging is
     preview only; release commits once through seekTo, and virt()
-    (pendingSeek token in the single seek owner) paints the commit
-    target until the media clock reaches it. No second
+    paints the media element clock, which reports the commit target
+    while seeking and real playback after. No second
     state or timer owner. Paused stays paused: commit never plays. */
  var seekState='idle',dragPointerId=null;
  function paintSeek(frac){
