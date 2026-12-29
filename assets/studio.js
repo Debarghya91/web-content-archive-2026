@@ -228,39 +228,14 @@ function studioInit(sampleId){
   /* After any seek completes, re-sync the display from the real audio
      position, so a seek the browser applied late (or not at all) cannot
      leave the timeline showing a stale time. */
-  audio.addEventListener('seeked', function(){
-    if(st.pendingSeek != null){
-      if(Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5){
-        st.pendingSeek = null; st.seekRetries = 0;
-      } else if((st.seekRetries || 0) < 2){
-        /* Wrong landing (browser reset to 0 during load): re-apply
-           the committed target, never play from the wrong place. */
-        st.seekRetries = (st.seekRetries || 0) + 1;
-        try { audio.currentTime = st.pendingSeek; } catch(e){}
-        studioRefresh(sampleId);
-        return;
-      } else {
-        /* Rapid skips: an earlier seeked event must never clear a newer
-           pending target. Keep it until the media clock lands there. */
-        try { audio.currentTime = st.pendingSeek; } catch(e){}
-        studioRefresh(sampleId);
-        return;
-      }
-    }
-    studioRefresh(sampleId);
-    if(st.audioPlayWanted && audio.paused && st.pendingSeek == null){ st.audioPlayWanted = false; studioPlayAudio(sampleId, true); }
-  });
-  audio.addEventListener('loadedmetadata', function(){
-    if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) > 0.35){
-      try { audio.currentTime = st.pendingSeek; } catch(e){}
-    }
-  });
-  audio.addEventListener('canplay', function(){
-    if(st.pendingSeek != null && audio.readyState >= 1 && !audio.seeking &&
-       Math.abs((audio.currentTime || 0) - st.pendingSeek) > 1.5){
-      try { audio.currentTime = st.pendingSeek; } catch(e){}
-    }
-  });
+  /* One seek owner (30 Dec 2026): seeked only re-syncs display.
+     No handler re-applies a seek: re-applying in seeked/canplay/
+     loadedmetadata kept re-seeking and stalled MP3 playback about
+     a second after Play. loadedmetadata applies a stored target
+     exactly once (metadata was not ready when seek was committed)
+     and clears it before touching currentTime. */
+  audio.addEventListener('seeked', function(){ studioRefresh(sampleId); });
+  audio.addEventListener('loadedmetadata', function(){ studioApplyPendingSeek(sampleId); });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
      hides after 3s of stillness; moving the mouse brings it back.
@@ -355,14 +330,12 @@ function studioPlayAudio(sampleId, fromUser){
      committed target, clear pending, and call play() immediately
      in the same click handler. Never wait for seeked/canplay:
      that hold deadlocked when those events did not fire, and a
-     second Play click then cancelled the intent. If play()
-     rejects (seek interrupting it), retry once after the next
-     canplay/seeked. Centre, bar and spacebar all land here. */
-  var seekTarget = st.pendingSeek;
-  if(seekTarget != null){
-    st.pendingSeek = null; st.seekRetries = 0;
-    try { st.audio.currentTime = seekTarget; } catch(e){}
-  } else if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
+     second Play click then cancelled the intent. Play calls
+     play() exactly once, no retry listeners. Centre, bar and
+     spacebar all land here: one control. */
+  if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
+  studioApplyPendingSeek(sampleId);
+  if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
@@ -380,26 +353,6 @@ function studioPlayAudio(sampleId, fromUser){
          always sets audio.error, so nothing real is missed. */
       if(st.audio && st.audio.error && st.audio.readyState < 2){
         studioAudioFailed(sampleId);
-        return;
-      }
-      /* A seek interrupting play() rejects with AbortError: that is
-         not a failure. Retry once after canplay/seeked, whichever
-         fires first, unless the user has since paused (pause
-         clears audioPlayWanted and wins). */
-      if(fromUser && seekTarget != null){
-        st.audioPlayWanted = true;
-        var retried = false;
-        var retryPlay = function(){
-          if(retried) return; retried = true;
-          st.audio.removeEventListener('canplay', retryPlay);
-          st.audio.removeEventListener('seeked', retryPlay);
-          if(st.audioPlayWanted && st.audio && st.audio.paused){
-            var p2 = st.audio.play();
-            if(p2 && p2.catch) p2.catch(function(){ studioShowPlayOverlay(sampleId, true); });
-          }
-        };
-        st.audio.addEventListener('canplay', retryPlay);
-        st.audio.addEventListener('seeked', retryPlay);
         return;
       }
       if(fromUser){
@@ -700,21 +653,6 @@ function studioAudioFailed(sampleId){
     st.audioProgressAt = 0;
     st.pendingSeek = pos > 1 ? pos : null;
     st.audio.src = mirror;
-    if(pos > 1){
-      /* Restore the position through the verified seek helper, on
-         whichever of loadedmetadata/canplay fires first, and only
-         while the element is still near the start: a bare
-         currentTime assignment here can be silently ignored, which
-         reads as a reset to 0:00 (15 Nov 2026, polish round). */
-      var restored = false;
-      var restore = function(){
-        if(restored) return;
-        restored = true;
-        if(st.audio && st.audio.currentTime < 1) studioSeekAudio(sampleId, pos);
-      };
-      st.audio.addEventListener('loadedmetadata', restore, {once: true});
-      st.audio.addEventListener('canplay', restore, {once: true});
-    }
     try { st.audio.load(); } catch(e){}
     studioArmAudioLoadTimer(sampleId);
     studioShowLoading(sampleId, true);
@@ -770,6 +708,7 @@ function studioRetryAudio(sampleId){
   st.audioLoadKicked = false;
   st.audioProgressAt = 0;
   st.pendingSeek = null;
+  if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
   studioHideError(sampleId);
   var primary = st.primaryAudioUrl || ((st.data.scenes[0] || {}).audio || '');
   if(!primary) return;
@@ -846,6 +785,7 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
     st.pendingSeek = null;
+    if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
     studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
@@ -1578,6 +1518,16 @@ function studioCycleSpeed(sampleId){
    from target, pause stays paused. The old blob fetch, native
    preview seek on a Range-less host, verify timers and play gate
    are deleted, not dormant. */
+function studioApplyPendingSeek(sampleId){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio || st.pendingSeek == null) return false;
+  if(st.audio.readyState < 1) return false; /* loadedmetadata applies it once */
+  var target = st.pendingSeek;
+  st.pendingSeek = null; /* clear first: nothing can re-apply it */
+  if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
+  try { st.audio.currentTime = target; } catch(e){}
+  return true;
+}
 function studioSeekAudio(sampleId, t){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -1585,12 +1535,28 @@ function studioSeekAudio(sampleId, t){
   if(!isFinite(t) || t < 0) t = 0;
   var dur = a.duration;
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
+  /* UI state only until the single apply below. Rapid skip while
+     paused accumulates here (studioSkip reads pendingSeek) and the
+     debounce collapses the clicks into one currentTime set. */
   st.pendingSeek = t;
-  st.seekRetries = 0;
   if(a.paused) st.audioPlayWanted = false;
-  studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  if(a.readyState < 1){ if(a.networkState === 0){ try { a.load(); } catch(e){} } }
-  else { try { a.currentTime = t; } catch(e){} }
+  studioRefresh(sampleId, t); /* scene/caption move to target now */
+  if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
+  if(st.embedded || !a.paused){
+    /* Embedded MP4 behaviour unchanged; seek while playing applies
+       at once. Playback then continues with no handler touching
+       currentTime again. */
+    if(!studioApplyPendingSeek(sampleId) && a.networkState === 0){
+      try { a.load(); } catch(e){}
+    }
+    return;
+  }
+  st.seekTimer = setTimeout(function(){
+    st.seekTimer = null;
+    if(!studioApplyPendingSeek(sampleId) && a.networkState === 0){
+      try { a.load(); } catch(e){}
+    }
+  }, 300);
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
