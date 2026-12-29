@@ -19,7 +19,7 @@
   }
   function getBookOrder(mapData, catalogue) {
     catalogue = catalogue || {};
-    var modules = catalogue.chapters || {};
+    var modules = catalogue.modules || catalogue.chapters || {};
     function chapterEntry(cid, bookNumber) {
       var cat = modules[cid] || {};
       var lessons = [];
@@ -38,7 +38,7 @@
       var seen = {};
       mapData.parts.forEach(function (part) {
         var pch = [];
-        (part.chapters || []).forEach(function (ch) {
+        (part.modules || part.chapters || []).forEach(function (ch) {
           var entry = chapterEntry(ch.id, ch.book_number);
           /* Lesson order and display numbers come from the map, never
              from the catalogue key order. */
@@ -50,7 +50,7 @@
           pch.push(entry);
           seen[ch.id] = true;
         });
-        parts.push({ part: part.part, title: part.title || '', modules: pch });
+        parts.push({ part: part.part, title: part.title || '', chapters: pch });
       });
       var heldOut = [];
       (mapData.held_out || []).forEach(function (held) {
@@ -71,13 +71,13 @@
     /* Load-failure fallback: sequential numbers from numeric order. */
     var ordered = Object.keys(modules).sort(function (a, b) { return chapterNum(a) - chapterNum(b); });
     var fbChapters = ordered.map(function (cid, i) { return chapterEntry(cid, i + 1); });
-    return { parts: [{ part: 1, title: 'All modules', modules: fbChapters }], heldOut: [],
+    return { parts: [{ part: 1, title: 'All modules', chapters: fbChapters }], heldOut: [],
              fallback: true, totalChapters: fbChapters.length,
              totalLessons: fbChapters.reduce(function (n, c) { return n + c.lessons.length; }, 0) };
   }
   function loadBookOrder(prefix, catalogue) {
     prefix = prefix || '';
-    return fetch(prefix + 'assets/reading-order.json').then(function (r) {
+    return fetch(prefix + 'assets/reading-order.json?v=20261230point4b').then(function (r) {
       if (!r.ok) throw new Error('reading-order map not available');
       return r.json();
     }).then(function (mapData) {
