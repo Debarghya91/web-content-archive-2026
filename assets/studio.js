@@ -350,11 +350,6 @@ function studioStartPending(){
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
-  /* Coursera single owner (27 Dec 2026): play() is immediate, never
-     gated on a pending seek. Lesson media is served with Range
-     (www /media proxy for MP4, www audio-voice for MP3), so the
-     one media element seeks natively and play simply plays it at
-     its current time. No blob fetch, no intent gate. */
   /* Play-after-seek (30 Dec 2026): deterministic and simple.
      Metadata is preloaded for MP3 lessons, so on Play set the
      committed target, clear pending, and call play() immediately
