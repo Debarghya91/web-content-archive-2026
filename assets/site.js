@@ -31,8 +31,8 @@ function openChapter(id){
 }
 /* ================= AUDIO (pre-recorded MP3, no speech synthesis) ================= */
 var soundMuted = false;
-function pauseAllAudio(){
-  document.querySelectorAll('audio').forEach(function(a){ a.pause(); });
+function pauseAllAudio(keep){
+  document.querySelectorAll('audio').forEach(function(a){ if(a!==keep) a.pause(); });
   document.querySelectorAll('[id^="play-"]').forEach(function(b){ b.textContent = 'Play'; });
 }
 function toggleMute(){

@@ -191,7 +191,8 @@ function stopOthers(keep){
  });
 }
 document.addEventListener('play',function(ev){stopOthers(ev.target||null);},true);
-document.addEventListener('visibilitychange',function(){if(document.hidden)stopOthers(null);});
+/* Visibility never pauses user-started playback (30 Dec 2026):
+   hidden-tab pause-all stopped MP3 lessons after seek. Deleted. */
 })();
 
 

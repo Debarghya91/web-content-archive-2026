@@ -158,7 +158,7 @@ function studioInit(sampleId){
     var savedMute = sessionStorage.getItem('pa-sound-muted');
     if(savedMute !== null && typeof soundMuted !== 'undefined') soundMuted = (savedMute === '1');
   } catch(e){}
-  audio.addEventListener('timeupdate', function(){ studioRefresh(sampleId); });
+  audio.addEventListener('timeupdate', function(){ if(!audio.paused) st.audioAdvancedAt = Date.now(); studioRefresh(sampleId); });
   audio.addEventListener('timeupdate', function(){
     /* Fix round 3: advancing playback is proof of life. The error box
        can be shown by a stale failure signal after loadeddata and
@@ -209,6 +209,7 @@ function studioInit(sampleId){
     if(!audio.error) return;
     if(audio.seeking) return;
     if(audio.readyState >= 2) return;
+    if(st.userStarted && st.audioAdvancedAt) return; /* never interrupt user-started MP3 */
     studioAudioFailed(sampleId);
   });
   audio.addEventListener('loadeddata', function(){ studioAudioLoaded(sampleId); });
@@ -446,7 +447,8 @@ function studioCancelAutoplay(sampleId){
 function studioTryPlay(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
-  if(typeof pauseAllAudio === 'function') pauseAllAudio();
+  if(typeof pauseAllAudio === 'function') pauseAllAudio(st.audio); /* never pause self */
+  st.userStarted = true;
   /* Start the narration from the audio position (0 after a blocked
      autoplay). Never jump to a visual clock: the visuals no longer run
      ahead of the audio, so there is nothing to catch up to. */
@@ -510,6 +512,7 @@ function studioArmAudioLoadTimer(sampleId){
        although Play started the narration at once). From here only a
        genuine error event fails over. */
     if(s2.audio.readyState >= 1) return;
+    if(s2.userStarted && !s2.audio.paused) return; /* user-started: no failover pause */
     /* Bytes arrived within this window: the download is alive, however
        slow, so re-arm for another full window. A progressing download
        is never a failure, no matter how many windows it needs: the old
@@ -634,6 +637,7 @@ function studioShowEmbeddedVideoError(sampleId){
 function studioAudioFailed(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio || st.audioFailed) return;
+  if(!st.embedded && st.userStarted && st.audioAdvancedAt && !st.audio.paused) return;
   studioDisarmAudioLoadTimer(sampleId);
   studioShowLoading(sampleId, false);
   if(st.embedded){ studioEmbeddedVideoRetry(sampleId, false); return; }
