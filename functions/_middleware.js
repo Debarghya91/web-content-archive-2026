@@ -1088,17 +1088,27 @@ function audioRangeResponse(request, upstream) {
   const ifRange = request.headers.get("If-Range");
   const rangeOk = !ifRange || ifRange === etag || ifRange === lastModified;
   const m = rangeOk && /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
-  if (m && (m[1] !== "" || m[2] !== "") && Number.isFinite(total) && total > 0) {
-    let start, end;
-    if (m[1] === "") { start = Math.max(0, total - parseInt(m[2], 10)); end = total - 1; }
-    else { start = parseInt(m[1], 10); end = m[2] === "" ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
-    if (start > end || start >= total) {
-      if (upstream.body) upstream.body.cancel().catch(() => {});
-      return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
+  // Upstream often sends no Content-Length in-worker; total may be
+  // unknown. Still stream-slice: Content-Range total "*" is valid.
+  if (m && m[1] !== "") {
+    const start = parseInt(m[1], 10);
+    let end = m[2] === "" ? Infinity : parseInt(m[2], 10);
+    if (Number.isFinite(total) && total > 0) {
+      end = Math.min(end, total - 1);
+      if (start > end || start >= total) {
+        if (upstream.body) upstream.body.cancel().catch(() => {});
+        return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
+      }
     }
-    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), {
+    const h = { ...headers, "Content-Range": `bytes ${start}-${Number.isFinite(end) ? end : ""}/${Number.isFinite(total) && total > 0 ? total : "*"}` };
+    if (Number.isFinite(end)) h["Content-Length"] = String(end - start + 1);
+    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), { status: 206, headers: h });
+  }
+  if (m && m[1] === "" && Number.isFinite(total) && total > 0) {
+    const start = Math.max(0, total - parseInt(m[2], 10));
+    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, total - 1), {
       status: 206,
-      headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(end - start + 1) },
+      headers: { ...headers, "Content-Range": `bytes ${start}-${total - 1}/${total}`, "Content-Length": String(total - start) },
     });
   }
   if (Number.isFinite(total) && total > 0) headers["Content-Length"] = String(total);
