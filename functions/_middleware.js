@@ -1047,6 +1047,33 @@ async function filteredPaidData(context, entitlement, pathname) {
   });
 }
 
+// One Range responder for lesson audio. Static Pages and the audio
+// origin ignore Range (200 full file, no Accept-Ranges), so Chrome
+// cannot seek MP3 lessons and restarts at 0:00. Slice here instead,
+// exactly like the video media proxy. Gating happens before this.
+function audioRangeResponse(request, buf, etag) {
+  const total = buf.byteLength;
+  const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
+  if (etag) headers.ETag = etag;
+  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
+  if (m && (m[1] !== "" || m[2] !== "")) {
+    let start, end;
+    if (m[1] === "") { start = Math.max(0, total - parseInt(m[2], 10)); end = total - 1; }
+    else { start = parseInt(m[1], 10); end = m[2] === "" ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
+    if (start > end || start >= total) {
+      return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
+    }
+    const slice = buf.slice(start, end + 1);
+    return new Response(request.method === "HEAD" ? null : slice, {
+      status: 206,
+      headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(slice.byteLength) },
+    });
+  }
+  return new Response(request.method === "HEAD" ? null : buf, {
+    status: 200, headers: { ...headers, "Content-Length": String(total) },
+  });
+}
+
 async function paidGate(context, url) {
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   const lesson = /^\/lessons\/(ch\d+s\d+)$/.exec(pathname);
@@ -1079,22 +1106,25 @@ async function paidGate(context, url) {
   const lessonId = (lesson || audio)[lesson ? 1 : 2];
   // Audio follows free-media rules; the lesson page itself stays paid-gated.
   if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
-    if (audio && audio[1] === "audio") {
-      const upstreamHeaders = {};
-      if (context.request.headers.get("Range")) upstreamHeaders.Range = context.request.headers.get("Range");
-      if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
-      const upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
-        headers: upstreamHeaders,
-      });
-      const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
-      for (const name of ["Content-Length", "Content-Range", "ETag"]) {
-        const value = upstream.headers.get(name);
-        if (value) headers[name] = value;
+    if (audio) {
+      // Both /audio/ (origin) and /audio-voice/ (static) ignore Range
+      // upstream; fetch the full file once and slice in
+      // audioRangeResponse so Chrome can seek. One path only.
+      let upstream;
+      if (audio[1] === "audio") {
+        const upstreamHeaders = {};
+        if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
+        upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
+          headers: upstreamHeaders,
+        });
+      } else {
+        upstream = await context.next();
       }
-      return new Response(context.request.method === "HEAD" ? null : upstream.body, {
-        status: upstream.status,
-        headers,
-      });
+      if (!upstream.ok) {
+        return new Response("Audio not found", { status: upstream.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
+      }
+      const buf = await upstream.arrayBuffer();
+      return audioRangeResponse(context.request, buf, upstream.headers.get("ETag"));
     }
     const response = await context.next();
     const headers = new Headers(response.headers);

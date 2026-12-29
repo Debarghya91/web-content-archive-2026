@@ -347,19 +347,6 @@ function studioStartPending(){
    fromUser=false (the open-page autoplay attempt) shows no error; the
    user taps the control-bar play button. The old big play overlay was
    removed (Nov 2026) because it overlapped the caption. */
-/* MP3 fragment seek (30 Dec 2026): currentTime set before metadata/canplay
-   is discarded when the file loads, resetting to 0. A media-fragment
-   reload (#t=target) is the native seek the browser honours on load. */
-function studioFragmentSeek(st, target, wantPlay){
-  var a = st.audio;
-  var base = (a.currentSrc || a.src || '').split('#')[0];
-  if(!base) return false;
-  st.pendingSeek = null; st.seekRetries = 0;
-  st.fragmentSeekTarget = target;
-  try { a.src = base + '#t=' + target.toFixed(2); a.load(); } catch(e){ return false; }
-  if(wantPlay){ var p = a.play(); if(p && p.catch) p.catch(function(){}); }
-  return true;
-}
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -372,9 +359,6 @@ function studioPlayAudio(sampleId, fromUser){
      rejects (seek interrupting it), retry once after the next
      canplay/seeked. Centre, bar and spacebar all land here. */
   var seekTarget = st.pendingSeek;
-  if(seekTarget != null && !st.embedded && seekTarget > 0.5){
-    if(studioFragmentSeek(st, seekTarget, true)){ studioShowLoading(sampleId, true); return; }
-  }
   if(seekTarget != null){
     st.pendingSeek = null; st.seekRetries = 0;
     try { st.audio.currentTime = seekTarget; } catch(e){}
@@ -1605,7 +1589,6 @@ function studioSeekAudio(sampleId, t){
   st.seekRetries = 0;
   if(a.paused) st.audioPlayWanted = false;
   studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  if(!a.paused && !st.embedded && t > 0.5){ studioFragmentSeek(st, t, true); return; }
   if(a.readyState < 1){ if(a.networkState === 0){ try { a.load(); } catch(e){} } }
   else { try { a.currentTime = t; } catch(e){} }
 }
