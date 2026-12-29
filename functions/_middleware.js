@@ -1118,6 +1118,18 @@ export async function onRequest(context) {
     url.protocol = "https:";
     url.port = "";
   }
+  // Legacy Continue bug: /lessons/%7B%22url%22%3A%22%2Flessons%2Fch3s4%22...%7D
+  // (saved-progress object used as href) -> the lesson inside it.
+  if (url.pathname.startsWith("/lessons/%7B") || url.pathname.startsWith("/lessons/{")) {
+    try {
+      const legacy = JSON.parse(decodeURIComponent(url.pathname.slice("/lessons/".length)));
+      if (legacy && typeof legacy.url === "string" && /^\/lessons\/ch\d+s\d+$/.test(legacy.url)) {
+        url.pathname = legacy.url;
+        url.search = "";
+        return Response.redirect(url.toString(), 301);
+      }
+    } catch (e) { /* fall through to 404 */ }
+  }
   // Canonical clean URLs: /lessons/ch64s1.html -> /lessons/ch64s1 (GSC showed
   // .html duplicates splitting impressions). Query preserved.
   let pathChanged = false;

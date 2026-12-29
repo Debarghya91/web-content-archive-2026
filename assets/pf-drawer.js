@@ -90,37 +90,38 @@ function toggleDrawer(opener){
 function activeKeys(){
   var path = '';
   try{ path = window.location.pathname || ''; }catch(e){ path = ''; }
-  var file = path.split('/').pop() || 'index.html';
-  if(file === '' || file === 'index.html') return {drawer:'home', tab:'home'};
-  if(file === 'search.html') return {drawer:'search', tab:'search'};
-  if(file === 'courses.html' || file === 'curriculum-index.html' || file === 'course-map.html'
+  var file = path.split('/').pop() || 'index';
+  if(file.slice(-5) === '.html') file = file.slice(0,-5);
+  if(file === '' || file === 'index') return {drawer:'home', tab:'home'};
+  if(file === 'search') return {drawer:'search', tab:'search'};
+  if(file === 'courses' || file === 'curriculum-index' || file === 'course-map'
      || path.indexOf('/lessons/') !== -1 || path.indexOf('/chapters/') !== -1
      || path.indexOf('/courses/') !== -1) return {drawer:'learn', tab:'learn'};
-  if(file === 'situations.html' || path.indexOf('/situations/') !== -1) return {drawer:'paymentCases', tab:'cases'};
-  if(file === 'tests.html' || path.indexOf('/tests/') !== -1) return {drawer:'testSeries', tab:''};
-  if(file === 'practice.html' || file === 'mission-control.html' || file === 'reconciliation-war-room.html'
-     || file === 'labs-simulators.html'  || file === 'diagnostic.html'
+  if(file === 'situations' || path.indexOf('/situations/') !== -1) return {drawer:'paymentCases', tab:'cases'};
+  if(file === 'tests' || path.indexOf('/tests/') !== -1) return {drawer:'testSeries', tab:''};
+  if(file === 'practice' || file === 'mission-control' || file === 'reconciliation-war-room'
+     || file === 'labs-simulators'  || file === 'diagnostic'
      || path.indexOf('/practice/') !== -1 ) return {drawer:'practice', tab:''};
-  if(file === 'weekly-case.html') return {drawer:'weeklyFreeCase', tab:''};
-  if(file === 'dashboard.html' || file === 'portfolio.html') return {drawer:'myProgress', tab:'progress'};
-  if(file === 'simulators.html' || file === 'labs.html'
+  if(file === 'weekly-case') return {drawer:'weeklyFreeCase', tab:''};
+  if(file === 'dashboard' || file === 'portfolio') return {drawer:'myProgress', tab:'progress'};
+  if(file === 'simulators' || file === 'labs'
      || path.indexOf('/simulators/') !== -1 || path.indexOf('/labs/') !== -1) return {drawer:'simulator', tab:''};
-  if(file === 'explorer.html' || file === 'iso-lab.html' || file === 'mapping-workbench.html') return {drawer:'isoExplorer', tab:''};
-  if(file === 'investigation-lab.html' || path.indexOf('/investigation-lab.html') !== -1) return {drawer:'exceptionLab', tab:''};
-  if(file === 'ba-studio.html') return {drawer:'baStudio', tab:''};
-  if(file === 'signin.html') return {drawer:'profile', tab:''};
-  if(file === 'pricing.html') return {drawer:'pricing', tab:''};
-  if(file === 'free-lessons.html') return {drawer:'freeLessons', tab:''};
-  if(file === 'reference.html' || path.indexOf('/reference/') !== -1) return {drawer:'reference', tab:''};
-  if(file === 'payment.html' || file === 'my-purchases.html') return {drawer:'myPurchases', tab:''};
-  if(file === 'career-vault.html' || file === 'career-vault') return {drawer:'careerVault', tab:''};
-  if(file === 'support.html' || file === 'contact.html') return {drawer:'helpAndSupport', tab:''};
-  if(file === 'about.html') return {drawer:'about', tab:''};
+  if(file === 'explorer' || file === 'iso-lab' || file === 'mapping-workbench') return {drawer:'isoExplorer', tab:''};
+  if(file === 'investigation-lab' || path.indexOf('/investigation-lab') !== -1) return {drawer:'exceptionLab', tab:''};
+  if(file === 'ba-studio') return {drawer:'baStudio', tab:''};
+  if(file === 'signin') return {drawer:'profile', tab:''};
+  if(file === 'pricing') return {drawer:'pricing', tab:''};
+  if(file === 'free-lessons') return {drawer:'freeLessons', tab:''};
+  if(file === 'reference' || path.indexOf('/reference/') !== -1) return {drawer:'reference', tab:''};
+  if(file === 'payment' || file === 'my-purchases') return {drawer:'myPurchases', tab:''};
+  if(file === 'career-vault' || file === 'career-vault') return {drawer:'careerVault', tab:''};
+  if(file === 'support' || file === 'contact') return {drawer:'helpAndSupport', tab:''};
+  if(file === 'about') return {drawer:'about', tab:''};
   return {drawer:'', tab:''};
 }
 function markActive(){
   var keys = activeKeys();
-  if(keys.drawer){
+  {
     $all('[data-drawer]').forEach(function(el){
       try{
         var on = el.getAttribute('data-drawer') === keys.drawer;
@@ -132,11 +133,19 @@ function markActive(){
       }catch(e){ /* ignore */ }
     });
   }
-  if(keys.tab){
+  {
     $all('.pf-tabbar-item[data-tab]').forEach(function(el){
-      try{ el.classList.toggle('is-active', el.getAttribute('data-tab') === keys.tab); }catch(e){ /* ignore */ }
+      try{ el.classList.toggle('is-active', !!keys.tab && el.getAttribute('data-tab') === keys.tab); }catch(e){ /* ignore */ }
     });
   }
+  try{
+    var here = (window.location.pathname || '/').replace(/\.html$/,'').replace(/\/$/,'') || '/';
+    $all('.pth-clean-nav a[href]').forEach(function(el){
+      var href = (el.getAttribute('href') || '').replace(/\.html$/,'').replace(/\/$/,'') || '/';
+      if(href === here) el.setAttribute('aria-current','page');
+      else if(el.getAttribute('aria-current') === 'page') el.removeAttribute('aria-current');
+    });
+  }catch(e){ /* ignore */ }
 }
 
 /* ---------- My Purchases row: point at the purchases page from any depth ----------
