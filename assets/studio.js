@@ -784,8 +784,8 @@ function studioLoadScene(sampleId, idx, autoplay){
     st.audioLoadWaits = 0;
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
-    st.pendingSeek = null;
-    if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
+    /* Preserve a seek committed before this async callback: clearing
+       it here reset first Forward-10 to 0 and autoplayed (30 Dec). */
     studioHideError(sampleId);
     /* Fix batch 2, fix 3: reassigning the URL the element is already
        loading restarts the load and discards in-flight progress, which
@@ -812,7 +812,7 @@ function studioLoadScene(sampleId, idx, autoplay){
     if(!(sameUrl && loadLive && !wasFailed)){
       audio.src = url;
     }
-    audio.currentTime = 0;
+    if(st.pendingSeek == null) audio.currentTime = 0; else studioApplyPendingSeek(sampleId);
     studioArmAudioLoadTimer(sampleId);
     /* The open-page autoplay attempt: studioInit sets wantAutoplay, and
        this runs once the source is set, whether paAudioUrl answered
@@ -1338,6 +1338,7 @@ function studioSeekVirtual(sampleId, permille){
   };
   if(idx !== st.scene){
     var wasPlaying = !audio.paused;
+    if(!wasPlaying){ st.wantAutoplay = false; st.audioPlayWanted = false; st.pauseGen = (st.pauseGen || 0) + 1; studioDisarmAutoplayRetry(sampleId); }
     studioLoadScene(sampleId, idx, false);
     if(audio.readyState >= 1) apply();
     else audio.addEventListener('loadedmetadata', apply, {once: true});
@@ -1539,7 +1540,7 @@ function studioSeekAudio(sampleId, t){
      paused accumulates here (studioSkip reads pendingSeek) and the
      debounce collapses the clicks into one currentTime set. */
   st.pendingSeek = t;
-  if(a.paused) st.audioPlayWanted = false;
+  if(a.paused){ st.audioPlayWanted = false; st.wantAutoplay = false; st.pauseGen = (st.pauseGen || 0) + 1; studioDisarmAutoplayRetry(sampleId); }
   studioRefresh(sampleId, t); /* scene/caption move to target now */
   if(st.seekTimer){ clearTimeout(st.seekTimer); st.seekTimer = null; }
   if(st.embedded || !a.paused){
@@ -2250,7 +2251,7 @@ function build(root){
    if(s&&s.data&&s.data.scenes&&s.data.scenes.length>1){vscale=1;return vscale;}
    if(isFinite(video.duration)&&isFinite(audio.duration)&&video.duration>0&&audio.duration>0){
     var gap=Math.abs(audio.duration-video.duration);
-    vscale=(gap>0.5&&gap<=2)?video.duration/audio.duration:1;
+    vscale=(gap>0.5)?video.duration/audio.duration:1;
    }
    return vscale;
   }
@@ -2259,9 +2260,12 @@ function build(root){
      /media Range proxy (206), so currentTime seeks work in Chrome
      exactly as in Safari. The old progressive-host blob fetch is
      deleted. Small drift still uses rate lift in vsync. */
+  var lastVideoSeekAt=0;
   function applyVideoSeek(t){
    if(isFinite(video.duration)&&video.duration>0)t=Math.min(t,Math.max(0,video.duration-0.05));
-   if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking){
+   var now=Date.now();
+   if(Math.abs((video.currentTime||0)-t)>0.35&&!video.seeking&&now-lastVideoSeekAt>1000){
+    lastVideoSeekAt=now;
     try{video.currentTime=t;}catch(e){}
    }
   }
