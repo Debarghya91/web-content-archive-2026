@@ -1047,34 +1047,62 @@ async function filteredPaidData(context, entitlement, pathname) {
   });
 }
 
-// One Range responder for lesson audio. Static Pages and the audio
-// origin ignore Range (200 full file, no Accept-Ranges), so Chrome
-// cannot seek MP3 lessons and restarts at 0:00. Slice here instead,
-// exactly like the video media proxy. Gating happens before this.
-function audioRangeResponse(request, buf, etag, lastModified) {
-  const total = buf.byteLength;
+// One streaming Range responder for lesson audio. Upstream ignores
+// Range (200 full file), so forward Range first; on 206 stream it
+// through, on 200 stream-slice without buffering the whole MP3
+// (full-file arrayBuffer per seek stalled playback). Gating first.
+function sliceStream(body, start, end) {
+  const reader = body.getReader();
+  let pos = 0;
+  return new ReadableStream({
+    async pull(controller) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) { controller.close(); return; }
+        const chunkStart = pos; pos += value.byteLength;
+        if (pos <= start) continue;
+        const from = Math.max(0, start - chunkStart);
+        const to = Math.min(value.byteLength, end + 1 - chunkStart);
+        if (to > from) controller.enqueue(value.subarray(from, to));
+        if (pos > end) { try { await reader.cancel(); } catch (e) {} controller.close(); return; }
+        return;
+      }
+    },
+    cancel() { return reader.cancel(); },
+  });
+}
+
+function audioRangeResponse(request, upstream) {
+  const etag = upstream.headers.get("ETag");
+  const lastModified = upstream.headers.get("Last-Modified");
   const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
   if (etag) headers.ETag = etag;
   if (lastModified) headers["Last-Modified"] = lastModified;
+  // Upstream honoured Range: stream the 206 straight through.
+  if (upstream.status === 206) {
+    const cr = upstream.headers.get("Content-Range"); if (cr) headers["Content-Range"] = cr;
+    const cl = upstream.headers.get("Content-Length"); if (cl) headers["Content-Length"] = cl;
+    return new Response(request.method === "HEAD" ? null : upstream.body, { status: 206, headers });
+  }
+  const total = parseInt(upstream.headers.get("Content-Length") || "", 10);
   const ifRange = request.headers.get("If-Range");
   const rangeOk = !ifRange || ifRange === etag || ifRange === lastModified;
   const m = rangeOk && /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
-  if (m && (m[1] !== "" || m[2] !== "")) {
+  if (m && (m[1] !== "" || m[2] !== "") && Number.isFinite(total) && total > 0) {
     let start, end;
     if (m[1] === "") { start = Math.max(0, total - parseInt(m[2], 10)); end = total - 1; }
     else { start = parseInt(m[1], 10); end = m[2] === "" ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
     if (start > end || start >= total) {
+      if (upstream.body) upstream.body.cancel().catch(() => {});
       return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
     }
-    const slice = buf.slice(start, end + 1);
-    return new Response(request.method === "HEAD" ? null : slice, {
+    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), {
       status: 206,
-      headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(slice.byteLength) },
+      headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(end - start + 1) },
     });
   }
-  return new Response(request.method === "HEAD" ? null : buf, {
-    status: 200, headers: { ...headers, "Content-Length": String(total) },
-  });
+  if (Number.isFinite(total) && total > 0) headers["Content-Length"] = String(total);
+  return new Response(request.method === "HEAD" ? null : upstream.body, { status: 200, headers });
 }
 
 async function paidGate(context, url) {
@@ -1110,39 +1138,22 @@ async function paidGate(context, url) {
   // Audio follows free-media rules; the lesson page itself stays paid-gated.
   if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
     if (audio) {
-      // Both /audio/ (origin) and /audio-voice/ (static) ignore Range
-      // upstream; fetch the full file once and slice in
-      // audioRangeResponse so Chrome can seek. One path only.
-      /* Edge-cache the full file like the video proxy: without it
-         every Range request re-fetched the whole MP3 upstream, so
-         seeks stalled/paused. Gating above still runs first. */
-      const cache = caches.default;
-      const cacheKey = new Request(url.origin + pathname, { method: "GET" });
-      let upstream = await cache.match(cacheKey);
-      if (!upstream) {
-        let fetched;
-        if (audio[1] === "audio") {
-          const upstreamHeaders = {};
-          if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
-          fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
-            headers: upstreamHeaders,
-          });
-        } else {
-          fetched = await context.next();
-        }
-        if (!fetched.ok) {
-          return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
-        }
-        const h = new Headers();
-        h.set("Content-Type", "audio/mpeg");
-        h.set("Cache-Control", "private, no-store, max-age=0");
-        const et = fetched.headers.get("ETag"); if (et) h.set("ETag", et);
-        const lm = fetched.headers.get("Last-Modified"); if (lm) h.set("Last-Modified", lm);
-        upstream = new Response(fetched.body, { status: 200, headers: h });
-        context.waitUntil(cache.put(cacheKey, upstream.clone()));
+      // Forward Range/If-Range upstream; stream-slice if ignored.
+      // No edge-cache clone, no full-file buffering. Gating above first.
+      const fwd = {};
+      const range = context.request.headers.get("Range"); if (range) fwd.Range = range;
+      const ifRange = context.request.headers.get("If-Range"); if (ifRange) fwd["If-Range"] = ifRange;
+      let fetched;
+      if (audio[1] === "audio") {
+        if (context.env && context.env.MEDIA_ORIGIN_SECRET) fwd["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
+        fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", { headers: fwd });
+      } else {
+        fetched = await context.next(new Request(context.request.url, { method: "GET", headers: fwd }));
       }
-      const buf = await upstream.arrayBuffer();
-      return audioRangeResponse(context.request, buf, upstream.headers.get("ETag"), upstream.headers.get("Last-Modified"));
+      if (!fetched.ok && fetched.status !== 206) {
+        return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
+      }
+      return audioRangeResponse(context.request, fetched);
     }
     const response = await context.next();
     const headers = new Headers(response.headers);
