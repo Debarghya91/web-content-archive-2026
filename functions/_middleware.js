@@ -19,7 +19,6 @@ import {
   privateHeaders,
   deniedResponse,
 } from "./_entitlement.js";
-import { AUDIO_SIZES } from "./_audio-sizes.js";
 
 const DUPLICATE_HOSTS = new Set([
   "www.paymentstraininghub.in",
@@ -1048,85 +1047,57 @@ async function filteredPaidData(context, entitlement, pathname) {
   });
 }
 
-// One streaming Range responder for lesson audio. Upstream ignores
-// Range (200 full file), so forward Range first; on 206 stream it
-// through, on 200 stream-slice without buffering the whole MP3
-// (full-file arrayBuffer per seek stalled playback). Gating first.
-function sliceStream(body, start, end) {
-  const reader = body.getReader();
-  let pos = 0;
-  return new ReadableStream({
-    async pull(controller) {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) { controller.close(); return; }
-        const chunkStart = pos; pos += value.byteLength;
-        if (pos <= start) continue;
-        const from = Math.max(0, start - chunkStart);
-        const to = Math.min(value.byteLength, end + 1 - chunkStart);
-        if (to > from) controller.enqueue(value.subarray(from, to));
-        if (pos > end) { try { await reader.cancel(); } catch (e) {} controller.close(); return; }
-        return;
-      }
-    },
-    cancel() { return reader.cancel(); },
-  });
-}
-
-const audioSizeCache = new Map();
-async function audioTotal(context, kind, lessonId, upstream) {
-  const cl = parseInt(upstream.headers.get("Content-Length") || "", 10);
-  if (Number.isFinite(cl) && cl > 0) return cl;
-  if (kind === "audio-voice" && AUDIO_SIZES[lessonId]) return AUDIO_SIZES[lessonId];
-  const key = kind + "/" + lessonId;
-  if (audioSizeCache.has(key)) return audioSizeCache.get(key);
-  let total = 0;
-  try {
+// MP3 delivery: edge-cache the full file once per lesson (gating runs
+// first in paidGate), then slice every Range from the cached copy.
+// No per-request upstream fetch after warm; upstream range streaming
+// took ~0.64s per 1KB request and stalled seek.
+async function audioBuffer(context, kind, lessonId) {
+  const cache = caches.default;
+  const key = new Request("https://audio-cache.internal/" + kind + "/" + lessonId + ".mp3");
+  const hit = await cache.match(key);
+  if (hit) return { buf: await hit.arrayBuffer(), etag: hit.headers.get("ETag"), lastModified: hit.headers.get("Last-Modified") };
+  let fetched;
+  if (kind === "audio") {
     const headers = {};
-    if (kind === "audio" && context.env && context.env.MEDIA_ORIGIN_SECRET) headers["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
-    const url = kind === "audio"
-      ? "https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3"
-      : "https://www.paymentstraininghub.com/audio-voice/" + lessonId + ".mp3";
-    const head = kind === "audio-voice" && context.env && context.env.ASSETS
-      ? await context.env.ASSETS.fetch(url, { method: "HEAD" })
-      : await fetch(url, { method: "HEAD", headers });
-    total = parseInt(head.headers.get("Content-Length") || "", 10) || 0;
-  } catch (e) {}
-  if (total > 0) audioSizeCache.set(key, total);
-  return total;
+    if (context.env && context.env.MEDIA_ORIGIN_SECRET) headers["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
+    fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", { headers });
+  } else if (context.env && context.env.ASSETS) {
+    fetched = await context.env.ASSETS.fetch("https://www.paymentstraininghub.com/audio-voice/" + lessonId + ".mp3");
+  } else {
+    fetched = await context.next();
+  }
+  if (!fetched.ok) return { status: fetched.status };
+  const buf = await fetched.arrayBuffer();
+  const etag = fetched.headers.get("ETag"), lastModified = fetched.headers.get("Last-Modified");
+  const storeHeaders = { "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=31536000, immutable", "Content-Length": String(buf.byteLength) };
+  if (etag) storeHeaders.ETag = etag;
+  if (lastModified) storeHeaders["Last-Modified"] = lastModified;
+  context.waitUntil(cache.put(key, new Response(buf.slice(0), { headers: storeHeaders })));
+  return { buf, etag, lastModified };
 }
 
-function audioRangeResponse(request, upstream, total) {
-  const etag = upstream.headers.get("ETag");
-  const lastModified = upstream.headers.get("Last-Modified");
+function audioRangeResponse(request, buf, etag, lastModified) {
+  const total = buf.byteLength;
   const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
   if (etag) headers.ETag = etag;
   if (lastModified) headers["Last-Modified"] = lastModified;
-  if (upstream.status === 206 && /\/\d+$/.test(upstream.headers.get("Content-Range") || "")) {
-    headers["Content-Range"] = upstream.headers.get("Content-Range");
-    const cl = upstream.headers.get("Content-Length"); if (cl) headers["Content-Length"] = cl;
-    return new Response(request.method === "HEAD" ? null : upstream.body, { status: 206, headers });
-  }
   const ifRange = request.headers.get("If-Range");
   const rangeOk = !ifRange || ifRange === etag || ifRange === lastModified;
   const m = rangeOk && /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
-  // Chrome rejects Content-Range total "*": only slice with a real
-  // total (manifest/HEAD). Unknown total: stream full 200 instead.
-  if (m && total > 0 && (m[1] !== "" || m[2] !== "")) {
+  if (m && (m[1] !== "" || m[2] !== "")) {
     let start, end;
     if (m[1] === "") { const n = parseInt(m[2], 10); start = Math.max(0, total - n); end = total - 1; }
     else { start = parseInt(m[1], 10); end = m[2] === "" ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
     if (start > end || start >= total) {
-      if (upstream.body) upstream.body.cancel().catch(() => {});
       return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
     }
-    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), {
+    return new Response(request.method === "HEAD" ? null : buf.slice(start, end + 1), {
       status: 206,
       headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(end - start + 1) },
     });
   }
-  if (total > 0) headers["Content-Length"] = String(total);
-  return new Response(request.method === "HEAD" ? null : upstream.body, { status: 200, headers });
+  headers["Content-Length"] = String(total);
+  return new Response(request.method === "HEAD" ? null : buf, { status: 200, headers });
 }
 
 async function paidGate(context, url) {
@@ -1162,23 +1133,11 @@ async function paidGate(context, url) {
   // Audio follows free-media rules; the lesson page itself stays paid-gated.
   if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
     if (audio) {
-      // Forward Range/If-Range upstream; stream-slice if ignored.
-      // No edge-cache clone, no full-file buffering. Gating above first.
-      const fwd = {};
-      const range = context.request.headers.get("Range"); if (range) fwd.Range = range;
-      const ifRange = context.request.headers.get("If-Range"); if (ifRange) fwd["If-Range"] = ifRange;
-      let fetched;
-      if (audio[1] === "audio") {
-        if (context.env && context.env.MEDIA_ORIGIN_SECRET) fwd["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
-        fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", { headers: fwd });
-      } else {
-        // Static handler answers Range with a bogus 206/full body; fetch plain and slice.
-        fetched = await context.next();
+      const audioFile = await audioBuffer(context, audio[1], lessonId);
+      if (!audioFile.buf) {
+        return new Response("Audio not found", { status: audioFile.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
       }
-      if (!fetched.ok && fetched.status !== 206) {
-        return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
-      }
-      return audioRangeResponse(context.request, fetched, await audioTotal(context, audio[1], lessonId, fetched));
+      return audioRangeResponse(context.request, audioFile.buf, audioFile.etag, audioFile.lastModified);
     }
     const response = await context.next();
     const headers = new Headers(response.headers);
