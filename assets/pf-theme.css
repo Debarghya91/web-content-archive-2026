@@ -3514,6 +3514,17 @@ body.pth-native-player .pth-has-video .pth-native-video{z-index:2!important}
 @media(max-width:900px){.pth-layout:not([data-panel="Overview"]) .pth-sidebar{display:none!important}}
 
 
+/* Point4 half-cut fix (30 Dec 2026): poster never cropped (contain,
+   above controls); desktop player height = column-width 16:9 + 96px
+   control reserve via container units, so video fills width fully
+   with captions clear, never half-cut. Byte-identical both layers. */
+body.pth-native-player .pth-poster-overlay{inset:0 0 auto 0!important;height:calc(100% - 96px)!important;object-fit:contain!important}
+body.pth-native-player .pth-maincol{container-type:inline-size}
+body.pth-native-player .lesson-main .pth-player{height:min(calc(56.25cqw + 96px),calc(100dvh - 56px))!important;aspect-ratio:auto!important}
+body.pth-native-player .pth-centre{top:calc((100% - 96px) / 2)!important}
+html body.pth-native-player .pth-player:fullscreen .pth-poster-overlay,html body.pth-native-player .pth-player.pth-pseudo-fs .pth-poster-overlay{height:calc(100% - 96px)!important;object-fit:contain!important}
+@media(max-width:760px){body.pth-native-player .lesson-main .pth-player{height:calc(56.25vw + 96px)!important}}
+
 /* SAVINGS CONTRAST LOCK 20261223 */
 html body .pth-vs-individual,html.pf-dark body .pth-vs-individual,html body #pth-home2 .pth-grid>.pth-card .pth-vs-individual,html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-vs-individual{background:#fff1f2!important;color:#7f1d1d!important;border-color:#c8102e!important;opacity:1!important;visibility:visible!important}
 html body .pth-vs-individual :is(span,b,strong,small,div,p,li,a),html.pf-dark body .pth-vs-individual :is(span,b,strong,small,div,p,li,a),html body #pth-home2 .pth-grid>.pth-card .pth-vs-individual :is(span,b,strong,small,div,p,li,a),html.pf-dark body #pth-home2 .pth-grid>.pth-card .pth-vs-individual :is(span,b,strong,small,div,p,li,a){color:#7f1d1d!important;opacity:1!important;visibility:visible!important}
