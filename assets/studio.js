@@ -229,12 +229,31 @@ function studioInit(sampleId){
      position, so a seek the browser applied late (or not at all) cannot
      leave the timeline showing a stale time. */
   audio.addEventListener('seeked', function(){
-    if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5) st.pendingSeek = null;
+    if(st.pendingSeek != null){
+      if(Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5){
+        st.pendingSeek = null; st.seekRetries = 0;
+      } else if((st.seekRetries || 0) < 2){
+        /* Wrong landing (browser reset to 0 during load): re-apply
+           the committed target, never play from the wrong place. */
+        st.seekRetries = (st.seekRetries || 0) + 1;
+        try { audio.currentTime = st.pendingSeek; } catch(e){}
+        studioRefresh(sampleId);
+        return;
+      } else {
+        st.pendingSeek = null; st.seekRetries = 0;
+      }
+    }
     studioRefresh(sampleId);
     if(st.audioPlayWanted && audio.paused && st.pendingSeek == null){ st.audioPlayWanted = false; studioPlayAudio(sampleId, true); }
   });
   audio.addEventListener('loadedmetadata', function(){
     if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) > 0.35){
+      try { audio.currentTime = st.pendingSeek; } catch(e){}
+    }
+  });
+  audio.addEventListener('canplay', function(){
+    if(st.pendingSeek != null && audio.readyState >= 1 && !audio.seeking &&
+       Math.abs((audio.currentTime || 0) - st.pendingSeek) > 1.5){
       try { audio.currentTime = st.pendingSeek; } catch(e){}
     }
   });
@@ -286,6 +305,13 @@ function studioInit(sampleId){
   }
   showControls();
   studioRenderMarkers(sampleId);
+  /* MP3 seek fix (30 Dec 2026): preload=none left duration unknown
+     until Play, so a seek committed before metadata was discarded
+     when playback loaded the file and restarted at 0:00. Metadata
+     preload fetches only the header/range metadata up front, so
+     duration is known and the seek lands natively. Embedded MP4
+     lessons keep their lazy video load. */
+  if(!st.embedded){ try { audio.preload = 'metadata'; } catch(e){} }
   studioLoadScene(sampleId, 0, false);
   /* The big Play button must be visible from the start when the narration
      is not playing (for example autoplay blocked): the 'play' event hides
@@ -317,36 +343,6 @@ function studioStartPending(){
    fromUser=false (the open-page autoplay attempt) shows no error; the
    user taps the control-bar play button. The old big play overlay was
    removed (Nov 2026) because it overlapped the caption. */
-/* Bounded play-after-seek fallback: the seeked/loadedmetadata/canplay
-   events do not always fire as expected on a preload=none MP3, and
-   waiting for them alone left Play dead at the seek target. After a
-   short wait, force the target once metadata is known, then play;
-   if still not ready, play first and seek on canplay. Pause or a new
-   seek clears/changes the intent and wins over this timer. */
-function studioArmSeekPlayFallback(sampleId, target){
-  var st = PA_STUDIOS[sampleId];
-  if(!st || !st.audio) return;
-  if(st.seekPlayTimer) clearTimeout(st.seekPlayTimer);
-  st.seekPlayTimer = setTimeout(function(){
-    st.seekPlayTimer = null;
-    if(!st.audioPlayWanted || !st.audio.paused || st.pendingSeek !== target) return;
-    if(st.audio.readyState >= 1 || (isFinite(st.audio.duration) && st.audio.duration > 0)){
-      try { st.audio.currentTime = target; } catch(e){}
-      st.pendingSeek = null;
-      studioPlayAudio(sampleId, true);
-    } else {
-      var applied = false;
-      var apply = function(){
-        if(applied) return; applied = true;
-        try { st.audio.currentTime = target; } catch(e){}
-      };
-      st.audio.addEventListener('loadedmetadata', apply, {once: true});
-      st.audio.addEventListener('canplay', apply, {once: true});
-      st.pendingSeek = null;
-      studioPlayAudio(sampleId, true);
-    }
-  }, 900);
-}
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -355,14 +351,17 @@ function studioPlayAudio(sampleId, fromUser){
      (www /media proxy for MP4, www audio-voice for MP3), so the
      one media element seeks natively and play simply plays it at
      its current time. No blob fetch, no intent gate. */
+  /* Play-after-seek (30 Dec 2026): never play first and seek later,
+     and never load() over a committed seek. Hold the play intent
+     until the seek lands (seeked handler plays), applying the
+     target once metadata is known. Pause clears the intent. */
   if(st.pendingSeek != null && (st.audio.readyState < 1 || st.audio.seeking || Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5)){
     st.audioPlayWanted = true;
     studioShowLoading(sampleId, true);
-    if(st.audio.readyState < 1 && st.audio.networkState === 0){ try { st.audio.load(); } catch(e){} }
-    else if(st.audio.readyState >= 1 && !st.audio.seeking){ try { st.audio.currentTime = st.pendingSeek; } catch(e){} }
-    studioArmSeekPlayFallback(sampleId, st.pendingSeek);
+    if(st.audio.readyState >= 1 && !st.audio.seeking){ try { st.audio.currentTime = st.pendingSeek; } catch(e){} }
     return;
   }
+  if(st.pendingSeek != null){ st.pendingSeek = null; st.seekRetries = 0; }
   if(st.audio.readyState === 0 && st.pendingSeek == null){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -567,7 +566,7 @@ function studioArmAudioLoadTimer(sampleId){
     /* Nothing arrived and no metadata: the browser may never have
        started the fetch (deferred preload of a paused element). Kick
        it once with load() before giving up on this host. */
-    if(!s2.audioLoadKicked){
+    if(!s2.audioLoadKicked && s2.pendingSeek == null){
       s2.audioLoadKicked = true;
       try { s2.audio.load(); } catch(e){}
       studioArmAudioLoadTimer(sampleId);
@@ -687,12 +686,13 @@ function studioAudioFailed(sampleId){
     var mirror = studioFallbackAudioUrl(sampleId);
     var wasPlaying = !st.audio.paused;
     var wantPlay = st.wantAutoplay || wasPlaying || !!st.audioPlayWanted;
-    var pos = st.audio.currentTime || 0;
+    /* A committed seek is the position to restore on the mirror,
+       even when the element clock still reads 0 before metadata:
+       dropping it restarted the lesson at 0:00 (30 Dec 2026). */
+    var pos = st.pendingSeek != null ? st.pendingSeek : (st.audio.currentTime || 0);
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
-    /* A seek verify pending from the old source must not re-assert its
-       target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
-    st.pendingSeek = null;
+    st.pendingSeek = pos > 1 ? pos : null;
     st.audio.src = mirror;
     if(pos > 1){
       /* Restore the position through the verified seek helper, on
@@ -1579,6 +1579,7 @@ function studioSeekAudio(sampleId, t){
   var dur = a.duration;
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
   st.pendingSeek = t;
+  st.seekRetries = 0;
   if(a.paused) st.audioPlayWanted = false;
   studioRefresh(sampleId, t); /* scene/caption move to commit target now */
   if(a.readyState < 1){ if(a.networkState === 0){ try { a.load(); } catch(e){} } }
