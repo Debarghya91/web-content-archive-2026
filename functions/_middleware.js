@@ -1148,7 +1148,8 @@ async function paidGate(context, url) {
         if (context.env && context.env.MEDIA_ORIGIN_SECRET) fwd["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
         fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", { headers: fwd });
       } else {
-        fetched = await context.next(new Request(context.request.url, { method: "GET", headers: fwd }));
+        // Static handler answers Range with a bogus 206/full body; fetch plain and slice.
+        fetched = await context.next();
       }
       if (!fetched.ok && fetched.status !== 206) {
         return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
