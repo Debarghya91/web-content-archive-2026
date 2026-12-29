@@ -231,6 +231,11 @@ function studioInit(sampleId){
   audio.addEventListener('seeked', function(){
     if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5) st.pendingSeek = null;
     studioRefresh(sampleId);
+    if(st.audioPlayWanted && audio.paused){
+      st.audioPlayWanted = false;
+      var sp = audio.play();
+      if(sp && sp.catch) sp.catch(function(){});
+    }
   });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
@@ -344,13 +349,17 @@ function studioPlayAudio(sampleId, fromUser){
          seek settles. */
       if(fromUser && st.pendingSeek != null){
         st.audioPlayWanted = true;
-        setTimeout(function(){
-          if(st.audioPlayWanted && st.audio && st.audio.paused){
-            st.audioPlayWanted = false;
-            var p2 = st.audio.play();
-            if(p2 && p2.catch) p2.catch(function(){ studioShowPlayOverlay(sampleId, true); });
-          }
-        }, 700);
+        var seekPlayAttempts = 0;
+        var retrySeekPlay = function(){
+          if(!st.audioPlayWanted || !st.audio || !st.audio.paused) return;
+          seekPlayAttempts++;
+          var p2 = st.audio.play();
+          if(p2 && p2.catch) p2.catch(function(){
+            if(st.audioPlayWanted && seekPlayAttempts < 8) setTimeout(retrySeekPlay, 700);
+            else { st.audioPlayWanted = false; studioShowPlayOverlay(sampleId, true); }
+          });
+        };
+        setTimeout(retrySeekPlay, 700);
         return;
       }
       if(fromUser){
@@ -1305,6 +1314,8 @@ function studioApplyBeat(sampleId, beatIdx){
   studioAlignApply(sampleId, st.audio ? (st.audio.currentTime || 0) : 0);
   var concept = document.getElementById('studio-concept-' + sampleId);
   if(concept) concept.textContent = beat.title;
+  var cap = document.getElementById('studio-caption-' + sampleId);
+  if(cap) cap.textContent = (beat.title ? beat.title + ': ' : '') + (beat.note || '');
 }
 function studioSceneEnded(sampleId){
   var st = PA_STUDIOS[sampleId];
@@ -2199,7 +2210,11 @@ function build(root){
   var videoFailed=false;
   function revealVideo(){
    if(videoFailed)return;
-   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.remove();});
+   if(root.classList.contains('pth-current-video')){
+    canvas.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
+    root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
+   }
    root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
    player.classList.add('pth-video-ready');
   }
