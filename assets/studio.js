@@ -240,7 +240,11 @@ function studioInit(sampleId){
         studioRefresh(sampleId);
         return;
       } else {
-        st.pendingSeek = null; st.seekRetries = 0;
+        /* Rapid skips: an earlier seeked event must never clear a newer
+           pending target. Keep it until the media clock lands there. */
+        try { audio.currentTime = st.pendingSeek; } catch(e){}
+        studioRefresh(sampleId);
+        return;
       }
     }
     studioRefresh(sampleId);
@@ -1385,7 +1389,9 @@ function studioSeekVirtual(sampleId, permille){
   st.starts.forEach(function(s, i){ if(V >= s) idx = i; });
   var offset = V - st.starts[idx];
   var audio = st.audio;
+  var gen = (st.virtualSeekGen = (st.virtualSeekGen || 0) + 1);
   var apply = function(){
+    if(gen !== st.virtualSeekGen) return; /* rapid skip superseded this target */
     studioSeekAudio(sampleId, offset);
   };
   if(idx !== st.scene){
