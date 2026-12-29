@@ -144,7 +144,7 @@ function studioInit(sampleId){
   var st = {data: data, audio: audio, scene: 0, beat: -1, captions: false,
             total: 0, starts: [], doneScenes: {}, seenStages: {},
             wantAutoplay: true,
-            audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null,
+            audioProgressAt: 0, audioLoadKicked: false, pendingSeek: null, seekPlayIntent: false, seekApplied: false, seekRetries: 0,
             embedded: root.classList.contains('pth-embedded-voice')};
   var t = 0;
   data.scenes.forEach(function(s){ st.starts.push(t); t += s.duration_sec; });
@@ -191,7 +191,14 @@ function studioInit(sampleId){
        whose seeked event never arrived (seek set before metadata on
        a preload=none element). Without this the stale token kept
        the display pinned to the seek target (30 Dec 2026). */
-    if(!audio.seeking) st.pendingSeek = null;
+    if(st.pendingSeek == null || Math.abs((audio.currentTime||0)-st.pendingSeek) <= 1.5){
+      st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false;
+    } else if(audio.readyState >= 1 && !audio.seeking && (st.seekRetries||0) < 2){
+      /* Playback started at the wrong place (pre-metadata seek lost):
+         re-assert the stored target now metadata exists. */
+      st.seekRetries = (st.seekRetries||0)+1; st.seekApplied = true;
+      try { audio.currentTime = st.pendingSeek; } catch(e){}
+    }
     studioShowLoading(sampleId, false); studioRefresh(sampleId); studioSetPlayLabel(sampleId);
   });
   /* Audio failover (10 Nov 2026): a load error, or no playable data
@@ -219,6 +226,14 @@ function studioInit(sampleId){
     studioAudioFailed(sampleId);
   });
   audio.addEventListener('loadeddata', function(){ studioAudioLoaded(sampleId); });
+  ['loadedmetadata','canplay'].forEach(function(ev){
+    audio.addEventListener(ev, function(){
+      if(st.pendingSeek != null && !st.seekApplied && audio.readyState >= 1){
+        st.seekApplied = true;
+        try { audio.currentTime = st.pendingSeek; } catch(e){}
+      }
+    });
+  });
   audio.addEventListener('canplay', function(){ studioAudioLoaded(sampleId); });
   /* Load liveness (15 Nov 2026, polish round): progress events prove
      bytes are arriving, which the load timer uses to tell a slow fetch
@@ -241,9 +256,18 @@ function studioInit(sampleId){
        keeping it when the landing position differs from the target
        left a stale token that froze the display clock at the seek
        target while playback advanced underneath (30 Dec 2026). */
-    st.pendingSeek = null;
+    if(st.pendingSeek != null && Math.abs((audio.currentTime||0)-st.pendingSeek) > 1.5 &&
+       audio.readyState >= 1 && (st.seekRetries||0) < 2){
+      st.seekRetries = (st.seekRetries||0)+1; st.seekApplied = true;
+      try { audio.currentTime = st.pendingSeek; } catch(e){}
+      studioRefresh(sampleId, st.pendingSeek);
+      return;
+    }
+    studioShowLoading(sampleId, false);
+    var wantPlay = !!st.seekPlayIntent; /* Coursera: seek while paused stays paused; only explicit play intent resumes */
+    st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false; st.seekRetries = 0;
     studioRefresh(sampleId);
-    if(st.audioPlayWanted && audio.paused){
+    if(wantPlay && audio.paused){
       st.audioPlayWanted = false;
       var sp = audio.play();
       if(sp && sp.catch) sp.catch(function(){});
@@ -342,6 +366,29 @@ function studioPlayAudio(sampleId, fromUser){
      the element and discards that position, so play restarted from
      0 under a display pinned to the seek target. play() itself
      starts the load and honours the official position. */
+  if(st.pendingSeek != null){
+    /* Seek-then-play state machine: never play from 0 while a seek
+       target is stored. Load metadata, apply on loadedmetadata/
+       canplay, wait for seeked, then the seeked handler plays.
+       Pause clears seekPlayIntent, so pause still wins. */
+    st.seekPlayIntent = true; st.audioPlayWanted = true;
+    if(st.audio.readyState < 1){
+      studioShowLoading(sampleId, true);
+      try { st.audio.load(); } catch(e){}
+      return;
+    }
+    if(!st.seekApplied){
+      st.seekApplied = true;
+      try { st.audio.currentTime = st.pendingSeek; } catch(e){}
+      return;
+    }
+    if(st.audio.seeking) return;
+    if(Math.abs((st.audio.currentTime||0)-st.pendingSeek) > 1.5){
+      try { st.audio.currentTime = st.pendingSeek; } catch(e){}
+      return;
+    }
+    st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false;
+  }
   if(!st.audio.currentSrc && !st.audio.src){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
@@ -372,7 +419,7 @@ function studioPlayAudio(sampleId, fromUser){
            the seek already settled, replay once now. The old timed
            retry loop is deleted: it replayed blindly while the real
            fault was load() discarding the seek position. */
-        st.audioPlayWanted = true;
+        st.audioPlayWanted = true; st.seekPlayIntent = true;
         if(!st.audio.seeking){
           st.pendingSeek = null;
           var p2 = st.audio.play();
@@ -930,7 +977,7 @@ function studioRefresh(sampleId, tOverride){
      instead froze captions/time at the target when the token was
      never cleared (30 Dec 2026). */
   var t = (typeof tOverride === 'number') ? tOverride :
-    (st.scrubPreview != null ? st.scrubPreview : st.audio.currentTime);
+    (st.scrubPreview != null ? st.scrubPreview : (st.pendingSeek != null ? st.pendingSeek : st.audio.currentTime));
   if(!isFinite(t) || t < 0) t = 0;
   if(t > scene.duration_sec) t = scene.duration_sec;
   var beatIdx = 0;
@@ -1436,14 +1483,19 @@ function studioTogglePlay(sampleId){
   /* Play is idempotent while a committed seek loads (27 Dec 2026):
      repeated play presses keep the play intent, never cancel it.
      Only a pause while actually playing pauses. */
-  if(a.paused){
+  if(a.paused && st.pendingSeek != null && st.seekPlayIntent){
+    st.seekPlayIntent = false; st.audioPlayWanted = false; st.wantAutoplay = false;
+    st.pauseGen = (st.pauseGen || 0) + 1;
+    studioDisarmAutoplayRetry(sampleId);
+    a.pause(); studioSetPlayLabel(sampleId, false);
+  } else if(a.paused){
     studioTryPlay(sampleId, true);
   } else {
     /* Pause is the single play intent (27 Dec 2026): clear every flag
        an async path could use to restart playback after this pause
        (failover wantPlay, autoplay retry, scene-load callback), then
        pause. Async handlers re-check intent at execution time. */
-    st.wantAutoplay = false; st.audioPlayWanted = false;
+    st.wantAutoplay = false; st.audioPlayWanted = false; st.seekPlayIntent = false;
     st.pauseGen = (st.pauseGen || 0) + 1;
     studioDisarmAutoplayRetry(sampleId);
     a.pause();
@@ -1569,9 +1621,23 @@ function studioSeekAudio(sampleId, t){
   if(!isFinite(t) || t < 0) t = 0;
   var dur = a.duration;
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
-  st.pendingSeek = t;
-  studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  try { a.currentTime = t; } catch(e){}
+  var wasPlaying = !a.paused;
+  st.pendingSeek = t; st.seekRetries = 0;
+  if(wasPlaying) st.seekPlayIntent = true;
+  studioRefresh(sampleId, t); /* scene/caption/time show target while pending */
+  if(a.readyState >= 1){
+    st.seekApplied = true;
+    try { a.currentTime = t; } catch(e){}
+  } else {
+    /* Do NOT set currentTime before metadata: Chrome loses the
+       official position when play() then loads a preload=none MP3,
+       restarting at 0 (ch79s2). Store target, load metadata, the
+       loadedmetadata/canplay listener applies it, seeked confirms,
+       then play only if play intent was set. */
+    st.seekApplied = false;
+    studioShowLoading(sampleId, true); /* clear buffering state until seeked */
+    try { a.load(); } catch(e){}
+  }
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -1586,7 +1652,7 @@ function studioSkip(sampleId, secs){
   if(sceneDur && (!cap || sceneDur < cap)) cap = sceneDur;
   /* The audio position is the only clock: skip from where the narration
      actually is, never from a visual timer. */
-  var cur = a.currentTime;
+  var cur = (st.pendingSeek != null ? st.pendingSeek : a.currentTime);
   if(!isFinite(cur) || cur < 0) cur = 0;
   var t = cur + secs;
   if(t < 0) t = 0;
@@ -2141,7 +2207,7 @@ function build(root){
  }
  function virt(){
   var s=st();
-  if(s&&audio)return (s.starts[s.scene]||0)+(audio.currentTime||0); /* element clock only, never the seek token */
+  if(s&&audio)return (s.starts[s.scene]||0)+(s.pendingSeek!=null?s.pendingSeek:(audio.currentTime||0)); /* pending target while seek loads, element clock after landing */
   return audio?audio.currentTime||0:0;
  }
  var videoSeekHook=null,pthVideoFailed=false,pthCaptionEl=null;
@@ -2160,7 +2226,7 @@ function build(root){
    setTimeout(function(){
     if(genAtSeek!==playToggleGen)return; /* user toggled since: pause wins */
     if(audio.paused&&!gated()){
-     if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
+     if(st()&&typeof studioPlayAudio==='function'){st().audioPlayWanted=true;studioPlayAudio(id,true);}
      else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
     }
    },350);
@@ -2179,6 +2245,19 @@ function build(root){
   }
   if(wasPlaying&&video&&video!==audio&&!video.paused)video.pause(); /* pause picture now, not on next sync */
   syncAll();setTimeout(syncAll,120);
+ }
+ function addPosterOverlay(v){
+  /* Immediate branded poster while first frame loads; removed on
+     loadeddata/playing so it never covers real video. Fixes dark
+     navy blank initial frame (poster was opacity-hidden). */
+  if(canvas.querySelector('.pth-poster-overlay'))return;
+  var img=document.createElement('img');
+  img.className='pth-poster-overlay';img.alt='';img.setAttribute('aria-hidden','true');
+  img.src='/assets/thumbs/'+bare+'.svg';
+  canvas.appendChild(img);
+  function drop(){if(img.parentNode)img.remove();}
+  v.addEventListener('loadeddata',drop);v.addEventListener('playing',drop);
+  img.addEventListener('error',drop);
  }
  /* ---- CURRENT VIDEO ONLY (20 Dec 2026, owner order): the MP4 with
     its embedded captions is the single visual layer. Every old DOM
@@ -2201,6 +2280,8 @@ function build(root){
   video.preload='metadata';
   if(!video.getAttribute('poster'))video.setAttribute('poster','/assets/thumbs/'+bare+'.svg');
   canvas.insertBefore(video,canvas.firstChild);
+  addPosterOverlay(video);
+  if(video.readyState<2&&video.paused){try{video.load();}catch(e){}} /* changing preload alone does not fetch; load() gets metadata+first frame */
   root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
   player.classList.add('pth-video-ready');
   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
@@ -2239,7 +2320,9 @@ function build(root){
    root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
   }
   canvas.insertBefore(video,canvas.firstChild);
+  addPosterOverlay(video);
   video.src=mp4Url;
+  try{video.load();}catch(e){} /* fetch metadata+first frame now, not on play */
   var videoFailed=false;
   function revealVideo(){
    if(videoFailed)return;
