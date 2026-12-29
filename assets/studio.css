@@ -1881,9 +1881,17 @@ body.pth-native-player .pth-player .studio-caption{display:block!important;visib
 body.pth-native-player .pth-player .studio-caption :is(b,strong,span){color:#FFFFFF!important}
 @media(max-width:760px){body.pth-native-player .pth-player .studio-caption{bottom:80px!important;font-size:13px!important;max-width:94%!important}}
 
-/* Mobile player contain fix 30 Dec 2026: full 16:9 frame, no zoom/crop. Byte-identical both CSS layers. */
+/* Mobile player size fix 30 Dec 2026: container is exactly the
+   16:9 video (full container width, no pillarbox/zoom) plus the
+   control bar in flow below it. No empty space. Controls stay
+   visible on touch. Fullscreen/pseudo-fullscreen excluded and
+   unchanged. Byte-identical both CSS layers. */
 @media(max-width:760px){
- body.pth-native-player .lesson-main .pth-player{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;height:auto!important;aspect-ratio:16/9!important;overflow:hidden!important}
- body.pth-native-player .pth-has-video .pth-player.pth-video-ready .pth-native-video,body.pth-native-player .pth-has-video .pth-player.pth-video-ready.pth-hide-controls .pth-native-video{left:0!important;right:0!important;top:0!important;width:100%!important;height:calc(100% - 72px)!important;object-fit:contain!important;object-position:center center!important;transform:none!important}
- body.pth-native-player .pth-player .studio-canvas{width:100%!important;max-width:100%!important;height:100%!important;aspect-ratio:auto!important}
+ body.pth-native-player .lesson-main .pth-player:not(:fullscreen):not(.pth-pseudo-fs){width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;height:auto!important;aspect-ratio:auto!important;overflow:hidden!important}
+ body.pth-native-player .pth-player:not(:fullscreen):not(.pth-pseudo-fs) .studio-canvas{position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important;max-height:none!important}
+ body.pth-native-player .pth-has-video .pth-player:not(:fullscreen):not(.pth-pseudo-fs).pth-video-ready .pth-native-video,body.pth-native-player .pth-has-video .pth-player:not(:fullscreen):not(.pth-pseudo-fs).pth-video-ready.pth-hide-controls .pth-native-video{left:0!important;right:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important;transform:none!important}
+ body.pth-native-player .pth-player:not(:fullscreen):not(.pth-pseudo-fs) .pth-bar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ body.pth-native-player .pth-player:not(:fullscreen):not(.pth-pseudo-fs).pth-hide-controls .pth-bar{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ body.pth-native-player .pth-player:not(:fullscreen):not(.pth-pseudo-fs) .pth-centre{top:calc((100% - 92px)/2)!important}
+ body.pth-native-player .pth-player:not(:fullscreen):not(.pth-pseudo-fs) .studio-caption{bottom:100px!important}
 }

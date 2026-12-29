@@ -355,18 +355,19 @@ function studioPlayAudio(sampleId, fromUser){
      (www /media proxy for MP4, www audio-voice for MP3), so the
      one media element seeks natively and play simply plays it at
      its current time. No blob fetch, no intent gate. */
-  /* Play-after-seek (30 Dec 2026): never play first and seek later,
-     and never load() over a committed seek. Hold the play intent
-     until the seek lands (seeked handler plays), applying the
-     target once metadata is known. Pause clears the intent. */
-  if(st.pendingSeek != null && (st.audio.readyState < 1 || st.audio.seeking || Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5)){
-    st.audioPlayWanted = true;
-    studioShowLoading(sampleId, true);
-    if(st.audio.readyState >= 1 && !st.audio.seeking){ try { st.audio.currentTime = st.pendingSeek; } catch(e){} }
-    return;
-  }
-  if(st.pendingSeek != null){ st.pendingSeek = null; st.seekRetries = 0; }
-  if(st.audio.readyState === 0 && st.pendingSeek == null){ try { st.audio.load(); } catch(e){} }
+  /* Play-after-seek (30 Dec 2026): deterministic and simple.
+     Metadata is preloaded for MP3 lessons, so on Play set the
+     committed target, clear pending, and call play() immediately
+     in the same click handler. Never wait for seeked/canplay:
+     that hold deadlocked when those events did not fire, and a
+     second Play click then cancelled the intent. If play()
+     rejects (seek interrupting it), retry once after the next
+     canplay/seeked. Centre, bar and spacebar all land here. */
+  var seekTarget = st.pendingSeek;
+  if(seekTarget != null){
+    st.pendingSeek = null; st.seekRetries = 0;
+    try { st.audio.currentTime = seekTarget; } catch(e){}
+  } else if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
@@ -387,17 +388,23 @@ function studioPlayAudio(sampleId, fromUser){
         return;
       }
       /* A seek interrupting play() rejects with AbortError: that is
-         not a failure. Keep the play intent and retry once the
-         seek settles. */
-      if(fromUser && st.pendingSeek != null){
+         not a failure. Retry once after canplay/seeked, whichever
+         fires first, unless the user has since paused (pause
+         clears audioPlayWanted and wins). */
+      if(fromUser && seekTarget != null){
         st.audioPlayWanted = true;
-        setTimeout(function(){
+        var retried = false;
+        var retryPlay = function(){
+          if(retried) return; retried = true;
+          st.audio.removeEventListener('canplay', retryPlay);
+          st.audio.removeEventListener('seeked', retryPlay);
           if(st.audioPlayWanted && st.audio && st.audio.paused){
-            st.audioPlayWanted = false;
             var p2 = st.audio.play();
             if(p2 && p2.catch) p2.catch(function(){ studioShowPlayOverlay(sampleId, true); });
           }
-        }, 700);
+        };
+        st.audio.addEventListener('canplay', retryPlay);
+        st.audio.addEventListener('seeked', retryPlay);
         return;
       }
       if(fromUser){
@@ -1446,12 +1453,11 @@ function studioTogglePlay(sampleId){
   var st = PA_STUDIOS[sampleId];
   if(!st) return;
   var a = st.audio;
-  /* Play is idempotent while a committed seek loads (27 Dec 2026):
-     repeated play presses keep the play intent, never cancel it.
-     Only a pause while actually playing pauses. */
-  if(a.paused && st.audioPlayWanted && st.pendingSeek != null){
-    st.wantAutoplay = false; st.audioPlayWanted = false; studioShowLoading(sampleId, false); studioSetPlayLabel(sampleId, false);
-  } else if(a.paused){
+  /* Play always plays (30 Dec 2026): a Play press while paused
+     starts playback from the committed seek target in the same
+     handler, never cancels a held intent. Only a press while
+     actually playing pauses. */
+  if(a.paused){
     studioTryPlay(sampleId, true);
   } else {
     /* Pause is the single play intent (27 Dec 2026): clear every flag
