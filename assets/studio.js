@@ -2196,6 +2196,10 @@ function build(root){
      Same one toggle/seek/syncAll owner as every other lesson; only
      the media source differs during transition. */
   video=audio;
+  /* No black box before first play (30 Dec 2026): metadata preload
+     fetches the first frame only, poster covers the gap. */
+  video.preload='metadata';
+  if(!video.getAttribute('poster'))video.setAttribute('poster','/assets/thumbs/'+bare+'.svg');
   canvas.insertBefore(video,canvas.firstChild);
   root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
   player.classList.add('pth-video-ready');
@@ -2215,7 +2219,8 @@ function build(root){
      www /media Range proxy, so seeks are native. Unconditional
      muted play() on audio play breaks the old Chrome metadata
      deadlock. */
-  video.playsInline=true;video.preload='none';
+  video.playsInline=true;video.preload='metadata'; /* first frame, no black box */
+  video.setAttribute('poster','/assets/thumbs/'+bare+'.svg');
   video.addEventListener('volumechange',function(){
    if(!video.muted||video.volume!==0){video.muted=true;video.volume=0;}
   });

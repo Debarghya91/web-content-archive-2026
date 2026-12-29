@@ -77,7 +77,7 @@
   }
   function loadBookOrder(prefix, catalogue) {
     prefix = prefix || '';
-    return fetch(prefix + 'assets/reading-order.json?v=20261230point4d').then(function (r) {
+    return fetch(prefix + 'assets/reading-order.json?v=20261230point4e').then(function (r) {
       if (!r.ok) throw new Error('reading-order map not available');
       return r.json();
     }).then(function (mapData) {
