@@ -193,7 +193,7 @@ function studioInit(sampleId){
        the display pinned to the seek target (30 Dec 2026). */
     if(st.pendingSeek == null || Math.abs((audio.currentTime||0)-st.pendingSeek) <= 1.5){
       st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false;
-    } else if(audio.readyState >= 1 && !audio.seeking && (st.seekRetries||0) < 2){
+    } else if(audio.readyState >= 1 && !audio.seeking && (st.seekRetries||0) < 4){
       /* Playback started at the wrong place (pre-metadata seek lost):
          re-assert the stored target now metadata exists. */
       st.seekRetries = (st.seekRetries||0)+1; st.seekApplied = true;
@@ -231,6 +231,22 @@ function studioInit(sampleId){
       if(st.pendingSeek != null && !st.seekApplied && audio.readyState >= 1){
         st.seekApplied = true;
         try { audio.currentTime = st.pendingSeek; } catch(e){}
+        return;
+      }
+      /* Play pressed while the seek was still loading: once data can
+         play and the element sits at the target, start playback.
+         The pending token stays as a guard until 'playing' confirms
+         the real position, so a load that resets to 0 is re-seeked
+         instead of playing from the start (30 Dec 2026). */
+      if(st.pendingSeek != null && st.seekPlayIntent && audio.paused &&
+         !audio.seeking && audio.readyState >= 2){
+        if(Math.abs((audio.currentTime||0)-st.pendingSeek) > 1.5){
+          st.seekApplied = true;
+          try { audio.currentTime = st.pendingSeek; } catch(e){}
+        } else {
+          var cp = audio.play();
+          if(cp && cp.catch) cp.catch(function(){});
+        }
       }
     });
   });
@@ -257,7 +273,7 @@ function studioInit(sampleId){
        left a stale token that froze the display clock at the seek
        target while playback advanced underneath (30 Dec 2026). */
     if(st.pendingSeek != null && Math.abs((audio.currentTime||0)-st.pendingSeek) > 1.5 &&
-       audio.readyState >= 1 && (st.seekRetries||0) < 2){
+       audio.readyState >= 1 && (st.seekRetries||0) < 4){
       st.seekRetries = (st.seekRetries||0)+1; st.seekApplied = true;
       try { audio.currentTime = st.pendingSeek; } catch(e){}
       studioRefresh(sampleId, st.pendingSeek);
@@ -265,13 +281,21 @@ function studioInit(sampleId){
     }
     studioShowLoading(sampleId, false);
     var wantPlay = !!st.seekPlayIntent; /* Coursera: seek while paused stays paused; only explicit play intent resumes */
-    st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false; st.seekRetries = 0;
+    /* Keep pendingSeek as a guard after a paused seek settles: the
+       element may report the target as its official position while
+       readyState is still 1, then discard it when play() forces the
+       data load and restart from 0 (ch79s2, 30 Dec 2026). The token
+       is cleared only when 'playing' confirms a position near the
+       target, or re-asserted there if playback started at 0. While
+       already playing at the target, clear it now. */
+    if(!audio.paused && Math.abs((audio.currentTime||0)-(st.pendingSeek||0)) <= 1.5){
+      st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false; st.seekRetries = 0;
+    }
     studioRefresh(sampleId);
-    if(wantPlay && audio.paused){
-      st.audioPlayWanted = false;
+    if(wantPlay && audio.paused && audio.readyState >= 2){
       var sp = audio.play();
       if(sp && sp.catch) sp.catch(function(){});
-    }
+    } /* readyState < 2: canplay handler plays, guard kept */
   });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
@@ -372,7 +396,10 @@ function studioPlayAudio(sampleId, fromUser){
        canplay, wait for seeked, then the seeked handler plays.
        Pause clears seekPlayIntent, so pause still wins. */
     st.seekPlayIntent = true; st.audioPlayWanted = true;
-    if(st.audio.readyState < 1){
+    if(st.audio.readyState < 1 && !st.seekApplied){
+      /* Metadata not loaded and target only in the token: load()
+         here is safe because the target was never set on the
+         element; loadedmetadata applies it, seeked then plays. */
       studioShowLoading(sampleId, true);
       try { st.audio.load(); } catch(e){}
       return;
@@ -382,12 +409,26 @@ function studioPlayAudio(sampleId, fromUser){
       try { st.audio.currentTime = st.pendingSeek; } catch(e){}
       return;
     }
-    if(st.audio.seeking) return;
+    if(st.audio.seeking) return; /* seeked handler plays, guard kept */
     if(Math.abs((st.audio.currentTime||0)-st.pendingSeek) > 1.5){
       try { st.audio.currentTime = st.pendingSeek; } catch(e){}
       return;
     }
-    st.pendingSeek = null; st.seekPlayIntent = false; st.seekApplied = false;
+    if(st.audio.readyState < 2){
+      /* At the official target but no data yet: play() now can
+         discard the position and restart at 0, and a suspended
+         paused fetch may never reach canplay on its own. Reload
+         with the target held only in the token: loadedmetadata
+         re-applies it, seeked/canplay then plays, guard kept. */
+      studioShowLoading(sampleId, true);
+      st.seekApplied = false;
+      try { st.audio.load(); } catch(e){}
+      return;
+    }
+    /* Ready at target: fall through to play() WITHOUT clearing
+       pendingSeek. 'playing' clears the guard only when the real
+       position is near the target, else re-seeks. Clearing here
+       was the play-after-seek reset to 0:00 (30 Dec 2026). */
   }
   if(!st.audio.currentSrc && !st.audio.src){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
@@ -420,8 +461,7 @@ function studioPlayAudio(sampleId, fromUser){
            retry loop is deleted: it replayed blindly while the real
            fault was load() discarding the seek position. */
         st.audioPlayWanted = true; st.seekPlayIntent = true;
-        if(!st.audio.seeking){
-          st.pendingSeek = null;
+        if(!st.audio.seeking && st.audio.readyState >= 2){
           var p2 = st.audio.play();
           if(p2 && p2.catch) p2.catch(function(){
             st.audioPlayWanted = false;
@@ -722,12 +762,12 @@ function studioAudioFailed(sampleId){
     var mirror = studioFallbackAudioUrl(sampleId);
     var wasPlaying = !st.audio.paused;
     var wantPlay = st.wantAutoplay || wasPlaying || !!st.audioPlayWanted;
-    var pos = st.audio.currentTime || 0;
+    var pos = st.pendingSeek != null ? st.pendingSeek : (st.audio.currentTime || 0);
     st.audioLoadKicked = false;
     st.audioProgressAt = 0;
-    /* A seek verify pending from the old source must not re-assert its
-       target onto the fresh load: drop it (15 Nov 2026, fix round 3). */
-    st.pendingSeek = null;
+    /* Keep the seek target across failover: dropping it restarted
+       playback from 0 after a seek (30 Dec 2026). The restore
+       below re-asserts it on the mirror load. */
     st.audio.src = mirror;
     if(pos > 1){
       /* Restore the position through the verified seek helper, on
@@ -1483,12 +1523,11 @@ function studioTogglePlay(sampleId){
   /* Play is idempotent while a committed seek loads (27 Dec 2026):
      repeated play presses keep the play intent, never cancel it.
      Only a pause while actually playing pauses. */
-  if(a.paused && st.pendingSeek != null && st.seekPlayIntent){
-    st.seekPlayIntent = false; st.audioPlayWanted = false; st.wantAutoplay = false;
-    st.pauseGen = (st.pauseGen || 0) + 1;
-    studioDisarmAutoplayRetry(sampleId);
-    a.pause(); studioSetPlayLabel(sampleId, false);
-  } else if(a.paused){
+  if(a.paused){
+    /* Play press while paused always means play, including after a
+       seek: a stale seekPlayIntent must never turn this press into
+       a cancel/pause (30 Dec 2026). Pause-wins applies only to a
+       pause press while actually playing, below. */
     studioTryPlay(sampleId, true);
   } else {
     /* Pause is the single play intent (27 Dec 2026): clear every flag
@@ -1623,7 +1662,7 @@ function studioSeekAudio(sampleId, t){
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
   var wasPlaying = !a.paused;
   st.pendingSeek = t; st.seekRetries = 0;
-  if(wasPlaying) st.seekPlayIntent = true;
+  st.seekPlayIntent = wasPlaying; /* paused seek stays paused; no stale intent */
   studioRefresh(sampleId, t); /* scene/caption/time show target while pending */
   if(a.readyState >= 1){
     st.seekApplied = true;
