@@ -1051,11 +1051,14 @@ async function filteredPaidData(context, entitlement, pathname) {
 // origin ignore Range (200 full file, no Accept-Ranges), so Chrome
 // cannot seek MP3 lessons and restarts at 0:00. Slice here instead,
 // exactly like the video media proxy. Gating happens before this.
-function audioRangeResponse(request, buf, etag) {
+function audioRangeResponse(request, buf, etag, lastModified) {
   const total = buf.byteLength;
   const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
   if (etag) headers.ETag = etag;
-  const m = /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
+  if (lastModified) headers["Last-Modified"] = lastModified;
+  const ifRange = request.headers.get("If-Range");
+  const rangeOk = !ifRange || ifRange === etag || ifRange === lastModified;
+  const m = rangeOk && /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
   if (m && (m[1] !== "" || m[2] !== "")) {
     let start, end;
     if (m[1] === "") { start = Math.max(0, total - parseInt(m[2], 10)); end = total - 1; }
@@ -1110,21 +1113,36 @@ async function paidGate(context, url) {
       // Both /audio/ (origin) and /audio-voice/ (static) ignore Range
       // upstream; fetch the full file once and slice in
       // audioRangeResponse so Chrome can seek. One path only.
-      let upstream;
-      if (audio[1] === "audio") {
-        const upstreamHeaders = {};
-        if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
-        upstream = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
-          headers: upstreamHeaders,
-        });
-      } else {
-        upstream = await context.next();
-      }
-      if (!upstream.ok) {
-        return new Response("Audio not found", { status: upstream.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
+      /* Edge-cache the full file like the video proxy: without it
+         every Range request re-fetched the whole MP3 upstream, so
+         seeks stalled/paused. Gating above still runs first. */
+      const cache = caches.default;
+      const cacheKey = new Request(url.origin + pathname, { method: "GET" });
+      let upstream = await cache.match(cacheKey);
+      if (!upstream) {
+        let fetched;
+        if (audio[1] === "audio") {
+          const upstreamHeaders = {};
+          if (context.env && context.env.MEDIA_ORIGIN_SECRET) upstreamHeaders["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
+          fetched = await fetch("https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3", {
+            headers: upstreamHeaders,
+          });
+        } else {
+          fetched = await context.next();
+        }
+        if (!fetched.ok) {
+          return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
+        }
+        const h = new Headers();
+        h.set("Content-Type", "audio/mpeg");
+        h.set("Cache-Control", "private, no-store, max-age=0");
+        const et = fetched.headers.get("ETag"); if (et) h.set("ETag", et);
+        const lm = fetched.headers.get("Last-Modified"); if (lm) h.set("Last-Modified", lm);
+        upstream = new Response(fetched.body, { status: 200, headers: h });
+        context.waitUntil(cache.put(cacheKey, upstream.clone()));
       }
       const buf = await upstream.arrayBuffer();
-      return audioRangeResponse(context.request, buf, upstream.headers.get("ETag"));
+      return audioRangeResponse(context.request, buf, upstream.headers.get("ETag"), upstream.headers.get("Last-Modified"));
     }
     const response = await context.next();
     const headers = new Headers(response.headers);

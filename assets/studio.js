@@ -2179,7 +2179,7 @@ function build(root){
    setTimeout(function(){
     if(genAtSeek!==playToggleGen)return; /* user toggled since: pause wins */
     if(audio.paused&&!gated()){
-     if(st()&&typeof studioTogglePlay==='function')studioTogglePlay(id);
+     if(st()&&typeof studioTryPlay==='function')studioTryPlay(id,true);
      else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
     }
    },350);
