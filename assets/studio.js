@@ -231,6 +231,12 @@ function studioInit(sampleId){
   audio.addEventListener('seeked', function(){
     if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) <= 1.5) st.pendingSeek = null;
     studioRefresh(sampleId);
+    if(st.audioPlayWanted && audio.paused && st.pendingSeek == null){ st.audioPlayWanted = false; studioPlayAudio(sampleId, true); }
+  });
+  audio.addEventListener('loadedmetadata', function(){
+    if(st.pendingSeek != null && Math.abs((audio.currentTime || 0) - st.pendingSeek) > 0.35){
+      try { audio.currentTime = st.pendingSeek; } catch(e){}
+    }
   });
   /* Netflix-style controls (Nov 2026): the bar lives inside the video and
      shows only on hover, on mouse move, or when paused. While playing it
@@ -319,7 +325,14 @@ function studioPlayAudio(sampleId, fromUser){
      (www /media proxy for MP4, www audio-voice for MP3), so the
      one media element seeks natively and play simply plays it at
      its current time. No blob fetch, no intent gate. */
-  if(st.audio.readyState === 0){ try { st.audio.load(); } catch(e){} }
+  if(st.pendingSeek != null && (st.audio.readyState < 1 || st.audio.seeking || Math.abs((st.audio.currentTime || 0) - st.pendingSeek) > 1.5)){
+    st.audioPlayWanted = true;
+    studioShowLoading(sampleId, true);
+    if(st.audio.readyState < 1 && st.audio.networkState === 0){ try { st.audio.load(); } catch(e){} }
+    else if(st.audio.readyState >= 1 && !st.audio.seeking){ try { st.audio.currentTime = st.pendingSeek; } catch(e){} }
+    return;
+  }
+  if(st.audio.readyState === 0 && st.pendingSeek == null){ try { st.audio.load(); } catch(e){} }
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
@@ -1186,6 +1199,8 @@ function studioApplyBeat(sampleId, beatIdx){
   var beat = (scene.beats || [])[beatIdx];
   if(!beat) return;
   st.beat = beatIdx;
+  var capEl = document.getElementById('studio-caption-' + sampleId);
+  if(capEl && !st.embedded) capEl.textContent = (beat.title ? beat.title + ': ' : '') + (beat.note || '');
   studioSyncStepButtons(sampleId);
   /* Single-lesson page: the stage tag shows the step, not "Scene 1 of 1". */
   var tag = document.getElementById('studio-tag-' + sampleId);
@@ -1397,7 +1412,9 @@ function studioTogglePlay(sampleId){
   /* Play is idempotent while a committed seek loads (27 Dec 2026):
      repeated play presses keep the play intent, never cancel it.
      Only a pause while actually playing pauses. */
-  if(a.paused){
+  if(a.paused && st.audioPlayWanted && st.pendingSeek != null){
+    st.wantAutoplay = false; st.audioPlayWanted = false; studioShowLoading(sampleId, false); studioSetPlayLabel(sampleId, false);
+  } else if(a.paused){
     studioTryPlay(sampleId, true);
   } else {
     /* Pause is the single play intent (27 Dec 2026): clear every flag
@@ -1531,8 +1548,10 @@ function studioSeekAudio(sampleId, t){
   var dur = a.duration;
   if(isFinite(dur) && dur > 0 && t > dur) t = Math.max(0, dur - 0.05);
   st.pendingSeek = t;
+  if(a.paused) st.audioPlayWanted = false;
   studioRefresh(sampleId, t); /* scene/caption move to commit target now */
-  try { a.currentTime = t; } catch(e){}
+  if(a.readyState < 1){ if(a.networkState === 0){ try { a.load(); } catch(e){} } }
+  else { try { a.currentTime = t; } catch(e){} }
 }
 /* Skip forward or back by a number of seconds; the frame, highlight and
    caption follow because the audio position is the source of truth. */
@@ -1547,7 +1566,7 @@ function studioSkip(sampleId, secs){
   if(sceneDur && (!cap || sceneDur < cap)) cap = sceneDur;
   /* The audio position is the only clock: skip from where the narration
      actually is, never from a visual timer. */
-  var cur = a.currentTime;
+  var cur = (st.pendingSeek != null ? st.pendingSeek : a.currentTime);
   if(!isFinite(cur) || cur < 0) cur = 0;
   var t = cur + secs;
   if(t < 0) t = 0;
@@ -2199,7 +2218,8 @@ function build(root){
   var videoFailed=false;
   function revealVideo(){
    if(videoFailed)return;
-   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames,.studio-caption').forEach(function(n){n.remove();});
+   canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.remove();});
+   var capKeep=root.querySelector('.studio-caption'); if(capKeep&&capKeep.parentNode!==player)player.appendChild(capKeep);
    root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
    player.classList.add('pth-video-ready');
   }
