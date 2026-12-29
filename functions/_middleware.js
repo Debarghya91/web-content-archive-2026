@@ -19,6 +19,7 @@ import {
   privateHeaders,
   deniedResponse,
 } from "./_entitlement.js";
+import { AUDIO_SIZES } from "./_audio-sizes.js";
 
 const DUPLICATE_HOSTS = new Set([
   "www.paymentstraininghub.in",
@@ -1072,46 +1073,59 @@ function sliceStream(body, start, end) {
   });
 }
 
-function audioRangeResponse(request, upstream) {
+const audioSizeCache = new Map();
+async function audioTotal(context, kind, lessonId, upstream) {
+  const cl = parseInt(upstream.headers.get("Content-Length") || "", 10);
+  if (Number.isFinite(cl) && cl > 0) return cl;
+  if (kind === "audio-voice" && AUDIO_SIZES[lessonId]) return AUDIO_SIZES[lessonId];
+  const key = kind + "/" + lessonId;
+  if (audioSizeCache.has(key)) return audioSizeCache.get(key);
+  let total = 0;
+  try {
+    const headers = {};
+    if (kind === "audio" && context.env && context.env.MEDIA_ORIGIN_SECRET) headers["X-Media-Origin-Secret"] = context.env.MEDIA_ORIGIN_SECRET;
+    const url = kind === "audio"
+      ? "https://paymentforge-audio.pages.dev/audio/" + lessonId + ".mp3"
+      : "https://www.paymentstraininghub.com/audio-voice/" + lessonId + ".mp3";
+    const head = kind === "audio-voice" && context.env && context.env.ASSETS
+      ? await context.env.ASSETS.fetch(url, { method: "HEAD" })
+      : await fetch(url, { method: "HEAD", headers });
+    total = parseInt(head.headers.get("Content-Length") || "", 10) || 0;
+  } catch (e) {}
+  if (total > 0) audioSizeCache.set(key, total);
+  return total;
+}
+
+function audioRangeResponse(request, upstream, total) {
   const etag = upstream.headers.get("ETag");
   const lastModified = upstream.headers.get("Last-Modified");
   const headers = privateHeaders({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes" });
   if (etag) headers.ETag = etag;
   if (lastModified) headers["Last-Modified"] = lastModified;
-  // Upstream honoured Range: stream the 206 straight through.
-  if (upstream.status === 206) {
-    const cr = upstream.headers.get("Content-Range"); if (cr) headers["Content-Range"] = cr;
+  if (upstream.status === 206 && /\/\d+$/.test(upstream.headers.get("Content-Range") || "")) {
+    headers["Content-Range"] = upstream.headers.get("Content-Range");
     const cl = upstream.headers.get("Content-Length"); if (cl) headers["Content-Length"] = cl;
     return new Response(request.method === "HEAD" ? null : upstream.body, { status: 206, headers });
   }
-  const total = parseInt(upstream.headers.get("Content-Length") || "", 10);
   const ifRange = request.headers.get("If-Range");
   const rangeOk = !ifRange || ifRange === etag || ifRange === lastModified;
   const m = rangeOk && /^bytes=(\d*)-(\d*)$/.exec((request.headers.get("Range") || "").trim());
-  // Upstream often sends no Content-Length in-worker; total may be
-  // unknown. Still stream-slice: Content-Range total "*" is valid.
-  if (m && m[1] !== "") {
-    const start = parseInt(m[1], 10);
-    let end = m[2] === "" ? Infinity : parseInt(m[2], 10);
-    if (Number.isFinite(total) && total > 0) {
-      end = Math.min(end, total - 1);
-      if (start > end || start >= total) {
-        if (upstream.body) upstream.body.cancel().catch(() => {});
-        return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
-      }
+  // Chrome rejects Content-Range total "*": only slice with a real
+  // total (manifest/HEAD). Unknown total: stream full 200 instead.
+  if (m && total > 0 && (m[1] !== "" || m[2] !== "")) {
+    let start, end;
+    if (m[1] === "") { const n = parseInt(m[2], 10); start = Math.max(0, total - n); end = total - 1; }
+    else { start = parseInt(m[1], 10); end = m[2] === "" ? total - 1 : Math.min(parseInt(m[2], 10), total - 1); }
+    if (start > end || start >= total) {
+      if (upstream.body) upstream.body.cancel().catch(() => {});
+      return new Response(null, { status: 416, headers: { ...headers, "Content-Range": `bytes */${total}` } });
     }
-    const h = { ...headers, "Content-Range": `bytes ${start}-${Number.isFinite(end) ? end : ""}/${Number.isFinite(total) && total > 0 ? total : "*"}` };
-    if (Number.isFinite(end)) h["Content-Length"] = String(end - start + 1);
-    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), { status: 206, headers: h });
-  }
-  if (m && m[1] === "" && Number.isFinite(total) && total > 0) {
-    const start = Math.max(0, total - parseInt(m[2], 10));
-    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, total - 1), {
+    return new Response(request.method === "HEAD" ? null : sliceStream(upstream.body, start, end), {
       status: 206,
-      headers: { ...headers, "Content-Range": `bytes ${start}-${total - 1}/${total}`, "Content-Length": String(total - start) },
+      headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${total}`, "Content-Length": String(end - start + 1) },
     });
   }
-  if (Number.isFinite(total) && total > 0) headers["Content-Length"] = String(total);
+  if (total > 0) headers["Content-Length"] = String(total);
   return new Response(request.method === "HEAD" ? null : upstream.body, { status: 200, headers });
 }
 
@@ -1164,7 +1178,7 @@ async function paidGate(context, url) {
       if (!fetched.ok && fetched.status !== 206) {
         return new Response("Audio not found", { status: fetched.status === 404 ? 404 : 502, headers: privateHeaders({ "Content-Type": "text/plain" }) });
       }
-      return audioRangeResponse(context.request, fetched);
+      return audioRangeResponse(context.request, fetched, await audioTotal(context, audio[1], lessonId, fetched));
     }
     const response = await context.next();
     const headers = new Headers(response.headers);
