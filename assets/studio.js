@@ -317,6 +317,36 @@ function studioStartPending(){
    fromUser=false (the open-page autoplay attempt) shows no error; the
    user taps the control-bar play button. The old big play overlay was
    removed (Nov 2026) because it overlapped the caption. */
+/* Bounded play-after-seek fallback: the seeked/loadedmetadata/canplay
+   events do not always fire as expected on a preload=none MP3, and
+   waiting for them alone left Play dead at the seek target. After a
+   short wait, force the target once metadata is known, then play;
+   if still not ready, play first and seek on canplay. Pause or a new
+   seek clears/changes the intent and wins over this timer. */
+function studioArmSeekPlayFallback(sampleId, target){
+  var st = PA_STUDIOS[sampleId];
+  if(!st || !st.audio) return;
+  if(st.seekPlayTimer) clearTimeout(st.seekPlayTimer);
+  st.seekPlayTimer = setTimeout(function(){
+    st.seekPlayTimer = null;
+    if(!st.audioPlayWanted || !st.audio.paused || st.pendingSeek !== target) return;
+    if(st.audio.readyState >= 1 || (isFinite(st.audio.duration) && st.audio.duration > 0)){
+      try { st.audio.currentTime = target; } catch(e){}
+      st.pendingSeek = null;
+      studioPlayAudio(sampleId, true);
+    } else {
+      var applied = false;
+      var apply = function(){
+        if(applied) return; applied = true;
+        try { st.audio.currentTime = target; } catch(e){}
+      };
+      st.audio.addEventListener('loadedmetadata', apply, {once: true});
+      st.audio.addEventListener('canplay', apply, {once: true});
+      st.pendingSeek = null;
+      studioPlayAudio(sampleId, true);
+    }
+  }, 900);
+}
 function studioPlayAudio(sampleId, fromUser){
   var st = PA_STUDIOS[sampleId];
   if(!st || !st.audio) return;
@@ -330,6 +360,7 @@ function studioPlayAudio(sampleId, fromUser){
     studioShowLoading(sampleId, true);
     if(st.audio.readyState < 1 && st.audio.networkState === 0){ try { st.audio.load(); } catch(e){} }
     else if(st.audio.readyState >= 1 && !st.audio.seeking){ try { st.audio.currentTime = st.pendingSeek; } catch(e){} }
+    studioArmSeekPlayFallback(sampleId, st.pendingSeek);
     return;
   }
   if(st.audio.readyState === 0 && st.pendingSeek == null){ try { st.audio.load(); } catch(e){} }
