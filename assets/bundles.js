@@ -1604,7 +1604,8 @@ function paGateLockedPageKind(){
   if(/^\/(capstone-case-studies|projects)(\/|$)/.test(p)) return 'capstone';
   if(/^\/career-vault$/.test(p)) return 'vault';
   if(/^\/(tests|master-tests|certificate|certificates)(\/|$)/.test(p)) return 'tests';
-  if(/^\/(practice|labs|labs-simulators|simulators|ba-studio|artifacts|mission-control|iso-lab|mapping-workbench|explorer|interview-prep|tools)(\/|$)/.test(p)) return 'tools';
+  if(/^\/(simulators|labs-simulators)(\/|$)/.test(p)) return 'simulators';
+  if(/^\/(practice|labs|ba-studio|artifacts|mission-control|iso-lab|mapping-workbench|explorer|interview-prep|tools)(\/|$)/.test(p)) return 'tools';
   return null;
 }
 function paGatePageUnlocked(kind, state){
@@ -1616,8 +1617,15 @@ function paGatePageUnlocked(kind, state){
   if(kind === 'investigation') return !!(o['investigation-lab'] || o.practice || o.integrated || o['all-in-one']);
   if(kind === 'capstone') return !!(o.capstone || o.integrated || o['all-in-one']);
   if(kind === 'short' || kind === 'kit') return !!(o.integrated || o['all-in-one']);
-  /* tests and tools: any payments purchase unlocks, MBA does not. */
-  return Object.keys(o).some(function(k){ return o[k] && k.indexOf('mba-') !== 0; });
+  /* Tools/tests: course bundles only. Simulator-only, Career Vault
+     only and ISO pack only do not unlock other tools or tests;
+     simulator-only unlocks simulators alone (30 Dec 2026). */
+  var course = !!(o.integrated || o['all-in-one'] || o['all-in-one-upgrade'] ||
+    o['all-in-one-from-vault'] || o.practice || o.studio || o.interview ||
+    o['investigation-lab'] || o['test-series'] ||
+    Object.keys(o).some(function(k){ return o[k] && k.indexOf('group-') === 0; }));
+  if(kind === 'simulators') return !!(course || o.simulator);
+  return course;
 }
 function paGateIsShortUnit(){ return !!paGateLockedPageKind(); }
 var PA_SHORT_EARLY = paGateIsShortUnit();
@@ -1663,6 +1671,7 @@ function paGateApplyShortUnit(state){
     capstone: ['Included in Capstone Case Studies', 'These case studies are included with Capstone Case Studies and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
     vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and Pro Pack. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=career-vault', 'Get Career Vault'],
     tests: ['Included for course owners', 'Tests and certificates are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    simulators: ['Included for course owners', 'Simulators are included with the Payment Simulator, Integrated Course and Pro Pack. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
     tools: ['Included for course owners', 'Practice tools, labs and simulators are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course']
   };
   var copy = gateCopy[kind] || ['Included in the Integrated Course', 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'];
