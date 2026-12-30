@@ -6,18 +6,26 @@ var brand=drawer.querySelector('.pf-drawer-brand');
 if(brand){
  /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
  Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell10';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
+ var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell11';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
-/* Top header restored: one persistent header, never swapped/reloaded. */
-if(!document.querySelector('.pth-main-header')){
- var hd=document.createElement('header');hd.className='pf-topnav pth-main-header pth-shell-header';
- hd.innerHTML='<div class="pf-topnav-row1"><a class="pf-topnav-word" href="/"><span class="pf-home-logo-mark"><img src="/assets/pth-logo-clean.png" alt="" width="76" height="50"></span><span class="pth-brand-text">PAYMENTS TRAINING HUB<small>MASTER THE WORLD OF PAYMENTS</small></span></a><nav class="pf-topnav-right"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a class="pth-hdr-btn" href="/dashboard">Dashboard</a><span class="pth-hdr-premium">PREMIUM</span><a class="pth-hdr-continue" href="/courses">Continue</a></nav></div>';
- var mn=document.querySelector('main');if(mn)mn.parentNode.insertBefore(hd,mn);
-}else{document.querySelectorAll('.pth-main-header img').forEach(function(i){i.src='/assets/pth-logo-clean.png';});}
+/* ONE fixed header (ordered, never removed): adopt any in-main header
+   out of <main> so main swaps can never duplicate or reload it; delete
+   every other header copy. Auth state is owned by auth.js. */
+var mainEl=document.querySelector('main');
+var headers=Array.prototype.slice.call(document.querySelectorAll('.pth-main-header'));
+var hd=headers[0]||null;
+headers.slice(1).forEach(function(n){n.remove();});
+if(!hd){
+ hd=document.createElement('header');hd.className='pf-topnav pth-main-header pth-shell-header';
+ hd.innerHTML='<div class="pf-topnav-row1"><a class="pf-topnav-word" href="/"><span class="pf-home-logo-mark"><img src="/assets/pth-logo-clean.png" alt="" width="76" height="50"></span><span class="pth-brand-text">PAYMENTS TRAINING HUB<small>MASTER THE WORLD OF PAYMENTS</small></span></a><nav class="pf-topnav-right"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/signin" class="pth-signin-link">Sign In</a><a href="/free-lessons" class="pth-getstarted">Get Started</a><a class="pth-hdr-btn" href="/dashboard" hidden>Dashboard</a><span class="pth-hdr-premium" hidden>PREMIUM</span><a class="pth-hdr-continue" href="/dashboard" hidden>Continue</a></nav></div>';
+}
+hd.classList.add('pth-shell-header');
+if(mainEl&&hd.parentNode!==mainEl.parentNode||mainEl&&mainEl.contains(hd)){mainEl.parentNode.insertBefore(hd,mainEl);}
+hd.querySelectorAll('img').forEach(function(i){i.src='/assets/pth-logo-clean.png';});
 if(!document.querySelector('.pth-mobile-bar')){
  var bar=document.createElement('div');bar.className='pth-mobile-bar';
- bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell10" alt="" width="54" height="36"><span>Payments Training Hub</span>';
+ bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell11" alt="" width="54" height="36"><span>Payments Training Hub</span>';
  document.body.insertBefore(bar,document.body.firstChild);
  bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){drawer.classList.toggle('is-open');});var scrim=document.querySelector('.pf-drawer-scrim');if(scrim)scrim.addEventListener('click',function(){drawer.classList.remove('is-open');});
 }
@@ -82,6 +90,7 @@ function navigate(url,push){
   var doc=new DOMParser().parseFromString(html,'text/html');
   var next=doc.querySelector('main'),cur=document.querySelector('main');
   if(!next||!cur)throw new Error('no main');
+  next.querySelectorAll('.pth-main-header,.pf-topnav').forEach(function(n){n.remove();}); /* fixed header lives outside main */
   syncHead(doc);
   var cls=(doc.body.className||'').replace(/\bpf-nav-open\b/g,'');
   document.body.className=(cls+' pth-shell').trim();

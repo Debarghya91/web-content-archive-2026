@@ -1953,3 +1953,56 @@ document.addEventListener('DOMContentLoaded',function(){try{
     });
   },7000);
 }catch(e){}});
+
+/* ONE header auth state + free-lesson unlock owner (30 Dec 2026).
+   Premium/signed-in never sees Sign In or Get Started; Continue goes
+   to the last lesson or dashboard. Free lessons 5-8 open for verified
+   signed-in and Premium accounts after every shell main swap. */
+(function(){
+ function sessionUser(){
+  try{
+   var raw=localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');
+   if(!raw)return null;
+   var s=JSON.parse(raw);return (s&&s.user)||(s&&s.currentSession&&s.currentSession.user)||{id:'stored'};
+  }catch(e){return null;}
+ }
+ function buyer(){
+  try{if(typeof paIsBuyer==='function'&&paIsBuyer())return true;}catch(e){}
+  try{var c=JSON.parse(localStorage.getItem('pa-owned-cache-v1')||'null');return !!(c&&(c.isAdmin||(c.owned&&Object.keys(c.owned).length)));}catch(e){return false;}
+ }
+ function continueUrl(){
+  try{var last=JSON.parse(localStorage.getItem('pa-last-lesson')||'null');
+   if(last&&typeof last.url==='string'&&/^\/lessons\/ch\d+s\d+$/.test(last.url))return last.url;
+   if(last&&typeof last.id==='string'&&/^ch\d+s\d+$/.test(last.id))return '/lessons/'+last.id;}catch(e){}
+  return '/dashboard';
+ }
+ function apply(){
+  var user=sessionUser(),signed=!!user,isBuyer=signed&&buyer();
+  document.querySelectorAll('.pth-main-header').forEach(function(hd){
+   var nav=hd.querySelector('nav')||hd;
+   function ensure(sel,html){var n=hd.querySelector(sel);if(!n){var t=document.createElement('template');t.innerHTML=html;n=t.content.firstChild;nav.appendChild(n);}return n;}
+   var signin=ensure('.pth-signin-link','<a href="/signin" class="pth-signin-link">Sign In</a>');
+   var started=ensure('.pth-getstarted','<a href="/free-lessons" class="pth-getstarted">Get Started</a>');
+   var dash=ensure('.pth-hdr-btn','<a class="pth-hdr-btn" href="/dashboard">Dashboard</a>');
+   var prem=ensure('.pth-hdr-premium','<span class="pth-hdr-premium">PREMIUM</span>');
+   var cont=ensure('.pth-hdr-continue','<a class="pth-hdr-continue" href="/dashboard">Continue</a>');
+   signin.hidden=signed;started.hidden=signed;
+   dash.hidden=!signed;cont.hidden=!signed;prem.hidden=!isBuyer;
+   if(signed)cont.href=continueUrl();
+  });
+  var verified=signed&&(isBuyer||!!(user&&(user.email_confirmed_at||user.confirmed_at))||!(user&&user.email));
+  if(verified){
+   document.querySelectorAll('video[data-fl-src]').forEach(function(v){
+    if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');
+    v.setAttribute('controls','');v.setAttribute('preload','metadata');
+    if(v.parentNode){v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.remove();}
+   });
+   var sub=document.getElementById('flLessonsSub');
+   if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';
+  }
+ }
+ document.addEventListener('DOMContentLoaded',apply);
+ document.addEventListener('pth:main-loaded',function(){apply();setTimeout(apply,600);setTimeout(apply,2000);});
+ if(document.readyState!=='loading')apply();
+ var n=0,t=setInterval(function(){apply();if(++n>20)clearInterval(t);},500);
+})();

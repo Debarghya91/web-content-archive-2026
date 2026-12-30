@@ -133,7 +133,7 @@ function paBundleOwned(bid){
 function paBundleOpenUrl(bid){
   if(bid === 'mt-mx-pack') return '/mt-to-mx-mapping-pack#mtPackDownload';
   var map = (typeof PA_BUNDLE_URL !== 'undefined' && PA_BUNDLE_URL) || {};
-  var extra = {'test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','all-in-one':'career-vault','all-in-one-upgrade':'career-vault','all-in-one-from-vault':'career-vault','mt-mx-pack':'mt-to-mx-mapping-pack'};
+  var extra = {'integrated':'courses/bundle-the-integrated-course','all-in-one':'courses/bundle-the-integrated-course','all-in-one-upgrade':'courses/bundle-the-integrated-course','all-in-one-from-vault':'courses/bundle-the-integrated-course','test-series':'courses/bundle-test-series','capstone':'capstone-case-studies','career-vault':'career-vault','mt-mx-pack':'mt-to-mx-mapping-pack'};
   var u = map[bid] || extra[bid] || 'courses';
   var url = u.charAt(0) === '/' ? u : '/' + u;
   /* Open must never reload the page the learner is already on
@@ -259,7 +259,7 @@ function paRequestOwnedState(){
   } catch(e){}
   PA_OWNED_GATE_REQUESTED = true;
   paGateState().then(function(){
-    paApplyLocks();
+    paApplyLocks(); paRefreshOwnedUI();
     if(document.getElementById('pa-cart') && typeof paCartRender === 'function') paCartRender();
     if(document.getElementById('pa-order-summary') && typeof paRenderCheckoutSummary === 'function') paRenderCheckoutSummary();
   }).catch(function(){});
@@ -1794,7 +1794,7 @@ function paGateState(){
             if(row.expires_at && Date.parse(row.expires_at) <= now) return;
             var pid = String(row.product_id || '')
               .replace(/^com\.paymentstraininghub\.app\./, '')
-              .replace(/\.renewal$/, '');
+              .replace(/\.renewal$/, '').toLowerCase();
             if(pid) owned[pid] = true;
           });
           done(false, owned, true);
@@ -1830,7 +1830,7 @@ function paGateState(){
                 if(row.expires_at && Date.parse(row.expires_at) <= now) continue;
                 var pid = String(row.product_id || '')
                   .replace(/^com\.paymentstraininghub\.app\./, '')
-                  .replace(/\.renewal$/, '');
+                  .replace(/\.renewal$/, '').toLowerCase();
                 if(pid) owned[pid] = true;
               }
               done(false, owned, true);
