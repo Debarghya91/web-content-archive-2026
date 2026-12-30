@@ -9,7 +9,12 @@ if(brand){
  var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell8';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
-/* One slim mobile bar replaces every stale per-page header (hidden in CSS). */
+/* Top header restored: one persistent header, never swapped/reloaded. */
+if(!document.querySelector('.pth-main-header')){
+ var hd=document.createElement('header');hd.className='pf-topnav pth-main-header pth-shell-header';
+ hd.innerHTML='<div class="pf-topnav-row1"><a class="pf-topnav-word" href="/"><span class="pf-home-logo-mark"><img src="/assets/pth-logo-clean.png" alt="" width="76" height="50"></span><span class="pth-brand-text">PAYMENTS TRAINING HUB<small>MASTER THE WORLD OF PAYMENTS</small></span></a><nav class="pf-topnav-right"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a class="pth-hdr-btn" href="/dashboard">Dashboard</a><span class="pth-hdr-premium">PREMIUM</span><a class="pth-hdr-continue" href="/courses">Continue</a></nav></div>';
+ var mn=document.querySelector('main');if(mn)mn.parentNode.insertBefore(hd,mn);
+}else{document.querySelectorAll('.pth-main-header img').forEach(function(i){i.src='/assets/pth-logo-clean.png';});}
 if(!document.querySelector('.pth-mobile-bar')){
  var bar=document.createElement('div');bar.className='pth-mobile-bar';
  bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell8" alt="" width="54" height="36"><span>Payments Training Hub</span>';
