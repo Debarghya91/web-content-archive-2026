@@ -2899,7 +2899,7 @@ function build(root){
   pthCaptionEl.classList.toggle('pth-caption-mask',!txt);
   pthCaptionEl.hidden=false;pthCaptionEl.style.display='';
  }
- var bar=el('div','pth-bar');
+ setInterval(function(){syncCaption();},250);/*pth-caption-tick*/ var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
  progress.setAttribute('data-testid','video-progress-bar');
  var rail=el('span','pth-progress-rail');
