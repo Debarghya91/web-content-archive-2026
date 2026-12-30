@@ -6,15 +6,15 @@ var brand=drawer.querySelector('.pf-drawer-brand');
 if(brand){
  /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
  Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell5';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
+ var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell6';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
 /* One slim mobile bar replaces every stale per-page header (hidden in CSS). */
 if(!document.querySelector('.pth-mobile-bar')){
  var bar=document.createElement('div');bar.className='pth-mobile-bar';
- bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell5" alt="" width="54" height="36"><span>Payments Training Hub</span>';
+ bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell6" alt="" width="54" height="36"><span>Payments Training Hub</span>';
  document.body.insertBefore(bar,document.body.firstChild);
- bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){if(window.PFDrawer&&window.PFDrawer.toggle)window.PFDrawer.toggle(this);});
+ bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){drawer.classList.toggle('is-open');});var scrim=document.querySelector('.pf-drawer-scrim');if(scrim)scrim.addEventListener('click',function(){drawer.classList.remove('is-open');});
 }
 try{var savedScroll=sessionStorage.getItem('pthDrawerScroll');if(savedScroll)drawer.scrollTop=+savedScroll;}catch(e){}
 drawer.addEventListener('scroll',function(){try{sessionStorage.setItem('pthDrawerScroll',String(drawer.scrollTop));}catch(e){}},{passive:true});
@@ -31,6 +31,7 @@ function mark(){
  if(chosen){chosen.classList.add('pf-drawer-active');chosen.setAttribute('aria-current','page');}
 }
 mark();
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-pf-drawer-open]'):null;if(b){e.preventDefault();drawer.classList.toggle('is-open');}});
 var loaded={};Array.prototype.forEach.call(document.scripts,function(s){if(s.src)loaded[new URL(s.src,location.href).pathname]=1;});
 function eligible(a,e){
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return false;
@@ -39,7 +40,7 @@ function eligible(a,e){
  if(u.origin!==location.origin)return false;
  if(u.pathname===location.pathname&&u.hash)return false;
  if(/\.(pdf|zip|mp3|mp4|png|jpg|jpeg|webp|svg|ico|json|xml|txt)$/i.test(u.pathname))return false;
- if(/^\/(lessons|payment|signin|signup|checkout|auth)(\/|$)/.test(u.pathname))return false;
+ if(/^\/lessons(\/|$)/.test(u.pathname))return false; /* lesson = immersive player, sidebar hides */
  return true;
 }
 function syncHead(doc){
@@ -75,7 +76,7 @@ function navigate(url,push){
  }).then(function(html){
   var doc=new DOMParser().parseFromString(html,'text/html');
   var next=doc.querySelector('main'),cur=document.querySelector('main');
-  if(!next||!cur||!doc.getElementById('pfDrawer'))throw new Error('no main');
+  if(!next||!cur)throw new Error('no main');
   syncHead(doc);
   var cls=(doc.body.className||'').replace(/\bpf-nav-open\b/g,'');
   document.body.className=(cls+' pth-shell').trim();
@@ -93,8 +94,8 @@ function navigate(url,push){
 document.addEventListener('click',function(e){
  var a=e.target.closest?e.target.closest('a[href]'):null;
  if(!eligible(a,e))return;
- e.preventDefault();
+ e.preventDefault();e.stopImmediatePropagation();drawer.classList.remove('is-open');
  navigate(a.href,true).catch(function(){location.href=a.href;});
-});
+},true);
 window.addEventListener('popstate',function(){navigate(location.href,false).catch(function(){location.reload();});});
 })();
