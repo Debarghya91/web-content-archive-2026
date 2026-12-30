@@ -1989,8 +1989,11 @@ var ICONS={
  x:'<path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 function icon(name){return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">'+ICONS[name]+'</svg>';}
 function splitSents(txt){
- var p=String(txt||'').replace(/(\d)\.(\d)/g,'$1\u0001$2');
- var m=p.match(/[^.!?]+[.!?]+["']?\s*/g)||[p];
+ var p=String(txt||'').replace(/\s+/g,' ').trim()
+  .replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/\b([A-Za-z]{3,})\.(\d)/g,'$1\u0001$2')
+  .replace(/\b(e|i)\.(g|e)\./gi,'$1\u0001$2\u0001').replace(/\b(etc|Mr|Mrs|Ms|Dr|Prof|Sr|Jr|vs|approx|No)\./gi,'$1\u0001')
+  .replace(/\b([A-Z])\.(?=[A-Z]\b)/g,'$1\u0001');
+ var m=p.match(/[^.!?]+(?:[.!?]+["'\u201d)]?|$)/g)||[p];
  return m.map(function(x){return x.replace(/\u0001/g,'.').trim();}).filter(Boolean);
 }
 
@@ -2779,30 +2782,26 @@ function build(root){
    }
    return{n:n,map:map};
   }
-  var nm=normMap(full),starts=[],searchFrom=0,normFrom=0;
-  bs.forEach(function(b){
-   var probe=(b.note||'').trim().slice(0,40);
-   var at=probe?full.indexOf(probe,searchFrom):-1;
-   if(at<0&&probe){
-    var np=normMap(probe).n.trim();
-    var na=np?nm.n.indexOf(np,normFrom):-1;
-    if(na>=0)at=nm.map[na];
-   }
-   if(at<searchFrom)at=-1;
-   starts.push(at>=0?at:searchFrom);
-   if(at>=0){
-    searchFrom=at+probe.length;
-    while(normFrom<nm.map.length&&nm.map[normFrom]<searchFrom)normFrom++;
-   }
+  /* One timing map: every transcript sentence assigned exactly once,
+     in order, to the beat whose time window contains its word-weighted
+     midpoint; within a beat, sentence timing is word-weighted. Full
+     sentences only, never sliced at probe offsets. */
+  var allSents=splitSents(full);
+  var words=allSents.map(function(x){return Math.max(1,x.split(/\s+/).length);});
+  var totalWords=words.reduce(function(a,x){return a+x;},0)||1;
+  var beatEnd=bs[bs.length-1].t1||bs[bs.length-1].t||total()||1;
+  var perBeat=bs.map(function(){return[];}),cum=0;
+  allSents.forEach(function(sent,i){
+   var mid=(cum+words[i]/2)/totalWords*beatEnd;cum+=words[i];
+   var bi=bs.length-1;
+   for(var j=0;j<bs.length;j++){if(mid<(bs[j].t1||beatEnd)){bi=j;break;}}
+   perBeat[bi].push({txt:sent,w:words[i]});
   });
   bs.forEach(function(b,bi){
-   var seg=full.slice(starts[bi],bi+1<bs.length?starts[bi+1]:full.length).trim();
-   if(!seg)seg=(b.note||'').trim();
-   if(!seg)return;
-   var sents=splitSents(seg);
-   var chars=sents.reduce(function(a,x){return a+x.length;},0)||1;
-   var cursor=b.t||0,span=(b.t1||b.t||0)-(b.t||0);
-   if(!(span>0))span=1;
+   var items=perBeat[bi];if(!items.length)return;
+   var span=(b.t1||beatEnd)-(b.t||0);if(!(span>0))span=1;
+   var bw=items.reduce(function(a,x){return a+x.w;},0)||1;
+   var cursor=b.t||0;
    var para=el('p','pth-tr-para');
    para.dataset.t0=cursor;para.dataset.t1=cursor+span;
    var ts=btn('pth-tr-ts','Seek to '+fmt(cursor),fmt(cursor));
@@ -2812,11 +2811,11 @@ function build(root){
    });})(cursor);
    para.appendChild(ts);
    trHost.appendChild(para);trParas.push(para);
-   sents.forEach(function(sent){
-    var dur=span*sent.length/chars;
+   items.forEach(function(it){
+    var dur=span*it.w/bw;
     var line=el('span','pth-tr-line');
     line.dataset.t0=cursor;line.dataset.t1=cursor+dur;
-    line.textContent=sent+' ';
+    line.textContent=it.txt+' ';
     (function(at){line.addEventListener('click',function(){
      trFollow=true;if(trReturn)trReturn.hidden=true;
      seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
@@ -2888,10 +2887,15 @@ function build(root){
    pthCaptionEl.hidden=false;pthCaptionEl.style.display='';return;}
   pthCaptionEl.classList.remove('pth-caption-mask');
   if(!trBuilt)buildTranscript();
-  var v=virt(),txt='';
+  /* Beat timeline scaled to actual media duration so cues stay in
+     step end to end even when media was re-rendered at new length. */
+  var v=virt(),txt='',cueEnd=trLines.length?parseFloat(trLines[trLines.length-1].dataset.t1):0;
+  var tot=total();
+  if(cueEnd>0&&tot>0&&Math.abs(tot-cueEnd)/cueEnd>0.02)v=v*cueEnd/tot;
   for(var i=0;i<trLines.length;i++){
-   if(v>=parseFloat(trLines[i].dataset.t0)&&v<parseFloat(trLines[i].dataset.t1)){txt=trLines[i].textContent;break;}
+   if(v<parseFloat(trLines[i].dataset.t1)){txt=trLines[i].textContent;break;}
   }
+  if(!txt&&trLines.length)txt=trLines[trLines.length-1].textContent;
   txt=cleanCaptionText(txt);
   if(txt!==lastCaption){lastCaption=txt;pthCaptionEl.textContent=txt;}
   /* One opaque layer always: empty CC-on state still masks burnt-in
@@ -2899,7 +2903,7 @@ function build(root){
   pthCaptionEl.classList.toggle('pth-caption-mask',!txt);
   pthCaptionEl.hidden=false;pthCaptionEl.style.display='';
  }
- setInterval(function(){syncCaption();},250);/*pth-caption-tick*/ var bar=el('div','pth-bar');
+ setInterval(function(){syncCaption();},100);/*pth-caption-tick*/ var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
  progress.setAttribute('data-testid','video-progress-bar');
  var rail=el('span','pth-progress-rail');
@@ -3108,27 +3112,26 @@ function build(root){
   }
  },true);
  /* auto-hide */
- var hideTimer=null;
+ var hideTimer=null,pthHover=false;
  function showControls(){
   player.classList.remove('pth-hide-controls');
-  /* Coursera single controls: centre buttons only while paused.
-     While playing they never cover the lesson text on mousemove. */
   if(hideTimer)clearTimeout(hideTimer);
-  if(audio&&!audio.paused){
+  if(audio&&!audio.paused&&!pthHover){
    hideTimer=setTimeout(function(){
-    if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
+    if(audio&&!audio.paused&&!pthHover&&!menuOpen&&seekState==='idle'&&!player.contains(document.activeElement)){
      player.classList.add('pth-hide-controls');
     }
    },3000);
   }
  }
+ player.addEventListener('mouseenter',function(){pthHover=true;showControls();});
+ player.addEventListener('mouseleave',function(){
+  pthHover=false;
+  if(audio&&!audio.paused&&!menuOpen&&seekState==='idle')player.classList.add('pth-hide-controls');
+ });
+ player.addEventListener('focusin',showControls);
  ['mousemove','touchstart'].forEach(function(ev){
   player.addEventListener(ev,showControls,{passive:true});
- });
- player.addEventListener('mouseleave',function(){
-  if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
-   player.classList.add('pth-hide-controls');
-  }
  });
  /* fullscreen: native, pseudo fallback for iPhone Safari */
  function isFs(){
