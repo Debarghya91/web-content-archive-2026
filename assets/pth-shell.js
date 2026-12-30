@@ -3,8 +3,10 @@
 var drawer=document.getElementById('pfDrawer');if(!drawer)return;
 document.body.classList.add('pth-shell');
 var brand=drawer.querySelector('.pf-drawer-brand');
-if(brand&&!brand.querySelector('.pth-shell-logo')){
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-reference.png?v=20261230shell1';img.alt='';img.width=64;img.height=52;img.decoding='async';
+if(brand){
+ /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
+ Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
+ var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell2';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
 function mark(){if(window.PFDrawer&&window.PFDrawer.markActive)window.PFDrawer.markActive();}
