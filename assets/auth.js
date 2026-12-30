@@ -1687,7 +1687,7 @@ document.addEventListener('DOMContentLoaded',function(){
     +'@media(max-width:760px){#pf-support-float{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:12px 17px;font-size:14px}}'
     +'@media(prefers-reduced-motion:reduce){#pf-support-float{transition:none}}'
     +'body.pf-home #pf-support-float,body.pf-pricing #pf-support-float{padding:10px 14px;font-size:13px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}'
-    +'body.pth-native-player #pf-support-float{padding:9px 13px;font-size:13px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:80}'
+    +'body.pth-native-player #pf-support-float{padding:8px;font-size:0;gap:0;right:12px;bottom:calc(176px + env(safe-area-inset-bottom,0px));z-index:80}'
     +'@media(max-width:760px){body.pth-native-player #pf-support-float{bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:8px 11px;font-size:12px}}';
   document.head.appendChild(st);
   var a=document.createElement('a');
@@ -1991,14 +1991,34 @@ document.addEventListener('DOMContentLoaded',function(){try{
    if(signed)cont.href=continueUrl();
   });
   var verified=signed&&(isBuyer||!!(user&&(user.email_confirmed_at||user.confirmed_at))||!(user&&user.email));
-  if(verified){
-   document.querySelectorAll('video[data-fl-src]').forEach(function(v){
-    if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');
-    v.setAttribute('controls','');v.setAttribute('preload','metadata');
-    if(v.parentNode){v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.remove();}
-   });
-   var sub=document.getElementById('flLessonsSub');
-   if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';
+  if(verified&&document.querySelector('video[data-fl-src][data-fl-open="0"]')&&!window.__pthFreeUnlocking){
+   /* Root cause: src was set from localStorage state before the
+      Supabase session was refreshed/cookie-mirrored, so /media
+      returned 401 for Premium and the video stayed Unable to play;
+      relative media/ also broke under a trailing-slash URL. Wait
+      for a validated (refreshed) session, persist its cookie copy,
+      then set an absolute src. One retry after refresh on error. */
+   window.__pthFreeUnlocking=1;
+   paAuthValidatedSession().then(function(session){
+    window.__pthFreeUnlocking=0;
+    if(!session||!session.user)return;
+    var u=session.user;
+    if(!(isBuyer||u.email_confirmed_at||u.confirmed_at))return;
+    paAuthPersistSession(session);
+    document.querySelectorAll('video[data-fl-src]').forEach(function(v){
+     var src=v.getAttribute('data-fl-src');
+     if(src&&src.charAt(0)!=='/')src='/'+src.replace(/^\.\//,'');
+     if(v.getAttribute('src')!==src)v.src=src;
+     v.setAttribute('controls','');v.setAttribute('preload','metadata');
+     if(v.parentNode){v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.remove();}
+     if(!v.__pthRetry){v.__pthRetry=1;v.addEventListener('error',function(){
+       if(v.__pthRetried)return;v.__pthRetried=1;
+       paAuthValidatedSession().then(function(s2){if(s2){paAuthPersistSession(s2);v.src=src+(src.indexOf('?')>-1?'&':'?')+'r='+Date.now();v.load();}});
+     },true);}
+    });
+    var sub=document.getElementById('flLessonsSub');
+    if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';
+   }).catch(function(){window.__pthFreeUnlocking=0;});
   }
  }
  document.addEventListener('DOMContentLoaded',apply);

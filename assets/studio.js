@@ -747,7 +747,6 @@ function studioOpenTranscript(sampleId){
   var d = document.getElementById('studio-transcript-details-' + sampleId);
   if(d){
     d.open = true;
-    d.scrollIntoView({behavior: 'smooth', block: 'nearest'});
   }
 }
 function studioHideUpNext(sampleId){
@@ -758,7 +757,6 @@ function studioShowUpNext(sampleId){
   var u = document.getElementById('studio-upnext-' + sampleId);
   if(u){
     u.style.display = 'block';
-    u.scrollIntoView({behavior: 'smooth', block: 'nearest'});
   }
 }
 function studioReplayLesson(sampleId){
@@ -2204,8 +2202,8 @@ function build(root){
    if(audio.paused){var p=audio.play();if(p&&p.catch)p.catch(function(){});}
    else audio.pause();
   }
-  if(wasPlaying&&video&&video!==audio&&!video.paused)video.pause(); /* pause picture now, not on next sync */
-  syncAll();setTimeout(syncAll,120);
+  if(wasPlaying&&video&&video!==audio&&!video.paused)video.pause();
+  lastPlaying=null;syncAll();setTimeout(syncAll,120);
  }
  /* ---- CURRENT VIDEO ONLY (20 Dec 2026, owner order): the MP4 with
     its embedded captions is the single visual layer. Every old DOM
@@ -2839,12 +2837,12 @@ function build(root){
   if(activePanel!=='Transcript')return;
   if(force)trFollow=true;
   if(trReturn)trReturn.hidden=trFollow;
-  if(!trFollow)return;
+  if(!trFollow||activePanel!=='Transcript')return;
   var para=trParas[pi];if(!para)return;
   var off=para.getBoundingClientRect().top-transcript.getBoundingClientRect().top;
   if(force||paraChanged||off<0||off>70){
    trProgrammatic=true;
-   transcript.scrollTop=Math.max(0,transcript.scrollTop+off-46);
+   var wy=window.scrollY;transcript.scrollTop=Math.max(0,transcript.scrollTop+off-46);if(window.scrollY!==wy)window.scrollTo(0,wy);
    setTimeout(function(){trProgrammatic=false;},120);
   }
  }
@@ -2873,7 +2871,11 @@ function build(root){
  var lastCaption='';
  function syncCaption(){
   if(!pthCaptionEl)return;
-  if(!ccOn||gated()){pthCaptionEl.hidden=true;pthCaptionEl.style.display='none';lastCaption='';return;}
+  if(gated()){pthCaptionEl.hidden=true;pthCaptionEl.style.display='none';lastCaption='';return;}
+  if(!ccOn){/* CC off: opaque mask over burnt-in captions, one layer only */
+   pthCaptionEl.textContent='';lastCaption='';pthCaptionEl.classList.add('pth-caption-mask');
+   pthCaptionEl.hidden=false;pthCaptionEl.style.display='';return;}
+  pthCaptionEl.classList.remove('pth-caption-mask');
   if(!trBuilt)buildTranscript();
   var v=virt(),txt='';
   for(var i=0;i<trLines.length;i++){
@@ -3252,7 +3254,7 @@ function build(root){
   if(audio&&document.activeElement!==vol)vol.value=audio.muted?0:audio.volume;
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
   markWatched();
-  try{var rv=virt(),rt=total();if(rv>5&&(!rt||rv<rt-10))localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}
+  try{var rv=virt(),rt=total();if(rv>10&&(!rt||rv<rt-10))localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}
   progressEl.textContent='Your progress '+watchedPct()+'%';
   syncBeats();syncSeek();syncTranscript(false);syncCaption();
   if(!playing){
@@ -3261,7 +3263,7 @@ function build(root){
   }else centre.classList.remove('pth-show');
  }
  if(audio){
-  ['timeupdate','seeked','seeking','loadedmetadata','durationchange','ratechange','volumechange']
+  ['timeupdate','seeked','seeking','loadedmetadata','durationchange','ratechange','volumechange','waiting','stalled','canplay','emptied']
    .forEach(function(ev){audio.addEventListener(ev,syncAll);});
   ['play','playing'].forEach(function(ev){
    audio.addEventListener(ev,function(){syncAll();showControls();});
@@ -3283,8 +3285,8 @@ function build(root){
   }else if(tries>40)clearInterval(poll);
  },500);
  buildTranscript();
- try{var savedPos=parseFloat(localStorage.getItem('pth-resume-'+bare)||'0');if(savedPos>5)seekTo(savedPos,false);}catch(e){}
- window.addEventListener('pagehide',function(){try{var rv=virt();if(rv>5)localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}});
+ try{var savedPos=parseFloat(localStorage.getItem('pth-resume-'+bare)||'0');if(savedPos>10)seekTo(savedPos,false);else try{localStorage.removeItem('pth-resume-'+bare);}catch(e){}}catch(e){}
+ window.addEventListener('pagehide',function(){try{var rv=virt();if(rv>10)localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}});
  showPanel('Overview');
  syncAll();showControls();
  try{history.scrollRestoration='manual';}catch(e){} if(!location.hash){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0);});}

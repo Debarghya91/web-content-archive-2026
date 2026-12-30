@@ -202,11 +202,7 @@ function paPremiumFeeling(){
     b.classList.add('pa-premium-banner');
     if(!b.querySelector('.pa-premium-crown'))b.insertAdjacentHTML('afterbegin','<span class="pa-premium-crown" aria-hidden="true">♛</span><b>Premium Member</b> · ');
   });
-  if(document.querySelector('.pth-premium-pill')){document.querySelectorAll('.pa-premium-badge').forEach(function(x){x.remove();});}else if(!document.querySelector('.pa-premium-badge')){
-    var target=null;
-    document.querySelectorAll('header a:not(#pfDrawer a),nav a:not(#pfDrawer a)').forEach(function(a){var t=(a.textContent||'').trim();if(!target&&/^(Dashboard|My purchases|Account|Profile)$/i.test(t))target=a;});
-    if(target){var badge=document.createElement('span');badge.className='pa-premium-badge';badge.innerHTML='♛ Premium';target.parentNode.insertBefore(badge,target.nextSibling);}
-  }
+  document.querySelectorAll('.pa-premium-badge').forEach(function(x){x.remove();}); /* one Premium pill: header owner in auth.js */
 }
 function paRefreshOwnedUI(){
   paHideCostsForBuyers();
