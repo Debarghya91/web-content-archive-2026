@@ -6,13 +6,13 @@ var brand=drawer.querySelector('.pf-drawer-brand');
 if(brand){
  /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
  Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell6';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
+ var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell7';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
 /* One slim mobile bar replaces every stale per-page header (hidden in CSS). */
 if(!document.querySelector('.pth-mobile-bar')){
  var bar=document.createElement('div');bar.className='pth-mobile-bar';
- bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell6" alt="" width="54" height="36"><span>Payments Training Hub</span>';
+ bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell7" alt="" width="54" height="36"><span>Payments Training Hub</span>';
  document.body.insertBefore(bar,document.body.firstChild);
  bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){drawer.classList.toggle('is-open');});var scrim=document.querySelector('.pf-drawer-scrim');if(scrim)scrim.addEventListener('click',function(){drawer.classList.remove('is-open');});
 }
@@ -65,15 +65,14 @@ function runScripts(doc){
  });
  return chain;
 }
-var busy=false;
+var busy=false,cache={};
+function prefetch(url){if(cache[url])return cache[url];cache[url]=fetch(url,{credentials:'same-origin',headers:{'Accept':'text/html'}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).catch(function(e){delete cache[url];throw e;});return cache[url];}
+document.addEventListener('pointerover',function(e){var a=e.target.closest?e.target.closest('a[href]'):null;if(a&&eligible(a,{button:0}))prefetch(a.href).catch(function(){});},{passive:true});
+if('requestIdleCallback' in window)requestIdleCallback(function(){['/pricing','/courses','/course-map','/free-lessons'].forEach(function(u){prefetch(new URL(u,location.href).href).catch(function(){});});},{timeout:3000});
 function navigate(url,push){
  if(busy)return Promise.reject(new Error('busy'));busy=true;
  document.body.classList.add('pth-main-loading');
- return fetch(url,{credentials:'same-origin',headers:{'Accept':'text/html'}}).then(function(r){
-  if(!r.ok)throw new Error(r.status);
-  var final=new URL(r.url);if(final.pathname!==new URL(url,location.href).pathname)throw new Error('redirect');
-  return r.text();
- }).then(function(html){
+ return prefetch(url).then(function(html){
   var doc=new DOMParser().parseFromString(html,'text/html');
   var next=doc.querySelector('main'),cur=document.querySelector('main');
   if(!next||!cur)throw new Error('no main');
