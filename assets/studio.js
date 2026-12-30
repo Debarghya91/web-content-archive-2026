@@ -212,8 +212,8 @@ function studioInit(sampleId){
     if(st.userStarted && st.audioAdvancedAt) return; /* never interrupt user-started MP3 */
     studioAudioFailed(sampleId);
   });
-  audio.addEventListener('loadeddata', function(){ studioAudioLoaded(sampleId); });
-  audio.addEventListener('canplay', function(){ studioAudioLoaded(sampleId); });
+  audio.addEventListener('loadeddata', function(){ st.ready=true; studioAudioLoaded(sampleId); });
+  audio.addEventListener('canplay', function(){ st.ready=true; studioAudioLoaded(sampleId); });
   /* Load liveness (15 Nov 2026, polish round): progress events prove
      bytes are arriving, which the load timer uses to tell a slow fetch
      from a stalled one. networkState alone cannot: it reads IDLE while
@@ -480,12 +480,16 @@ function studioTryPlay(sampleId, fromUser){
   studioPlayAudio(sampleId, fromUser);
 }
 function studioShowError(sampleId, msg){
+  var st = PA_STUDIOS[sampleId];
+  if(st && !st.ready && !st.userStarted) return; /* hide until ready, no initial text flash */
   var e = document.getElementById('studio-error-' + sampleId);
   if(e){ e.textContent = msg; e.style.display = 'block'; }
 }
 function studioShowLoading(sampleId, show){
+  var st = PA_STUDIOS[sampleId];
+  if(show && st && !st.ready && !st.userStarted) show = false;
   var l = document.getElementById('studio-loading-' + sampleId);
-  if(l) l.style.display = show ? 'block' : 'none';
+  if(l){ if(show && !l.textContent.trim()) l.textContent=''; l.style.display = show ? 'block' : 'none'; }
 }
 function studioHideError(sampleId){
   var e = document.getElementById('studio-error-' + sampleId);
@@ -630,6 +634,7 @@ function studioEmbeddedVideoRetry(sampleId, manual){
   if(wantPlay){ st.audioPlayWanted = true; studioPlayAudio(sampleId, false); }
 }
 function studioShowEmbeddedVideoError(sampleId){
+  var st0 = PA_STUDIOS[sampleId]; if(st0 && !st0.ready && !st0.userStarted && (st0.embeddedRetryCount||0)<2) return;
   var e = document.getElementById('studio-error-' + sampleId);
   if(!e) return;
   e.innerHTML = '';
@@ -697,6 +702,7 @@ function studioShowAudioError(sampleId){
   /* Embedded lessons have no external audio: this box is deleted
      for them, whatever stale signal arrives. */
   if(st && st.embedded){ studioShowEmbeddedVideoError(sampleId); return; }
+  if(st && !st.ready && !st.userStarted) return;
   var e = document.getElementById('studio-error-' + sampleId);
   if(!e) return;
   e.innerHTML = '';
@@ -2147,9 +2153,11 @@ function build(root){
   var out=[];
   document.querySelectorAll('#pf-beats-'+id+' .pf-beat').forEach(function(li){
    var t=li.querySelector('.pf-beat-title');
+   var clone=li.cloneNode(true);
+   clone.querySelectorAll('.pf-beat-title,button,small,time,[aria-hidden="true"]').forEach(function(n){n.remove();});
    out.push({t:parseFloat(li.getAttribute('data-t0')||li.getAttribute('data-pf-seek'))||0,
     t1:parseFloat(li.getAttribute('data-t1'))||0,
-    title:t?t.textContent.trim():'Lesson point',note:li.textContent.replace(/\s+/g,' ').trim()});
+    title:t?t.textContent.trim():'Lesson point',note:clone.textContent.replace(/\s+/g,' ').trim()});
   });
   return out;
  }
@@ -2407,18 +2415,12 @@ function build(root){
   }
  });
  var sources=document.getElementById('pf-sources-'+bare);
- if(!nextHref&&sources){
-  var links=[].slice.call(sources.querySelectorAll('a[href*="lessons/"]'));
-  var cur=location.pathname.replace(/\.html$/,'').replace(/\/$/,'');
-  var cand=links.filter(function(a){
-   return a.pathname.replace(/\.html$/,'').replace(/\/$/,'')!==cur;
-  });
-  if(cand.length)nextHref=cand[cand.length-1].getAttribute('href');
- }
  /* Player35 (owner order): Previous then Next at right end of bottom
     control bar, after fullscreen. No below-player duplicate. */
  var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
  var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
+ function validNav(h){return !!h&&h.indexOf(bare)<0;}
+ if(!validNav(prevHref))prevHref=null;if(!validNav(nextHref)||nextHref===prevHref)nextHref=null;
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
  /* Media switching (30 Dec 2026): abort this lesson's download
     before navigating, or it keeps competing for connections and
@@ -2428,7 +2430,7 @@ function build(root){
   if(!href)return;
   try{
    var s=st();if(s){s.wantAutoplay=false;s.audioPlayWanted=false;}
-   if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+   if(audio){audio.pause();}
   }catch(e){}
   location.href=href;
  }
@@ -2600,7 +2602,10 @@ function build(root){
  }
  /* Clean caption text: transcript wording, never spoken phonetics. */
  function cleanCaptionText(txt){
-  return String(txt||'')
+  txt=String(txt||'')
+   .replace(/(Previous|Next|Play lesson|Pause lesson|Back 10 seconds|Forward 10 seconds|Overview|Course|Transcript|Notes|MCQs|What you will learn|Need help\??|Return to current line|Save note|Search course content|Your progress \d+%|Go to next item|Previous lesson|Next lesson|Continue to the next lesson)+/gi,' ')
+   .replace(/\b(PreviousNext|NextPrevious|OverviewCourse|CourseTranscript|TranscriptNotes|NotesMCQs)\b/g,' ');
+  return txt
    .replace(/see[- ]ess[- ]em/gi,'CSM')
    .replace(/bee[- ]eye[- ]see/gi,'BIC')
    .replace(/eye[- ]so\s*20022/gi,'ISO 20022')
@@ -2757,7 +2762,11 @@ function build(root){
   if(!bs.length)return;
   trHost=transcript.querySelector('.transcript')||transcript;
   var scene=s&&s.data&&s.data.scenes&&s.data.scenes[0];
-  var full=String((scene&&scene.transcript)||trHost.textContent||'').replace(/\s+/g,' ').trim();
+  var full='';
+  if(scene&&scene.transcript)full=String(scene.transcript);
+  else{var clone=trHost.cloneNode(true);clone.querySelectorAll('button,summary,script,style,nav,.pth-tr-return,[aria-hidden="true"]').forEach(function(n){n.remove();});
+   var blocks=clone.querySelectorAll('p,li');full=blocks.length?[].map.call(blocks,function(n){return n.textContent;}).join(' '):clone.textContent;}
+  full=cleanCaptionText(full);
   if(!full)return;
   trBuilt=true;
   trHost.innerHTML='';trHost.classList.add('pth-tr-host');
@@ -3292,6 +3301,7 @@ function build(root){
  buildTranscript();
  try{var savedPos=parseFloat(localStorage.getItem('pth-resume-'+bare)||'0');if(savedPos>10)seekTo(savedPos,false);else try{localStorage.removeItem('pth-resume-'+bare);}catch(e){}}catch(e){}
  window.addEventListener('pagehide',function(){try{var rv=virt();if(rv>10)localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}});
+ window.addEventListener('pageshow',function(ev){if(ev.persisted)location.reload();});
  showPanel('Overview');
  syncAll();showControls();
  try{history.scrollRestoration='manual';}catch(e){} if(!location.hash){window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0);});}
