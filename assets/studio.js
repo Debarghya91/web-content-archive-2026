@@ -2033,7 +2033,19 @@ function renderMcqs(panel,lid){
  host.appendChild(el('p','pth-mcq-loading','Loading questions...'));
  panel.appendChild(host);
  mcqData().then(function(data){
-  var qs=(data&&data[lid])||[];
+  var qs=((data&&data[lid])||[]).filter(function(q,i,arr){
+   var key=String(q.q||'').trim().toLowerCase();
+   return key&&arr.findIndex(function(x){return String(x.q||'').trim().toLowerCase()===key;})===i;
+  }).map(function(q){
+   var seen={},opts=[],ans=0;
+   (q.options||[]).forEach(function(opt,oi){
+    var k=String(opt).trim().toLowerCase();
+    if(seen[k])return; seen[k]=1;
+    if(oi===q.answer)ans=opts.length;
+    opts.push(String(opt).trim());
+   });
+   return{q:String(q.q).trim(),options:opts,answer:ans,why:q.why?String(q.why).trim():''};
+  }).filter(function(q){return q.options.length>=2;});
   host.innerHTML='';
   if(!qs.length){host.appendChild(el('p',null,'No questions for this lesson yet.'));return;}
   var answered={},score=el('p','pth-mcq-score','');
@@ -2563,10 +2575,47 @@ function build(root){
    var card=n.closest('.pf-card');(card||n).remove();
   }
  });
+ /* Watched progress (30 Dec 2026): 5-second buckets actually played,
+    persisted per lesson. Seeking never inflates progress and seeking
+    back never resets it. One owner for progress label + Course points. */
+ var watchedBuckets={};
+ try{(JSON.parse(localStorage.getItem('pth-watched-'+bare)||'[]')).forEach(function(b){watchedBuckets[b]=1;});}catch(e){}
+ var lastBucketCount=Object.keys(watchedBuckets).length;
+ function markWatched(){
+  if(!audio||audio.paused)return;
+  var b=Math.floor(virt()/5);
+  if(!watchedBuckets[b]){watchedBuckets[b]=1;
+   try{localStorage.setItem('pth-watched-'+bare,JSON.stringify(Object.keys(watchedBuckets).map(Number)));}catch(e){}}
+ }
+ function watchedPct(){
+  var tot=total();if(!tot)return 0;
+  return Math.min(100,Math.round(Object.keys(watchedBuckets).length*5/tot*100));
+ }
+ function beatWatched(b){
+  if(!(b.t1>b.t))return false;
+  var need=Math.max(1,Math.ceil((b.t1-b.t)/5*0.7)),got=0;
+  for(var t=b.t;t<b.t1;t+=5)if(watchedBuckets[Math.floor(t/5)])got++;
+  return got>=need;
+ }
+ /* Clean caption text: transcript wording, never spoken phonetics. */
+ function cleanCaptionText(txt){
+  return String(txt||'')
+   .replace(/see[- ]ess[- ]em/gi,'CSM')
+   .replace(/bee[- ]eye[- ]see/gi,'BIC')
+   .replace(/eye[- ]so\s*20022/gi,'ISO 20022')
+   .replace(/ess[- ]ee[- ]pee[- ]ay/gi,'SEPA')
+   .replace(/\bpacks\.(\d)/gi,'pacs.$1')
+   .replace(/\bcamt\s*\./gi,'camt.')
+   .replace(/\s+/g,' ').trim();
+ }
  /* ---- course beats: Course tab only ---- */
  var beatBtns=[];
  function buildBeats(){
-  beatList=beats();
+  var seenBeat={};
+  beatList=beats().filter(function(b){
+   var k=Math.round(b.t)+'|'+cleanCaptionText(b.title).toLowerCase();
+   if(seenBeat[k])return false;seenBeat[k]=1;return true;
+  });
   panelMap.Course.innerHTML='';beatBtns=[];
   beatList.forEach(function(b,i){
    [panelMap.Course].forEach(function(host){
@@ -2575,7 +2624,7 @@ function build(root){
     var cb=document.createElement('input');
     cb.type='checkbox';cb.disabled=true;
     cb.setAttribute('aria-label','Point '+(i+1)+' completed');
-    var tx=el('span','pth-beat-text',(i+1)+'. '+b.title);
+    var tx=el('span','pth-beat-text',(i+1)+'. '+cleanCaptionText(b.title));
     var dur=b.t1>b.t?Math.max(1,Math.round((b.t1-b.t)/60)):0;
     tx.appendChild(el('small',null,'\u25B6 '+(dur?dur+'min':fmt(b.t))));
     btnEl.appendChild(cb);btnEl.appendChild(tx);
@@ -2590,7 +2639,7 @@ function build(root){
   var t=virt(),cur=0;
   beatList.forEach(function(b,i){if(t>=b.t)cur=i;});
   beatList.forEach(function(b,i){
-   if(b.t1&&t>=b.t1-1)watched[i]=true;
+   watched[i]=beatWatched(b);
   });
   beatBtns.forEach(function(o){
    o.btn.classList.toggle('pth-beat-on',o.index===cur);
@@ -2807,6 +2856,27 @@ function build(root){
     it to the player took it out of the canvas and click-to-stop
     silently did nothing while playing (27 Dec 2026). */
  if(audio&&!embedded&&audio.parentNode!==player)player.appendChild(audio);
+ /* Captions (30 Dec 2026): clean transcript text, white on solid
+    black, CC toggle. Covers embedded phonetic/low-contrast captions
+    when on; toggle off reveals the video as-is. Default on. */
+ var ccOn=true;
+ try{ccOn=localStorage.getItem('pth-cc')!=='0';}catch(e){}
+ pthCaptionEl=el('div','pth-caption');
+ pthCaptionEl.setAttribute('aria-live','off');
+ player.appendChild(pthCaptionEl);
+ var lastCaption='';
+ function syncCaption(){
+  if(!pthCaptionEl)return;
+  if(!ccOn||gated()){pthCaptionEl.hidden=true;return;}
+  if(!trBuilt)buildTranscript();
+  var v=virt(),txt='';
+  for(var i=0;i<trLines.length;i++){
+   if(v>=parseFloat(trLines[i].dataset.t0)&&v<parseFloat(trLines[i].dataset.t1)){txt=trLines[i].textContent;break;}
+  }
+  txt=cleanCaptionText(txt);
+  if(txt!==lastCaption){lastCaption=txt;pthCaptionEl.textContent=txt;}
+  pthCaptionEl.hidden=!txt;
+ }
  var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
  progress.setAttribute('data-testid','video-progress-bar');
@@ -2840,6 +2910,17 @@ function build(root){
  vol.type='range';vol.min='0';vol.max='1';vol.step='0.05';vol.value='1';
  vol.setAttribute('aria-label','Volume');
  volWrap.appendChild(vol);
+ var ccBtn=btn('pth-ctrl pth-cc-btn','Captions','CC');
+ ccBtn.removeAttribute('title');
+ ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');
+ ccBtn.classList.toggle('pth-cc-on',ccOn);
+ ccBtn.addEventListener('click',function(ev){
+  ev.stopPropagation();ccOn=!ccOn;
+  try{localStorage.setItem('pth-cc',ccOn?'1':'0');}catch(e){}
+  ccBtn.setAttribute('aria-pressed',ccOn?'true':'false');
+  ccBtn.classList.toggle('pth-cc-on',ccOn);
+  syncCaption();showControls();
+ });
  var settingsBtn=btn('pth-ctrl','Settings',icon('gear'));
  settingsBtn.setAttribute('aria-expanded','false');
  var theatreBtn=btn('pth-ctrl','Theatre mode',icon('theatre'));
@@ -2847,7 +2928,7 @@ function build(root){
  var fsBtn=btn('pth-ctrl','Fullscreen',icon('full'));
  /* Coursera reference order: play, volume, back 10, time, forward 10,
     speed, settings, captions, theatre, fullscreen, Previous, Next. */
- [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,settingsBtn,theatreBtn,fsBtn,backBtn,contBtn]
+ [playBtn,muteBtn,volWrap,backBtn2,timeEl,fwdBtn,speedBtn,spacer,ccBtn,settingsBtn,theatreBtn,fsBtn,backBtn,contBtn]
   .forEach(function(n){row.appendChild(n);});
  var settingsPop=el('div','pth-settings-pop');
  settingsPop.hidden=true;
@@ -3127,6 +3208,7 @@ function build(root){
  });
  document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'){
+   if(!settingsPop.hidden){settingsPop.hidden=true;settingsBtn.setAttribute('aria-expanded','false');settingsBtn.focus();}
    setMenu(false);
    if(player.classList.contains('pth-pseudo-fs'))exitFs();
    return;
@@ -3163,9 +3245,9 @@ function build(root){
   muteBtn.setAttribute('aria-label',muted?'Unmute narration':'Mute narration');
   if(audio&&document.activeElement!==vol)vol.value=audio.muted?0:audio.volume;
   speedBtn.textContent=((audio&&audio.playbackRate)||1)+'x';
-  var tot=total(),pct=tot?Math.min(100,Math.round(virt()/tot*100)):0;
-  progressEl.textContent='Your progress '+pct+'%';
-  syncBeats();syncSeek();syncTranscript(false);
+  markWatched();
+  progressEl.textContent='Your progress '+watchedPct()+'%';
+  syncBeats();syncSeek();syncTranscript(false);syncCaption();
   if(!playing){
    player.classList.remove('pth-hide-controls');
    centre.classList.add('pth-show');

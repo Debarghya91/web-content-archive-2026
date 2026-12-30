@@ -1675,6 +1675,7 @@ function paConfirmDialogMaybeShow(afterDismiss){
 })();
 
 document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });
+document.addEventListener('pth:main-loaded',function(){ paAuthRefreshState(); });
 /* Floating support button: highlighted, bottom-right, for signed-in and signed-out users alike.
    The homepage Query/Support section is removed; this is the support entry point. */
 document.addEventListener('DOMContentLoaded',function(){
@@ -1685,7 +1686,9 @@ document.addEventListener('DOMContentLoaded',function(){
     +'#pf-support-float:hover,#pf-support-float:focus-visible{transform:translateY(-2px);box-shadow:0 14px 34px rgba(232,160,32,.65),0 0 0 5px rgba(246,196,83,.45);outline:none}'
     +'@media(max-width:760px){#pf-support-float{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:12px 17px;font-size:14px}}'
     +'@media(prefers-reduced-motion:reduce){#pf-support-float{transition:none}}'
-    +'body.pf-home #pf-support-float,body.pf-pricing #pf-support-float{padding:10px 14px;font-size:13px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}';
+    +'body.pf-home #pf-support-float,body.pf-pricing #pf-support-float{padding:10px 14px;font-size:13px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}'
+    +'body.pth-native-player #pf-support-float{padding:9px 13px;font-size:13px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:80}'
+    +'@media(max-width:760px){body.pth-native-player #pf-support-float{bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:8px 11px;font-size:12px}}';
   document.head.appendChild(st);
   var a=document.createElement('a');
   a.id='pf-support-float'; a.href='/support';

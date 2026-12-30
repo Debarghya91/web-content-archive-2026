@@ -2208,3 +2208,7 @@ function paStyleAfterGate(lessonId, unlocked){
   } catch(e){}
 }
 document.addEventListener('DOMContentLoaded',function(){ paRequestOwnedState(); paRefreshOwnedUI(); setTimeout(function(){paRefreshOwnedUI();},2000); setTimeout(function(){paRefreshOwnedUI();},5000); });
+/* Shell main-area navigation: owned/Buy state must re-apply to the
+   swapped main (Premium saw Buy on Pricing, View course targets
+   never re-initialised). One listener, same refresh owner. */
+document.addEventListener('pth:main-loaded',function(){ try{paRequestOwnedState();}catch(e){} paRefreshOwnedUI(); try{paShowSelectedPricingCourse();}catch(e){} setTimeout(paRefreshOwnedUI,600); setTimeout(paRefreshOwnedUI,2000); });
