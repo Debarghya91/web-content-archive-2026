@@ -6,10 +6,27 @@ var brand=drawer.querySelector('.pf-drawer-brand');
 if(brand){
  /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
  Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell2';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
+ var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell3';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
  brand.insertBefore(img,brand.firstChild);
 }
-function mark(){if(window.PFDrawer&&window.PFDrawer.markActive)window.PFDrawer.markActive();}
+/* One slim mobile bar replaces every stale per-page header (hidden in CSS). */
+if(!document.querySelector('.pth-mobile-bar')){
+ var bar=document.createElement('div');bar.className='pth-mobile-bar';
+ bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell3" alt="" width="54" height="36"><span>Payments Training Hub</span>';
+ document.body.insertBefore(bar,document.body.firstChild);
+ bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){if(window.PFDrawer&&window.PFDrawer.toggle)window.PFDrawer.toggle(this);});
+}
+try{var savedScroll=sessionStorage.getItem('pthDrawerScroll');if(savedScroll)drawer.scrollTop=+savedScroll;}catch(e){}
+drawer.addEventListener('scroll',function(){try{sessionStorage.setItem('pthDrawerScroll',String(drawer.scrollTop));}catch(e){}},{passive:true});
+function mark(){
+ if(window.PFDrawer&&window.PFDrawer.markActive)window.PFDrawer.markActive();
+ var here=location.pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';
+ Array.prototype.forEach.call(drawer.querySelectorAll('a[href]'),function(a){
+  var p;try{p=new URL(a.href,location.href).pathname.replace(/\.html$/,'').replace(/\/$/,'')||'/';}catch(e){return;}
+  if(p===here){a.classList.add('pf-drawer-active');a.setAttribute('aria-current','page');}
+ });
+}
+mark();
 var loaded={};Array.prototype.forEach.call(document.scripts,function(s){if(s.src)loaded[new URL(s.src,location.href).pathname]=1;});
 function eligible(a,e){
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return false;
@@ -58,10 +75,11 @@ function navigate(url,push){
   syncHead(doc);
   var cls=(doc.body.className||'').replace(/\bpf-nav-open\b/g,'');
   document.body.className=(cls+' pth-shell').trim();
+  var keepScroll=drawer.scrollTop;
   cur.replaceWith(document.importNode(next,true));
   if(push)history.pushState({pthShell:1},'',url);
-  window.scrollTo(0,0);mark();
-  return runScripts(doc);
+  window.scrollTo(0,0);drawer.scrollTop=keepScroll;mark();
+  return runScripts(doc).then(function(){drawer.scrollTop=keepScroll;mark();});
  }).then(function(){
   busy=false;document.body.classList.remove('pth-main-loading');
   try{document.dispatchEvent(new CustomEvent('pth:main-loaded',{detail:{url:location.href}}));}catch(e){}
