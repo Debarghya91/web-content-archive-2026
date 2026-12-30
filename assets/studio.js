@@ -2202,7 +2202,8 @@ function build(root){
    },350);
   }
   if(videoSeekHook)videoSeekHook(t);
-  setTimeout(syncAll,120);
+  syncCaption();/* caption lands on the seek target now, not on tick */
+  setTimeout(function(){syncAll();syncCaption();},120);
  }
  function togglePlay(){
   if(gated())return;
@@ -2763,65 +2764,57 @@ function build(root){
   var s=st();
   var bs=beatList.length?beatList:beats();
   if(!bs.length)return;
-  trHost=transcript.querySelector('.transcript')||transcript;
+  /* Host is the container of ALL transcript paragraphs, never the
+     first p.transcript alone. */
+  trHost=transcript.querySelector('div')||transcript;
   var scene=s&&s.data&&s.data.scenes&&s.data.scenes[0];
   var full='';
   if(scene&&scene.transcript)full=String(scene.transcript);
   else{var clone=trHost.cloneNode(true);clone.querySelectorAll('button,summary,script,style,nav,.pth-tr-return,[aria-hidden="true"]').forEach(function(n){n.remove();});
-   var blocks=clone.querySelectorAll('p,li');full=blocks.length?[].map.call(blocks,function(n){return n.textContent;}).join(' '):clone.textContent;}
+   /* ALL transcript paragraphs: querySelector('.transcript') alone
+      took only the first paragraph, stretching its 3 sentences over
+      the whole lesson (captions lagged, never reached the end). */
+   var blocks=clone.querySelectorAll('p.transcript');
+   if(!blocks.length)blocks=clone.querySelectorAll('p,li');
+   full=blocks.length?[].map.call(blocks,function(n){return n.textContent;}).join(' '):clone.textContent;}
   full=cleanCaptionText(full);
   if(!full)return;
   trBuilt=true;
   trHost.innerHTML='';trHost.classList.add('pth-tr-host');
-  function normMap(txt){
-   var n='',map=[];
-   for(var i=0;i<txt.length;i++){
-    var c=txt[i].toLowerCase();
-    if(/[a-z0-9]/.test(c)){n+=c;map.push(i);}
-    else if(n&&n[n.length-1]!==' '){n+=' ';map.push(i);}
-   }
-   return{n:n,map:map};
-  }
-  /* One timing map: every transcript sentence assigned exactly once,
-     in order, to the beat whose time window contains its word-weighted
-     midpoint; within a beat, sentence timing is word-weighted. Full
-     sentences only, never sliced at probe offsets. */
+  /* One timing map: the FULL transcript mapped word-weighted from
+     0 to the lesson duration, sentence by sentence, in order. No
+     beat-window assignment: beats only group transcript paragraphs. */
   var allSents=splitSents(full);
   var words=allSents.map(function(x){return Math.max(1,x.split(/\s+/).length);});
   var totalWords=words.reduce(function(a,x){return a+x;},0)||1;
-  var beatEnd=bs[bs.length-1].t1||bs[bs.length-1].t||total()||1;
-  var perBeat=bs.map(function(){return[];}),cum=0;
+  var beatEnd=bs[bs.length-1].t1||bs[bs.length-1].t||0;
+  var dur=(scene&&scene.duration_sec)||beatEnd||total()||1;
+  var cursor=0,para=null,paraBeat=-1;
   allSents.forEach(function(sent,i){
-   var mid=(cum+words[i]/2)/totalWords*beatEnd;cum+=words[i];
+   var lineDur=dur*words[i]/totalWords;
    var bi=bs.length-1;
-   for(var j=0;j<bs.length;j++){if(mid<(bs[j].t1||beatEnd)){bi=j;break;}}
-   perBeat[bi].push({txt:sent,w:words[i]});
-  });
-  bs.forEach(function(b,bi){
-   var items=perBeat[bi];if(!items.length)return;
-   var span=(b.t1||beatEnd)-(b.t||0);if(!(span>0))span=1;
-   var bw=items.reduce(function(a,x){return a+x.w;},0)||1;
-   var cursor=b.t||0;
-   var para=el('p','pth-tr-para');
-   para.dataset.t0=cursor;para.dataset.t1=cursor+span;
-   var ts=btn('pth-tr-ts','Seek to '+fmt(cursor),fmt(cursor));
-   (function(at){ts.addEventListener('click',function(){
-    trFollow=true;if(trReturn)trReturn.hidden=true;
-    seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
-   });})(cursor);
-   para.appendChild(ts);
-   trHost.appendChild(para);trParas.push(para);
-   items.forEach(function(it){
-    var dur=span*it.w/bw;
-    var line=el('span','pth-tr-line');
-    line.dataset.t0=cursor;line.dataset.t1=cursor+dur;
-    line.textContent=it.txt+' ';
-    (function(at){line.addEventListener('click',function(){
+   for(var j=0;j<bs.length;j++){if(cursor<(bs[j].t1||dur)){bi=j;break;}}
+   if(!para||bi!==paraBeat){
+    paraBeat=bi;
+    para=el('p','pth-tr-para');
+    para.dataset.t0=cursor;para.dataset.t1=cursor+lineDur;
+    var ts=btn('pth-tr-ts','Seek to '+fmt(cursor),fmt(cursor));
+    (function(at){ts.addEventListener('click',function(){
      trFollow=true;if(trReturn)trReturn.hidden=true;
      seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
     });})(cursor);
-    para.appendChild(line);trLines.push(line);cursor+=dur;
-   });
+    para.appendChild(ts);
+    trHost.appendChild(para);trParas.push(para);
+   }
+   para.dataset.t1=cursor+lineDur;
+   var line=el('span','pth-tr-line');
+   line.dataset.t0=cursor;line.dataset.t1=cursor+lineDur;
+   line.textContent=sent+' ';
+   (function(at){line.addEventListener('click',function(){
+    trFollow=true;if(trReturn)trReturn.hidden=true;
+    seekTo(at,false);setTimeout(function(){syncTranscript(true);},350);
+   });})(cursor);
+   para.appendChild(line);trLines.push(line);cursor+=lineDur;
   });
   lastPara=-1;lastLine=-1;
  }
