@@ -3094,18 +3094,8 @@ function build(root){
   if(step){ev.preventDefault();
    seekTo(Math.max(0,virt()+step),false);syncSeek();}
  });
- /* centre controls */
- var centre=el('div','pth-centre');
- var cBack=btn('pth-cbtn','Back 10 seconds',icon('back'));
- var cPlay=btn('pth-cbtn pth-cbtn-main','Play lesson',icon('play'));
- var cFwd=btn('pth-cbtn','Forward 10 seconds',icon('fwd'));
- centre.appendChild(cBack);centre.appendChild(cPlay);centre.appendChild(cFwd);
- player.appendChild(centre);
- cBack.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()-10,false);showControls();});
- cPlay.addEventListener('click',function(ev){ev.stopPropagation();togglePlay();showControls();});
- cFwd.addEventListener('click',function(ev){ev.stopPropagation();seekTo(virt()+10,false);showControls();});
  canvas.addEventListener('click',function(ev){
-  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea,.pth-bar,.pth-centre'))return;
+  if(ev.target.closest&&ev.target.closest('button,a,input,select,textarea'))return;
   togglePlay();showControls();
  });
  /* Player42: taps on bar/caption/centre gaps do nothing. They must
@@ -3113,7 +3103,7 @@ function build(root){
     buttons/inputs inside those zones act. */
  player.addEventListener('click',function(ev){
   var t=ev.target;
-  if(t.closest&&t.closest('.pth-bar,.pth-centre')&&!t.closest('button,a,input,select,textarea')){
+  if(t.closest&&t.closest('.pth-bar')&&!t.closest('button,a,input,select,textarea')){
    ev.preventDefault();ev.stopPropagation();showControls();
   }
  },true);
@@ -3123,14 +3113,11 @@ function build(root){
   player.classList.remove('pth-hide-controls');
   /* Coursera single controls: centre buttons only while paused.
      While playing they never cover the lesson text on mousemove. */
-  if(audio&&audio.paused)centre.classList.add('pth-show');
-  else centre.classList.remove('pth-show');
   if(hideTimer)clearTimeout(hideTimer);
   if(audio&&!audio.paused){
    hideTimer=setTimeout(function(){
     if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
      player.classList.add('pth-hide-controls');
-     centre.classList.remove('pth-show');
     }
    },3000);
   }
@@ -3141,7 +3128,6 @@ function build(root){
  player.addEventListener('mouseleave',function(){
   if(audio&&!audio.paused&&!menuOpen&&seekState==='idle'){
    player.classList.add('pth-hide-controls');
-   centre.classList.remove('pth-show');
   }
  });
  /* fullscreen: native, pseudo fallback for iPhone Safari */
@@ -3258,8 +3244,6 @@ function build(root){
    lastPlaying=playing;
    playBtn.innerHTML=icon(playing?'pause':'play');
    playBtn.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
-   cPlay.innerHTML=icon(playing?'pause':'play');
-   cPlay.setAttribute('aria-label',playing?'Pause lesson':'Play lesson');
    menuPlay.textContent=playing?'Pause':'Play';
   }
   var muted=!!(audio&&(audio.muted||audio.volume===0));
@@ -3271,10 +3255,7 @@ function build(root){
   try{var rv=virt(),rt=total();if(rv>10&&(!rt||rv<rt-10))localStorage.setItem('pth-resume-'+bare,String(Math.floor(rv)));}catch(e){}
   progressEl.textContent='Your progress '+watchedPct()+'%';
   syncBeats();syncSeek();syncTranscript(false);syncCaption();
-  if(!playing){
-   player.classList.remove('pth-hide-controls');
-   centre.classList.add('pth-show');
-  }else centre.classList.remove('pth-show');
+  if(!playing)player.classList.remove('pth-hide-controls');
  }
  if(audio){
   ['timeupdate','seeked','seeking','loadedmetadata','durationchange','ratechange','volumechange','waiting','stalled','canplay','emptied']

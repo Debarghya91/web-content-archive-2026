@@ -1689,7 +1689,9 @@ document.addEventListener('pth:main-loaded',function(){ paAuthRefreshState(); })
    a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
   }
   a.style.setProperty('position','static','important');a.style.setProperty('right','auto','important');a.style.setProperty('bottom','auto','important');a.style.setProperty('z-index','auto','important');
-  var host=document.querySelector('.pf-footer')||document.querySelector('main')||document.body;
+  var host=document.querySelector('footer')||document.querySelector('.pf-footer');
+  if(!host)host=document.querySelector('.pth-help-dock');
+  if(!host){host=document.createElement('footer');host.className='pth-help-dock';document.body.appendChild(host);}
   if(a.parentNode!==host||host.lastElementChild!==a)host.appendChild(a);
  }
  document.addEventListener('DOMContentLoaded',dock);
