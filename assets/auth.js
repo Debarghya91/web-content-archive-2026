@@ -1676,26 +1676,25 @@ function paConfirmDialogMaybeShow(afterDismiss){
 
 document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });
 document.addEventListener('pth:main-loaded',function(){ paAuthRefreshState(); });
-/* Floating support button: highlighted, bottom-right, for signed-in and signed-out users alike.
-   The homepage Query/Support section is removed; this is the support entry point. */
-document.addEventListener('DOMContentLoaded',function(){
-  if(document.getElementById('pf-support-float')) return;
-  if(/\/(support|contact)(\.html)?\/?$/.test(location.pathname)) return;
-  var st=document.createElement('style');
-  st.textContent='#pf-support-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9998;display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:999px;background:linear-gradient(135deg,#f6c453,#e8a020);color:#0a1f44;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 10px 28px rgba(232,160,32,.55),0 0 0 3px rgba(246,196,83,.35);border:2px solid #fff3d6;transition:transform .18s ease,box-shadow .18s ease}'
-    +'#pf-support-float:hover,#pf-support-float:focus-visible{transform:translateY(-2px);box-shadow:0 14px 34px rgba(232,160,32,.65),0 0 0 5px rgba(246,196,83,.45);outline:none}'
-    +'@media(max-width:760px){#pf-support-float{right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:12px 17px;font-size:14px}}'
-    +'@media(prefers-reduced-motion:reduce){#pf-support-float{transition:none}}'
-    +'body.pf-home #pf-support-float,body.pf-pricing #pf-support-float{padding:10px 14px;font-size:13px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}'
-    +'body.pth-native-player #pf-support-float{padding:8px;font-size:0;gap:0;right:12px;bottom:calc(176px + env(safe-area-inset-bottom,0px));z-index:80}'
-    +'@media(max-width:760px){body.pth-native-player #pf-support-float{bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:8px 11px;font-size:12px}}';
-  document.head.appendChild(st);
-  var a=document.createElement('a');
-  a.id='pf-support-float'; a.href='/support';
-  a.setAttribute('aria-label','Need help? Open Help and Support');
-  var compact=/^\/(pricing\/?)?$/.test(location.pathname);a.title='Need help?';a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span>'+(compact?'':' Need help?');
-  document.body.appendChild(a);
-});
+/* Need help: docked in page flow (footer/main end), never floating
+   over content. One owner, re-docked after shell main swaps. */
+(function(){
+ function dock(){
+  if(/\/(support|contact)(\.html)?\/?$/.test(location.pathname))return;
+  var a=document.getElementById('pf-support-float');
+  if(!a){
+   a=document.createElement('a');a.id='pf-support-float';a.href='/support';
+   a.setAttribute('aria-label','Need help? Open Help and Support');a.title='Need help?';
+   a.style.cssText='display:inline-flex;align-items:center;gap:8px;padding:11px 18px;margin:24px 20px;border-radius:999px;background:linear-gradient(135deg,#f6c453,#e8a020);color:#0a1f44;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;border:2px solid #fff3d6';
+   a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
+  }
+  var host=document.querySelector('.pf-footer')||document.querySelector('main')||document.body;
+  if(a.parentNode!==host)host.appendChild(a);
+ }
+ document.addEventListener('DOMContentLoaded',dock);
+ document.addEventListener('pth:main-loaded',dock);
+ if(document.readyState!=='loading')dock();
+})();
 
 document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
@@ -1991,34 +1990,29 @@ document.addEventListener('DOMContentLoaded',function(){try{
    if(signed)cont.href=continueUrl();
   });
   var verified=signed&&(isBuyer||!!(user&&(user.email_confirmed_at||user.confirmed_at))||!(user&&user.email));
-  if(verified&&document.querySelector('video[data-fl-src][data-fl-open="0"]')&&!window.__pthFreeUnlocking){
-   /* Root cause: src was set from localStorage state before the
-      Supabase session was refreshed/cookie-mirrored, so /media
-      returned 401 for Premium and the video stayed Unable to play;
-      relative media/ also broke under a trailing-slash URL. Wait
-      for a validated (refreshed) session, persist its cookie copy,
-      then set an absolute src. One retry after refresh on error. */
-   window.__pthFreeUnlocking=1;
-   paAuthValidatedSession().then(function(session){
-    window.__pthFreeUnlocking=0;
-    if(!session||!session.user)return;
-    var u=session.user;
-    if(!(isBuyer||u.email_confirmed_at||u.confirmed_at))return;
-    paAuthPersistSession(session);
-    document.querySelectorAll('video[data-fl-src]').forEach(function(v){
-     var src=v.getAttribute('data-fl-src');
-     if(src&&src.charAt(0)!=='/')src='/'+src.replace(/^\.\//,'');
+  if(verified&&document.querySelector('video[data-fl-src]')){
+   /* Preload unlock state synchronously from the stored session:
+      cookie copy persisted first, absolute src, lock removed and
+      custom controls only (native controls never re-added), so no
+      initial Unable/disabled flash before scroll. A stale token
+      retries once after a validated refresh on media error. */
+   try{paAuthStorage.getItem(PA_AUTH_TOKEN_KEY);}catch(e){}
+   document.querySelectorAll('video[data-fl-src]').forEach(function(v){
+    var src=v.getAttribute('data-fl-src');
+    if(src&&src.charAt(0)!=='/')src='/'+src.replace(/^\.\//,'');
+    v.removeAttribute('controls');
+    if(v.getAttribute('data-fl-open')!=='1'||v.getAttribute('src')!==src){
+     v.setAttribute('data-fl-open','1');v.setAttribute('preload','metadata');
      if(v.getAttribute('src')!==src)v.src=src;
-     v.setAttribute('controls','');v.setAttribute('preload','metadata');
-     if(v.parentNode){v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.remove();}
-     if(!v.__pthRetry){v.__pthRetry=1;v.addEventListener('error',function(){
-       if(v.__pthRetried)return;v.__pthRetried=1;
-       paAuthValidatedSession().then(function(s2){if(s2){paAuthPersistSession(s2);v.src=src+(src.indexOf('?')>-1?'&':'?')+'r='+Date.now();v.load();}});
-     },true);}
-    });
-    var sub=document.getElementById('flLessonsSub');
-    if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';
-   }).catch(function(){window.__pthFreeUnlocking=0;});
+    }
+    if(v.parentNode){v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.remove();}
+    if(!v.__pthRetry){v.__pthRetry=1;v.addEventListener('error',function(){
+      if(v.__pthRetried)return;v.__pthRetried=1;
+      paAuthValidatedSession().then(function(s2){if(s2){paAuthPersistSession(s2);v.removeAttribute('controls');v.src=src+(src.indexOf('?')>-1?'&':'?')+'r='+Date.now();v.load();}});
+    },true);}
+   });
+   var sub=document.getElementById('flLessonsSub');
+   if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';
   }
  }
  document.addEventListener('DOMContentLoaded',apply);

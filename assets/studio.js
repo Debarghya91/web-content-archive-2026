@@ -2264,7 +2264,7 @@ function build(root){
   function revealVideo(){
    if(videoFailed)return;
    canvas.querySelectorAll('.studio-scene-vis,table.explorer-table,.beat-frames').forEach(function(n){n.remove();});
-   var capKeep=root.querySelector('.studio-caption'); if(capKeep&&capKeep.parentNode!==player)player.appendChild(capKeep);
+   root.querySelectorAll('.studio-caption').forEach(function(n){n.remove();});
    root.classList.add('pth-has-video');root.classList.remove('pth-no-video');
    player.classList.add('pth-video-ready');
   }
@@ -2607,6 +2607,8 @@ function build(root){
    .replace(/ess[- ]ee[- ]pee[- ]ay/gi,'SEPA')
    .replace(/\bpacks\.(\d)/gi,'pacs.$1')
    .replace(/\bcamt\s*\./gi,'camt.')
+   .replace(/([a-z])([A-Z])/g,'$1 $2')
+   .replace(/\b(value|amount|date|name|code|type|status) ([A-Z])\b/g,'$1 $2')
    .replace(/\s+([,.;:!?%])/g,'$1')
    .replace(/([(\[])\s+/g,'$1')
    .replace(/\s+([)\]])/g,'$1')
@@ -2883,7 +2885,10 @@ function build(root){
   }
   txt=cleanCaptionText(txt);
   if(txt!==lastCaption){lastCaption=txt;pthCaptionEl.textContent=txt;}
-  pthCaptionEl.hidden=!txt;pthCaptionEl.style.display=txt?'':'none';
+  /* One opaque layer always: empty CC-on state still masks burnt-in
+     captions, never reveals a dim duplicate underneath. */
+  pthCaptionEl.classList.toggle('pth-caption-mask',!txt);
+  pthCaptionEl.hidden=false;pthCaptionEl.style.display='';
  }
  var bar=el('div','pth-bar');
  var progress=el('div','pth-progress');
