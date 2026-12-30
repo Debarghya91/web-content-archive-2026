@@ -2043,6 +2043,59 @@ function paGateBadgeLessonLinks(state){
     host.appendChild(s);
   }
 }
+/* Targeted in-app upgrade notice (30 Dec 2026, owner order): one
+   simulator-only buyer, matched by email hash so the address is not
+   shipped in public JS. Two dismissible windows inside 4 days:
+   30 Dec 2026-1 Jan 2027 and 1-3 Jan 2027 (IST). Dismissing the
+   first does not cancel the second. Stops once she owns more. */
+function paSimulatorUpgradeNotice(state){
+  try{
+    if(!state || !state.signedIn || state.isAdmin) return;
+    var o = state.owned || {};
+    if(!o.simulator || o.integrated || o['all-in-one'] || o['all-in-one-upgrade'] || o['all-in-one-from-vault'] || o['career-vault']) return;
+    var sess = paStoredSession();
+    var email = sess && sess.user && sess.user.email;
+    if(paOwnerHash(email) !== 1171634728) return;
+    var now = Date.now();
+    var w1 = Date.parse('2026-12-30T00:00:00+05:30');
+    var w2 = Date.parse('2027-01-01T00:00:00+05:30');
+    var end = Date.parse('2027-01-03T00:00:00+05:30');
+    if(now < w1 || now >= end) return;
+    var win = now < w2 ? '1' : '2';
+    var key = 'pth.sim-upgrade-notice.' + win;
+    try{ if(localStorage.getItem(key) === 'dismissed') return; }catch(e){}
+    if(document.getElementById('pth-sim-upgrade-notice')) return;
+    var bar = document.createElement('div');
+    bar.id = 'pth-sim-upgrade-notice';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Upgrade to Pro Pack');
+    bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:9998;max-width:min(420px,calc(100vw - 32px));background:#0B1B30;color:#FFFFFF;border:1px solid #FBBF24;border-radius:14px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;';
+    var h = document.createElement('div');
+    h.textContent = '🔔 Upgrade to Pro Pack';
+    h.style.cssText = 'font-weight:800;font-size:17px;margin:0 28px 6px 0;color:#FFFFFF;';
+    bar.appendChild(h);
+    var p = document.createElement('p');
+    p.textContent = 'You have the Payment Simulator (Rs 499). Pro Pack (All-in-One) at Rs 3,777 adds the full lessons and Career Vault, with the simulators included.';
+    p.style.cssText = 'margin:0 0 12px;font-size:14px;line-height:1.55;color:#E2E8F0;';
+    bar.appendChild(p);
+    var a = document.createElement('a');
+    a.href = '/payment?bundle=all-in-one';
+    a.textContent = 'Upgrade to Pro Pack · Rs 3,777';
+    a.style.cssText = 'display:inline-block;background:#FBBF24;color:#0B1B30;font-weight:800;font-size:14px;padding:10px 16px;border-radius:10px;text-decoration:none;';
+    bar.appendChild(a);
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = '×';
+    x.setAttribute('aria-label', 'Dismiss upgrade notification');
+    x.style.cssText = 'position:absolute;top:8px;right:10px;background:transparent;border:0;color:#FFFFFF;font-size:22px;line-height:1;cursor:pointer;padding:4px;';
+    x.addEventListener('click', function(){
+      try{ localStorage.setItem(key, 'dismissed'); }catch(e){}
+      if(bar.parentNode) bar.parentNode.removeChild(bar);
+    });
+    bar.appendChild(x);
+    document.body.appendChild(bar);
+  }catch(e){}
+}
 function paGateInit(){
   var lessonId = null;
   try {
@@ -2059,6 +2112,7 @@ function paGateInit(){
     paGateBadgeLessonLinks(state);
     setTimeout(function(){ try { paGateBadgeLessonLinks(state); } catch(e){} }, 1500);
     try { paStyleAfterGate(lessonId, unlocked); } catch(e){}
+    paSimulatorUpgradeNotice(state);
   }
   var signedOut = false;
   try {
