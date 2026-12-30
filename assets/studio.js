@@ -291,7 +291,10 @@ function studioInit(sampleId){
      preload fetches only the header/range metadata up front, so
      duration is known and the seek lands natively. Embedded MP4
      lessons keep their lazy video load. */
-  if(!st.embedded){ try { audio.preload = 'metadata'; } catch(e){} }
+  /* Embedded MP4 too (30 Dec 2026): preload=none left a black frame
+     and unknown duration until Play; metadata is one small Range
+     request and paints the first frame. */
+  try { audio.preload = 'metadata'; } catch(e){}
   studioLoadScene(sampleId, 0, false);
   /* The big Play button must be visible from the start when the narration
      is not playing (for example autoplay blocked): the 'play' event hides
@@ -340,9 +343,27 @@ function studioPlayAudio(sampleId, fromUser){
   /* First-play buffering: show a loading state until the audio can
      actually play. It hides on the 'playing' event. */
   if(st.audio.readyState < 2) studioShowLoading(sampleId, true);
-  var p = st.audio.play();
-  if(p && p.catch){
-    p.catch(function(){
+  /* One play attempt at a time (30 Dec 2026): autoplay on open plus a
+     user Play click raced two play() calls; the loser rejected with
+     AbortError and showed 'Playback could not start' over a black
+     frame. A pending attempt owns playback; later calls record intent. */
+  if(st.playPending){ if(fromUser) st.audioPlayWanted = true; return; }
+  st.playPending = true;
+  var p;
+  try { p = st.audio.play(); } catch(e){ st.playPending = false; p = null; }
+  if(p && p.then){
+    p.then(function(){ st.playPending = false; }, function(err){
+      st.playPending = false;
+      /* AbortError: a pause, seek or load interrupted this attempt.
+         Not a failure, never an error banner. Retry once if wanted. */
+      if(err && err.name === 'AbortError'){
+        if(st.audioPlayWanted && st.audio.paused && !st.audio.error){
+          setTimeout(function(){
+            if(st.audioPlayWanted && st.audio.paused) studioPlayAudio(sampleId, fromUser);
+          }, 120);
+        }
+        return;
+      }
       studioShowLoading(sampleId, false);
       /* A failed load goes through failover, not the autoplay path:
          retrying play on a dead source never helps, and the mirror
@@ -2125,6 +2146,10 @@ function build(root){
  var beatList=beats();
  function total(){
   var s=st();
+  /* Real media duration wins on single-scene lessons (30 Dec 2026):
+     scene data went stale after media replacement and the bar kept
+     showing the previous lesson's 5:35 after Next. */
+  if(audio&&isFinite(audio.duration)&&audio.duration>0&&(!s||!s.data||s.data.scenes.length===1))return audio.duration;
   if(s&&s.total)return s.total;
   if(beatList.length&&beatList[beatList.length-1].t1)return beatList[beatList.length-1].t1;
   return audio&&isFinite(audio.duration)?audio.duration:0;
@@ -2385,8 +2410,29 @@ function build(root){
  var backBtn=btn('pth-ctrl pth-nav-ctrl','Previous lesson',icon('left')+'<span>Previous</span>');
  var contBtn=btn('pth-ctrl pth-nav-ctrl pth-nav-primary','Next lesson','<span>Next</span>'+icon('right'));
  backBtn.disabled=!prevHref;contBtn.disabled=!nextHref;
- backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(prevHref)location.href=prevHref;});
- contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();if(nextHref)location.href=nextHref;});
+ /* Media switching (30 Dec 2026): abort this lesson's download
+    before navigating, or it keeps competing for connections and
+    the next lesson's video times out as 'could not be loaded'.
+    Prefetch the adjacent lesson page on hover/focus for speed. */
+ function goAdjacent(href){
+  if(!href)return;
+  try{
+   var s=st();if(s){s.wantAutoplay=false;s.audioPlayWanted=false;}
+   if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+  }catch(e){}
+  location.href=href;
+ }
+ function prefetchAdjacent(href){
+  if(!href||document.querySelector('link[rel="prefetch"][href="'+href+'"]'))return;
+  var l=document.createElement('link');l.rel='prefetch';l.href=href;l.as='document';
+  document.head.appendChild(l);
+ }
+ backBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();goAdjacent(prevHref);});
+ contBtn.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();goAdjacent(nextHref);});
+ [['pointerenter',backBtn,prevHref],['focus',backBtn,prevHref],
+  ['pointerenter',contBtn,nextHref],['focus',contBtn,nextHref]].forEach(function(x){
+  x[1].addEventListener(x[0],function(){prefetchAdjacent(x[2]);},{passive:true});
+ });
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
@@ -3194,4 +3240,30 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
 else init();
 [600,1600].forEach(function(ms){setTimeout(init,ms);});
+})();
+
+/* Lesson load speed (30 Dec 2026): non-critical lesson scripts
+   (insights, code highlight, enhance, search) are marked
+   data-lazy-src in lesson HTML and load on idle after the player,
+   never blocking first paint or Play. Transcript is in the page,
+   MCQs already fetch on tab open, media is metadata preload. */
+(function(){
+  var lazy = document.querySelectorAll('script[data-lazy-src]');
+  if(!lazy.length) return;
+  function loadAll(){
+    var chain = Promise.resolve();
+    Array.prototype.forEach.call(lazy, function(tag){
+      chain = chain.then(function(){ return new Promise(function(resolve){
+        var s = document.createElement('script');
+        s.src = tag.getAttribute('data-lazy-src');
+        s.onload = s.onerror = resolve;
+        document.body.appendChild(s);
+      });});
+    });
+    chain.then(function(){
+      if(window.PFInsight && PFInsight.init){ try { PFInsight.init(); } catch(e){} }
+    });
+  }
+  if('requestIdleCallback' in window) requestIdleCallback(loadAll, {timeout: 2500});
+  else setTimeout(loadAll, 800);
 })();
