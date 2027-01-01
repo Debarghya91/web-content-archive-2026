@@ -77,7 +77,7 @@ function runScripts(doc){
   if(s.type&&s.type!=='text/javascript'&&s.type!=='module')return;
   chain=chain.then(function(){return new Promise(function(resolve){
    if(s.src){var p=new URL(s.src,location.href).pathname;if(loaded[p])return resolve();loaded[p]=1;var n=document.createElement('script');n.src=s.src;var done=false;var fin=function(){if(!done){done=true;resolve();}};n.onload=n.onerror=fin;setTimeout(fin,1500);document.body.appendChild(n);}
-   else{try{(0,eval)(s.textContent);}catch(e){}resolve();}
+   else{var dcl=[],orig=document.addEventListener;document.addEventListener=function(t,f,o){if(t==='DOMContentLoaded'){dcl.push(f);return;}return orig.call(document,t,f,o);};try{(0,eval)(s.textContent);}catch(e){}document.addEventListener=orig;dcl.forEach(function(f){try{f();}catch(e){}});resolve();}
   });});
  });
  return chain;
