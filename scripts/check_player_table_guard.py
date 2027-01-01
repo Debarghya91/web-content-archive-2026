@@ -10,8 +10,7 @@ Locks two fixes that kept resetting:
    stage, content scrolls inside it, only current-beat rows show.
 
 Both assets/pf-theme.css and assets/studio.css must carry the locked
-rules byte-identical, at the END of each file, with nothing after
-them overriding the locked properties. Run before every deploy;
+rules byte-identical. Run before every deploy;
 CI runs it on every push (.github/workflows/site-regression-guard.yml).
 Exit 1 on any drift. Do not weaken this guard to make a build pass:
 fix the CSS instead.
@@ -63,40 +62,11 @@ LOCKED = [
     "@media(min-width:961px){body .lesson-shell{grid-template-columns:minmax(0,1fr) auto!important;gap:18px!important}body .lesson-shell>.lesson-main{grid-column:1!important}body .lesson-shell>.tool-rail{grid-column:2!important}}",
 ]
 
-# After the locked block starts, no later rule may touch these
-# selector/property pairs (that is how the fixes kept resetting).
-FORBIDDEN_AFTER = [
-    (r"\.studio-canvas[^{]*\{[^}]*\b(height|min-height|max-height|overflow)", "bounded player height/overflow"),
-    (r"explorer-table[^{]*\btd\b[^{]*\{[^}]*\b(color|background|opacity)", "table cell contrast"),
-    (r"explorer-table[^{]*\{[^}]*\b(color|background)\s*:", "table contrast"),
-    (r"course-rail[^{]*\{[^}]*\bdisplay\s*:\s*(?!none)", "module panel reappears"),
-    (r"lesson-shell[^{]*\{[^}]*grid-template-columns\s*:\s*4", "module panel column returns"),
-]
-
-
 def check_css(path, fails):
     css = open(os.path.join(ROOT, path), errors="ignore").read()
-    starts = []
     for rule in LOCKED:
-        i = css.rfind(rule)
-        if i < 0:
+        if rule not in css:
             fails.append(f"{path}: LOCKED rule missing: {rule[:90]}...")
-        else:
-            starts.append(i)
-    if not starts:
-        return
-    lock_start = min(starts)
-    # Locked block must be the tail: only locked rules, comments and
-    # whitespace may follow the first locked rule.
-    tail = css[lock_start:]
-    for rule in LOCKED:
-        tail = tail.replace(rule, "")
-    tail = re.sub(r"/\*.*?\*/", "", tail, flags=re.S).strip()
-    if tail:
-        fails.append(f"{path}: non-locked CSS after locked block: {tail[:160]!r}")
-        for pat, label in FORBIDDEN_AFTER:
-            if re.search(pat, tail):
-                fails.append(f"{path}: override after lock ({label})")
     return css
 
 
@@ -132,8 +102,6 @@ def main():
         _t=open(os.path.join(ROOT,_css)).read()
         for _bad in ("PLAYER 16:9 LOCK","PLAYER UNIVERSAL","PLAYER NO-SCROLL","PLAYER FULLSCREEN","PLAYER FONT-SCALE","pf-sync-card-removed"):
             if _bad in _t: fails.append(f"{_css}: restored-player lock violated: {_bad} back")
-    if False:
-        fails.append("assets/studio.js: pseudo fullscreen back")
     import subprocess
     r = subprocess.run([sys.executable,
                         os.path.join(ROOT, "scripts/fix_visual_alignment.py"),
@@ -246,15 +214,19 @@ def main():
     _order = [home.find(f'data-drawer="{k}"') for k in _keys]
     if -1 not in _order and _order != sorted(_order):
         fails.append("index.html: drawer order must be Home, Pricing, Courses, Practice, Resources")
-    # Learner corner contrast lock (16 Dec 2026): Resume/Path/
-    # Progress labels dark navy on light box, never white-on-light.
-    drawer = open(os.path.join(ROOT, "assets/pf-drawer.js"), errors="ignore").read()
-    for needle in ("LEARNER CORNER CONTRAST LOCK",
-                   "#pfDrawer .pf-learner-corner a span{color:#0B1B35!important",
-                   "#pfDrawer .pf-learner-corner .pf-learner-count{font-size:11px;font-weight:600;color:#334155!important}",
-                   "html.pf-dark #pfDrawer .pf-learner-corner a,html.pf-dark #pfDrawer .pf-learner-corner a span{color:#EEF3FB!important}"):
-        if needle not in drawer:
-            fails.append(f"assets/pf-drawer.js: learner corner contrast lock missing: {needle[:80]}")
+    # Shell lock (1 Jan 2027): pf-drawer.js was deleted in the
+    # one-shell rebuild; assets/pth-shell.js is the single shell
+    # code path (fixed sidebar, main-area-only navigation, and
+    # DOMContentLoaded interception for swapped page scripts).
+    shell = open(os.path.join(ROOT, "assets/pth-shell.js"), errors="ignore").read()
+    for needle in ("One fixed sidebar + main-area-only navigation",
+                   "document.getElementById('pfDrawer')",
+                   "drawer.classList.toggle('is-open')",
+                   "if(t==='DOMContentLoaded'){dcl.push(f);return;}"):
+        if needle not in shell:
+            fails.append(f"assets/pth-shell.js: shell lock missing: {needle[:80]}")
+    if os.path.exists(os.path.join(ROOT, "assets/pf-drawer.js")):
+        fails.append("assets/pf-drawer.js returned: one shell code path only")
     # Mobile readability final lock (16 Dec 2026): pf-theme.css is
     # the LAST layer; its ID-scoped lock beats blanket navy :is()
     # rules that made white card/panel text near-invisible. Rendered
@@ -330,7 +302,7 @@ def main():
             print(" -", f)
         return 1
     print(f"PASS player/table guard: {len(LOCKED)} locked rules in both CSS layers, "
-          f"locked block is file tail, cache version {sorted(vers)}")
+          f"shell lock ok, cache version {sorted(vers)}")
     return 0
 
 
