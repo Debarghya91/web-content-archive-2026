@@ -164,3 +164,21 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){var map={'BA/PO Studio':'BA and PO Studio','Practice':'Practice Scenarios','Resources':'Reference Library','Payment Simulator':'Payment Simulators','Practice & Labs':'Practise and Labs'};
 function fix(){document.querySelectorAll('#pfDrawer .pf-drawer-title,#pfDrawer .pf-drawer-cat').forEach(function(e){var t=(e.textContent||'').trim();if(map[t])e.textContent=map[t];});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,700);})();
+
+/* CULT35 one shared hero tab component reused on all pages except learning lesson pages (and auth/payment, which must not break). Duplicate Need help guard. */
+(function(){
+function isLearning(){return /\/chapters\//.test(location.pathname)||document.body.classList.contains('pth-native-player')||!!document.querySelector('.pth-lesson,.lesson-shell,video#pfLessonVideo');}
+function isAuthPay(){return /\/(signin|signup|register|payment|checkout)(\.html)?\/?$/.test(location.pathname)||!!document.querySelector('.pf-auth-wrap,.signin-card');}
+function hero(){
+ document.querySelectorAll('#pf-support-float,.pth-help-dock').forEach(function(e){e.remove();});
+ if(isLearning()||isAuthPay())return;
+ if(document.querySelector('.pth-hero-price,.pth-hero-tab'))return;
+ var main=document.querySelector('main');if(!main)return;
+ var s=document.createElement('section');s.className='pth-hero-tab';s.setAttribute('aria-label','Payments Training Hub');
+ s.innerHTML='<h2>Understand Payments. <span class="pth-motto-master">Master Banking.</span> Build Your Career.</h2><p>Learn payments end to end, practise real cases, prepare for interviews.</p><div class="pth-hero-steps"><span>Explore</span><span class="arr">&#8594;</span><span>Learn</span><span class="arr">&#8594;</span><span>Advance</span></div><div class="pth-hero-cta"><a href="/free-lessons">Watch free lessons</a><a class="ghost" href="/pricing">See pricing</a></div>';
+ main.insertBefore(s,main.firstChild);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hero);else hero();
+document.addEventListener('pth:main-loaded',hero);
+setTimeout(hero,800);setTimeout(hero,2000);
+})();

@@ -1676,29 +1676,7 @@ function paConfirmDialogMaybeShow(afterDismiss){
 
 document.addEventListener('DOMContentLoaded',function(){ paAuthRefreshState(); setTimeout(paAuthRefreshState,1500); });
 document.addEventListener('pth:main-loaded',function(){ paAuthRefreshState(); });
-/* Need help: docked in page flow (footer/main end), never floating
-   over content. One owner, re-docked after shell main swaps. */
-(function(){
- function dock(){
-  if(/\/(support|contact)(\.html)?\/?$/.test(location.pathname))return;
-  var a=document.getElementById('pf-support-float');
-  if(!a){
-   a=document.createElement('a');a.id='pf-support-float';a.href='/support';
-   a.setAttribute('aria-label','Need help? Open Help and Support');a.title='Need help?';
-   a.style.cssText='position:static!important;float:none!important;transform:none!important;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;margin:24px 20px;border-radius:999px;background:linear-gradient(90deg,#e11d48,#ff3d81 55%,#2563eb);color:#fff;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;border:2px solid #ff7aa8';
-   a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0b1024;color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
-  }
-  a.style.setProperty('position','static','important');a.style.setProperty('right','auto','important');a.style.setProperty('bottom','auto','important');a.style.setProperty('z-index','auto','important');
-  var host=document.querySelector('footer')||document.querySelector('.pf-footer');
-  if(!host)host=document.querySelector('.pth-help-dock');
-  if(!host){host=document.createElement('footer');host.className='pth-help-dock';document.body.appendChild(host);}
-  if(a.parentNode!==host||host.lastElementChild!==a)host.appendChild(a);
- }
- document.addEventListener('DOMContentLoaded',dock);
- document.addEventListener('pth:main-loaded',dock);
- if(document.readyState!=='loading')dock();
-})();
-
+/* CULT35 duplicate docked Need help deleted; one draggable bottom-right in pth-shell.js */
 document.addEventListener('DOMContentLoaded',function(){
   paAuthValidatedSession().then(function(session){
     if(!session||!session.user||document.getElementById('pa-welcome')) return;
