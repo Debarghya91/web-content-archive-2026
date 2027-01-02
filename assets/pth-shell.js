@@ -147,6 +147,7 @@ var a=document.createElement('a');a.id='pth-need-help';
 a.href='https://www.linkedin.com/company/payments-training-hub';a.target='_blank';a.rel='noopener';
 a.textContent='Need help?';
 a.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:950;background:linear-gradient(90deg,#e11d48,#ff3d81,#2563eb);color:#fff;font:700 14px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none');
+document.querySelectorAll('a,button').forEach(function(e){if(e.id!=='pth-need-help'&&/need help/i.test(e.textContent||''))e.remove();});
 document.body.appendChild(a);
 var sx,sy,ox,oy,dragged=false;
 a.addEventListener('pointerdown',function(e){var r=a.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragged=false;a.setPointerCapture(e.pointerId);});
