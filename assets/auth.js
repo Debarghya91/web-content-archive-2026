@@ -263,7 +263,7 @@ function paAuthStoredUser(){
   }catch(e){}
   return null;
 }
-function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutRow(false);
+function paAuthShowSignedOut(){ document.body.classList.remove('pf-signed-in'); paAuthSyncSignInLinks(false); paAuthSyncSignOutRow(false);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
@@ -276,7 +276,7 @@ function paAuthShowSignedOut(){ paAuthSyncSignInLinks(false); paAuthSyncSignOutR
   var cr0=document.querySelector('#authBox .pf-acct-crown'); if(cr0) cr0.remove();
   var box0=document.getElementById('authBox'); if(box0) box0.classList.remove('pf-is-premium');
 }
-function paAuthShowSignedIn(user){ paAuthSyncSignInLinks(true); paAuthSyncSignOutRow(true);
+function paAuthShowSignedIn(user){ document.body.classList.add('pf-signed-in'); paAuthSyncSignInLinks(true); paAuthSyncSignOutRow(true);
   var st = document.getElementById('authState');
   var inLink = document.getElementById('authSignInLink');
   var dash = document.getElementById('authDashLink');
