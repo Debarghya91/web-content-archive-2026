@@ -1685,8 +1685,8 @@ document.addEventListener('pth:main-loaded',function(){ paAuthRefreshState(); })
   if(!a){
    a=document.createElement('a');a.id='pf-support-float';a.href='/support';
    a.setAttribute('aria-label','Need help? Open Help and Support');a.title='Need help?';
-   a.style.cssText='position:static!important;float:none!important;transform:none!important;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;margin:24px 20px;border-radius:999px;background:linear-gradient(135deg,#f6c453,#e8a020);color:#0a1f44;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;border:2px solid #fff3d6';
-   a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0a1f44;color:#f6c453;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
+   a.style.cssText='position:static!important;float:none!important;transform:none!important;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;margin:24px 20px;border-radius:999px;background:linear-gradient(90deg,#e11d48,#ff3d81 55%,#2563eb);color:#fff;font:700 15px/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;border:2px solid #ff7aa8';
+   a.innerHTML='<span aria-hidden="true" style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:#0b1024;color:#fff;align-items:center;justify-content:center;font-size:13px;font-weight:800">?</span> Need help?';
   }
   a.style.setProperty('position','static','important');a.style.setProperty('right','auto','important');a.style.setProperty('bottom','auto','important');a.style.setProperty('z-index','auto','important');
   var host=document.querySelector('footer')||document.querySelector('.pf-footer');

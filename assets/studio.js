@@ -2496,10 +2496,12 @@ function build(root){
  }
  /* move existing lesson content into exactly one panel each */
  var overview=panelMap.Overview;
- preNodes.forEach(function(n){
-  if(n.classList.contains('pf-topbar-card')){n.remove();return;}
-  overview.appendChild(n);
- });
+ /* CULT2: old pre-player lesson blocks (breadcrumb-era topbar,
+    module line, title block, Practitioner, Why take, position,
+    byline, In this lesson, How it flows) are deleted, not moved
+    into Overview. Player + tabs are the only lesson surface. */
+ document.querySelectorAll('main > .crumbs').forEach(function(n){n.remove();});
+ preNodes.forEach(function(n){n.remove();});
  var transcript=document.getElementById('studio-transcript-details-'+id);
  var noteEditor=document.getElementById('studio-note-editor-'+id);
  Array.prototype.slice.call(root.children).forEach(function(n){
