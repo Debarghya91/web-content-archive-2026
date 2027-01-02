@@ -79,7 +79,7 @@ function paClaimsRenderPending(rows){
     ref.placeholder = 'Bank reference or note';
     card.appendChild(ref);
     var rowBtns = paClaimsEl('p', null, null);
-    var verifyBtn = paClaimsEl('button', 'Verify payment', 'pf-btn-gold studio-btn primary');
+    var verifyBtn = paClaimsEl('button', 'Verify payment', 'pf-btn-rose studio-btn primary');
     verifyBtn.type = 'button';
     var rejectBtn = paClaimsEl('button', 'Reject', 'studio-btn');
     rejectBtn.type = 'button';

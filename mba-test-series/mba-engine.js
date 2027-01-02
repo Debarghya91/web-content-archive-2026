@@ -463,7 +463,7 @@
       var labels = diagram.labels || [];
       var values = diagram.values || [];
       var total = values.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
-      var colors = ['#173F8C', '#C9A326', '#0E7C5B', '#B42318', '#7C3AED', '#0E7490', '#BE5A00', '#47576E'];
+      var colors = ['#173F8C', '#ff2e63', '#0E7C5B', '#B42318', '#7C3AED', '#0E7490', '#ff2e63', '#47576E'];
       var cx = 130, cy = 130, r = 95;
       var start = -Math.PI / 2;
       var slices = '';
@@ -506,7 +506,7 @@
       var plotW = W - padL - padR, plotH = H - padT - padB;
       var n = Math.max(bLabels.length, 1);
       var slot = plotW / n;
-      var barColors = ['#173F8C', '#C9A326', '#0E7C5B', '#B42318'];
+      var barColors = ['#173F8C', '#ff2e63', '#0E7C5B', '#B42318'];
       var svg = '';
       for (var g = 0; g <= 4; g++) {
         var gy = padT + plotH - (plotH * g / 4);

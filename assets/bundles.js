@@ -183,7 +183,7 @@ function paHideCostsForBuyers(){
 function paPremiumFeeling(){
   var signedIn=false;try{signedIn=!!localStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token')||!!sessionStorage.getItem('sb-eofsotgclhwsdwvbbtib-auth-token');}catch(e){}
   if(!signedIn||!paIsBuyer()){document.querySelectorAll('.pa-premium-badge,.pf-acct-crown').forEach(function(x){x.remove();});document.documentElement.classList.remove('pa-premium-member');var bx0=document.getElementById('authBox');if(bx0)bx0.classList.remove('pf-is-premium');return;}
-  /* Premium crown for paid users (13 Dec 2026): gold crown badge
+  /* Premium crown for paid users (13 Dec 2026): #ff2e63 crown badge
      overlapping the account-card avatar. Paid/owned only, never
      signed-out or free accounts. */
   var acctBox=document.getElementById('authBox');
@@ -191,11 +191,11 @@ function paPremiumFeeling(){
   document.documentElement.classList.add('pa-premium-member');
   if(!document.getElementById('pa-premium-style')){
     var st=document.createElement('style');st.id='pa-premium-style';
-    st.textContent='.pa-premium-member body{background-image:radial-gradient(circle at top right,rgba(201,163,38,.14),transparent 34rem)}'
-    +'.pa-premium-badge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#3A2B05,#8A6D1F 55%,#D4AF37);color:#FFF7D6!important;border:1px solid #E7C65B;box-shadow:0 4px 16px rgba(138,109,31,.35);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}'
-    +'.pa-premium-banner{background:linear-gradient(120deg,#071426,#102A4C 58%,#3A2B05)!important;color:#FFF7D6!important;border:1px solid #C9A326!important;border-left:5px solid #D4AF37!important;box-shadow:0 14px 36px rgba(7,20,38,.28)!important}'
-    +'.pa-premium-banner :is(b,strong,span){color:#FFF7D6!important}.pa-premium-banner a{color:#F6D365!important}.pa-premium-crown{color:#F6D365;font-size:18px;margin-right:8px}'
-    +'.pa-premium-member .pa-owned-link{background:linear-gradient(135deg,#8A6D1F,#D4AF37)!important;color:#071426!important;border-color:#E7C65B!important;box-shadow:0 8px 22px rgba(138,109,31,.28)}';
+    st.textContent='.pa-premium-member body{background-image:radial-gradient(circle at top right,rgba(255,46,99,.14),transparent 34rem)}'
+    +'.pa-premium-badge{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#3A2B05,#ff2e63 55%,#ff5c8a);color:#FFF7D6!important;border:1px solid #ff5c8a;box-shadow:0 4px 16px rgba(255,46,99,.35);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;vertical-align:middle}'
+    +'.pa-premium-banner{background:linear-gradient(120deg,#071426,#102A4C 58%,#3A2B05)!important;color:#FFF7D6!important;border:1px solid #ff2e63!important;border-left:5px solid #ff5c8a!important;box-shadow:0 14px 36px rgba(7,20,38,.28)!important}'
+    +'.pa-premium-banner :is(b,strong,span){color:#FFF7D6!important}.pa-premium-banner a{color:#ff5c8a!important}.pa-premium-crown{color:#ff5c8a;font-size:18px;margin-right:8px}'
+    +'.pa-premium-member .pa-owned-link{background:linear-gradient(135deg,#ff2e63,#ff5c8a)!important;color:#071426!important;border-color:#ff5c8a!important;box-shadow:0 8px 22px rgba(255,46,99,.28)}';
     document.head.appendChild(st);
   }
   document.querySelectorAll('#pa-welcome,#pa-owned-banner').forEach(function(b){
@@ -1125,8 +1125,8 @@ function paSmallCourseUpsellOnce(){
   var grid=document.querySelector('.pth-ck-grid'); if(!grid)return;
   var box=document.createElement('div');
   box.id='pth-small-upsell';
-  box.setAttribute('style','background:#fff;color:#1f1f1f;border:2px solid #f5c542;border-radius:14px;padding:18px 20px;margin:0 0 18px;font:400 14px/1.55 Inter,sans-serif');
-  box.innerHTML='<p style="margin:0 0 4px;color:#8a5a00;font:700 11px Manrope,sans-serif;letter-spacing:.12em">BEFORE YOU PAY</p>'
+  box.setAttribute('style','background:#fff;color:#1f1f1f;border:2px solid #ff5c8a;border-radius:14px;padding:18px 20px;margin:0 0 18px;font:400 14px/1.55 Inter,sans-serif');
+  box.innerHTML='<p style="margin:0 0 4px;color:#ff2e63;font:700 11px Manrope,sans-serif;letter-spacing:.12em">BEFORE YOU PAY</p>'
     +'<h2 style="margin:0 0 8px;color:#1f1f1f;font:800 20px/1.3 Manrope,sans-serif">This course is already included in the Integrated Course</h2>'
     +'<p style="margin:0 0 10px;color:#374151">You selected <b>'+b.name+'</b> for \u20b9'+Number(b.price_inr).toLocaleString('en-IN')+'. The Integrated Course (\u20b92,977) includes this course plus every other smaller course, 103 modules, cases, tests and Interview Ready for a full year. Pro Pack (\u20b93,777) adds Career Vault as well.</p>'
     +'<p style="margin:0;display:flex;gap:10px;flex-wrap:wrap">'
@@ -1446,7 +1446,7 @@ function paShowSelectedPricingCourse(){
   var box = document.createElement('section');
   box.id = 'pa-selected-course';
   box.setAttribute('role','status');
-  box.style.cssText = 'background:#FFF7D6;color:#172337;border:2px solid #C9A326;border-radius:14px;padding:18px 20px;margin:18px auto;max-width:980px;box-shadow:0 8px 24px rgba(11,23,42,.12)';
+  box.style.cssText = 'background:#FFF7D6;color:#172337;border:2px solid #ff2e63;border-radius:14px;padding:18px 20px;margin:18px auto;max-width:980px;box-shadow:0 8px 24px rgba(11,23,42,.12)';
   var h = document.createElement('h2');
   h.textContent = 'Before checkout: compare ' + PA_SMALLER_BUNDLES[bid] + ' with the full programme';
   h.style.cssText = 'margin:0 0 8px;color:#172337;font-size:22px;line-height:1.3';
@@ -1457,7 +1457,7 @@ function paShowSelectedPricingCourse(){
   main.insertBefore(box,main.firstChild);
   var links = document.querySelectorAll('a[href*="payment?bundle=' + bid + '"]');
   links.forEach(function(a){
-    a.style.outline = '3px solid #C9A326';
+    a.style.outline = '3px solid #ff2e63';
     a.style.outlineOffset = '3px';
     a.setAttribute('aria-describedby','pa-selected-course');
   });
@@ -1844,14 +1844,14 @@ function paGateStyles(){
     '.pa-gate-badge{display:inline-block;flex:0 0 auto;font-size:12px;font-weight:700;line-height:1.4;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;white-space:nowrap;}',
     '.li-text .pa-gate-badge{margin:6px 0 0 0;}',
     '.pa-gate-free{background:#DCFCE7;color:#166534;border:1px solid #86EFAC;}',
-    '.pa-gate-locked{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;}',
+    '.pa-gate-locked{background:#FEF3C7;color:#92400E;border:1px solid #ff5c8a;}',
     '.pa-gate-panel{background:#0B1B30;color:#E2E8F0;border:1px solid #1E3A5F;border-radius:12px;padding:20px 24px;margin:20px 0;}',
     '.pa-gate-panel h2{color:#5EEAD4;margin:0 0 10px;font-size:20px;}',
     '.pa-gate-panel p{color:#E2E8F0;line-height:1.6;margin:0 0 12px;}',
     '.pa-gate-panel a{color:#5EEAD4;}',
     '.pa-gate-panel s{color:#94A3B8;}',
     '.pa-gate-panel .pa-gate-price b{color:#FFFFFF;font-size:19px;}',
-    '.pa-gate-panel .pa-gate-buy{display:inline-block;background:#FBBF24;color:#0B1B30;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;text-decoration:none;margin:4px 0 14px;}',
+    '.pa-gate-panel .pa-gate-buy{display:inline-block;background:#ff5c8a;color:#0B1B30;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;text-decoration:none;margin:4px 0 14px;}',
     '.pa-gate-panel .pa-gate-foot{font-size:14px;color:#CBD5E1;margin:0;}',
     '.pa-gate-panel .pa-gate-foot a{color:#5EEAD4;}',
     '.pa-gate-overlay{position:absolute;inset:0;z-index:200;margin:0;border-radius:0;overflow-y:auto;background:rgba(11,27,48,.97);display:flex;flex-direction:column;justify-content:center;}'
@@ -2065,7 +2065,7 @@ function paSimulatorUpgradeNotice(state){
     bar.id = 'pth-sim-upgrade-notice';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Upgrade to Pro Pack');
-    bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:9998;max-width:min(420px,calc(100vw - 32px));background:#0B1B30;color:#FFFFFF;border:1px solid #FBBF24;border-radius:14px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;';
+    bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:9998;max-width:min(420px,calc(100vw - 32px));background:#0B1B30;color:#FFFFFF;border:1px solid #ff5c8a;border-radius:14px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-family:Inter,system-ui,sans-serif;';
     var h = document.createElement('div');
     h.textContent = '🔔 Upgrade to Pro Pack';
     h.style.cssText = 'font-weight:800;font-size:17px;margin:0 28px 6px 0;color:#FFFFFF;';
@@ -2077,7 +2077,7 @@ function paSimulatorUpgradeNotice(state){
     var a = document.createElement('a');
     a.href = '/payment?bundle=all-in-one';
     a.textContent = 'Upgrade to Pro Pack · Rs 3,777';
-    a.style.cssText = 'display:inline-block;background:#FBBF24;color:#0B1B30;font-weight:800;font-size:14px;padding:10px 16px;border-radius:10px;text-decoration:none;';
+    a.style.cssText = 'display:inline-block;background:#ff5c8a;color:#0B1B30;font-weight:800;font-size:14px;padding:10px 16px;border-radius:10px;text-decoration:none;';
     bar.appendChild(a);
     var x = document.createElement('button');
     x.type = 'button';

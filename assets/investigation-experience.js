@@ -1418,7 +1418,7 @@
         '<span class="pf-pill inv-severity ' + severityClass(inv.severity) +
         '">Severity: ' + escapeHtml(inv.severity) + '</span> ' +
         '<span class="pf-pill">' + escapeHtml(inv.incidentType) + '</span> ' +
-        (inv.level ? '<span class="pf-pill accent-gold">' + escapeHtml(inv.level) + '</span> ' : '') +
+        (inv.level ? '<span class="pf-pill accent-rose">' + escapeHtml(inv.level) + '</span> ' : '') +
         '<span class="pf-pill accent-navy">' + escapeHtml(DIFFICULTIES[state.difficulty].displayName) + '</span></p>' +
         '<p class="inv-header-note">Case ' + escapeHtml(inv.id) + '. Severity is derived from the case level and failure category.</p></div>';
     }
@@ -1500,11 +1500,11 @@
     function renderEvidenceDetail(ev) {
       var h = '<h4>' + escapeHtml(ev.title) + '</h4>';
       h += '<p><span class="pf-pill">' + escapeHtml(ev.kind) + '</span>' +
-        (ev.authored ? ' <span class="pf-pill accent-gold">Hand-written for this case</span>' : '') + '</p>';
+        (ev.authored ? ' <span class="pf-pill accent-rose">Hand-written for this case</span>' : '') + '</p>';
       if (ev.completeness.status === 'partial' && !state.statusRequested) {
         h += '<p class="inv-partial-note">This evidence is partial: ' +
           escapeHtml(ev.completeness.reason) + '.</p>' +
-          '<p><button type="button" class="pf-btn-gold" data-action="inv-request-status">Request status</button></p>' +
+          '<p><button type="button" class="pf-btn-rose" data-action="inv-request-status">Request status</button></p>' +
           '<p class="inv-note">Requesting the status is recorded as an investigation action. It is not scored as a decision.</p>';
         return h;
       }
@@ -1681,7 +1681,7 @@
       h += '<p class="inv-note">Decisions correct: ' + rep.decisionsCorrect + ' of ' + rep.decisionsTotal +
         '. Wrong picks: ' + rep.wrongPicks + '. Evidence opened: ' + rep.evidenceOpenedCount + '.</p></div>';
       h += '</div>';
-      h += actionsBar('<button type="button" class="pf-btn-gold" data-action="inv-again">Investigate again</button>');
+      h += actionsBar('<button type="button" class="pf-btn-rose" data-action="inv-again">Investigate again</button>');
       return h;
     }
     function render() {

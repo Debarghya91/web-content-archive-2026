@@ -444,7 +444,7 @@
     var pills = [];
     if (item.stage_name) pills.push('<span class="pf-pill">' + esc(item.stage_name) + '</span>');
     else if (item.stage) pills.push('<span class="pf-pill">Stage ' + esc(item.stage) + '</span>');
-    if (item.level) pills.push('<span class="pf-pill accent-gold">' + esc(capFirst(item.level)) + '</span>');
+    if (item.level) pills.push('<span class="pf-pill accent-rose">' + esc(capFirst(item.level)) + '</span>');
     var scheme = schemeFor(item.title);
     if (scheme) pills.push('<span class="pf-pill">' + esc(scheme) + '</span>');
     if (pills.length) html += '<p class="sit-meta">' + pills.join(' ') + '</p>';
@@ -555,10 +555,10 @@
     var pills = [];
     if (item.stage_name) pills.push('<span class="pf-pill">' + esc(item.stage_name) + '</span>');
     else if (item.stage) pills.push('<span class="pf-pill">Stage ' + esc(item.stage) + '</span>');
-    if (item.level) pills.push('<span class="pf-pill accent-gold">' + esc(capFirst(item.level)) + '</span>');
+    if (item.level) pills.push('<span class="pf-pill accent-rose">' + esc(capFirst(item.level)) + '</span>');
     var scheme = schemeFor(item.title);
     if (scheme) pills.push('<span class="pf-pill">' + esc(scheme) + '</span>');
-    pills.push('<span class="pf-pill accent-gold">Locked</span>');
+    pills.push('<span class="pf-pill accent-rose">Locked</span>');
     html += '<p class="sit-meta">' + pills.join(' ') + '</p>';
     html += '<div class="sit-paywall" role="region" aria-label="Unlock this case">';
     html += '<h3>Unlock this case</h3>';

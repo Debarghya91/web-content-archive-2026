@@ -34,7 +34,7 @@
     '.pth-gsearch-ctx{display:block;font-size:12px;color:#5B6B85;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.pth-gsearch-title{display:block;font-size:15px;font-weight:600;color:#173F8C;line-height:1.35}' +
     '.pth-gsearch-snip{display:block;font-size:13px;color:#33415C;line-height:1.45;margin-top:2px}' +
-    '.pth-gsearch-snip mark,.pth-gsearch-title mark{background:#FCE9A8;color:inherit;padding:0 1px;border-radius:2px}' +
+    '.pth-gsearch-snip mark,.pth-gsearch-title mark{background:#ff5c8a;color:inherit;padding:0 1px;border-radius:2px}' +
     '.pth-gsearch-all{display:block;padding:11px 16px;font-size:14px;font-weight:600;color:#173F8C;text-decoration:none;background:#F7FAFD}' +
     '.pth-gsearch-none{padding:14px 16px;font-size:14px;color:#33415C;margin:0}' +
     '.pth-results{max-width:760px}' +

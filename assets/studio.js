@@ -3173,7 +3173,7 @@ function build(root){
  var brand=el('a','pth-brand');
  brand.href='../';
  brand.setAttribute('aria-label','Payments Training Hub home');
- brand.innerHTML='<span class="pth-brand-logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#E8C66A"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#F5D682"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#E8C66A"/></svg></span><span class="pth-brand-text">Payments Training Hub</span>';
+ brand.innerHTML='<span class="pth-brand-logo" aria-hidden="true"><svg viewBox="0 0 1024 1024"><circle cx="512" cy="512" r="504" fill="#0B1B30"/><polygon points="512,360 350,300 190,330 190,700 350,665 512,720" fill="#ff5c8a"/><polygon points="512,360 674,300 834,330 834,700 674,665 512,720" fill="#ff5c8a"/><path d="M512 360v360" stroke="#0B1B30" stroke-width="18"/><polygon points="512,150 585,260 540,260 540,390 484,390 484,260 439,260" fill="#ff5c8a"/></svg></span><span class="pth-brand-text">Payments Training Hub</span>';
  top.appendChild(brand);
  var topTitle=el('div','pth-top-title',(moduleLabel?moduleLabel+' \u00B7 ':'')+title);
  topTitle.title=topTitle.textContent;

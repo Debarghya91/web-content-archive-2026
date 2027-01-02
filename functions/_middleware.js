@@ -834,7 +834,7 @@ const LESSON_ALIASES = {
 "/lessons/types-of-payment-cards-and-their-services": "/lessons/ch63s1",
 "/lessons/uak-and-unk-how-swift-knows-a-message-was-delivered": "/lessons/ch54s12",
 "/lessons/uat-scenarios-and-end-to-end-test-cases": "/lessons/ch29s5",
-"/lessons/ubs-and-goldman-sachs": "/lessons/ch37s6",
+"/lessons/ubs-and-roseman-sachs": "/lessons/ch37s6",
 "/lessons/uetr-the-unique-tracking-reference": "/lessons/ch15s5",
 "/lessons/uk-open-banking-payments-payment-initiation-consent-and-the-regulatory": "/lessons/ch91s5",
 "/lessons/uk-payment-fraud-authorised-push-payment-scams-and-the-reimbursement-rules": "/lessons/ch91s7",

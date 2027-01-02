@@ -38,7 +38,7 @@
     wrapEl.appendChild(block);
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pf-btn-gold';
+    btn.className = 'pf-btn-rose';
     btn.textContent = 'Run this code';
     var out = document.createElement('pre');
     out.className = 'pf-runner-output';
