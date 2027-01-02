@@ -87,9 +87,18 @@ export function chapterOf(lessonId) {
   return m ? m[1] : null;
 }
 
+// Free 8: first 4 open signed-out, next 4 after verified free sign-in.
+// This is the single lesson-access rule for the page, media, agenda, MCQ
+// filtering and search text. Every other lesson needs purchase entitlement.
+export const FREE_OPEN_LESSONS = new Set(["ch6s1", "ch4s4", "ch16s2", "ch4s7"]);
+export const FREE_SIGNIN_LESSONS = new Set(["ch4s5", "ch3s3", "ch6s2", "ch26s8"]);
+
 export function canReadLesson(entitlement, lessonId) {
+  if (FREE_OPEN_LESSONS.has(lessonId)) return true;
   if (!entitlement) return false;
   if (entitlement.isAdmin) return true;
+  if (FREE_SIGNIN_LESSONS.has(lessonId) &&
+      entitlement.signedIn && entitlement.emailVerified) return true;
   const owned = entitlement.owned || new Set();
   if (owned.has("integrated") || owned.has("all-in-one") ||
       owned.has("all-in-one-upgrade") || owned.has("all-in-one-from-vault")) return true;
@@ -97,16 +106,7 @@ export function canReadLesson(entitlement, lessonId) {
   return !!(group && owned.has(group));
 }
 
-// Free 8 (28 Dec 2026 list): first 4 play with no sign-in, next 4 after
-// free sign-in with a verified email. Media only; the paid lesson page,
-// overview and transcript for these IDs stay behind the purchase gate.
-export const FREE_OPEN_LESSONS = new Set(["ch6s1", "ch4s4", "ch16s2", "ch4s7"]);
-export const FREE_SIGNIN_LESSONS = new Set(["ch4s5", "ch3s3", "ch6s2", "ch26s8"]);
-
 export function canPlayMedia(entitlement, lessonId) {
-  if (FREE_OPEN_LESSONS.has(lessonId)) return true;
-  if (FREE_SIGNIN_LESSONS.has(lessonId) && entitlement &&
-      (entitlement.isAdmin || (entitlement.signedIn && entitlement.emailVerified))) return true;
   return canReadLesson(entitlement, lessonId);
 }
 

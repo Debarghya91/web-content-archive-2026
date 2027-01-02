@@ -13,11 +13,10 @@
 import {
   entitlementForRequest,
   canReadLesson,
-  canPlayMedia,
   canReadCareerVault,
-  hasAnyCourse,
   privateHeaders,
   deniedResponse,
+  FREE_SIGNIN_LESSONS,
 } from "./_entitlement.js";
 
 const DUPLICATE_HOSTS = new Set([
@@ -982,9 +981,8 @@ async function filteredPaidData(context, entitlement, pathname) {
   if ((pathname === "/assets/career-vault-data.json" || pathname.startsWith("/assets/career-vault/")) && !canReadCareerVault(entitlement)) {
     return deniedResponse(entitlement, "career-vault");
   }
-  if (pathname === "/assets/lesson-mcqs.json" && !hasAnyCourse(entitlement)) {
-    return deniedResponse(entitlement, "mcqs");
-  }
+  // MCQs are filtered below by canReadLesson, so free lessons keep their
+  // questions while every paid lesson stays out for non-owners.
   if (pathname === "/assets/situations-index.json" &&
       !(entitlement.isAdmin || entitlement.owned.has("practice") ||
         entitlement.owned.has("integrated") || entitlement.owned.has("all-in-one"))) {
@@ -1117,7 +1115,7 @@ async function paidGate(context, url) {
 
   if (freeLesson || freeVideo) {
     const slug = (freeLesson || freeVideo)[1];
-    if (FREE_SIGNIN.has(slug) && !entitlement.signedIn) {
+    if (FREE_SIGNIN.has(slug) && !(entitlement.isAdmin || (entitlement.signedIn && entitlement.emailVerified))) {
       if (freeVideo) return deniedResponse(entitlement, "free-lesson");
       return redirectPrivate("/signin?next=" + encodeURIComponent(pathname));
     }
@@ -1130,8 +1128,8 @@ async function paidGate(context, url) {
   if (isPaidData) return filteredPaidData(context, entitlement, pathname);
 
   const lessonId = (lesson || audio)[lesson ? 1 : 2];
-  // Audio follows free-media rules; the lesson page itself stays paid-gated.
-  if (audio ? canPlayMedia(entitlement, lessonId) : canReadLesson(entitlement, lessonId)) {
+  // One access rule for lesson page and media, including the free 8.
+  if (canReadLesson(entitlement, lessonId)) {
     if (audio) {
       const audioFile = await audioBuffer(context, audio[1], lessonId);
       if (!audioFile.buf) {
@@ -1146,7 +1144,7 @@ async function paidGate(context, url) {
   }
 
   if (audio) return deniedResponse(entitlement, "media");
-  if (!entitlement.signedIn) {
+  if (!entitlement.signedIn || (FREE_SIGNIN_LESSONS.has(lessonId) && !entitlement.emailVerified)) {
     return redirectPrivate("/signin?next=" + encodeURIComponent(pathname));
   }
   return redirectPrivate("/pricing");
