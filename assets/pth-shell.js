@@ -141,6 +141,20 @@ document.addEventListener('pth:main-loaded',init);})();
 function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(!h)return;var base=h.replace(/^\.?\//,'').replace(/\.html$/,'').split('#')[0].split('?')[0].split('/').pop();if(map[base]&&(h.indexOf('http')!==0))a.setAttribute('href',map[base]);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,600);})();
 
-/* CULT24 Need help button left corner every page */
-(function(){function add(){if(document.getElementById('pth-need-help'))return;var a=document.createElement('a');a.id='pth-need-help';a.href='/contact';a.textContent='Need help?';a.setAttribute('style','position:fixed;left:16px;bottom:16px;z-index:950;background:linear-gradient(90deg,#e11d48,#ff3d81,#2563eb);color:#fff;font:700 14px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)');document.body.appendChild(a);}
+/* CULT30 Need help: originally bottom right, draggable anywhere, tap opens LinkedIn Page */
+(function(){function add(){if(document.getElementById('pth-need-help'))return;
+var a=document.createElement('a');a.id='pth-need-help';
+a.href='https://www.linkedin.com/company/payments-training-hub';a.target='_blank';a.rel='noopener';
+a.textContent='Need help?';
+a.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:950;background:linear-gradient(90deg,#e11d48,#ff3d81,#2563eb);color:#fff;font:700 14px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none');
+document.body.appendChild(a);
+var sx,sy,ox,oy,dragged=false;
+a.addEventListener('pointerdown',function(e){var r=a.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragged=false;a.setPointerCapture(e.pointerId);});
+a.addEventListener('pointermove',function(e){if(sx===undefined)return;var dx=e.clientX-sx,dy=e.clientY-sy;
+if(Math.abs(dx)>8||Math.abs(dy)>8)dragged=true;
+if(dragged){var x=Math.max(0,Math.min(window.innerWidth-a.offsetWidth,ox+dx));
+var y=Math.max(0,Math.min(window.innerHeight-a.offsetHeight,oy+dy));
+a.style.left=x+'px';a.style.top=y+'px';a.style.right='auto';a.style.bottom='auto';}});
+a.addEventListener('pointerup',function(){sx=undefined;});
+a.addEventListener('click',function(e){if(dragged){e.preventDefault();dragged=false;}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
