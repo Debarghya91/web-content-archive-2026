@@ -2,13 +2,7 @@
 (function(){'use strict';
 var drawer=document.getElementById('pfDrawer');if(!drawer)return;
 document.body.classList.add('pth-shell');
-var brand=drawer.querySelector('.pf-drawer-brand');
-if(brand){
- /* Exactly one logo: remove every pre-existing mark, then add the clean one. */
- Array.prototype.forEach.call(brand.querySelectorAll('.pf-home-logo-mark,.pth-shell-logo,img'),function(n){n.remove();});
- var img=document.createElement('img');img.className='pth-shell-logo';img.src='/assets/pth-logo-clean.png?v=20261230shell18';img.alt='Payments Training Hub';img.width=76;img.height=50;img.decoding='async';
- brand.insertBefore(img,brand.firstChild);
-}
+var brand=drawer.querySelector('.pf-drawer-brand');if(brand)brand.remove();
 /* ONE fixed header (ordered, never removed): adopt any in-main header
    out of <main> so main swaps can never duplicate or reload it; delete
    every other header copy. Auth state is owned by auth.js. */
