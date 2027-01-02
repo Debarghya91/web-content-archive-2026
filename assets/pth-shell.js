@@ -128,3 +128,10 @@ if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2500});else
 document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else{var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 document.addEventListener('pth:main-loaded',init);})();
+
+/* CULT16 Watch free lessons inside Learn payments stealth block. */
+(function(){function init(){var box=document.querySelector('.pth-welcome-copy');if(!box||box.dataset.watch)return;
+var a=[].slice.call(document.querySelectorAll('a')).filter(function(x){return /Watch free lessons/.test(x.textContent||'');})[0];
+if(!a)return;box.dataset.watch='1';a.style.marginTop='18px';box.appendChild(a);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('pth:main-loaded',init);})();
