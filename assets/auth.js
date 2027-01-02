@@ -383,7 +383,8 @@ function paAuthVerifyOtpDone(session){
   paAuthOtpBusy = false;
   paAuthPersistSession(session);
   paAuthRefreshState();
-  if(/signin(\.html)?$/.test(window.location.pathname || '')){
+  if(window.__pthSigninPopup&&window.pthCloseSignIn){window.__pthSigninPopup=0;pthCloseSignIn();}
+  else if(/signin(\.html)?$/.test(window.location.pathname || '')){
     window.location.href = paAuthNextTarget();
   }
 }
@@ -419,7 +420,7 @@ function paAuthSignInPassword(){
       }
       paAuthPersistSession(res.data.session);
       paAuthRefreshState();
-      window.location.href = paAuthNextTarget();
+      if(window.__pthSigninPopup&&window.pthCloseSignIn){window.__pthSigninPopup=0;pthCloseSignIn();}else window.location.href = paAuthNextTarget();
     }).catch(function(err){
       paSignupState.busy = false;
       paSignupShowError('passwordError', paSignupMapSupabaseError(err && err.message));
@@ -1966,7 +1967,7 @@ document.addEventListener('DOMContentLoaded',function(){try{
    var dash=ensure('.pth-hdr-btn','<a class="pth-hdr-btn" href="/dashboard">Dashboard</a>');
    var prem=ensure('.pth-hdr-premium','<span class="pth-hdr-premium">PREMIUM</span>');
    var cont=ensure('.pth-hdr-continue','<a class="pth-hdr-continue" href="/dashboard">Continue</a>');
-   signin.hidden=signed;started.hidden=signed;
+   signin.hidden=signed;started.hidden=signed;var av=hd.querySelector('.pth-avatar');if(av){av.hidden=!signed;if(signed&&user&&user.email)av.textContent=user.email.charAt(0).toUpperCase();}
    dash.hidden=!signed;cont.hidden=!signed;prem.hidden=!isBuyer;
    if(signed)cont.href=continueUrl();
   });

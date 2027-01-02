@@ -3,26 +3,20 @@
 var drawer=document.getElementById('pfDrawer');if(!drawer)return;
 document.body.classList.add('pth-shell');
 var brand=drawer.querySelector('.pf-drawer-brand');if(brand)brand.remove();
-/* ONE fixed header (ordered, never removed): adopt any in-main header
-   out of <main> so main swaps can never duplicate or reload it; delete
-   every other header copy. Auth state is owned by auth.js. */
+/* CULT41 ONE header everywhere + ONE fixed sidebar: every other header
+   type (pf-topbar-app, pf-topbar, pf-topnav, pth-mobile-bar, extra
+   pth-main-header copies) is deleted. Header and sidebar live outside
+   <main> and are never rebuilt or repopulated on navigation; only the
+   main area swaps. */
 var mainEl=document.querySelector('main');
-var headers=Array.prototype.slice.call(document.querySelectorAll('.pth-main-header'));
-var hd=headers[0]||null;
-headers.slice(1).forEach(function(n){n.remove();});
-if(!hd){
- hd=document.createElement('header');hd.className='pf-topnav pth-main-header pth-shell-header';
- hd.innerHTML='<div class="pf-topnav-row1"><a class="pf-topnav-word" href="/"><span class="pf-home-logo-mark"><img src="/assets/pth-logo-clean.png" alt="" width="76" height="50"></span><span class="pth-brand-text">PAYMENTS TRAINING HUB<small>Understand Payments. Master Banking. Build Your Career.</small></span></a><nav class="pf-topnav-right"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/signin" class="pth-signin-link">Sign In</a><a href="/free-lessons" class="pth-getstarted">Get Started</a><a class="pth-hdr-btn" href="/dashboard" hidden>Dashboard</a><span class="pth-hdr-premium" hidden>PREMIUM</span><a class="pth-hdr-continue" href="/dashboard" hidden>Continue</a></nav></div>';
-}
-hd.classList.add('pth-shell-header');
-if(mainEl&&hd.parentNode!==mainEl.parentNode||mainEl&&mainEl.contains(hd)){mainEl.parentNode.insertBefore(hd,mainEl);}
-hd.querySelectorAll('img').forEach(function(i){i.src='/assets/pth-logo-clean.png';});
-if(!document.querySelector('.pth-mobile-bar')){
- var bar=document.createElement('div');bar.className='pth-mobile-bar';
- bar.innerHTML='<button type="button" class="pth-mobile-menu" aria-label="Open menu">&#9776;</button><img class="pth-mobile-logo" src="/assets/pth-logo-clean.png?v=20261230shell18" alt="" width="54" height="36"><span>Payments Training Hub</span>';
- document.body.insertBefore(bar,document.body.firstChild);
- bar.querySelector('.pth-mobile-menu').addEventListener('click',function(){drawer.classList.toggle('is-open');});var scrim=document.querySelector('.pf-drawer-scrim');if(scrim)scrim.addEventListener('click',function(){drawer.classList.remove('is-open');});
-}
+document.querySelectorAll('.pth-main-header,.pf-topbar-app,.pf-topbar,.pth-mobile-bar,header.pf-topnav').forEach(function(n){n.remove();});
+if(mainEl&&drawer.parentNode!==document.body)document.body.insertBefore(drawer,document.body.firstChild);
+var hd=document.createElement('header');
+hd.className='pth-main-header pth-shell-header';
+hd.innerHTML='<div class="pth-bar"><button type="button" class="pth-menu-btn" aria-label="Open menu">&#9776;</button><a class="pth-brand" href="/"><img src="/assets/pth-logo-clean.png" alt=""><span class="pth-brand-text">Payments Training Hub<small>Understand Payments. Master Banking. Build Your Career.</small></span></a><nav class="pth-bar-nav"><a href="/">Home</a><a href="/courses">Courses</a><a class="pth-nav-wide" href="/reference">Resources</a><a href="/pricing">Pricing</a><a class="pth-nav-wide" href="/about">About</a><a href="/signin" class="pth-signin-link">Sign In</a><a href="/free-lessons" class="pth-getstarted">Get Started</a><a class="pth-hdr-btn" href="/dashboard" hidden>Dashboard</a><span class="pth-hdr-premium" hidden>PREMIUM</span><a class="pth-hdr-continue" href="/dashboard" hidden>Continue</a><a class="pth-avatar" href="/dashboard" aria-label="My account" hidden>P</a></nav></div>';
+if(mainEl)mainEl.parentNode.insertBefore(hd,mainEl);else document.body.insertBefore(hd,document.body.firstChild);
+hd.querySelector('.pth-menu-btn').addEventListener('click',function(){drawer.classList.toggle('is-open');});
+var scrim=document.querySelector('.pf-drawer-scrim');if(scrim)scrim.addEventListener('click',function(){drawer.classList.remove('is-open');});
 try{var savedScroll=sessionStorage.getItem('pthDrawerScroll');if(savedScroll)drawer.scrollTop=+savedScroll;}catch(e){}
 drawer.addEventListener('scroll',function(){try{sessionStorage.setItem('pthDrawerScroll',String(drawer.scrollTop));}catch(e){}},{passive:true});
 function mark(){
@@ -51,7 +45,7 @@ function eligible(a,e){
  if(u.origin!==location.origin)return false;
  if(u.pathname===location.pathname&&u.hash)return false;
  if(/\.(pdf|zip|mp3|mp4|png|jpg|jpeg|webp|svg|ico|json|xml|txt)$/i.test(u.pathname))return false;
- if(/^\/(lessons|payment|checkout|signin|signup)(\/|$)/.test(u.pathname))return false; /* lesson = immersive player; payment/auth full load */
+ if(/^\/(payment|checkout)(\/|$)/.test(u.pathname))return false; /* payment full load only; sidebar/header fixed, main swaps */
  return true;
 }
 function syncHead(doc){
@@ -88,7 +82,7 @@ function navigate(url,push){
   var doc=new DOMParser().parseFromString(html,'text/html');
   var next=doc.querySelector('main'),cur=document.querySelector('main');
   if(!next||!cur)throw new Error('no main');
-  next.querySelectorAll('.pth-main-header,.pf-topnav').forEach(function(n){n.remove();}); /* fixed header lives outside main */
+  next.querySelectorAll('.pth-main-header,.pf-topnav,.pf-topbar-app,.pf-topbar,.pth-mobile-bar,#pfDrawer,.pf-tabbar').forEach(function(n){n.remove();}); /* fixed header+sidebar live outside main, never repopulated */
   syncHead(doc);
   var cls=(doc.body.className||'').replace(/\bpf-nav-open\b/g,'');
   document.body.className=(cls+' pth-shell').trim();
@@ -175,7 +169,7 @@ function hero(){
  if(document.querySelector('.pth-hero-price,.pth-hero-tab'))return;
  var main=document.querySelector('main');if(!main)return;
  var s=document.createElement('section');s.className='pth-hero-tab';s.setAttribute('aria-label','Payments Training Hub');
- s.innerHTML='<h2>Understand Payments. <span class="pth-motto-master">Master Banking.</span> Build Your Career.</h2><p>Learn payments end to end, practise real cases, prepare for interviews.</p><div class="pth-hero-steps"><span>Explore</span><span class="arr">&#8594;</span><span>Learn</span><span class="arr">&#8594;</span><span>Advance</span></div><div class="pth-hero-cta"><a href="/free-lessons">Watch free lessons</a><a class="ghost" href="/pricing">See pricing</a></div>';
+ s.innerHTML='<h2>Understand Payments. Master Banking. Build Your Career.</h2><p>Learn payments end to end, practise real cases, prepare for interviews.</p><div class="pth-hero-steps"><span>Explore</span><span class="arr">&#8594;</span><span>Learn</span><span class="arr">&#8594;</span><span>Advance</span></div><div class="pth-hero-cta"><a href="/free-lessons">Watch free lessons</a><a class="ghost" href="/pricing">See pricing</a></div>';
  main.insertBefore(s,main.firstChild);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hero);else hero();
@@ -183,20 +177,39 @@ document.addEventListener('pth:main-loaded',hero);
 setTimeout(hero,800);setTimeout(hero,2000);
 })();
 
-/* CULT36 Udemy-style top bar, one component all pages except learning */
-(function(){
-function build(){
- if(/\/chapters\//.test(location.pathname)||document.body.classList.contains('pth-native-player'))return;
- var hd=document.querySelector('.pth-main-header');if(!hd||hd.dataset.udemy)return;hd.dataset.udemy='1';
- var signed=!!document.querySelector('.pth-hdr-continue:not([hidden])');
- hd.innerHTML='<div class="pth-udemy-bar"><a class="pf-topnav-word" href="/"><img src="/assets/pth-logo-clean.png" alt=""><span class="pth-brand-text">Payments Training Hub<small>Understand Payments. Master Banking. Build Your Career.</small></span></a><a class="pth-explore" href="/courses">Explore</a><form class="pth-search-pill" action="/search" method="get" role="search"><span aria-hidden="true">&#128269;</span><input name="q" type="search" placeholder="Search for anything" aria-label="Search"></form><nav class="pth-udemy-nav"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/signin" class="pth-signin-link">Sign In</a><a href="/free-lessons" class="pth-getstarted">Get Started</a><a class="pth-hdr-btn" href="/dashboard" hidden>Dashboard</a><span class="pth-hdr-premium" hidden>PREMIUM</span><a class="pth-hdr-continue" href="/dashboard" hidden>Continue</a><a class="pth-avatar" href="/dashboard" aria-label="My account">P</a></nav></div>';
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
-document.addEventListener('pth:main-loaded',build);setTimeout(build,600);
-})();
-
 /* CULT39 website lesson: remove separate Previous/Next tab bar */
 (function(){function clean(){document.querySelectorAll('.pth-bottom-nav').forEach(function(e){e.remove();});
 document.querySelectorAll('.pth-ltab').forEach(function(e){if(/^(previous|next)(\s+lesson)?$/i.test((e.textContent||'').trim()))e.remove();});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean);else clean();
 document.addEventListener('pth:main-loaded',clean);setTimeout(clean,800);setTimeout(clean,2000);})();
+
+/* CULT41 sign-in popup on any page, no separate sign-in page */
+(function(){
+ if(/^\/(signin|signup|register)(\.html)?\/?$/.test(location.pathname)){location.replace('/?signin=1');return;}
+ var modal=null;
+ function build(){
+  if(modal)return modal;
+  modal=document.createElement('div');modal.id='pth-signin-modal';modal.hidden=true;
+  modal.innerHTML='<div class="pth-signin-backdrop" data-close="1"></div><div class="pth-signin-card" role="dialog" aria-modal="true" aria-label="Sign in"><button type="button" class="pth-signin-x" data-close="1" aria-label="Close">&times;</button><img src="/assets/pth-logo-clean.png" alt="" class="pth-signin-logo"><h2>Welcome back</h2><p>Understand Payments. Master Banking. Build Your Career.</p><button type="button" class="pth-signin-google" id="pthPopupGoogle">Continue with Google</button><div class="pth-signin-or">or</div><label>Email<input id="passwordEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="passwordPassword" type="password" autocomplete="current-password" placeholder="Your password"></label><div id="passwordError" class="pth-signin-err"></div><button type="button" class="pth-signin-main" id="pthPopupPassword">Sign In</button><div class="pth-signin-or">or use an emailed code</div><label>Email for code<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label><button type="button" class="pth-signin-alt" id="pthPopupOtp">Email me a code</button><label>Code<input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="8-digit code" style="display:none"></label><button type="button" class="pth-signin-main" id="authVerifyBtn" style="display:none">Verify code and sign in</button></div>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click',function(e){if(e.target.dataset&&e.target.dataset.close)close();});
+  modal.querySelector('#pthPopupGoogle').addEventListener('click',function(){if(window.paAuthGoogle)paAuthGoogle();});
+  modal.querySelector('#pthPopupPassword').addEventListener('click',function(){window.__pthSigninPopup=1;if(window.paAuthSignInPassword)paAuthSignInPassword();});
+  modal.querySelector('#pthPopupOtp').addEventListener('click',function(){var em=modal.querySelector('#authEmail'),pe=modal.querySelector('#passwordEmail');if(em&&pe&&!em.value)em.value=pe.value;if(window.paAuthSendOtp)paAuthSendOtp();});
+  modal.querySelector('#authVerifyBtn').addEventListener('click',function(){window.__pthSigninPopup=1;if(window.paAuthVerifyOtp)paAuthVerifyOtp();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  return modal;
+ }
+ function open(){build().hidden=false;document.body.classList.add('pth-signin-open');var i=modal.querySelector('#passwordEmail');if(i)setTimeout(function(){i.focus();},50);}
+ function close(){if(modal)modal.hidden=true;document.body.classList.remove('pth-signin-open');}
+ window.pthOpenSignIn=open;window.pthCloseSignIn=close;
+ document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a[href]'):null;if(!a)return;
+  var u;try{u=new URL(a.href,location.href);}catch(x){return;}
+  if(u.origin!==location.origin)return;
+  if(!/^\/(signin|signup|register)(\.html)?\/?$/.test(u.pathname))return;
+  if(document.body.classList.contains('pf-signed-in'))return;
+  e.preventDefault();e.stopImmediatePropagation();open();
+ },true);
+ if(/[?&]signin=1/.test(location.search)){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open);else open();}
+})();
