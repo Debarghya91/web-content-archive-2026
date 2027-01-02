@@ -118,7 +118,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 document.addEventListener('pth:main-loaded',init);})();
 
 /* CULT15 persistent fixed background video, content scrolls through. */
-(function(){function init(){if(document.getElementById('pth-fixed-bg'))return;
+(function(){function init(){if(!/^\/(index\.html)?$/.test(location.pathname)){var o=document.getElementById('pth-fixed-bg');if(o)o.remove();var sh=document.getElementById('pth-fixed-shade');if(sh)sh.remove();return;}if(document.getElementById('pth-fixed-bg'))return;
 var v=document.createElement('video');v.id='pth-fixed-bg';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='none';v.poster='/assets/hero/pth-bg-poster.jpg';v.setAttribute('aria-hidden','true');
 var s=document.createElement('div');s.id='pth-fixed-shade';s.setAttribute('aria-hidden','true');
 var host=document.querySelector('main')||document.body;host.insertBefore(s,host.firstChild);host.insertBefore(v,host.firstChild);
