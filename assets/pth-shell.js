@@ -182,3 +182,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 document.addEventListener('pth:main-loaded',hero);
 setTimeout(hero,800);setTimeout(hero,2000);
 })();
+
+/* CULT36 Udemy-style top bar, one component all pages except learning */
+(function(){
+function build(){
+ if(/\/chapters\//.test(location.pathname)||document.body.classList.contains('pth-native-player'))return;
+ var hd=document.querySelector('.pth-main-header');if(!hd||hd.dataset.udemy)return;hd.dataset.udemy='1';
+ var signed=!!document.querySelector('.pth-hdr-continue:not([hidden])');
+ hd.innerHTML='<div class="pth-udemy-bar"><a class="pf-topnav-word" href="/"><img src="/assets/pth-logo-clean.png" alt=""><span class="pth-brand-text">Payments Training Hub<small>Understand Payments. Master Banking. Build Your Career.</small></span></a><a class="pth-explore" href="/courses">Explore</a><form class="pth-search-pill" action="/search" method="get" role="search"><span aria-hidden="true">&#128269;</span><input name="q" type="search" placeholder="Search for anything" aria-label="Search"></form><nav class="pth-udemy-nav"><a href="/">Home</a><a href="/courses">Courses</a><a href="/reference">Resources</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/signin" class="pth-signin-link">Sign In</a><a href="/free-lessons" class="pth-getstarted">Get Started</a><a class="pth-hdr-btn" href="/dashboard" hidden>Dashboard</a><span class="pth-hdr-premium" hidden>PREMIUM</span><a class="pth-hdr-continue" href="/dashboard" hidden>Continue</a><a class="pth-avatar" href="/dashboard" aria-label="My account">P</a></nav></div>';
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+document.addEventListener('pth:main-loaded',build);setTimeout(build,600);
+})();
