@@ -2449,6 +2449,20 @@ function build(root){
   ['pointerenter',contBtn,nextHref],['focus',contBtn,nextHref]].forEach(function(x){
   x[1].addEventListener(x[0],function(){prefetchAdjacent(x[2]);},{passive:true});
  });
+ /* CULT15 arrows in video + one-line bottom next/previous. */
+ var arrowPrev=btn('pth-video-arrow prev','Previous lesson','\u2039');
+ var arrowNext=btn('pth-video-arrow next','Next lesson','\u203a');
+ arrowPrev.disabled=!prevHref;arrowNext.disabled=!nextHref;
+ arrowPrev.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();goAdjacent(prevHref);});
+ arrowNext.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();goAdjacent(nextHref);});
+ player.appendChild(arrowPrev);player.appendChild(arrowNext);
+ var bottomNav=el('div','pth-bottom-nav');
+ var bottomPrev=btn('pth-bottom-prev','Previous lesson','\u2039 Previous lesson');
+ var bottomNext=btn('pth-bottom-next','Next lesson','Next lesson \u203a');
+ bottomPrev.disabled=!prevHref;bottomNext.disabled=!nextHref;
+ bottomPrev.addEventListener('click',function(){goAdjacent(prevHref);});
+ bottomNext.addEventListener('click',function(){goAdjacent(nextHref);});
+ bottomNav.appendChild(bottomPrev);bottomNav.appendChild(bottomNext);
  var sideText=el('div','pth-side-text');sidebar.appendChild(sideText);
 
  /* ---- tabs + panels ---- */
@@ -2456,6 +2470,7 @@ function build(root){
  var panels=el('div','pth-panels');
  player.insertAdjacentElement('afterend',panels);
  player.insertAdjacentElement('afterend',tabs);
+ panels.insertAdjacentElement('afterend',bottomNav);
  var panelMap={};
  ['Overview','Course','Transcript','Notes','MCQs'].forEach(function(name){
   var p=el('section','pth-panel');

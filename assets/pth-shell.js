@@ -116,3 +116,15 @@ window.addEventListener('popstate',function(){navigate(location.href,false).catc
 (function(){function init(){document.querySelectorAll('.pth-hp-cards').forEach(function(c){if(c.dataset.arrows)return;c.dataset.arrows='1';var w=document.createElement('div');w.className='pth-hp-cards-wrap';c.parentNode.insertBefore(w,c);w.appendChild(c);['prev','next'].forEach(function(d){var b=document.createElement('button');b.type='button';b.className='pth-price-arrow '+d;b.setAttribute('aria-label',d==='prev'?'Previous plans':'Next plans');b.textContent=d==='prev'?'\u2039':'\u203a';b.addEventListener('click',function(){var card=c.querySelector('.pth-hp-card');var step=card?card.offsetWidth+18:320;c.scrollBy({left:d==='prev'?-step:step,behavior:'smooth'});});w.appendChild(b);});});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 document.addEventListener('pth:main-loaded',init);})();
+
+/* CULT15 persistent fixed background video, content scrolls through. */
+(function(){function init(){if(document.getElementById('pth-fixed-bg'))return;
+var v=document.createElement('video');v.id='pth-fixed-bg';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='none';v.poster='/assets/hero/pth-bg-poster.jpg';v.setAttribute('aria-hidden','true');
+var s=document.createElement('div');s.id='pth-fixed-shade';s.setAttribute('aria-hidden','true');
+var host=document.querySelector('main')||document.body;host.insertBefore(s,host.firstChild);host.insertBefore(v,host.firstChild);
+document.querySelectorAll('.pth-hero-bg,.pth-hero-shade').forEach(function(e){e.remove();});
+function load(){if(v.src)return;v.src='/assets/hero/pth-bg.mp4';var p=v.play();if(p&&p.catch)p.catch(function(){});}
+if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,900);
+document.addEventListener('visibilitychange',function(){if(document.hidden)v.pause();else{var p=v.play();if(p&&p.catch)p.catch(function(){});}});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('pth:main-loaded',init);})();
