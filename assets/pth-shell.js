@@ -135,3 +135,8 @@ var a=[].slice.call(document.querySelectorAll('a')).filter(function(x){return /W
 if(!a)return;box.dataset.watch='1';a.style.marginTop='18px';box.appendChild(a);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 document.addEventListener('pth:main-loaded',init);})();
+
+/* CULT23 fix relative drawer links: Payment Cases and My Progress from any page */
+(function(){var map={situations:'/situations','payment-cases':'/situations',dashboard:'/dashboard','my-progress':'/dashboard',pricing:'/pricing',courses:'/courses','free-lessons':'/free-lessons','career-vault':'/career-vault',contents:'/contents',pathways:'/pathways',domains:'/domains',guides:'/guides',labs:'/labs','interview-prep':'/interview-prep','free-kits':'/free-kits',about:'/about',faq:'/faq',contact:'/contact',signin:'/signin'};
+function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(!h)return;var base=h.replace(/^\.?\//,'').replace(/\.html$/,'').split('#')[0].split('?')[0].split('/').pop();if(map[base]&&(h.indexOf('http')!==0))a.setAttribute('href',map[base]);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,600);})();
