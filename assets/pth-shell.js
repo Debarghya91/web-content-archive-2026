@@ -82,7 +82,7 @@ function navigate(url,push){
   var doc=new DOMParser().parseFromString(html,'text/html');
   var next=doc.querySelector('main'),cur=document.querySelector('main');
   if(!next||!cur)throw new Error('no main');
-  next.querySelectorAll('.pth-main-header,.pf-topnav,.pf-topbar-app,.pf-topbar,.pth-mobile-bar,#pfDrawer,.pf-tabbar').forEach(function(n){n.remove();}); /* fixed header+sidebar live outside main, never repopulated */
+  next.querySelectorAll('.pth-main-header,.pf-topnav,.pf-topbar-app,.pf-topbar,.pth-mobile-bar,#pfDrawer,.pf-tabbar,.pth-hero-tab,#pf-support-float,.pth-help-dock,#pth-need-help').forEach(function(n){n.remove();}); /* fixed header+sidebar live outside main, never repopulated */
   syncHead(doc);
   var cls=(doc.body.className||'').replace(/\bpf-nav-open\b/g,'');
   document.body.className=(cls+' pth-shell').trim();
@@ -159,23 +159,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 function fix(){document.querySelectorAll('#pfDrawer .pf-drawer-title,#pfDrawer .pf-drawer-cat').forEach(function(e){var t=(e.textContent||'').trim();if(map[t])e.textContent=map[t];});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,700);})();
 
-/* CULT35 one shared hero tab component reused on all pages except learning lesson pages (and auth/payment, which must not break). Duplicate Need help guard. */
-(function(){
-function isLearning(){return /\/chapters\//.test(location.pathname)||document.body.classList.contains('pth-native-player')||!!document.querySelector('.pth-lesson,.lesson-shell,video#pfLessonVideo');}
-function isAuthPay(){return /\/(signin|signup|register|payment|checkout)(\.html)?\/?$/.test(location.pathname)||!!document.querySelector('.pf-auth-wrap,.signin-card');}
-function hero(){
- document.querySelectorAll('#pf-support-float,.pth-help-dock').forEach(function(e){e.remove();});
- if(isLearning()||isAuthPay())return;
- if(document.querySelector('.pth-hero-price,.pth-hero-tab'))return;
- var main=document.querySelector('main');if(!main)return;
- var s=document.createElement('section');s.className='pth-hero-tab';s.setAttribute('aria-label','Payments Training Hub');
- s.innerHTML='<h2>Understand Payments. Master Banking. Build Your Career.</h2><p>Learn payments end to end, practise real cases, prepare for interviews.</p><div class="pth-hero-steps"><span>Explore</span><span class="arr">&#8594;</span><span>Learn</span><span class="arr">&#8594;</span><span>Advance</span></div><div class="pth-hero-cta"><a href="/free-lessons">Watch free lessons</a><a class="ghost" href="/pricing">See pricing</a></div>';
- main.insertBefore(s,main.firstChild);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hero);else hero();
-document.addEventListener('pth:main-loaded',hero);
-setTimeout(hero,800);setTimeout(hero,2000);
-})();
+/* CULT42 homepage hero only on homepage: hero-tab injection deleted everywhere */
+(function(){function clean(){document.querySelectorAll('.pth-hero-tab').forEach(function(e){e.remove();});
+document.querySelectorAll('#pf-support-float,.pth-help-dock').forEach(function(e){e.remove();});
+document.querySelectorAll('a,button').forEach(function(e){if(e.id!=='pth-need-help'&&/^\s*need help\??\s*$/i.test(e.textContent||''))e.remove();});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean);else clean();
+document.addEventListener('pth:main-loaded',clean);setTimeout(clean,400);setTimeout(clean,1200);setTimeout(clean,2500);
+if(window.MutationObserver){var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(clean,150);}).observe(document.documentElement,{childList:true,subtree:true});}})();
 
 /* CULT39 website lesson: remove separate Previous/Next tab bar */
 (function(){function clean(){document.querySelectorAll('.pth-bottom-nav').forEach(function(e){e.remove();});
