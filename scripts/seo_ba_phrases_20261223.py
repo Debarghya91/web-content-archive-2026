@@ -32,7 +32,7 @@ s=s.replace('"name": "SWIFT Payments Training", "item": "https://www.paymentstra
 if 'data-seo-ba-course' not in s:
     sec='''<h2 class="pf-section-header" data-seo-ba-course="20261223">What this business analyst training covers</h2>
 <p>This business analyst training is built for banking and payments work, not generic theory. As a BA training course it follows one payment end to end: initiation and screening, clearing and settlement, exceptions and investigations, and reconciliation, then turns that knowledge into the deliverables employers ask for: a BRD, user stories with acceptance criteria, an MT to ISO 20022 mapping workbook, API requirements and SIT/UAT scenarios.</p>
-<p>Start with the <a href="/free-lessons">free lessons</a> (first 4 open without sign-in, next 4 after free sign-in), compare <a href="/pricing">pricing</a> before you buy, and read the <a href="/guides/payments-business-analyst-jobs">Payments Business Analyst Jobs</a> career guide for how these skills map to BA jobs. Product-side readers can continue to <a href="/product-owner-payments">Payments Product Owner</a> training.</p>
+<p>Start with the <a href="/free-lessons">free lessons</a> , compare <a href="/pricing">pricing</a> before you buy, and read the <a href="/guides/payments-business-analyst-jobs">Payments Business Analyst Jobs</a> career guide for how these skills map to BA jobs. Product-side readers can continue to <a href="/product-owner-payments">Payments Product Owner</a> training.</p>
 '''
     s=s.replace('<h2 class="pf-section-header">Key Takeaways</h2>',sec+'<h2 class="pf-section-header">Key Takeaways</h2>',1)
 if 'What is business analyst training for payments?' not in s:

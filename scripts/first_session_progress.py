@@ -31,7 +31,7 @@ def panel(kind="full"):
             'aria-label="Your first session progress">'
             '<p class="pth-fsp-kicker">Your first session</p>'
             '<h2>Your progress starts with lesson 1.</h2>'
-            '<p>0 of 8 free lessons complete. Start the first free lesson and watch this bar move.</p>'
+            '<p>Start the first free lesson and watch this bar move.</p>'
             '</section>')
 
 def patch(name, anchor, kind="full", after=True):

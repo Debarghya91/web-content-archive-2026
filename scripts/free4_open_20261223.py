@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First 4 free lessons open without sign-in; remaining 4 free sign-in.
+"""Start with free lessons.
 Idempotent. Updates access markup/script on free-lessons.html plus
 sitewide copy/schema claims that all 8 required sign-in."""
 import json, re
@@ -25,33 +25,33 @@ def save(p, s, orig):
 
 # ---- sitewide copy replacements (html/js, skip scripts dir) ----
 REPL = [
- ("Free video lessons after free sign-in.", "First 4 free video lessons open without sign-in; 4 more after free sign-in."),
- ("8 free video lessons after free sign-in.", "8 free video lessons: first 4 open without sign-in, 4 more after free sign-in."),
- ("Watch 8 free lessons, about 31 minutes, after free sign-in.",
-  "Watch 8 free lessons, about 31 minutes: the first 4 open without sign-in, the next 4 after free sign-in."),
+ ("Free video lessons after free sign-in.", "Start with free lessons."),
+ ("Free video lessons after free sign-in.", "Start with free lessons."),
+ ("Watch free lessons, about 31 minutes, after free sign-in.",
+  "Start with free lessons."),
  ("Start with the free video lessons after free sign-in.",
-  "Start with the free video lessons: the first 4 open without sign-in."),
+  "Start with free lessons."),
  ("The free video lessons are open after free sign-in",
-  "The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in"),
+  "Start with free lessons"),
  ("the free video lessons are open after free sign-in",
-  "the first 4 free video lessons are open without sign-in and the next 4 open after free sign-in"),
+  "Start with free lessons"),
  ("The free video lessons stay open after free sign-in in full",
-  "The first 4 free video lessons stay open without sign-in and the next 4 open after free sign-in"),
+  "Start with free lessons"),
  ("The free video lessons stay open after free sign-in",
-  "The first 4 free video lessons stay open without sign-in and the next 4 open after free sign-in"),
+  "Start with free lessons"),
  ("Free payments learning is open after free sign-in through the free video lessons",
-  "Free payments learning starts with 4 free video lessons open without sign-in, plus 4 more after free sign-in"),
+  "Start with free lessons"),
  ("Only the free video lessons are free, open after free sign-in.",
-  "Only the free video lessons are free: the first 4 open without sign-in, the next 4 after free sign-in."),
+  "Start with free lessons."),
  ("Only the free video lessons are free after a free sign-in;",
-  "The first 4 free video lessons are open without sign-in and the next 4 are free after a free sign-in;"),
+  "free lessons are available before purchase;"),
  ("Free after free sign-in, before you choose a course.",
-  "The first 4 open without sign-in and the next 4 after free sign-in, before you choose a course."),
+  "Start with free lessons before you choose a course."),
  ("Free after a free sign-in, no card needed",
-  "First 4 open without sign-in; next 4 after free sign-in, no card needed"),
+  "Start with free lessons, no card needed"),
  ("Free sign-in unlocks the full free set.",
-  "The first 4 lessons are open now; free sign-in unlocks the remaining 4."),
- ("free lessons (free\n     sign-in)", "free lessons (first 4 open, next 4 free sign-in)"),
+  "Start with free lessons."),
+ ("free lessons (free\n     sign-in)", "free lessons"),
 ]
 for p in ROOT.rglob("*"):
     if p.is_dir() or ".git" in p.parts or "scripts" in p.parts: continue
@@ -76,10 +76,10 @@ for js, ver in [("assets/bundles.js", "20261223free4open1"),
 p = ROOT / "free-lessons.html"; orig = p.read_text(); s = orig
 s = s.replace(
  'content="Free payments learning: free payments video lessons from Payments Training Hub: why payments get stuck, accepted but not completed, beneficiary not received."',
- 'content="8 free payments video lessons: first 4 open without sign-in, next 4 after free sign-in. ISO 20022, SWIFT, clearing, screening and investigations."')
+ 'content="Free payments video lessons. ISO 20022, SWIFT, clearing, screening and investigations."')
 s = s.replace(
- '"description": "8 free video lessons with transcripts introducing ISO 20022, SWIFT, clearing, settlement and investigations."',
- '"description": "8 free video lessons with transcripts introducing ISO 20022, SWIFT, clearing, settlement and investigations. The first 4 are open without sign-in; the remaining 4 open after free sign-in."')
+ '"description": "Free Video Lessons with transcripts introducing ISO 20022, SWIFT, clearing, settlement and investigations."',
+ '"description": "Free video lessons with transcripts introducing ISO 20022, SWIFT, clearing, settlement and investigations."')
 # schema hasPart with per-lesson accessibility (replace if present)
 parts = []
 for i, lid in enumerate(OPEN + GATED):
@@ -91,8 +91,8 @@ for i, lid in enumerate(OPEN + GATED):
                   "contentUrl": f"https://www.paymentstraininghub.com/free-videos/{lid}.mp4"})
 schema = ('<script type="application/ld+json" data-pth-free-lessons-schema>'
           + json.dumps({"@context": "https://schema.org", "@type": "ItemList",
-                        "name": "8 free payments video lessons",
-                        "description": "First 4 open without sign-in; remaining 4 after free sign-in.",
+                        "name": "free payments video lessons",
+                        "description": "Start with free lessons.",
                         "numberOfItems": 8, "itemListElement": parts}) + "</script>")
 if "data-pth-free-lessons-schema" in s:
     s = re.sub(r'<script type="application/ld\+json" data-pth-free-lessons-schema>.*?</script>', schema, s, flags=re.S)
@@ -100,11 +100,11 @@ else:
     s = s.replace("</head>", schema + "</head>", 1)
 
 s = s.replace('<a class="pf-btn-primary" id="flHeroCta" href="signin?next=/free-lessons">Sign in free and start watching</a>',
-              '<a class="pf-btn-primary" id="flHeroCta" href="#flFirstLesson">Watch the first 4 free, no sign-in</a>')
+              '<a class="pf-btn-primary" id="flHeroCta" href="#flFirstLesson">Start with free lessons</a>')
 s = s.replace('<p id="flLessonsSub">Included with your free account. No card required.</p>',
-              '<p id="flLessonsSub">Lessons 1 to 4 are open without sign-in. Lessons 5 to 8 open after free sign-in. No card required.</p>')
+              '<p id="flLessonsSub">Start with free lessons. No card required.</p>')
 
-# cards: open first 4 (real src, no lock), label gated 5-8
+# cards: open lessons have real src, gated lessons labelled
 # dedupe any repeated attrs from earlier runs, then apply once
 s = re.sub(r'(src="free-videos/[a-z0-9-]+\.mp4\?v=20261215fast" )(?:src="free-videos/[a-z0-9-]+\.mp4\?v=20261215fast" )+', r'\1', s)
 s = re.sub(r'(data-fl-open="[01]")(?: data-fl-open="[01]")+', r'\1', s)
@@ -134,7 +134,7 @@ s = s.replace(
  "    vids.forEach(function(v){if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');v.setAttribute('controls','');v.parentNode.classList.remove('locked');var lk=v.parentNode.querySelector('.fl-lock');if(lk)lk.style.display='none';});")
 s = s.replace(
  "    var sub=document.getElementById('flLessonsSub');if(sub)sub.textContent='Included free with your account. No card required.';",
- "    var sub=document.getElementById('flLessonsSub');if(sub)sub.textContent='All 8 free lessons are open with your account. No card required.';")
+ "    var sub=document.getElementById('flLessonsSub');if(sub)sub.textContent='Free lessons are open with your account. No card required.';")
 s = s.replace(
  "  if(!apply()){vids.forEach(function(v){v.removeAttribute('controls');v.parentNode.classList.add('locked');});",
  "  if(!apply()){vids.forEach(function(v){if(v.getAttribute('data-fl-open')==='1'){if(!v.getAttribute('src'))v.src=v.getAttribute('data-fl-src');v.setAttribute('controls','');v.parentNode.classList.remove('locked');}else{v.removeAttribute('controls');v.parentNode.classList.add('locked');}});")

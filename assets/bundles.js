@@ -1591,7 +1591,7 @@ function paGateLockedPageKind(){
      other paid surface were visible to everyone because only lessons,
      short units, kits and weekly-case were listed here. One map, one
      owner. Free surfaces stay open: homepage, courses, pricing,
-     guides, landing pages, chapters index, free lessons (first 4 open, next 4 free sign-in), diagnostic placement test, MBA test series (own gate). */
+     guides, landing pages, chapters index, free lessons, diagnostic placement test, MBA test series (own gate). */
   var p = (window.location.pathname || '').replace(/\.html$/, '');
   if(/\/courses\/short-(ai-agents-in-payments|iso-20022-in-practice|ba-for-payments)-(unit|bonus)-\d+$/.test(p)) return 'short';
   if(/^\/(free-kits|free-kit-[a-z0-9-]+)$/.test(p)) return 'kit';
@@ -1662,15 +1662,15 @@ function paGateApplyShortUnit(state){
   panel.setAttribute('aria-label', 'Included in the Integrated Course');
   var h = document.createElement('h2');
   var gateCopy = {
-    practice: ['Included in Practice Experiences', 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    investigation: ['Included in the Investigation Lab', 'Investigation cases are included with the Investigation Lab, Practice Experiences and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    capstone: ['Included in Capstone Case Studies', 'These case studies are included with Capstone Case Studies and the Integrated Course. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and Pro Pack. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=career-vault', 'Get Career Vault'],
-    tests: ['Included for course owners', 'Tests and certificates are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    simulators: ['Included for course owners', 'Simulators are included with the Payment Simulator, Integrated Course and Pro Pack. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'],
-    tools: ['Included for course owners', 'Practice tools, labs and simulators are included for course owners. Owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course']
+    practice: ['Included in Practice Experiences', 'Payment cases are included with Practice Experiences and the Integrated Course. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    investigation: ['Included in the Investigation Lab', 'Investigation cases are included with the Investigation Lab, Practice Experiences and the Integrated Course. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    capstone: ['Included in Capstone Case Studies', 'These case studies are included with Capstone Case Studies and the Integrated Course. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    vault: ['Included in Career Vault', 'Career Vault is included with Career Vault and Pro Pack. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=career-vault', 'Get Career Vault'],
+    tests: ['Included for course owners', 'Tests and certificates are included for course owners. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    simulators: ['Included for course owners', 'Simulators are included with the Payment Simulator, Integrated Course and Pro Pack. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'],
+    tools: ['Included for course owners', 'Practice tools, labs and simulators are included for course owners. Owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course']
   };
-  var copy = gateCopy[kind] || ['Included in the Integrated Course', 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. The first 4 free video lessons are open without sign-in and the next 4 open after free sign-in.', '/payment?bundle=integrated', 'Get the Integrated Course'];
+  var copy = gateCopy[kind] || ['Included in the Integrated Course', 'This is included with the Integrated Course and is not sold separately. Integrated Course owners can sign in to continue. Start with free lessons.', '/payment?bundle=integrated', 'Get the Integrated Course'];
   h.textContent = copy[0];
   panel.appendChild(h);
   var p = document.createElement('p');

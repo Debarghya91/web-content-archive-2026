@@ -78,9 +78,9 @@ padding:13px 30px;border-radius:999px;text-decoration:none;box-shadow:0 12px 26p
 
 def banner(button):
     cta = ('<p class="pth-xmas2-cta"><a href="pricing">See Christmas Pricing &rarr;</a>'
-           '<span>First 4 lessons free, no sign-in needed</span></p>') if button else \
+           '<span>Start with free lessons</span></p>') if button else \
           ('<p class="pth-xmas2-cta"><span>Christmas prices are live below. '
-           'First 4 lessons free, no sign-in needed.</span></p>')
+           'Start with free lessons.</span></p>')
     return (CSS +
       '<section class="pth-xmas2" aria-label="Christmas Offer">'
       '<div class="pth-xmas2-garland" aria-hidden="true"></div>'

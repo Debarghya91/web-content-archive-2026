@@ -8,7 +8,7 @@ TOP5 = {
  "payments-training.html": dict(
    title="Payments Training Online: Courses for BAs & Banking Pros | Payments Training Hub",
    h1="Payments Training Online for Business Analysts and Banking Professionals",
-   desc="Payments training online for BAs, product owners and banking professionals: SWIFT, ISO 20022, UPI, clearing, settlement, cards and investigations. First 4 free lessons open, prices before sign-up.",
+   desc="Payments training online for BAs, product owners and banking professionals: SWIFT, ISO 20022, UPI, clearing, settlement, cards and investigations. Start with free lessons, prices before sign-up.",
    syllabus="Payment lifecycle, India rails (UPI, IMPS, NEFT, RTGS, NACH), SWIFT and ISO 20022 messages, clearing and settlement, cards, APIs, investigations and reconciliation.",
    outcomes="Trace one payment end to end, read MT and MX messages, write testable requirements and explain exceptions to operations and engineering."),
  "payments-domain-training.html": dict(
@@ -26,7 +26,7 @@ TOP5 = {
  "iso-20022-training-course.html": dict(
    title="ISO 20022 Training Course Online: pacs, pain & camt | Payments Training Hub",
    h1="ISO 20022 Training Course Online for Banking Professionals and Business Analysts",
-   desc="ISO 20022 training course online: pacs.008, pacs.009, pain.001 and camt messages, MT to MX mapping, structured data and testing. First 4 free lessons open, prices before sign-up.",
+   desc="ISO 20022 training course online: pacs.008, pacs.009, pain.001 and camt messages, MT to MX mapping, structured data and testing. Start with free lessons, prices before sign-up.",
    syllabus="Message families, MX structure, MT103/MT202 to pacs mapping, charges and agents, camt reporting, validation errors and CBPR+ migration.",
    outcomes="Read and map ISO 20022 messages field by field, spot data loss in migration and write acceptance criteria for MX change."),
  "swift-payments-training.html": dict(
@@ -69,7 +69,7 @@ for f, cfg in TOP5.items():
           f'<h3>What you will be able to do</h3><p>{cfg["outcomes"]}</p>'
           f'<h3>Who it is for</h3><p>Business analysts, product owners, payment operations and banking professionals. '
           f'No placement is promised; this is training, interview preparation and career guidance.</p>'
-          f'<h3>Price and free start</h3><p>First 4 free lessons open without sign-in, next 4 after free sign-in. '
+          f'<h3>Price and free start</h3><p>Start with free lessons. '
           f'Integrated Course Rs 2,899 and All-in-One Rs 3,699 at Christmas pricing; see '
           f'<a href="/pricing">pricing</a> and <a href="/free-lessons">free lessons</a>.</p></section>')
         s = s.replace('</main>', sec+'</main>',1)
