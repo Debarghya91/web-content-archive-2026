@@ -140,3 +140,7 @@ document.addEventListener('pth:main-loaded',init);})();
 (function(){var map={situations:'/situations','payment-cases':'/situations',dashboard:'/dashboard','my-progress':'/dashboard',pricing:'/pricing',courses:'/courses','free-lessons':'/free-lessons','career-vault':'/career-vault',contents:'/contents',pathways:'/pathways',domains:'/domains',guides:'/guides',labs:'/labs','interview-prep':'/interview-prep','free-kits':'/free-kits',about:'/about',faq:'/faq',contact:'/contact',signin:'/signin'};
 function fix(){document.querySelectorAll('a[href]').forEach(function(a){var h=a.getAttribute('href');if(!h)return;var base=h.replace(/^\.?\//,'').replace(/\.html$/,'').split('#')[0].split('?')[0].split('/').pop();if(map[base]&&(h.indexOf('http')!==0))a.setAttribute('href',map[base]);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,600);})();
+
+/* CULT24 Need help button left corner every page */
+(function(){function add(){if(document.getElementById('pth-need-help'))return;var a=document.createElement('a');a.id='pth-need-help';a.href='/contact';a.textContent='Need help?';a.setAttribute('style','position:fixed;left:16px;bottom:16px;z-index:950;background:linear-gradient(90deg,#e11d48,#ff3d81,#2563eb);color:#fff;font:700 14px Inter,system-ui,sans-serif;padding:11px 18px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)');document.body.appendChild(a);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
