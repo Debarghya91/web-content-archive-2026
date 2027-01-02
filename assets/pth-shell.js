@@ -111,3 +111,8 @@ document.addEventListener('click',function(e){
 },true);
 window.addEventListener('popstate',function(){navigate(location.href,false).catch(function(){location.reload();});});
 })();
+
+/* Cult8 pricing arrows: three cards visible, arrows scroll one card. */
+(function(){function init(){document.querySelectorAll('.pth-hp-cards').forEach(function(c){if(c.dataset.arrows)return;c.dataset.arrows='1';var w=document.createElement('div');w.className='pth-hp-cards-wrap';c.parentNode.insertBefore(w,c);w.appendChild(c);['prev','next'].forEach(function(d){var b=document.createElement('button');b.type='button';b.className='pth-price-arrow '+d;b.setAttribute('aria-label',d==='prev'?'Previous plans':'Next plans');b.textContent=d==='prev'?'\u2039':'\u203a';b.addEventListener('click',function(){var card=c.querySelector('.pth-hp-card');var step=card?card.offsetWidth+18:320;c.scrollBy({left:d==='prev'?-step:step,behavior:'smooth'});});w.appendChild(b);});});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('pth:main-loaded',init);})();
