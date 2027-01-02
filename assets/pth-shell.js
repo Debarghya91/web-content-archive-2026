@@ -194,3 +194,9 @@ function build(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 document.addEventListener('pth:main-loaded',build);setTimeout(build,600);
 })();
+
+/* CULT39 website lesson: remove separate Previous/Next tab bar */
+(function(){function clean(){document.querySelectorAll('.pth-bottom-nav').forEach(function(e){e.remove();});
+document.querySelectorAll('.pth-ltab').forEach(function(e){if(/^(previous|next)(\s+lesson)?$/i.test((e.textContent||'').trim()))e.remove();});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean);else clean();
+document.addEventListener('pth:main-loaded',clean);setTimeout(clean,800);setTimeout(clean,2000);})();
