@@ -347,13 +347,30 @@
     }
     return '';
   }
+  var SIT_LABEL_NAMES = {
+    "Here's how that happens:": ['Incident timeline','sit-label-incident'],
+    'Here is how that happens:': ['Incident timeline','sit-label-incident'],
+    'Here is how it happens:': ['Incident timeline','sit-label-incident'],
+    "Here's how it happened:": ['Incident timeline','sit-label-incident'],
+    'Here is what happened:': ['Incident timeline','sit-label-incident'],
+    'Why?': ['Root cause','sit-label-rootcause'],
+    'BA Takeaway': ['Analyst action plan','sit-label-actionplan'],
+    'Keep these controls separate:': ['Controls to insist on','sit-label-controls']
+  };
+  var SIT_QUOTE_NAMES = {
+    'The requirement said:': 'What was specified:',
+    'The assumption was:': 'The flawed assumption:',
+    'The assumption said:': 'The flawed assumption:',
+    'The instruction was:': 'What was instructed:'
+  };
   function explainHtml(text) {
     var paras = explainParas(text);
     if (!paras.length) paras = [String(text || '')];
     return paras.map(function (p) {
-      if (isSitPartLabel(p)) return '<h5 class="sit-explain-label">' + esc(p) + '</h5>';
+      var lab = SIT_LABEL_NAMES[p];
+      if (lab) return '<h5 class="sit-explain-label ' + lab[1] + '">' + esc(lab[0]) + '</h5>';
       var q = sitQuotePrefix(p);
-      if (q) return '<p class="sit-explain"><b><i>' + esc(q) + '</i></b>' + esc(p.slice(q.length)) + '</p>';
+      if (q) return '<p class="sit-explain"><b><i class="sit-label-specified">' + esc(SIT_QUOTE_NAMES[q] || q) + '</i></b>' + esc(p.slice(q.length)) + '</p>';
       return '<p class="sit-explain">' + esc(p) + '</p>';
     }).join('');
   }
