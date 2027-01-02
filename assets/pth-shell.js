@@ -159,3 +159,8 @@ a.style.left=x+'px';a.style.top=y+'px';a.style.right='auto';a.style.bottom='auto
 a.addEventListener('pointerup',function(){sx=undefined;});
 a.addEventListener('click',function(e){if(dragged){e.preventDefault();dragged=false;}});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();
+
+/* CULT34 sidebar proper main headings */
+(function(){var map={'BA/PO Studio':'BA and PO Studio','Practice':'Practice Scenarios','Resources':'Reference Library','Payment Simulator':'Payment Simulators','Practice & Labs':'Practise and Labs'};
+function fix(){document.querySelectorAll('#pfDrawer .pf-drawer-title,#pfDrawer .pf-drawer-cat').forEach(function(e){var t=(e.textContent||'').trim();if(map[t])e.textContent=map[t];});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();setTimeout(fix,700);})();
